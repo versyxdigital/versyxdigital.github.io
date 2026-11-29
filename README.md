@@ -127,6 +127,12 @@ The flow of an interaction:
 - The field is one draw call with all motion in the vertex shader. Quality
   adapts to measured frame time and rendering pauses when the tab is hidden.
 
+## Branding guides
+
+The studio guide is at `public/branding.html` (served as `/branding.html`), linked from the studio footer. MKEditor’s separate product-site guide is at `public/mkeditor/branding.html` (served as `/mkeditor/branding.html`), linked from its product footer. Both have contents navigation, copyable colour values, original-asset downloads and print styles for saving a PDF; the content and downloads work without JavaScript.
+
+Shared guide layout and optional copy/print behaviour live in `public/branding/guide.css` and `guide.js`. The MKEditor guide also loads `assets/product.css` and uses its live palette and button styles. The studio guide documents the effective greyscale overrides in `src/styles/tokens.css` and the steady accent in `src/system/accent.ts`; keep its reference values aligned when these change. The greyscale SVG in `public/branding/versyx-mark.svg` is a static export of the navigation mark; the existing favicon keeps its original colours. Bundled Geist Mono retains its licence in `public/branding/Geist-Mono-LICENSE.txt`.
+
 ## MKEditor product page
 
 The MKEditor product page is maintained directly in `public/mkeditor/index.html`, `public/mkeditor/assets/product.css` and `public/mkeditor/assets/product.js`. It is a standalone static page, copied unchanged into `dist/` by the portfolio build. Editing it does not require rebuilding a separate imported React bundle. Keep the footer's privacy and terms links and the browser-editor route intact.
