@@ -130,6 +130,101 @@ loop k < length(keys) {
 }
 `,
     },
+    {
+      name: 'f-strings & loops',
+      source: `;;;omg
+
+# Interpolated strings, compound assignment, else if, and 2-variable for loops.
+
+alloc scores := {ada: 96, grace: 88, linus: 79, alan: 92}
+alloc total := 0
+
+for name, score in scores {
+    alloc grade := "C"
+    if score >= 90 {
+        grade := "A"
+    } else if score >= 80 {
+        grade := "B"
+    }
+    emit f"{name}: {score} ({grade})"
+    total += score
+}
+
+alloc names := dict_keys(scores)
+emit f"average across {length(names)} people: {total / length(names)}"
+
+for i, n in names {
+    emit f"  #{i + 1} {n}"
+}
+`,
+    },
+    {
+      name: 'Closures & higher-order',
+      source: `;;;omg
+
+# Anonymous procs, closures capturing locals by reference, and higher-order helpers.
+
+proc map(xs, fn) {
+    alloc out := []
+    for x in xs {
+        append(out, fn(x))
+    }
+    return out
+}
+
+proc filter(xs, pred) {
+    alloc out := []
+    for x in xs {
+        if pred(x) {
+            append(out, x)
+        }
+    }
+    return out
+}
+
+proc make_multiplier(factor) {
+    return proc(x) { return x * factor }
+}
+
+alloc nums := [1, 2, 3, 4, 5, 6]
+alloc evens := filter(nums, proc(n) { return n % 2 == 0 })
+alloc scaled := map(evens, make_multiplier(10))
+
+emit f"evens:  {evens}"
+emit f"scaled: {scaled}"
+`,
+    },
+    {
+      name: 'Byte buffers & hex',
+      source: `;;;omg
+
+# Hex, octal and binary literals, underscore separators, type_of, and byte lists.
+
+alloc key := 0x5A
+alloc magic := 0xCAFE_BABE
+emit f"key=0x{hex(key)} ({binary(key, 8)}), magic={magic}, perms=0o755={0o755}"
+
+proc xor_bytes(src, mask) {
+    alloc n := length(src)
+    alloc out := bytes_repeat(0, n)
+    bytes_copy(src, 0, out, 0, n)
+    alloc i := 0
+    loop i < n {
+        out[i] ^= mask
+        i += 1
+    }
+    return out
+}
+
+alloc plain := to_bytes("Hello, OMG bytes!")
+alloc cipher := xor_bytes(plain, key)
+alloc roundtrip := xor_bytes(cipher, key)
+
+emit f"type_of(plain) = {type_of(plain)} (list / byte list)"
+emit f"encrypted: {cipher[:6]}..."
+emit f"decrypted: {bytes_to_string(roundtrip)}"
+`,
+    },
   ];
 
   // Programs from the examples folder of the OMG repository.
