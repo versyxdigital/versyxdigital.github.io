@@ -45,28 +45,65 @@
 
   const KEYWORDS = new Set([
     'alloc', 'and', 'as', 'break', 'continue', 'elif', 'else', 'emit', 'except', 'facts',
-    'for', 'if', 'import', 'in', 'loop', 'not', 'or', 'proc', 'return', 'try',
+    'for', 'if', 'import', 'in', 'loop', 'none', 'not', 'or', 'proc', 'return', 'try',
   ]);
 
   const BUILTINS = new Set([
-    'length', 'chr', 'ascii', 'string_bytes', 'bytes_to_string',
+    'length', 'chr', 'ascii', 'str_find', 'string_bytes', 'bytes_to_string',
     'int', 'float', 'floor', 'ceil', 'round', 'abs', 'sqrt', 'pow', 'log', 'sin', 'cos', 'tan',
-    'hex', 'binary', 'float_bits', 'bits_to_float',
-    'freeze', 'dict_keys', 'has_key', 'list_repeat', 'append',
+    'hex', 'binary', 'float_bits', 'bits_to_float', 'type_of',
+    'freeze', 'dict_keys', 'has_key', 'dict_delete',
+    'list_repeat', 'list_pop', 'list_truncate', 'list_join', 'append',
+    'bytes_repeat', 'to_bytes', 'bytes_copy',
     'read_file', 'file_open', 'file_read', 'file_write', 'file_close', 'file_seek', 'file_tell',
-    'file_exists', 'is_dir', 'read_dir', 'make_dir',
+    'file_exists', 'is_dir', 'file_size', 'file_mtime', 'read_dir', 'make_dir', 'chmod',
     'stdin_readline', 'stdin_read', 'stdin_read_bytes', 'stdin_set_raw', 'stdin_read_key',
-    'time_ms', 'sleep_ms', 'print',
+    'time_ms', 'sleep_ms', 'print', 'random_bytes',
     'panic', 'raise', 'exit', 'exit_with_error',
-    'subprocess', 'getpid', 'call_builtin',
+    'subprocess', 'fork', 'getpid', 'executable_path', 'interrupted', 'call_builtin',
+    'pty_spawn', 'pty_read', 'pty_write', 'pty_resize', 'pty_close',
+    'tcp_listen', 'tcp_accept', 'tcp_connect', 'tcp_read', 'tcp_write', 'tcp_close',
+    'tcp_nonblocking', 'tcp_poll', 'tcp_peer',
+    'window_open', 'window_draw', 'window_poll', 'window_close', 'window_title', 'window_cursor',
+    'clipboard_get', 'clipboard_set',
+    'audio_open', 'audio_write', 'audio_played', 'audio_pause', 'audio_close',
   ]);
 
   const LANGVARS = new Set(['args', 'module_file', 'current_dir']);
 
   const isSpace = (c) => c === ' ' || c === '\t' || c === '\n' || c === '\r';
   const isDigit = (c) => c >= '0' && c <= '9';
+  const isHexDigit = (c) => isDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+  const isOctDigit = (c) => c >= '0' && c <= '7';
+  const isBinDigit = (c) => c === '0' || c === '1';
   const isIdentStart = (c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === '_';
   const isIdent = (c) => isIdentStart(c) || isDigit(c);
+
+  function skipStringInInterp(src, k, end) {
+    if (src[k] === 'f' && src[k + 1] === '"') {
+      k += 2;
+      while (k < end && src[k] !== '"' && src[k] !== '\n') {
+        if (src[k] === '\\' && k + 1 < end && src[k + 1] !== '\n') k += 2;
+        else if ((src[k] === '{' && src[k + 1] === '{') || (src[k] === '}' && src[k + 1] === '}')) k += 2;
+        else if (src[k] === '{') {
+          let depth = 1;
+          k++;
+          while (k < end && depth > 0 && src[k] !== '\n') {
+            if (src[k] === '"' || (src[k] === 'f' && src[k + 1] === '"')) k = skipStringInInterp(src, k, end);
+            else if (src[k] === '{') { depth++; k++; }
+            else if (src[k] === '}') { depth--; k++; }
+            else k++;
+          }
+        } else k++;
+      }
+      return k < end && src[k] === '"' ? k + 1 : k;
+    }
+    k++;
+    while (k < end && src[k] !== '"' && src[k] !== '\n') {
+      k += src[k] === '\\' && k + 1 < end && src[k + 1] !== '\n' ? 2 : 1;
+    }
+    return k < end && src[k] === '"' ? k + 1 : k;
+  }
 
   function tokenize(src) {
     const tokens = [];
@@ -89,25 +126,83 @@
         const end = src.indexOf('*/', i + 2);
         j = end < 0 ? n : end + 2;
         tokens.push({ type: 'comment', text: src.slice(i, j) });
+      } else if (ch === 'f' && src[i + 1] === '"') {
+        let segStart = i;
+        j = i + 2;
+        while (j < n && src[j] !== '\n') {
+          if (src[j] === '\\') {
+            j += j + 1 < n && src[j + 1] !== '\n' ? 2 : 1;
+          } else if (src[j] === '"') {
+            j++;
+            tokens.push({ type: 'string', text: src.slice(segStart, j) });
+            segStart = j;
+            break;
+          } else if ((src[j] === '{' && src[j + 1] === '{') || (src[j] === '}' && src[j + 1] === '}')) {
+            j += 2;
+          } else if (src[j] === '{') {
+            if (j > segStart) tokens.push({ type: 'string', text: src.slice(segStart, j) });
+            let k = j + 1;
+            let depth = 1;
+            while (k < n && depth > 0 && src[k] !== '\n') {
+              if (src[k] === '"' || (src[k] === 'f' && src[k + 1] === '"')) {
+                k = skipStringInInterp(src, k, n);
+              } else if (src[k] === '{') {
+                depth++;
+                k++;
+              } else if (src[k] === '}') {
+                depth--;
+                if (depth > 0) k++;
+              } else {
+                k++;
+              }
+            }
+            if (depth === 0) {
+              tokens.push({ type: 'op', text: '{' });
+              for (const inner of tokenize(src.slice(j + 1, k))) tokens.push(inner);
+              tokens.push({ type: 'op', text: '}' });
+              j = k + 1;
+              segStart = j;
+            } else {
+              tokens.push({ type: 'string', text: src.slice(j, k) });
+              j = k;
+              segStart = j;
+              break;
+            }
+          } else {
+            j++;
+          }
+        }
+        if (j > segStart) tokens.push({ type: 'string', text: src.slice(segStart, j) });
       } else if (ch === '"') {
         j = i + 1;
-        while (j < n && src[j] !== '"' && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
+        while (j < n && src[j] !== '"' && src[j] !== '\n') {
+          j += src[j] === '\\' && j + 1 < n && src[j + 1] !== '\n' ? 2 : 1;
+        }
         if (src[j] === '"') j++;
         j = Math.min(j, n);
         tokens.push({ type: 'string', text: src.slice(i, j) });
       } else if (isDigit(ch)) {
-        if (ch === '0' && (src[i + 1] === 'b' || src[i + 1] === 'B')) {
+        if (ch === '0' && (src[i + 1] === 'x' || src[i + 1] === 'X')) {
           j = i + 2;
-          while (j < n && (src[j] === '0' || src[j] === '1')) j++;
+          while (j < n && (isHexDigit(src[j]) || src[j] === '_')) j++;
+        } else if (ch === '0' && (src[i + 1] === 'o' || src[i + 1] === 'O')) {
+          j = i + 2;
+          while (j < n && (isOctDigit(src[j]) || src[j] === '_')) j++;
+        } else if (ch === '0' && (src[i + 1] === 'b' || src[i + 1] === 'B')) {
+          j = i + 2;
+          while (j < n && (isBinDigit(src[j]) || src[j] === '_')) j++;
         } else {
-          while (j < n && isDigit(src[j])) j++;
+          while (j < n && (isDigit(src[j]) || src[j] === '_')) j++;
           if (src[j] === '.' && isDigit(src[j + 1] || '')) {
             j++;
-            while (j < n && isDigit(src[j])) j++;
+            while (j < n && (isDigit(src[j]) || src[j] === '_')) j++;
           }
-          if ((src[j] === 'e' || src[j] === 'E') && /[0-9+-]/.test(src[j + 1] || '')) {
-            j += 2;
-            while (j < n && isDigit(src[j])) j++;
+          if (src[j] === 'e' || src[j] === 'E') {
+            const sign = src[j + 1] === '+' || src[j + 1] === '-';
+            if (isDigit(src[j + (sign ? 2 : 1)] || '')) {
+              j += sign ? 2 : 1;
+              while (j < n && (isDigit(src[j]) || src[j] === '_')) j++;
+            }
           }
         }
         tokens.push({ type: 'number', text: src.slice(i, j) });
@@ -125,8 +220,10 @@
         }
         tokens.push({ type, text: word });
       } else {
+        const three = src.slice(i, i + 3);
         const two = src.slice(i, i + 2);
-        if ([':=', '==', '!=', '<=', '>=', '<<', '>>', '//'].includes(two)) j = i + 2;
+        if (['//=', '<<=', '>>='].includes(three)) j = i + 3;
+        else if ([':=', '==', '!=', '<=', '>=', '<<', '>>', '//', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^='].includes(two)) j = i + 2;
         else j = i + 1;
         const text = src.slice(i, j);
         tokens.push('+-*/%<>=&|^~:!'.includes(ch) ? { type: 'op', text } : { text });

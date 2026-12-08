@@ -51,6 +51,7 @@
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="learn/">Learn</a>
           <a class="nav-link" href="playground/">Playground</a>
+          <a class="nav-link" href="os/">OMG-OS</a>
           <a class="nav-link" href="internals/">How it works</a>
           <a class="nav-link" href="big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
         </nav>
@@ -81,6 +82,7 @@
             <div class="cta">
               <a class="btn btn-primary" href="learn/">Take the tour</a>
               <a class="btn" href="playground/">Open the playground</a>
+              <a class="btn" href="os/">Boot OMG-OS</a>
             </div>
             <p class="hero-note">The editor on this page is live. It runs in your browser; nothing is installed or sent anywhere.</p>
           </div>
@@ -96,14 +98,12 @@
 
 # Edit me, then press Run (or Ctrl+Enter).
 proc greet(name) {
-    return "Hello, " + name + "!"
+    return f"Hello, {name}!"
 }
 
 alloc names := ["world", "OMG"]
-alloc i := 0
-loop i < length(names) {
-    emit greet(names[i])
-    i := i + 1
+for i, name in names {
+    emit f"{i + 1}. {greet(name)}"
 }
 </textarea>
             </div>
@@ -127,47 +127,46 @@ loop i < length(names) {
           <div class="grid-3">
             <a class="card" href="learn/#variables">
               <div class="card-body">
-                <h3>Variables</h3>
-                <p><code>alloc</code> introduces a name, <code>:=</code> changes it. A typo is an error, never a silent new variable.</p>
+                <h3>Variables and strings</h3>
+                <p><code>alloc</code> introduces a name, <code>:=</code> and <code>+=</code> update it, and <code>f"..."</code> formats values inline.</p>
               </div>
               <pre data-omg>alloc count := 0
-count := count + 1
-emit count          # 1</pre>
+count += 1
+emit f"count = {count}"  # count = 1</pre>
             </a>
 
             <a class="card" href="learn/#functions">
               <div class="card-body">
                 <h3>Functions and closures</h3>
-                <p>Functions are values. An inner function remembers the variables around it.</p>
+                <p>Named or anonymous <code>proc</code> values. An inner function captures the variables around it by reference.</p>
               </div>
               <pre data-omg>proc make_adder(n) {
-    proc add(x) { return x + n }
-    return add
+    return proc(x) { return x + n }
 }
 emit make_adder(5)(10)   # 15</pre>
             </a>
 
             <a class="card" href="learn/#lists">
               <div class="card-body">
-                <h3>Lists and dictionaries</h3>
-                <p>Indexing, negative indexes, slices, and dictionaries with dot or bracket access.</p>
+                <h3>Lists, bytes and dicts</h3>
+                <p>Negative indexes, open slices, compact mutable byte lists, and insertion-ordered dictionaries.</p>
               </div>
               <pre data-omg>alloc xs := [10, 20, 30]
-emit xs[-1]         # 30
-alloc p := {name: "Chris"}
-emit p.name         # Chris</pre>
+emit xs[1:]              # [20, 30]
+alloc b := to_bytes("hi")
+emit b                   # [104, 105]</pre>
             </a>
 
             <a class="card" href="learn/#loops">
               <div class="card-body">
                 <h3>Two loops</h3>
-                <p><code>loop</code> runs while its condition holds. <code>for</code> walks a list or a string. <code>break</code> and <code>continue</code> work in both.</p>
+                <p><code>loop</code> runs while a condition holds. <code>for</code> walks lists, strings or dicts, with optional index or value.</p>
               </div>
               <pre data-omg>alloc n := 1
-loop n &lt;= 100 { n := n * 2 }
-emit n              # 128
+loop n &lt;= 100 { n *= 2 }
+emit n                   # 128
 
-for ch in "omg" { emit ch }</pre>
+for k, v in {a: 1, b: 2} { emit f"{k}={v}" }</pre>
             </a>
 
             <a class="card" href="learn/#errors">
@@ -178,7 +177,7 @@ for ch in "omg" { emit ch }</pre>
               <pre data-omg>try {
     emit [1, 2, 3][99]
 } except err {
-    emit "oops: " + err
+    emit f"oops: {err}"
 }</pre>
             </a>
 
@@ -188,7 +187,7 @@ for ch in "omg" { emit ch }</pre>
                 <p>Split a program across files with <code>import</code>, and read and write files as text or bytes.</p>
               </div>
               <pre data-omg>import "mathlib.omg" as math
-emit math.square(5)     # 25
+emit math.square(5)      # 25
 emit read_file("notes.txt")</pre>
             </a>
           </div>
@@ -252,7 +251,7 @@ Emit</code>
           </div>
 
           <p class="fact">
-            <strong>The compiler is written in OMG.</strong> It is about 3,000 lines, and it compiles itself. So does
+            <strong>The compiler is written in OMG.</strong> It is about 4,600 lines in one file, and it compiles itself. So does
             everything around it: the <code>omg</code> command is an OMG program that writes its own executable, machine
             code and all, with no C compiler and no other language involved. Build it twice and you get the same file,
             byte for byte, and a test checks that on every change. A first version, written in Rust, got things started
@@ -276,42 +275,85 @@ Emit</code>
             <p>The best test of a language is writing things in it. All of these live in the repository.</p>
           </div>
 
-          <ul class="built-list">
+          <div class="grid-2">
+            <a class="card" href="os/">
+              <div class="card-body">
+                <div class="card-kicker">tools/os · bare-metal x86-64 · ARM64 handheld · web</div>
+                <h3>OMG-OS 2.0</h3>
+                <p>
+                  A 64-bit bare-metal operating system written in pure OMG — 16→32→64-bit BIOS+VBE bootloader, 4 GiB
+                  paging, preemptive multitasking, Sound Blaster 16 audio, persistent OMGFS disk, in-kernel OMG-VM and
+                  10 desktop apps — plus an ARM64 Anbernic RG35XXSP Handheld Edition and a live browser edition compiled
+                  through OMG-JS.
+                </p>
+              </div>
+              <div class="card-foot">Boot OMG-OS in your browser →</div>
+            </a>
+
+            <a class="card" href="https://github.com/sentrychris/omglang/tree/main/tools/gb">
+              <div class="card-body">
+                <div class="card-kicker">tools/gb · GB / GBC / GBA</div>
+                <h3>OMG Boy</h3>
+                <p>
+                  A hardware-accurate Game Boy, Game Boy Color and Game Boy Advance emulator in 100% pure OMG — Sharp
+                  SM83 and ARM7TDMI CPUs, scanline PPUs, stereo APUs, desktop UI and TCP Game Link — bundled with two
+                  original playable games, <em>STAR BOY</em> and <em>HYPER STAR ADVANCE</em>.
+                </p>
+              </div>
+              <div class="card-foot is-muted">View tools/gb on GitHub →</div>
+            </a>
+
+            <a class="card" href="https://github.com/sentrychris/omglang/tree/main/tools/browser">
+              <div class="card-body">
+                <div class="card-kicker">tools/browser · TLS 1.3 + JS engine</div>
+                <h3>Web browser</h3>
+                <p>
+                  HTTP/1.1 and HTTPS with TLS 1.3 and 1.2 written from scratch in OMG, HTML and CSS parsing and layout,
+                  TrueType font rendering, PNG/JPEG/GIF decoding, and its own garbage-collected JavaScript engine with
+                  a DOM.
+                </p>
+              </div>
+              <div class="card-foot is-muted">View tools/browser on GitHub →</div>
+            </a>
+
+            <a class="card" href="https://github.com/sentrychris/omglang/tree/main/tools/video">
+              <div class="card-body">
+                <div class="card-kicker">tools/video · MP4 + H.264 + AAC-LC</div>
+                <h3>Video and audio player</h3>
+                <p>
+                  An MP4 parser, an H.264 Baseline/Main/High decoder whose frames match FFmpeg bit for bit, and an
+                  AAC-LC stereo audio decoder, driving native Linux (X11, PulseAudio) and Windows windows and sound
+                  directly.
+                </p>
+              </div>
+              <div class="card-foot is-muted">View tools/video on GitHub →</div>
+            </a>
+          </div>
+
+          <ul class="built-list" style="margin-top: 28px">
             <li>
-              <span class="what">its own compiler</span>
-              <span class="desc">Lexer, parser and bytecode generator. It compiles every program you run, including itself.</span>
-            </li>
-            <li>
-              <span class="what">a virtual machine</span>
-              <span class="desc">It runs bytecode one instruction at a time. It is what <code>omg hello.omg</code> uses, and it powers this site.</span>
+              <span class="what">compiler &amp; VM</span>
+              <span class="desc">Lexer, parser, bytecode generator, <code>--check</code> static checker, and stack VM. Compiles every program you run, including itself.</span>
             </li>
             <li>
               <span class="what">three backends</span>
-              <span class="desc">One turns bytecode into x86-64 machine code and writes the executable file itself, for Linux and Windows. One writes C, for every other system. One writes JavaScript, for the web. With the compiler and the VM they make up a single <code>omg</code> command, which builds itself.</span>
+              <span class="desc">Direct x86-64 machine code (ELF, PE and bare-metal flat binaries), a whole-program optimizing C backend for macOS/ARM speed, and JavaScript for the web.</span>
             </li>
             <li>
-              <span class="what">its own runtime</span>
-              <span class="desc">The code every built program carries with it, for strings, lists, memory and files. It talks to Linux and Windows directly, so an executable needs no C library.</span>
+              <span class="what">HTTP server</span>
+              <span class="desc">A single-process non-blocking HTTP/1.1 server library around <code>tcp_poll</code> (~45,000 req/s built), plus a Markdown converter and static site generator.</span>
             </li>
             <li>
-              <span class="what">a SQL database</span>
-              <span class="desc">omgdb: a paged file format on disk, a hand-written SQL parser and an interactive shell.</span>
+              <span class="what">SQL database</span>
+              <span class="desc"><code>omgdb</code>: a 4 KB paged file format on disk, hand-written SQL parser, and interactive shell.</span>
             </li>
             <li>
-              <span class="what">terminal games</span>
-              <span class="desc">Snake, Pong, Tetris and a small roguelike, plus a spinning ASCII donut.</span>
+              <span class="what">OMG nano</span>
+              <span class="desc">A full-screen terminal text editor with undo, redo and a file sidebar, written against raw keyboard input.</span>
             </li>
             <li>
-              <span class="what">Unix tools</span>
-              <span class="desc"><code>wc</code>, <code>grep</code>, <code>sort</code>, <code>uniq</code>, <code>head</code>, <code>tail</code>, a hex dump, base64 and a JSON formatter.</span>
-            </li>
-            <li>
-              <span class="what">a text editor</span>
-              <span class="desc">A terminal editor with undo and redo, written against raw keyboard input.</span>
-            </li>
-            <li>
-              <span class="what">a tiny web stack</span>
-              <span class="desc">A Markdown to HTML converter, a static site generator and an HTTP server.</span>
+              <span class="what">Unix tools &amp; games</span>
+              <span class="desc"><code>wc</code>, <code>grep</code>, <code>sort</code>, <code>uniq</code>, <code>head</code>, <code>tail</code>, hex dump, base64 and JSON tools, plus Snake, Pong, Tetris, Rogue and a spinning ASCII donut.</span>
             </li>
           </ul>
         </div>
@@ -338,10 +380,11 @@ Emit</code>
 git clone https://github.com/sentrychris/omglang
 cd omglang
 
-<span class="tok-comment"># run a program</span>
+<span class="tok-comment"># run a program, or check for undefined names and arity errors</span>
 bin/omg examples/hello_world.omg
+bin/omg --check examples/hello_world.omg
 
-<span class="tok-comment"># or turn it into a stand-alone executable</span>
+<span class="tok-comment"># turn it into a stand-alone executable (native x86-64, or --target c)</span>
 bin/omg --build examples/hello_world.omg hello
 ./hello</pre>
         </div>
@@ -354,6 +397,7 @@ bin/omg --build examples/hello_world.omg hello
         <span class="footer-links">
           <a href="learn/">Learn</a>
           <a href="playground/">Playground</a>
+          <a href="os/">OMG-OS</a>
           <a href="internals/">How it works</a>
           <a href="big-picture/">The big picture</a>
           <a href="https://github.com/sentrychris/omglang">GitHub</a>

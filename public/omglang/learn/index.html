@@ -48,6 +48,7 @@
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="./" aria-current="page">Learn</a>
           <a class="nav-link" href="../playground/">Playground</a>
+          <a class="nav-link" href="../os/">OMG-OS</a>
           <a class="nav-link" href="../internals/">How it works</a>
           <a class="nav-link" href="../big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
         </nav>
@@ -73,10 +74,10 @@
           <li><a href="#numbers">Numbers and math</a></li>
           <li><a href="#floats">Floats</a></li>
           <li><a href="#strings">Strings</a></li>
-          <li><a href="#booleans">Booleans and comparisons</a></li>
+          <li><a href="#booleans">Booleans, none and types</a></li>
           <li><a href="#conditionals">Conditionals</a></li>
           <li><a href="#loops">Loops</a></li>
-          <li><a href="#lists">Lists</a></li>
+          <li><a href="#lists">Lists and byte lists</a></li>
           <li><a href="#dictionaries">Dictionaries</a></li>
           <li><a href="#functions">Functions</a></li>
           <li><a href="#imports">Modules</a></li>
@@ -185,14 +186,42 @@ emit add(5)                      # 10
 emit total                       # 5
 </textarea>
           </div>
+
+          <h3>Compound assignment</h3>
+          <p>
+            You can combine an operator with <code>=</code> to update a variable, a list element or a dictionary entry
+            in place: <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>,
+            <code>%=</code>, <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code> and
+            <code>&gt;&gt;=</code>. Like <code>:=</code>, the variable must already exist.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+alloc score := 10
+score += 5                       # 15
+score *= 2                       # 30
+
+alloc counts := [1, 2, 3]
+counts[0] += 10                  # works on list elements
+
+alloc stats := {hits: 0}
+stats.hits += 1                  # and dictionary entries
+
+emit f"score={score}, counts={counts}, hits={stats.hits}"
+</textarea>
+          </div>
         </section>
 
         <!-- ───────────── Numbers ───────────── -->
         <section id="numbers">
           <h2><span class="num">03</span>Numbers and math</h2>
           <p>
-            OMG has integers and floats. Integer math stays in integers, with one exception: <code>/</code> is true
-            division and always gives a float. Use <code>//</code> when you want a whole number back.
+            OMG has 64-bit signed integers and 64-bit floats. Integer math stays in integers, with one exception:
+            <code>/</code> is true division and always gives a float. Use <code>//</code> when you want a whole number
+            back. Integer literals can be written in decimal, hexadecimal (<code>0x</code>), octal (<code>0o</code>)
+            or binary (<code>0b</code>), with optional <code>_</code> separators for readability.
           </p>
 
           <div class="snippet">
@@ -206,10 +235,11 @@ emit 10 / 3         # 3.3333...  true division, always a float
 emit 10 // 3        # 3          floor division
 emit 10 % 3         # 1          remainder
 emit -7 // 2        # -4         floor rounds towards minus infinity
+emit 1_000_000      # 1000000    underscores are ignored in literals
 </textarea>
           </div>
 
-          <p>Integers are 64-bit, and the bitwise operators work on them.</p>
+          <p>Bitwise operators work on integers, and <code>hex</code> / <code>binary</code> format them as text.</p>
 
           <div class="snippet">
             <textarea>
@@ -221,7 +251,9 @@ emit 6 ^ 3          # 5      XOR
 emit ~1             # -2     NOT
 emit 1 << 3         # 8      shift left
 emit 16 >> 2        # 4      shift right
-emit 0b1010         # 10     a binary literal
+emit 0xFF_00        # 65280  hexadecimal literal
+emit 0o755          # 493    octal literal
+emit 0b1010_0101    # 165    binary literal
 emit hex(255)       # ff
 emit binary(5, 8)   # 00000101
 </textarea>
@@ -231,13 +263,14 @@ emit binary(5, 8)   # 00000101
         <!-- ───────────── Floats ───────────── -->
         <section id="floats">
           <h2><span class="num">04</span>Floats</h2>
-          <p>A number with a decimal point or an exponent is a float.</p>
+          <p>A number with a decimal point or an exponent is a float. Underscores work as digit separators here too.</p>
 
           <div class="snippet">
             <textarea>
 ;;;omg
 
 emit 1.5
+emit 3.141_592      # 3.141592
 emit 2.0 + 3.5      # 5.5
 emit 1.0e3          # 1000.0   scientific notation
 emit 10 / 4         # 2.5
@@ -275,8 +308,8 @@ emit float(3)       # 3.0
         <section id="strings">
           <h2><span class="num">05</span>Strings</h2>
           <p>
-            Strings go between double quotes. <code>+</code> joins them, and joining a string to a number converts the
-            number for you.
+            Strings go between double quotes and are UTF-8, indexed by Unicode code point. <code>+</code> joins them
+            (converting numbers and other values automatically), and slices may omit either end.
           </p>
 
           <div class="snippet">
@@ -291,16 +324,40 @@ emit length(greeting)       # 5
 emit greeting[0]            # H
 emit greeting[-1]           # o      negative indexes count from the end
 emit greeting[1:4]          # ell    from 1 up to, not including, 4
+emit greeting[:2]           # He     omit start to slice from 0
+emit greeting[2:]           # llo    omit end to slice to the end
+emit str_find(greeting, "ll")  # 2   first index of a substring, or -1
 
 emit "answer: " + 42        # numbers are converted when joined
 emit "tab\there, quote \"here\""
 </textarea>
           </div>
 
+          <h3>Interpolated strings</h3>
           <p>
-            Inside a string these escapes work: <code>\n</code> (new line), <code>\t</code> (tab), <code>\r</code>,
-            <code>\\</code>, <code>\"</code> and <code>\0</code>. To get at individual characters as numbers, use
-            <code>ascii</code> and <code>chr</code>.
+            Prefix a string with <code>f</code> to embed any expression inside <code>{...}</code>. Use
+            <code>{{</code> and <code>}}</code> for literal braces. Standard escapes work in both regular and
+            interpolated strings: <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\\</code>, <code>\"</code>,
+            <code>\'</code>, <code>\0</code>, plus hex (<code>\xNN</code>) and Unicode (<code>\uNNNN</code>,
+            <code>\u{H...}</code>) escapes.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+alloc item := "apples"
+alloc qty := 4
+alloc price := 1.5
+
+emit f"{qty} {item} cost {qty * price}"
+emit f"literal braces look like {{this}}"
+emit "hex: \x41, unicode: \u00e9, rocket: \u{1F680}"
+</textarea>
+          </div>
+
+          <p>
+            To get at individual characters as Unicode code points, use <code>ascii</code> and <code>chr</code>.
           </p>
 
           <div class="snippet">
@@ -309,12 +366,13 @@ emit "tab\there, quote \"here\""
 
 emit ascii("A")             # 65
 emit chr(65 + 1)            # B
+emit ascii("\u00e9")        # 233
 
 # Shift every letter of a word one place along the alphabet.
 alloc word := "HAL"
 alloc out := ""
 for letter in word {
-    out := out + chr(ascii(letter) + 1)
+    out += chr(ascii(letter) + 1)
 }
 emit out
 </textarea>
@@ -323,7 +381,7 @@ emit out
 
         <!-- ───────────── Booleans ───────────── -->
         <section id="booleans">
-          <h2><span class="num">06</span>Booleans and comparisons</h2>
+          <h2><span class="num">06</span>Booleans, <code>none</code> and types</h2>
 
           <div class="snippet">
             <textarea>
@@ -341,14 +399,26 @@ emit not 5 > 3          # false    the comparison happens first
           </div>
 
           <p>
-            Anything can stand in for a condition. These count as false: <code>false</code>, <code>0</code>, the empty
-            string <code>""</code>, the empty list <code>[]</code> and the empty dictionary <code>{}</code>. Everything
-            else counts as true.
+            <code>none</code> represents the absence of a value (it is also what a function returns if it reaches its
+            end without <code>return</code>, and <code>emit none</code> prints an empty line). Anything can stand in
+            for a condition. These seven values count as false: <code>false</code>, <code>0</code>, <code>0.0</code>,
+            the empty string <code>""</code>, the empty list <code>[]</code>, the empty dictionary <code>{}</code> and
+            <code>none</code>. Everything else counts as true.
+          </p>
+          <p>
+            To tell kinds of values apart at run time, call <code>type_of(v)</code>: it returns <code>0</code> for
+            none, <code>1</code> bool, <code>2</code> int, <code>3</code> float, <code>4</code> string, <code>5</code>
+            list or byte list, <code>6</code> dict, and <code>7</code> proc.
           </p>
 
           <div class="snippet">
             <textarea>
 ;;;omg
+
+alloc empty := none
+if not empty {
+    emit "none is falsy"
+}
 
 alloc items := []
 if items {
@@ -356,6 +426,9 @@ if items {
 } else {
     emit "the list is empty"
 }
+
+emit f"none={type_of(none)} bool={type_of(true)} int={type_of(42)} float={type_of(1.5)}"
+emit f"str={type_of("hi")} list={type_of([1])} dict={type_of({})} proc={type_of(proc(x) { return x })}"
 </textarea>
           </div>
         </section>
@@ -364,8 +437,9 @@ if items {
         <section id="conditionals">
           <h2><span class="num">07</span>Conditionals</h2>
           <p>
-            <code>if</code> picks a branch. <code>elif</code> is short for "else if": you can have as many as you
-            like, and the final <code>else</code> is optional. Try a few scores.
+            <code>if</code> picks a branch. Chain further tests with <code>elif</code> or <code>else if</code> — both
+            forms work, and you can have as many as you like. The final <code>else</code> is optional. Try a few
+            scores.
           </p>
 
           <div class="snippet">
@@ -378,7 +452,7 @@ if score >= 90 {
     emit "A"
 } elif score >= 80 {
     emit "B"
-} elif score >= 70 {
+} else if score >= 70 {
     emit "C"
 } else {
     emit "F"
@@ -402,7 +476,7 @@ if score >= 90 {
 alloc i := 0
 loop i < 5 {
     emit i
-    i := i + 1
+    i += 1
 }
 </textarea>
           </div>
@@ -421,7 +495,7 @@ loop true {
     if n > 100 {
         break
     }
-    n := n * 2
+    n *= 2
 }
 emit n
 </textarea>
@@ -436,7 +510,7 @@ emit n
 # The odd numbers below 10.
 alloc i := 0
 loop i < 10 {
-    i := i + 1
+    i += 1
     if i % 2 == 0 {
         continue
     }
@@ -446,9 +520,10 @@ loop i < 10 {
           </div>
 
           <p>
-            The second kind is <code>for</code>, which walks through a list one item at a time, or through a string
-            one character at a time. There is no counter to keep. <code>break</code> and <code>continue</code> work
-            here too.
+            The second kind is <code>for</code>, which walks a list, a byte list, a string (one character at a time),
+            or a dictionary (its keys, in insertion order). Give two names — <code>for i, x in xs</code> or
+            <code>for k, v in d</code> — to get the index and item, or key and value, together. <code>break</code> and
+            <code>continue</code> work here too.
           </p>
 
           <div class="snippet">
@@ -456,11 +531,16 @@ loop i < 10 {
 ;;;omg
 
 for name in ["ada", "grace", "linus"] {
-    emit "hello, " + name
+    emit f"hello, {name}"
 }
 
-for letter in "omg" {
-    emit letter
+for idx, letter in "omg" {
+    emit f"{idx}: {letter}"
+}
+
+alloc ports := {http: 80, https: 443}
+for service, port in ports {
+    emit f"{service} -> {port}"
 }
 </textarea>
           </div>
@@ -475,30 +555,38 @@ for letter in "omg" {
 
         <!-- ───────────── Lists ───────────── -->
         <section id="lists">
-          <h2><span class="num">09</span>Lists</h2>
-          <p>A list holds values in order. It can be indexed, sliced and changed in place.</p>
+          <h2><span class="num">09</span>Lists and byte lists</h2>
+          <p>
+            A list holds values in order. It can be indexed, sliced (omitting start or end defaults to the start or
+            length, and <code>xs[:]</code> makes a copy), trailing commas are allowed, and built-ins let you change a
+            list in place or join a list of strings in linear time.
+          </p>
 
           <div class="snippet">
             <textarea>
 ;;;omg
 
-alloc xs := [10, 20, 30]
+alloc xs := [10, 20, 30,]
 emit xs                 # [10, 20, 30]
 emit length(xs)         # 3
 emit xs[0]              # 10
 emit xs[-1]             # 30
-emit xs[1:3]            # [20, 30]
+emit xs[:2]             # [10, 20]
+emit xs[1:]             # [20, 30]
 
 xs[0] := 99             # replace one element
-xs := xs + [40]         # joining makes a new, longer list
-append(xs, 50)          # append adds to the end of this list
-emit xs                 # [99, 20, 30, 40, 50]
+append(xs, 40)          # add to the end in place
+emit list_pop(xs)       # 40   removes and returns the last item (or at an index)
+list_truncate(xs, 2)    # shorten in place to at most 2 items
+emit xs                 # [99, 20]
+
+emit list_join(["one", "two", "three"], ", ")
 </textarea>
           </div>
 
           <p>
             Two variables can hold the same list. A change made through one is visible through the other, because
-            there is only one list.
+            there is only one list. Use <code>xs[:]</code> when you want an independent copy.
           </p>
 
           <div class="snippet">
@@ -507,8 +595,9 @@ emit xs                 # [99, 20, 30, 40, 50]
 
 alloc a := [1, 2, 3]
 alloc b := a
+alloc c := a[:]
 b[0] := 99
-emit a                  # [99, 2, 3]
+emit f"a={a}, c={c}"    # a=[99, 2, 3], c=[1, 2, 3]
 </textarea>
           </div>
 
@@ -523,14 +612,36 @@ alloc temps := [14, 17, 21, 19, 12]
 alloc sum := 0
 alloc highest := temps[0]
 for t in temps {
-    sum := sum + t
+    sum += t
     if t > highest {
         highest := t
     }
 }
 
-emit "average: " + sum / length(temps)
-emit "highest: " + highest
+emit f"average: {sum / length(temps)}"
+emit f"highest: {highest}"
+</textarea>
+          </div>
+
+          <h3>Byte lists</h3>
+          <p>
+            For binary formats, images, network packets and audio, OMG provides <strong>byte lists</strong>: compact
+            mutable buffers that hold only integers from <code>0</code> to <code>255</code>, stored one byte per
+            element instead of a full boxed value. Create them with <code>bytes_repeat(v, n)</code>,
+            <code>to_bytes(x)</code> or <code>string_bytes(s)</code>, and copy ranges quickly (even overlapping ones)
+            with <code>bytes_copy(src, from, dst, to, count)</code>.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+alloc msg := to_bytes("OMG")
+alloc buf := bytes_repeat(0x2D, 7)      # 7 dashes ('-')
+bytes_copy(msg, 0, buf, 2, length(msg)) # copy "OMG" into the middle
+
+emit buf                                # [45, 45, 79, 77, 71, 45, 45]
+emit bytes_to_string(buf)               # --OMG--
 </textarea>
           </div>
         </section>
@@ -541,7 +652,8 @@ emit "highest: " + highest
           <p>
             A dictionary maps names to values. The keys are strings, and you can reach an entry with a dot
             (<code>person.name</code>) or with brackets (<code>person["name"]</code>). Brackets are the ones to use
-            when the key is in a variable.
+            when the key is in a variable. Remove an entry in place with <code>dict_delete(d, k)</code>, or make a
+            dictionary shallowly read-only with <code>freeze(d)</code>.
           </p>
 
           <div class="snippet">
@@ -553,18 +665,20 @@ alloc person := {name: "Chris", age: 32}
 emit person.name                # Chris
 emit person["age"]              # 32
 
-person.age := 33                # change a value
+person.age += 1                 # update in place
 person["job"] := "engineer"     # add a new key
 
 emit person
 emit dict_keys(person)          # [name, age, job]
 emit has_key(person, "job")     # true
+emit dict_delete(person, "age") # true
+emit dict_keys(person)          # [name, job]
 </textarea>
           </div>
 
           <p>
-            Entries keep the order they were added in. <code>dict_keys</code> gives you the keys as a list, and
-            <code>for</code> over that list is how you walk a dictionary.
+            Entries keep the order they were added in. Walk a dictionary directly with <code>for k, v in d</code> (or
+            <code>for k in d</code> for keys only).
           </p>
 
           <div class="snippet">
@@ -573,11 +687,11 @@ emit has_key(person, "job")     # true
 
 alloc stock := {apples: 12, pears: 0, plums: 7}
 
-for k in dict_keys(stock) {
-    if stock[k] == 0 {
-        emit k + ": sold out"
+for k, qty in stock {
+    if qty == 0 {
+        emit f"{k}: sold out"
     } else {
-        emit k + ": " + stock[k]
+        emit f"{k}: {qty}"
     }
 }
 </textarea>
@@ -587,7 +701,10 @@ for k in dict_keys(stock) {
         <!-- ───────────── Functions ───────────── -->
         <section id="functions">
           <h2><span class="num">11</span>Functions</h2>
-          <p><code>proc</code>, short for procedure, defines a function. <code>return</code> hands back a value.</p>
+          <p>
+            <code>proc</code>, short for procedure, defines a function. <code>return</code> always takes a value; if a
+            function reaches its closing brace without returning, its result is <code>none</code>.
+          </p>
 
           <div class="snippet">
             <textarea>
@@ -692,6 +809,37 @@ emit b()        # 1   b has its own n
 emit a()        # 3
 </textarea>
           </div>
+
+          <h3>Anonymous functions</h3>
+          <p>
+            A <code>proc</code> without a name is an expression. You can bind it to a variable, pass it straight as a
+            callback, or return it directly. Anonymous functions capture enclosing locals by reference under the same
+            rules as named nested functions.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+proc map(xs, fn) {
+    alloc out := []
+    for x in xs {
+        append(out, fn(x))
+    }
+    return out
+}
+
+alloc double := proc(x) { return x * 2 }
+emit map([1, 2, 3, 4], double)
+emit map([1, 2, 3, 4], proc(x) { return x * x })
+
+proc make_scaler(factor) {
+    return proc(x) { return x * factor }
+}
+alloc triple := make_scaler(3)
+emit triple(7)                  # 21
+</textarea>
+          </div>
         </section>
 
         <!-- ───────────── Imports ───────────── -->
@@ -743,8 +891,9 @@ emit math.PI * math.square(2)
         <section id="files">
           <h2><span class="num">13</span>Files</h2>
           <p>
-            <code>read_file</code> reads a whole text file in one go, and gives <code>false</code> if it cannot. Say
-            there is a file called <code>notes.txt</code>:
+            <code>read_file</code> reads a whole text file in one go, and raises a <code>ModuleImportError</code> if
+            the file is missing or cannot be read. Check with <code>file_exists</code> first, or wrap the call in
+            <code>try</code> / <code>except</code>. Say there is a file called <code>notes.txt</code>:
           </p>
 
           <div class="filebox">
@@ -758,12 +907,16 @@ call Sam</pre>
             <textarea>
 ;;;omg
 
-alloc text := read_file("notes.txt")
-if text == false {
-    emit "could not read notes.txt"
-} else {
-    emit "got " + length(text) + " characters:"
+if file_exists("notes.txt") {
+    alloc text := read_file("notes.txt")
+    emit f"got {length(text)} characters:"
     emit text
+}
+
+try {
+    read_file("missing.txt")
+} except err {
+    emit f"missing file raises: {err}"
 }
 </textarea>
           </div>
@@ -771,7 +924,9 @@ if text == false {
           <p>
             For more control, open a handle. The second argument is the mode: <code>"r"</code> to read,
             <code>"w"</code> to write and <code>"a"</code> to append. Add a <code>b</code> (<code>"rb"</code>,
-            <code>"wb"</code>) to work with bytes instead of text, as a list of numbers from 0 to 255.
+            <code>"wb"</code>, <code>"ab"</code>) to work with bytes instead of text, reading into a byte list.
+            <code>file_read(h, max)</code> reads at most <code>max</code> bytes; <code>file_seek</code> and
+            <code>file_tell</code> move and report the file position.
           </p>
 
           <div class="snippet">
@@ -834,7 +989,8 @@ emit "never reached"
 
           <p>
             To carry on instead, wrap the risky part in <code>try</code> and <code>except</code>. The name after
-            <code>except</code> receives the error as a string.
+            <code>except</code> receives the error as a string formatted <code>"Kind: message"</code>, and may be left
+            out (<code>except { ... }</code>) if you do not need it.
           </p>
 
           <div class="snippet">
@@ -851,7 +1007,7 @@ emit "still running"
 </textarea>
           </div>
 
-          <p>Raise an error of your own with <code>panic</code>.</p>
+          <p>Raise an error of your own with <code>panic</code> (or its alias <code>raise</code>).</p>
 
           <div class="snippet">
             <textarea>
@@ -906,58 +1062,101 @@ facts max(1, 2) == 1        # wrong on purpose
           <div class="table-wrap">
             <table>
               <tbody>
+                <tr><th colspan="2">Core and conversion</th></tr>
+                <tr><td><code>type_of(v)</code></td><td>Value kind as an integer: <code>0</code> none, <code>1</code> bool, <code>2</code> int, <code>3</code> float, <code>4</code> string, <code>5</code> list or byte list, <code>6</code> dict, <code>7</code> proc.</td></tr>
+                <tr><td><code>int(x)</code>, <code>float(x)</code></td><td>Convert between integers and floats, or parse a decimal number from a string.</td></tr>
+                <tr><td><code>hex(n)</code></td><td>Lower-case hexadecimal text for an integer, without a prefix.</td></tr>
+                <tr><td><code>binary(n)</code>, <code>binary(n, w)</code></td><td>Binary digits. With width <code>w</code>, the low <code>w</code> two's-complement bits, zero-padded.</td></tr>
+                <tr><td><code>float_bits(s)</code>, <code>bits_to_float(i)</code></td><td>IEEE-754 bit pattern of a float literal as an integer, and back.</td></tr>
+                <tr><td><code>call_builtin(name, args)</code></td><td>Invoke a built-in by name with a list of up to five arguments.</td></tr>
+
                 <tr><th colspan="2">Strings and characters</th></tr>
-                <tr><td><code>length(x)</code></td><td>Length of a string or a list, or the number of entries in a dictionary.</td></tr>
-                <tr><td><code>chr(n)</code></td><td>The one-character string for the number <code>n</code>.</td></tr>
-                <tr><td><code>ascii(c)</code></td><td>The number for a one-character string.</td></tr>
-                <tr><td><code>string_bytes(s)</code></td><td>The UTF-8 bytes of <code>s</code>, as a list of integers.</td></tr>
-                <tr><td><code>bytes_to_string(bytes)</code></td><td>The reverse: a list of bytes to a string.</td></tr>
+                <tr><td><code>length(x)</code></td><td>Code points in a string, items in a list or byte list, or entries in a dictionary.</td></tr>
+                <tr><td><code>chr(n)</code></td><td>One-character string for Unicode scalar value <code>n</code> (<code>0..0x10FFFF</code>, excluding surrogates).</td></tr>
+                <tr><td><code>ascii(c)</code></td><td>Unicode code point of a one-character string.</td></tr>
+                <tr><td><code>str_find(s, sub[, start])</code></td><td>Code-point index of the first occurrence of <code>sub</code> in <code>s</code> at or after <code>start</code>, or <code>-1</code>.</td></tr>
+                <tr><td><code>string_bytes(s)</code></td><td>UTF-8 bytes of <code>s</code> as a byte list.</td></tr>
+                <tr><td><code>bytes_to_string(b)</code></td><td>String from a byte list or list of bytes.</td></tr>
 
-                <tr><th colspan="2">Numbers</th></tr>
-                <tr><td><code>int(x)</code>, <code>float(x)</code></td><td>Convert between the two kinds of number, or parse one from a string.</td></tr>
-                <tr><td><code>floor(x)</code>, <code>ceil(x)</code></td><td>Round a float down or up to an integer.</td></tr>
-                <tr><td><code>round(x)</code></td><td>Round to the nearest integer. Ties go to the even one.</td></tr>
-                <tr><td><code>abs(x)</code></td><td>Absolute value.</td></tr>
-                <tr><td><code>sqrt(x)</code>, <code>pow(a, b)</code>, <code>log(x)</code></td><td>Square root, power, natural logarithm.</td></tr>
+                <tr><th colspan="2">Numbers and math</th></tr>
+                <tr><td><code>abs(x)</code></td><td>Absolute value (keeps int or float).</td></tr>
+                <tr><td><code>floor(x)</code>, <code>ceil(x)</code>, <code>round(x)</code></td><td>Round a number to an integer (<code>round</code> uses half-to-even).</td></tr>
+                <tr><td><code>sqrt(x)</code>, <code>pow(a, b)</code>, <code>log(x)</code></td><td>Square root, power (int when both ints and <code>b &gt;= 0</code>), natural logarithm.</td></tr>
                 <tr><td><code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code></td><td>Trigonometry, in radians.</td></tr>
-                <tr><td><code>hex(n)</code></td><td>Lower-case hexadecimal text for an integer.</td></tr>
-                <tr><td><code>binary(n)</code>, <code>binary(n, w)</code></td><td>Binary text. With a width, the low <code>w</code> bits, padded with zeros.</td></tr>
 
-                <tr><th colspan="2">Lists</th></tr>
-                <tr><td><code>append(list, item)</code></td><td>Add <code>item</code> to the end of <code>list</code>, in place.</td></tr>
-                <tr><td><code>list_repeat(item, n)</code></td><td>A new list holding <code>item</code> <code>n</code> times.</td></tr>
+                <tr><th colspan="2">Lists and byte lists</th></tr>
+                <tr><td><code>append(xs, v)</code></td><td>Append <code>v</code> to the end of a list or byte list in place.</td></tr>
+                <tr><td><code>list_pop(xs[, index])</code></td><td>Remove and return the last item, or the item at <code>index</code> (negative counts from end), in place.</td></tr>
+                <tr><td><code>list_truncate(xs, n)</code></td><td>Shorten a list or byte list in place to at most <code>n</code> items; returns <code>none</code>.</td></tr>
+                <tr><td><code>list_join(parts, sep)</code></td><td>Join a list of strings with separator <code>sep</code> in linear time.</td></tr>
+                <tr><td><code>list_repeat(v, n)</code></td><td>New list holding <code>n</code> copies of <code>v</code>.</td></tr>
+                <tr><td><code>bytes_repeat(v, n)</code></td><td>New byte list holding <code>n</code> copies of byte <code>v</code> (<code>0..255</code>).</td></tr>
+                <tr><td><code>to_bytes(x)</code></td><td>New byte list from a list of <code>0..255</code>, a string's UTF-8 bytes, or a byte list.</td></tr>
+                <tr><td><code>bytes_copy(src, from, dst, to, n)</code></td><td>Copy <code>n</code> bytes between byte lists (overlap-safe, never grows <code>dst</code>).</td></tr>
 
                 <tr><th colspan="2">Dictionaries</th></tr>
-                <tr><td><code>dict_keys(d)</code></td><td>The keys, in the order they were added.</td></tr>
-                <tr><td><code>has_key(d, k)</code></td><td>Whether <code>d</code> has the key <code>k</code>.</td></tr>
-                <tr><td><code>freeze(d)</code></td><td>A read-only version of a dictionary.</td></tr>
+                <tr><td><code>dict_keys(d)</code></td><td>List of keys in insertion order.</td></tr>
+                <tr><td><code>has_key(d, k)</code></td><td>Whether dictionary <code>d</code> contains key <code>k</code>.</td></tr>
+                <tr><td><code>dict_delete(d, k)</code></td><td>Remove key <code>k</code> in place preserving order; returns <code>true</code> if removed, <code>false</code> if absent.</td></tr>
+                <tr><td><code>freeze(d)</code></td><td>Shallow read-only dictionary (writes raise <code>FrozenWriteError</code>).</td></tr>
 
-                <tr><th colspan="2">Files</th></tr>
-                <tr><td><code>read_file(path)</code></td><td>The whole file as text, or <code>false</code>.</td></tr>
-                <tr><td><code>file_open(path, mode)</code></td><td>Open a file and return a handle.</td></tr>
-                <tr><td><code>file_read(h)</code>, <code>file_write(h, data)</code></td><td>Read what is left, or write, through a handle.</td></tr>
-                <tr><td><code>file_close(h)</code></td><td>Close a handle. Written data is saved at this point.</td></tr>
-                <tr><td><code>file_exists(path)</code>, <code>is_dir(path)</code></td><td>Ask about a path.</td></tr>
-                <tr><td><code>read_dir(path)</code>, <code>make_dir(path)</code></td><td>List a folder, or create one.</td></tr>
+                <tr><th colspan="2">Files and directories</th></tr>
+                <tr><td><code>read_file(path)</code></td><td>Read a whole text file as a string. Raises <code>ModuleImportError</code> if missing or unreadable.</td></tr>
+                <tr><td><code>file_open(path, mode)</code></td><td>Open a file (<code>r</code>, <code>rb</code>, <code>w</code>, <code>wb</code>, <code>a</code>, <code>ab</code>) and return a handle. Raises <code>ValueError</code> on failure.</td></tr>
+                <tr><td><code>file_read(h[, max])</code></td><td>Read remaining text, or up to <code>max</code> bytes (a byte list in binary mode).</td></tr>
+                <tr><td><code>file_write(h, data)</code></td><td>Write a string, or in binary mode a byte list or list of bytes.</td></tr>
+                <tr><td><code>file_seek(h, pos)</code>, <code>file_tell(h)</code></td><td>Move or query the current byte offset on a handle.</td></tr>
+                <tr><td><code>file_close(h)</code></td><td>Close a handle and flush written data.</td></tr>
+                <tr><td><code>file_exists(p)</code>, <code>is_dir(p)</code></td><td>Test whether a path exists or is a directory.</td></tr>
+                <tr><td><code>file_size(p)</code>, <code>file_mtime(p)</code></td><td>File size in bytes, and modification time in milliseconds since 1970.</td></tr>
+                <tr><td><code>read_dir(p)</code>, <code>make_dir(p)</code></td><td>Sorted entry names (without <code>.</code> or <code>..</code>), or create a directory recursively.</td></tr>
+                <tr><td><code>chmod(p, mode)</code></td><td>Set POSIX permission bits (e.g. <code>0o755</code>); checks existence on Windows.</td></tr>
 
-                <tr><th colspan="2">Time and errors</th></tr>
-                <tr><td><code>time_ms()</code></td><td>The current time in milliseconds. Useful for timing things.</td></tr>
-                <tr><td><code>sleep_ms(n)</code></td><td>Pause for <code>n</code> milliseconds.</td></tr>
-                <tr><td><code>panic(msg)</code></td><td>Raise an error that <code>try</code> can catch.</td></tr>
-                <tr><td><code>exit(code)</code></td><td>End the program with a status code.</td></tr>
+                <tr><th colspan="2">Console, time, random and process</th></tr>
+                <tr><td><code>print(s)</code></td><td>Write a string with no trailing newline.</td></tr>
+                <tr><td><code>stdin_readline()</code></td><td>Read one line without its newline, or <code>false</code> at EOF.</td></tr>
+                <tr><td><code>stdin_read()</code>, <code>stdin_read_bytes()</code></td><td>Read all of standard input as a string or a byte list.</td></tr>
+                <tr><td><code>stdin_set_raw(on)</code>, <code>stdin_read_key()</code></td><td>Toggle raw terminal mode; non-blocking key read (string or <code>false</code>).</td></tr>
+                <tr><td><code>time_ms()</code>, <code>sleep_ms(n)</code></td><td>Current time in milliseconds; pause for <code>n</code> milliseconds.</td></tr>
+                <tr><td><code>random_bytes(n)</code></td><td><code>n</code> cryptographically unpredictable bytes from the OS, as a byte list.</td></tr>
+                <tr><td><code>subprocess(argv)</code>, <code>fork()</code></td><td>Run an external command and return its exit code; Unix <code>fork()</code>.</td></tr>
+                <tr><td><code>getpid()</code>, <code>executable_path()</code></td><td>Current process ID; path to the running native executable (or <code>false</code>).</td></tr>
+                <tr><td><code>interrupted()</code></td><td>Count of Ctrl-C / SIGTERM signals since first call.</td></tr>
+                <tr><td><code>panic(msg)</code>, <code>raise(msg)</code></td><td>Raise a catchable <code>RuntimeError</code>.</td></tr>
+                <tr><td><code>exit(code)</code>, <code>exit_with_error(msg)</code></td><td>Exit with a status code, or write to stderr and exit 1 (uncatchable).</td></tr>
+
+                <tr><th colspan="2">Networking (TCP) — native and VM</th></tr>
+                <tr><td><code>tcp_listen(host, port)</code>, <code>tcp_accept(l)</code></td><td>Bind a TCP listener and accept incoming client handles.</td></tr>
+                <tr><td><code>tcp_connect(host, port)</code>, <code>tcp_close(h)</code></td><td>Open an outbound TCP connection; close a socket or listener.</td></tr>
+                <tr><td><code>tcp_read(h, max)</code>, <code>tcp_write(h, data[, off])</code></td><td>Read bytes into a byte list; write string or bytes, returning bytes sent.</td></tr>
+                <tr><td><code>tcp_nonblocking(h, on)</code>, <code>tcp_peer(h)</code></td><td>Toggle non-blocking mode; return remote <code>"host:port"</code>.</td></tr>
+                <tr><td><code>tcp_poll(reads, writes, ms)</code></td><td>Wait for readiness across socket lists; returns <code>[readable, writable]</code>.</td></tr>
+
+                <tr><th colspan="2">Windows, clipboard and audio — native and VM</th></tr>
+                <tr><td><code>window_open(title, w, h)</code>, <code>window_close(w)</code></td><td>Open or close a native graphics window (Linux X11 or Windows; C backend via optional SDL2 HAL).</td></tr>
+                <tr><td><code>window_draw(w, pixels, width)</code>, <code>window_poll(w)</code></td><td>Blit <code>0xRRGGBB</code> pixels to the window; poll keyboard, mouse and close events.</td></tr>
+                <tr><td><code>window_title(w, s)</code>, <code>window_cursor(w, show)</code></td><td>Set window title; show or hide the mouse cursor.</td></tr>
+                <tr><td><code>clipboard_get(w)</code>, <code>clipboard_set(w, s)</code></td><td>Read or write the system clipboard.</td></tr>
+                <tr><td><code>audio_open(rate, ch)</code>, <code>audio_close(a)</code></td><td>Open or close a 16-bit PCM audio output stream (Linux PulseAudio or Windows).</td></tr>
+                <tr><td><code>audio_write(a, samples, from)</code>, <code>audio_played(a)</code>, <code>audio_pause(a, on)</code></td><td>Stream signed 16-bit samples, query frames played, or pause/resume playback.</td></tr>
+
+                <tr><th colspan="2">Pseudo-terminals (PTY) — Unix native and VM</th></tr>
+                <tr><td><code>pty_spawn(argv)</code>, <code>pty_close(fd)</code></td><td>Spawn a child process attached to a pseudo-terminal, and close it.</td></tr>
+                <tr><td><code>pty_read(fd)</code>, <code>pty_write(fd, s)</code>, <code>pty_resize(fd, rows, cols)</code></td><td>Read, write and resize an active pseudo-terminal.</td></tr>
               </tbody>
             </table>
           </div>
 
           <p>
-            Every program can also read three variables: <code>args</code>, the command-line arguments as a list of
-            strings; <code>module_file</code>, the path of the running script; and <code>current_dir</code>, the
+            Every program can also read three reserved globals: <code>args</code>, the command-line arguments as a list
+            of strings; <code>module_file</code>, the path of the running script; and <code>current_dir</code>, the
             folder <code>omg</code> was run from.
           </p>
           <p>
-            A few more exist for programs that run in a terminal: reading the keyboard and standard input, and
-            starting other programs. They need a real terminal, so they do nothing useful on this site. The
-            <a href="https://github.com/sentrychris/omglang#built-in-functions">README</a> lists them all.
+            OS-level built-ins (TCP sockets, native windows, audio, PTYs, raw terminal input, <code>subprocess</code>
+            and <code>fork</code>) require a real operating system and are not available inside the browser sandbox on
+            this site. The complete reference lives in
+            <a href="https://github.com/sentrychris/omglang/blob/main/docs/agents/language.md"><code>docs/agents/language.md</code></a>.
           </p>
         </section>
 
@@ -990,6 +1189,7 @@ facts max(1, 2) == 1        # wrong on purpose
         <span class="footer-links">
           <a href="../">Home</a>
           <a href="../playground/">Playground</a>
+          <a href="../os/">OMG-OS</a>
           <a href="../internals/">How it works</a>
           <a href="../big-picture/">The big picture</a>
           <a href="https://github.com/sentrychris/omglang">GitHub</a>
