@@ -225,6 +225,139 @@ emit f"encrypted: {cipher[:6]}..."
 emit f"decrypted: {bytes_to_string(roundtrip)}"
 `,
     },
+    {
+      name: 'Classes & OOP',
+      source: `;;;omg
+
+# First-class classes: extends, super, self, static, is / is not,
+# polymorphism, bound methods, and callable instances (__call__).
+
+class Animal {
+    alloc species := "unknown"
+    static alloc count := 0
+
+    proc init(name) {
+        self.name := name
+        Animal.count += 1
+    }
+
+    proc speak() {
+        return f"{self.name} makes a sound"
+    }
+
+    proc describe() {
+        return f"[{self.species}] {self.speak()}"
+    }
+
+    static proc kingdom() {
+        return "Animalia"
+    }
+}
+
+class Dog extends Animal {
+    alloc species := "canine"
+
+    proc init(name, breed) {
+        super.init(name)
+        self.breed := breed
+    }
+
+    proc speak() {
+        return f"{self.name} ({self.breed}) barks!"
+    }
+}
+
+class Cat extends Animal {
+    alloc species := "feline"
+
+    proc speak() {
+        return f"{self.name} meows."
+    }
+}
+
+class Scaler {
+    proc init(factor, offset) {
+        self.factor := factor
+        self.offset := offset
+    }
+
+    proc __call__(x) {
+        return x * self.factor + self.offset
+    }
+}
+
+alloc pets := [Dog("Rex", "Corgi"), Cat("Mochi"), Animal("Nemo")]
+for pet in pets {
+    emit pet.describe()
+}
+
+alloc rex := pets[0]
+emit f"total={Animal.count}, kingdom={Dog.kingdom()}"
+emit f"rex is Dog={rex is Dog}, is Animal={rex is Animal}, is not Cat={rex is not Cat}"
+
+alloc to_f := Scaler(1.8, 32)
+emit f"25 C = {25 |> to_f} F"
+emit f"temps F: {[to_f(c) for c in [0, 10, 20, 100]]}"
+`,
+    },
+    {
+      name: 'Pipes, match & comprehensions',
+      source: `;;;omg
+
+# Wave 5 & 6 syntax: ranges, in, **, ??, |>, list & dict comprehensions,
+# spreads, step slices, destructuring, match/case, bare return, and finally.
+
+proc double(x) { return x * 2 }
+proc add(a, b) { return a + b }
+
+# Pipes, exponentiation, ranges & membership
+emit f"pipe: {5 |> double |> add(3) |> proc(n) { return n ** 2 }}"
+emit f"in range: {7 in 0..=10}, substring: {"mg" in "omglang"}"
+
+# Nullish coalescing (only falls back on none, keeps 0 / false / "")
+alloc cfg := {host: none, retries: 0}
+emit f"host={cfg.host ?? "localhost"}, retries={cfg.retries ?? 3}"
+
+# List & dict comprehensions, spreads, and step slices
+alloc squares := [x ** 2 for x in 0..=10 if x % 2 == 0]
+alloc lengths := {w: length(w) for w in ["ada", "grace", "linus"]}
+alloc combined := [*squares[:3], 999, *squares[3:]]
+alloc merged := {**lengths, alan: 4}
+
+emit f"even squares: {squares}"
+emit f"reversed:     {squares[::-1]}"
+emit f"spread list:  {combined}"
+emit f"merged dict:  {merged}"
+
+# Destructuring in declarations, swaps & for loops
+alloc [first, second] := [10, 20]
+[first, second] := [second, first]
+emit f"swapped: {first}, {second}"
+
+alloc pairs := [["ok", 200], ["missing", 404], ["error", 500]]
+for [label, code] in pairs {
+    match code {
+        case 200 { emit f"{code} ({label}) -> success" }
+        case 404, 410 { emit f"{code} ({label}) -> not found" }
+        else { emit f"{code} ({label}) -> server fault" }
+    }
+}
+
+# Bare return & try / except / finally
+proc safe_div(a, b, trace) {
+    try {
+        if b == 0 { return }
+        return a / b
+    } finally {
+        append(trace, f"{a}/{b}")
+    }
+}
+
+alloc trace := []
+emit f"10/4={safe_div(10, 4, trace)}, 10/0 is none={safe_div(10, 0, trace) == none}"
+emit f"finally trace: {trace}"
+`,
+    },
   ];
 
   // Programs from the examples folder of the OMG repository.

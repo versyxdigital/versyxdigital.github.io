@@ -114,23 +114,24 @@ alloc empty := none  # absence of a value (falsy)
 emit type_of(empty)  # 0=none 1=bool 2=int 3=float 4=str 5=list 6=dict 7=proc</pre>
           </div>
           <div class="ref-item">
-            <b>Numbers &amp; literals</b>
+            <b>Numbers, literals &amp; ranges</b>
             <pre data-omg>emit 0xFF_00         # 65280   hex, 0o755 octal, 0b1010 binary
 emit 1_000_000       # 1000000 underscores allowed in ints &amp; floats
 emit 7 / 2           # 3.5     true division (always float)
-emit 7 // 2          # 3       floor division, % remainder
-emit 6 &amp; 3           # 2       bitwise: also | ^ ~ &lt;&lt; &gt;&gt;</pre>
+emit 7 // 2          # 3       floor division, % remainder, 2 ** 10 power
+emit 6 &amp; 3           # 2       bitwise: also | ^ ~ &lt;&lt; &gt;&gt;
+emit 0..5            # [0, 1, 2, 3, 4]  half-open; 1..=5 is inclusive</pre>
           </div>
           <div class="ref-item">
             <b>Strings &amp; f-strings</b>
             <pre data-omg>alloc name := "OMG"
 emit f"hi {name}, {1 + 2}, {{braces}}"
-emit name[:2]        # OM      open slices: s[:b], s[a:], s[:]
-emit str_find("hello", "ll")  # 2 (-1 if not found)
+emit name[::-1]      # GMO     slices: s[:b], s[a:], s[a:b:step]
+emit "ll" in "hello" # true    also: not in, str_find(s, sub)
 # escapes: \n \t \r \\ \" \' \0 \xNN \uNNNN \u{...}</pre>
           </div>
           <div class="ref-item">
-            <b>Conditions</b>
+            <b>Conditions, ternary, <code>??</code> &amp; <code>match</code></b>
             <pre data-omg>if n &lt; 0 {
     emit "negative"
 } elif n == 0 {      # else if also works
@@ -138,27 +139,37 @@ emit str_find("hello", "ll")  # 2 (-1 if not found)
 } else {
     emit "positive"
 }
-# and, or, not, ==, !=, &lt;, &lt;=, &gt;, &gt;=</pre>
+emit n &gt; 0 ? "pos" : "other"     # ternary conditional
+emit none ?? "fallback"          # nullish coalescing (only on none)
+match n {
+    case 0 { emit "zero" }
+    case 1, 2 { emit "small" }
+    else { emit "other" }
+}</pre>
           </div>
           <div class="ref-item">
-            <b>Loops</b>
+            <b>Loops &amp; destructuring</b>
             <pre data-omg>alloc i := 0
 loop i &lt; 5 {
     if i == 3 { break }
     emit i
     i += 1
 }
-for idx, x in [10, 20, 30] { emit f"{idx}: {x}" }
-for k, v in {a: 1, b: 2}   { emit f"{k}={v}" }</pre>
+for n in 0..5                  { emit n }         # zero-alloc range loop
+for idx, x in [10, 20, 30]     { emit f"{idx}: {x}" }
+for [a, b] in [[1, 2], [3, 4]] { emit a + b }     # destructuring
+for k, v in {a: 1, b: 2}       { emit f"{k}={v}" }</pre>
           </div>
 
           <h3>Data</h3>
           <div class="ref-item">
-            <b>Lists &amp; byte lists</b>
+            <b>Lists, comprehensions, spreads &amp; byte lists</b>
             <pre data-omg>alloc xs := [1, 2, 3]
-append(xs, 4)        # add to the end in place
-emit list_pop(xs)    # 4 (optional index); list_truncate(xs, n)
-emit xs[:]           # copy; xs[:2], xs[1:], xs[-1]
+append(xs, 4)                    # add to the end in place
+emit list_pop(xs)                # 4 (optional index); list_truncate(xs, n)
+emit xs[::-1]                    # reverse copy; xs[::2], xs[:2], xs[-1]
+emit [x ** 2 for x in 1..=5 if x % 2 == 1]   # list comprehension
+emit [0, *xs, 9]                 # spread list or range; alloc [a, b] := [1, 2]
 emit list_join(["a", "b"], "-")  # "a-b"
 
 alloc b := to_bytes("hi")        # dense mutable 0..255 buffer
@@ -171,31 +182,61 @@ bytes_copy(b, 0, dst, 1, 2)      # [0, 104, 105, 0]</pre>
 emit d.name
 d["job"] := "engineer"
 dict_delete(d, "age")            # remove key in place
-emit dict_keys(d)
-emit has_key(d, "job")           # freeze(d) makes it read-only</pre>
+emit "job" in d                  # true; also dict_keys(d), has_key(d, k)
+emit {k: v * 2 for k, v in {a: 1, b: 2}}     # dict comprehension
+emit {**d, role: "builder"}      # dict spread; freeze(d) makes it read-only</pre>
           </div>
 
-          <h3>Functions</h3>
+          <h3>Functions &amp; pipes</h3>
           <div class="ref-item">
-            <b>Named, anonymous &amp; closures</b>
+            <b>Named, anonymous, closures &amp; <code>|&gt;</code></b>
             <pre data-omg>proc add(a, b) {
-    return a + b
+    return a + b                 # bare `return` returns none
 }
 alloc double := proc(x) { return x * 2 }
 
 proc make_adder(n) {
     return proc(x) { return x + n }
 }
+emit 3 |&gt; double |&gt; add(5)       # 11   pipe threads value as first arg
 emit make_adder(5)(double(3))    # 11</pre>
+          </div>
+
+          <h3>Classes &amp; OOP</h3>
+          <div class="ref-item">
+            <b><code>class</code>, <code>extends</code>, <code>super</code>, <code>static</code>, <code>is</code> &amp; <code>__call__</code></b>
+            <pre data-omg>class Animal {
+    alloc species := "unknown"
+    static alloc count := 0
+    proc init(name) {
+        self.name := name
+        Animal.count += 1
+    }
+    proc speak() { return f"{self.name} speaks" }
+    static proc kingdom() { return "Animalia" }
+}
+class Dog extends Animal {
+    alloc species := "canine"
+    proc init(name, breed) {
+        super.init(name)
+        self.breed := breed
+    }
+    proc speak() { return f"{self.name} barks!" }
+}
+alloc rex := Dog("Rex", "Corgi")
+emit rex is Animal               # true (also `is not`)
+# Define `proc __call__(x)` to make instances callable like functions.</pre>
           </div>
 
           <h3>Errors</h3>
           <div class="ref-item">
-            <b>Catch, raise, assert</b>
+            <b>Catch, cleanup, raise &amp; assert</b>
             <pre data-omg>try {
     panic("boom")
 } except err {
     emit f"caught: {err}"
+} finally {
+    emit "always runs"
 }
 facts 1 + 1 == 2     # stops with AssertionError if false</pre>
           </div>
@@ -209,11 +250,13 @@ emit math.fibonacci(10)
 alloc h := file_open("out.txt", "w")
 file_write(h, "saved in memory\n")
 file_close(h)
-emit read_file("out.txt")        # raises ModuleImportError if missing</pre>
+emit read_file("out.txt")        # raises ModuleImportError if missing
+# Locally: import "std/json" as json (16 pure-OMG std/ modules)</pre>
           </div>
           <div class="ref-item">
             <b>Native &amp; VM only</b>
-            <pre data-omg># crypto:   random_bytes(n)
+            <pre data-omg># OS / FS:  env_get(name), file_remove(p), file_rename(old, new)
+# crypto:   random_bytes(n)
 # TCP:      tcp_listen, tcp_accept, tcp_connect, tcp_read, tcp_write,
 #           tcp_close, tcp_nonblocking, tcp_poll, tcp_peer
 # graphics: window_open, window_draw, window_poll, window_title,

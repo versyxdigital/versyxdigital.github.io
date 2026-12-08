@@ -246,11 +246,42 @@ emit 1 + 2 * 3
           </p>
           <p>
             The whole instruction set is small, about fifty instructions. Most of them do one obvious thing: push a
-            value, load or store a variable, do arithmetic, compare, jump, call, return. Newer syntax — interpolated
-            <code>f"..."</code> strings, compound assignment, two-variable <code>for</code> loops, anonymous
-            <code>proc</code> expressions — all lowers here to those same instructions, with no bytecode format change.
-            You can also run <code>omg --check file.omg</code> to check for undefined names and static-module export
-            or arity mistakes without executing the program.
+            value, load or store a variable, do arithmetic, compare, jump, call, return. Every higher-level feature
+            added since the original core — interpolated <code>f"..."</code> strings, compound assignment, two-variable
+            <code>for</code> loops, anonymous <code>proc</code> expressions, ranges (<code>..</code> / <code>..=</code>),
+            <code>in</code>/<code>not in</code>, ternary <code>?:</code>, nullish coalescing <code>??</code>, pipes
+            <code>|&gt;</code>, <code>**</code>, list and dict comprehensions, spreads, step slices, destructuring,
+            <code>match</code>/<code>case</code>, <code>try</code>/<code>finally</code>, and first-class classes
+            (<code>class</code>, <code>extends</code>, <code>super</code>, <code>self</code>, <code>static</code>,
+            <code>is</code>) — lowers right here to those exact same opcodes with <strong>zero new bytecode
+            instructions</strong>. Classes and callable objects plug into all four runtimes (VM, x86-64, C and JS)
+            through a single shared <code>"__call__"</code> protocol on <code>CALL_VALUE</code>.
+          </p>
+
+          <h3>Constant folding and the peephole optimizer</h3>
+          <p>
+            Before writing bytecode out, <code>compiler.omg</code> runs two lightweight passes:
+          </p>
+          <ul>
+            <li>
+              <strong>Constant folding and dead-branch elimination:</strong> pure compile-time expressions (integers,
+              strings, booleans, <code>none</code>, short-circuit <code>and</code>/<code>or</code>, ternary
+              <code>?:</code>, nullish <code>??</code>) fold to single literals while preserving runtime errors such as
+              overflow or division by zero, and constant <code>if</code>/<code>elif</code> branches are skipped.
+            </li>
+            <li>
+              <strong>Bytecode peephole optimizer:</strong> a fixed-point pass threads <code>JUMP</code>,
+              <code>JUMP_IF_FALSE</code> and <code>SETUP_EXCEPT</code> chains through intermediate jumps, drops
+              redundant jumps to the next instruction, removes unreachable dead code and pure literal
+              <code>PUSH</code> + <code>POP</code> pairs, and compacts the code and parallel line-number table while
+              remapping every jump target and function entry address.
+            </li>
+          </ul>
+          <p>
+            The same compiler front end powers the CLI tooling: <code>omg --check</code> checks for undefined names and
+            static-module export or arity mistakes, <code>omg -e '...'</code> evaluates inline code,
+            <code>omg --fmt</code> formats OMG source deterministically, and <code>omg --test</code> discovers and
+            runs <code>*_test.omg</code> suites.
           </p>
         </section>
 
@@ -365,10 +396,10 @@ try {
           <h2><span class="num">07</span>A compiler in its own language</h2>
           <p>
             Here is the part that makes OMG more than an exercise. The compiler is written in OMG. The lexer, the
-            parser and the code generator from the sections above are about 4,600 lines in a single file,
-            <code>compiler.omg</code>. It is an ordinary OMG program that reads source text and writes bytecode. The
-            virtual machine is an OMG program too (<code>vm.omg</code>), and so is the <code>omg</code> command that
-            ties them together. Running <code>omg hello.omg</code> does this:
+            parser, the zero-opcode lowering passes, the peephole optimizer and the bytecode writer are about 8,900
+            lines in a single file, <code>compiler.omg</code>. It is an ordinary OMG program that reads source text and
+            writes bytecode. The virtual machine is an OMG program too (<code>vm.omg</code>), and so is the
+            <code>omg</code> command that ties them together. Running <code>omg hello.omg</code> does this:
           </p>
 
           <div class="layers">
@@ -437,20 +468,28 @@ try {
               <strong>The machine-code backend</strong> turns bytecode into x86-64 instructions, the ones the
               processor itself runs, and writes the finished executable: an ELF file for Linux or a
               <code>.exe</code> for Windows. No C compiler, assembler or linker takes part. Either system can build
-              for the other. It also includes a <strong>bare-metal mode</strong> (<code>generate_bare</code>) that
-              compiles raw-mode OMG straight into a flat 64-bit kernel binary with no operating system or runtime
-              underneath — which is how <a href="../os/">OMG-OS 2.0</a> builds its bootable x86-64 disk images.
+              for the other. Alongside inline 64-bit integer arithmetic, <code>native-x64.omg</code> tracks
+              float-typed locals and loops and emits <strong>inline SSE2 float machine code</strong>
+              (<code>ADDSD</code>, <code>SUBSD</code>, <code>MULSD</code>, <code>DIVSD</code>, <code>UCOMISD</code>,
+              <code>CVTSI2SD</code>, <code>SQRTSD</code>) directly in <code>xmm</code> registers — making native
+              floating-point loops roughly <strong>8× faster</strong> with zero C compiler. It also includes a
+              <strong>bare-metal mode</strong> (<code>generate_bare</code>) that compiles raw-mode OMG straight into a
+              flat 64-bit kernel binary with no operating system or runtime underneath — which is how
+              <a href="../os/">OMG-OS 2.0</a> builds its bootable x86-64 disk images.
             </li>
             <li>
               <strong>The optimizing C backend</strong> (<code>native-c.omg</code>) goes far beyond translating one
-              opcode at a time. It runs whole-program fixed-point type inference (tracking integers, booleans, byte
-              lists, integer lists and general lists), emits direct-arity C functions (<code>omg_d0</code>,
-              <code>omg_d1</code>, …) with unboxed <code>int64_t</code> and boolean locals and parameters alongside
-              closure wrappers, replaces the generic operand stack with depth-indexed scalar temporaries, and indexes
-              byte lists and integer lists without reference-counting overhead. Compiled with GCC or Clang, the result
-              runs <strong>80×–130× faster</strong> than the earlier interpreter-style C — fast enough to emulate Game
-              Boy Advance at full 60 FPS on an ARM handheld (<code>tools/rg35xxsp/</code>). It is also how OMG
-              reaches macOS and ARM.
+              opcode at a time. It runs whole-program fixed-point type inference (tracking integers, booleans,
+              <strong>unboxed <code>double</code> floats</strong>, byte lists, integer lists,
+              <strong>homogeneous float lists (<code>TY_FLOAT_LIST</code>)</strong> and general lists), emits
+              direct-arity C functions (<code>omg_d0</code>, <code>omg_d1</code>, …) with unboxed
+              <code>int64_t</code>, <code>double</code> and boolean locals, parameters and globals alongside closure
+              wrappers, replaces the generic operand stack with depth-indexed scalar temporaries, and borrows byte,
+              integer and float list storage without reference-counting overhead. Compiled with GCC or Clang, the
+              result runs <strong>~30× faster on float-heavy code</strong> and <strong>80×–130× faster</strong> on
+              integer/emulator workloads than the earlier interpreter-style C — fast enough to emulate Game Boy Advance
+              at full 60 FPS on an ARM handheld (<code>tools/rg35xxsp/</code>). It is also how OMG reaches macOS and
+              ARM.
             </li>
             <li>
               <strong>The JavaScript backend</strong> translates bytecode into JavaScript, which is what lets OMG —
@@ -470,7 +509,10 @@ try {
             <code>bin/omg</code> in the repository:
           </p>
 
-          <pre class="code">omg --check hello.omg                             <span class="tok-comment"># static undefined-name &amp; arity check</span>
+          <pre class="code">omg -e 'emit [x ** 2 for x in 1..=5]'              <span class="tok-comment"># evaluate an inline snippet</span>
+omg --check hello.omg                             <span class="tok-comment"># static undefined-name &amp; arity check</span>
+omg --fmt [--check] hello.omg                     <span class="tok-comment"># deterministic source formatter</span>
+omg --test [path...]                              <span class="tok-comment"># discover and run *_test.omg suites</span>
 omg --build hello.omg hello                       <span class="tok-comment"># a stand-alone native executable</span>
 omg --build hello.omg hello --target windows-x64  <span class="tok-comment"># hello.exe, from any system</span>
 omg --build hello.omg hello --target c            <span class="tok-comment"># optimizing C backend + cc</span>
@@ -498,8 +540,9 @@ emit add(1, 2 * 3)
             The machine-code backend is not shown here, because a browser cannot run x86-64. It is also a little
             smarter. Instead of pushing and popping at run time, it keeps track of where each value already is, a
             constant, a variable or a processor register, and only writes an instruction when a value really has to
-            exist. Arithmetic on whole numbers is done on the spot, with the processor's own add and multiply.
-            Anything bigger, such as joining two strings, is a call into the runtime.
+            exist. Arithmetic on integers runs inline with x86-64 ALU instructions, and floating-point arithmetic runs
+            inline with SSE2 scalar <code>xmm</code> instructions. Anything bigger, such as joining two strings, is a
+            call into the runtime.
           </p>
           <p>
             Most languages do not write these parts themselves. They borrow a backend, a linker and a C library,
@@ -554,15 +597,16 @@ emit add(1, 2 * 3)
             <table>
               <tbody>
                 <tr><th colspan="2">The OMG toolchain, in OMG</th></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/omg.omg"><code>omg.omg</code></a></td><td>The <code>omg</code> command. It imports the files below and is the whole toolchain.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/compiler.omg"><code>compiler.omg</code></a></td><td>Lexer, parser and bytecode generator.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/omg.omg"><code>omg.omg</code></a></td><td>The <code>omg</code> command: runner, REPL, <code>-e</code> eval, <code>--check</code>, <code>--fmt</code>, <code>--test</code>, <code>--build</code>, <code>--emit-c</code> and <code>--emit-js</code>.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/compiler.omg"><code>compiler.omg</code></a></td><td>Lexer, parser, zero-opcode lowering (Wave 5/6 &amp; OOP), constant folding, bytecode peephole optimizer, <code>--check</code> and <code>.omgb</code> writer.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/vm.omg"><code>vm.omg</code></a></td><td>The virtual machine.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg"><code>native-x64.omg</code></a></td><td>The machine-code backend: x86-64 instructions, ELF and PE writers, and bare-metal flat-binary generation (<code>generate_bare</code>).</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg"><code>native-c.omg</code></a></td><td>The whole-program type-specializing optimizing C backend (unboxed <code>int64_t</code>/<code>bool</code>, direct calls, borrowed byte-list indexing).</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg"><code>native-x64.omg</code></a></td><td>The machine-code backend: x86-64 instructions with inline SSE2 floats, ELF and PE writers, and bare-metal flat-binary generation (<code>generate_bare</code>).</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg"><code>native-c.omg</code></a></td><td>The whole-program type-specializing optimizing C backend (unboxed <code>int64_t</code>/<code>double</code>/<code>bool</code>, direct calls, borrowed byte/int/float list indexing).</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-js.omg"><code>native-js.omg</code></a></td><td>The JavaScript backend.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/backend.omg"><code>backend.omg</code></a></td><td>What the three backends share: working out where each name in a program lives.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/runtime/x64"><code>runtime/x64/</code></a></td><td>The runtime for machine code: values, memory, strings, numbers, files, sockets, windows and sound, with one file each for Linux and Windows.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/browser"><code>src/browser/</code></a></td><td>Entry points for the browser bundles: <code>omg-web.omg</code>, <code>omg-explorer.omg</code> and <code>omg-os.omg</code>.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/std"><code>std/</code></a></td><td>16 pure-OMG standard library modules: <code>str</code>, <code>list</code>, <code>dict</code>, <code>math</code>, <code>path</code>, <code>test</code>, <code>json</code>, <code>bytes</code>, <code>crypto</code>, <code>csv</code>, <code>regex</code>, <code>cli</code>, <code>heap</code>, <code>set</code>, <code>url</code> and <code>toml</code>.</td></tr>
 
                 <tr><th colspan="2">Flagship programs written in OMG</th></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/os"><code>tools/os/</code></a></td><td>OMG-OS 2.0: bare-metal 64-bit x86-64 operating system, BIOS+VBE bootloader, OMGFS, in-kernel OMG-VM and 10 GUI apps.</td></tr>

@@ -44,8 +44,9 @@
   // =========================================================================
 
   const KEYWORDS = new Set([
-    'alloc', 'and', 'as', 'break', 'continue', 'elif', 'else', 'emit', 'except', 'facts',
-    'for', 'if', 'import', 'in', 'loop', 'none', 'not', 'or', 'proc', 'return', 'try',
+    'alloc', 'and', 'as', 'break', 'case', 'class', 'continue', 'elif', 'else', 'emit', 'except',
+    'extends', 'facts', 'finally', 'for', 'if', 'import', 'in', 'is', 'loop', 'match', 'none',
+    'not', 'or', 'proc', 'return', 'self', 'static', 'super', 'try',
   ]);
 
   const BUILTINS = new Set([
@@ -56,11 +57,12 @@
     'list_repeat', 'list_pop', 'list_truncate', 'list_join', 'append',
     'bytes_repeat', 'to_bytes', 'bytes_copy',
     'read_file', 'file_open', 'file_read', 'file_write', 'file_close', 'file_seek', 'file_tell',
-    'file_exists', 'is_dir', 'file_size', 'file_mtime', 'read_dir', 'make_dir', 'chmod',
+    'file_exists', 'is_dir', 'file_size', 'file_mtime', 'read_dir', 'make_dir',
+    'file_remove', 'file_rename', 'chmod',
     'stdin_readline', 'stdin_read', 'stdin_read_bytes', 'stdin_set_raw', 'stdin_read_key',
     'time_ms', 'sleep_ms', 'print', 'random_bytes',
     'panic', 'raise', 'exit', 'exit_with_error',
-    'subprocess', 'fork', 'getpid', 'executable_path', 'interrupted', 'call_builtin',
+    'subprocess', 'fork', 'getpid', 'env_get', 'executable_path', 'interrupted', 'call_builtin',
     'pty_spawn', 'pty_read', 'pty_write', 'pty_resize', 'pty_close',
     'tcp_listen', 'tcp_accept', 'tcp_connect', 'tcp_read', 'tcp_write', 'tcp_close',
     'tcp_nonblocking', 'tcp_poll', 'tcp_peer',
@@ -216,17 +218,24 @@
         else {
           let k = j;
           while (k < n && (src[k] === ' ' || src[k] === '\t')) k++;
-          if (src[k] === '(') type = BUILTINS.has(word) ? 'builtin' : 'fn';
+          if (src[k] === '(') {
+            type = BUILTINS.has(word) ? 'builtin' : 'fn';
+          } else if (BUILTINS.has(word)) {
+            let p = tokens.length - 1;
+            while (p >= 0 && !tokens[p].type && /^\s+$/.test(tokens[p].text)) p--;
+            if (p >= 0 && tokens[p].text === '|>') type = 'builtin';
+          }
         }
         tokens.push({ type, text: word });
       } else {
         const three = src.slice(i, i + 3);
         const two = src.slice(i, i + 2);
-        if (['//=', '<<=', '>>='].includes(three)) j = i + 3;
-        else if ([':=', '==', '!=', '<=', '>=', '<<', '>>', '//', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^='].includes(two)) j = i + 2;
+        if (['//=', '<<=', '>>=', '..='].includes(three)) j = i + 3;
+        else if ([':=', '==', '!=', '<=', '>=', '<<', '>>', '//', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '..', '??', '|>', '**'].includes(two)) j = i + 2;
         else j = i + 1;
         const text = src.slice(i, j);
-        tokens.push('+-*/%<>=&|^~:!'.includes(ch) ? { type: 'op', text } : { text });
+        const isOp = '+-*/%<>=&|^~:!?'.includes(ch) || text === '..' || text === '..=';
+        tokens.push(isOp ? { type: 'op', text } : { text });
       }
       i = j;
     }

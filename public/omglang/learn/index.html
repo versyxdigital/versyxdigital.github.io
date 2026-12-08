@@ -6,7 +6,7 @@
     <title>Learn OMG — a tour of the language</title>
     <meta
       name="description"
-      content="A hands-on tour of the OMG programming language. Every example on the page can be edited and run in your browser: variables, numbers, strings, lists, dictionaries, loops, functions, closures, modules, files and errors."
+      content="A hands-on tour of the OMG programming language. Every example on the page can be edited and run in your browser: variables, numbers, strings, lists, dictionaries, loops, functions, closures, pipes, match, comprehensions, classes, modules, files and errors."
     />
     <meta name="author" content="Chris Rowles" />
     <link rel="canonical" href="https://versyx.digital/omglang/learn/" />
@@ -80,7 +80,10 @@
           <li><a href="#lists">Lists and byte lists</a></li>
           <li><a href="#dictionaries">Dictionaries</a></li>
           <li><a href="#functions">Functions</a></li>
+          <li><a href="#expressions">Ranges, match &amp; comprehensions</a></li>
+          <li><a href="#classes">Classes and inheritance</a></li>
           <li><a href="#imports">Modules</a></li>
+          <li><a href="#stdlib">Standard library (std/)</a></li>
           <li><a href="#files">Files</a></li>
           <li><a href="#errors">Errors</a></li>
           <li><a href="#builtins">Built-in functions</a></li>
@@ -92,9 +95,9 @@
         <header>
           <h1>Learn OMG</h1>
           <p class="lede">
-            A tour of the whole language, from the first line to closures and error handling. Every example is live:
-            change it, press <strong>Run</strong> (or <kbd>Ctrl</kbd> <kbd>Enter</kbd>) and see what happens. Breaking
-            things is the point.
+            A tour of the whole language, from the first line to closures, classes, pipes and error handling. Every
+            example is live: change it, press <strong>Run</strong> (or <kbd>Ctrl</kbd> <kbd>Enter</kbd>) and see what
+            happens. Breaking things is the point.
           </p>
         </header>
 
@@ -702,8 +705,8 @@ for k, qty in stock {
         <section id="functions">
           <h2><span class="num">11</span>Functions</h2>
           <p>
-            <code>proc</code>, short for procedure, defines a function. <code>return</code> always takes a value; if a
-            function reaches its closing brace without returning, its result is <code>none</code>.
+            <code>proc</code>, short for procedure, defines a function. <code>return</code> sends a value back, or
+            <code>none</code> when written on its own (as does reaching the closing brace without returning).
           </p>
 
           <div class="snippet">
@@ -842,9 +845,245 @@ emit triple(7)                  # 21
           </div>
         </section>
 
+        <!-- ───────────── Ranges, match & comprehensions ───────────── -->
+        <section id="expressions">
+          <h2><span class="num">12</span>Ranges, <code>match</code>, pipes and comprehensions</h2>
+          <p>
+            On top of the core statements, OMG provides concise ways to work with ranges, test membership, transform
+            values in pipelines, build collections inline and dispatch on values.
+          </p>
+
+          <h3>Ranges, membership and <code>**</code></h3>
+          <p>
+            <code>a..b</code> is the half-open range <code>[a, b)</code> and <code>a..=b</code> is the inclusive range
+            <code>[a, b]</code>. Inside <code>for</code> loops and comprehensions they iterate with zero list
+            allocation; with <code>in</code> / <code>not in</code> they run an O(1) bounds check. <code>in</code> also
+            checks dictionary keys, substrings and list elements. <code>**</code> raises to a power (right-associative).
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+emit 0..5                       # [0, 1, 2, 3, 4]
+emit 1..=5                      # [1, 2, 3, 4, 5]
+emit 2 ** 10                    # 1024
+emit 2 ** 3 ** 2                # 512  (right-associative)
+
+alloc total := 0
+for i in 1..=10 {
+    total += i
+}
+emit f"sum 1..=10 = {total}"
+
+emit "ell" in "hello"           # true
+emit 5 in 1..=5                 # true
+emit "z" not in {a: 1, b: 2}    # true
+</textarea>
+          </div>
+
+          <h3>Ternary <code>?:</code>, nullish coalescing <code>??</code> and pipes <code>|&gt;</code></h3>
+          <p>
+            <code>cond ? a : b</code> evaluates only the chosen branch. <code>a ?? b</code> falls back to
+            <code>b</code> only when <code>a</code> is <code>none</code>, keeping falsy values such as <code>0</code>,
+            <code>false</code> and <code>""</code>. The pipe operator <code>x |&gt; f</code> (or
+            <code>x |&gt; f(arg)</code>) threads <code>x</code> as the first argument of <code>f</code>.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+proc double(x) { return x * 2 }
+proc add(a, b) { return a + b }
+
+alloc score := 82
+emit score >= 80 ? "pass" : "retry"
+
+alloc cfg := {port: none, retries: 0}
+emit cfg.port ?? 8080           # 8080 (none falls back)
+emit cfg.retries ?? 3           # 0    (0 is kept)
+
+alloc out := 5 |> double |> add(3) |> proc(n) { return n ** 2 }
+emit out                        # 169
+emit ["a", "b", "c"] |> list_join("-")
+</textarea>
+          </div>
+
+          <h3>Comprehensions, spreads and step slices</h3>
+          <p>
+            Build lists with <code>[expr for x in iter if cond]</code> and dictionaries with
+            <code>{k: v for ...}</code> — loop variables are scoped to the comprehension and never overwrite outer
+            names. Spread lists with <code>*xs</code> (including ranges), merge dicts with <code>**d</code>, and slice
+            with a step via <code>xs[start:end:step]</code> (such as <code>xs[::-1]</code> to reverse).
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+alloc squares := [x ** 2 for x in 1..=5]
+alloc evens := [x for x in 0..10 if x % 2 == 0]
+alloc lengths := {w: length(w) for w in ["ada", "grace", "linus"]}
+
+emit f"squares: {squares}"
+emit f"evens:   {evens}"
+emit f"lengths: {lengths}"
+
+alloc merged_list := [0, *evens, 10]
+alloc merged_dict := {**{host: "localhost", port: 80}, port: 8080}
+emit f"spread list: {merged_list}"
+emit f"spread dict: {merged_dict}"
+
+emit "hello"[::-1]              # olleh
+emit [0, 1, 2, 3, 4, 5][::2]    # [0, 2, 4]
+</textarea>
+          </div>
+
+          <h3>Destructuring, <code>match</code>/<code>case</code>, bare <code>return</code> and <code>finally</code></h3>
+          <p>
+            Unpack fixed-length lists with <code>alloc [a, b] := ...</code>, swap with <code>[a, b] := [b, a]</code>,
+            discard elements with <code>_</code>, and destructure directly in <code>for [a, b] in pairs</code>.
+            <code>match</code> compares a subject once against comma-separated <code>case</code> patterns using
+            <code>==</code>, a bare <code>return</code> returns <code>none</code>, and <code>finally</code> runs cleanup
+            whether a <code>try</code> block succeeds, catches an error or returns early.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+alloc [a, b] := [10, 20]
+[a, b] := [b, a]
+emit f"swapped: a={a}, b={b}"
+
+alloc pairs := [["alpha", 1], ["beta", 2], ["gamma", 3]]
+for [label, val] in pairs {
+    emit f"{label} -> {val}"
+}
+
+proc classify(n) {
+    if n < 0 { return }         # bare return gives none
+    match n {
+        case 0 { return "zero" }
+        case 1, 2, 3 { return "small" }
+        else { return "large" }
+    }
+}
+emit f"0={classify(0)}, 2={classify(2)}, 9={classify(9)}, -1={classify(-1) == none}"
+
+alloc log := []
+try {
+    append(log, "work")
+    panic("oops")
+} except err {
+    append(log, "caught")
+} finally {
+    append(log, "cleanup")
+}
+emit log
+</textarea>
+          </div>
+        </section>
+
+        <!-- ───────────── Classes ───────────── -->
+        <section id="classes">
+          <h2><span class="num">13</span>Classes and inheritance</h2>
+          <p>
+            OMG supports first-class classes with single inheritance. Inside a <code>class</code> body,
+            <code>alloc</code> declares per-instance default fields, <code>proc init(...)</code> initializes a new
+            instance, instance methods receive <code>self</code> automatically, and <code>static alloc</code> /
+            <code>static proc</code> belong to the class itself.
+          </p>
+          <p>
+            A subclass inherits fields, methods and statics with <code>extends</code>, calls overridden parent methods
+            with <code>super.method(...)</code>, and tests instance types along the hierarchy with <code>is</code> and
+            <code>is not</code>.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+class Animal {
+    alloc species := "unknown"
+    static alloc count := 0
+
+    proc init(name) {
+        self.name := name
+        Animal.count += 1
+    }
+
+    proc speak() {
+        return f"{self.name} makes a sound"
+    }
+
+    proc describe() {
+        return f"[{self.species}] {self.speak()}"
+    }
+
+    static proc kingdom() {
+        return "Animalia"
+    }
+}
+
+class Dog extends Animal {
+    alloc species := "canine"
+
+    proc init(name, breed) {
+        super.init(name)
+        self.breed := breed
+    }
+
+    proc speak() {
+        return f"{self.name} ({self.breed}) barks!"
+    }
+}
+
+alloc rex := Dog("Rex", "Corgi")
+alloc nemo := Animal("Nemo")
+
+emit rex.describe()
+emit nemo.describe()
+emit f"count={Animal.count}, kingdom={Dog.kingdom()}"
+emit f"rex is Dog: {rex is Dog}, is Animal: {rex is Animal}"
+emit f"nemo is not Dog: {nemo is not Dog}"
+</textarea>
+          </div>
+
+          <h3>Callable objects and bound methods</h3>
+          <p>
+            Defining <code>proc __call__(...)</code> makes instances of a class callable like functions — directly, in
+            higher-order helpers or with <code>|&gt;</code>. Reading a method without calling it (such as
+            <code>rex.speak</code>) produces a bound method closure tied to that instance.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+class Scaler {
+    proc init(factor, offset) {
+        self.factor := factor
+        self.offset := offset
+    }
+
+    proc __call__(x) {
+        return x * self.factor + self.offset
+    }
+}
+
+alloc to_f := Scaler(1.8, 32)
+emit f"0 C = {to_f(0)} F"
+emit f"100 C = {100 |> to_f} F"
+emit [to_f(c) for c in [0, 10, 20, 100]]
+</textarea>
+          </div>
+        </section>
+
         <!-- ───────────── Imports ───────────── -->
         <section id="imports">
-          <h2><span class="num">12</span>Modules</h2>
+          <h2><span class="num">14</span>Modules</h2>
           <p>
             A program can be split across files. Suppose this is saved as <code>mathlib.omg</code>:
           </p>
@@ -887,9 +1126,59 @@ emit math.PI * math.square(2)
           </p>
         </section>
 
+        <!-- ───────────── Standard library ───────────── -->
+        <section id="stdlib">
+          <h2><span class="num">15</span>The standard library (<code>std/</code>)</h2>
+          <p>
+            OMG ships with 16 pure-OMG modules under <code>std/</code>. Import any module by its short path — the
+            <code>.omg</code> suffix is optional — and <code>omg</code> resolves it automatically beside the executable
+            or in the repository's <code>std/</code> folder.
+          </p>
+
+          <pre class="code" data-omg>import "std/str" as str
+import "std/json" as json
+import "std/regex" as re
+
+alloc data := json.parse("{\"name\": \"  omg  \"}")
+emit str.to_upper(str.trim(data.name))          # OMG
+emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
+
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><th colspan="2">16 pure-OMG standard library modules</th></tr>
+                <tr><td><code>std/str</code></td><td>Trim, split, join, case conversion, padding, substring search, reverse and character predicates.</td></tr>
+                <tr><td><code>std/list</code></td><td><code>map</code>, <code>filter</code>, <code>reduce</code>, <code>any</code>, <code>all</code>, <code>zip</code>, <code>chunk</code>, <code>unique</code>, stable O(N log N) <code>sort</code>/<code>sort_by</code>, <code>binary_search</code> and <code>group_by</code>.</td></tr>
+                <tr><td><code>std/dict</code></td><td><code>keys</code>, <code>values</code>, <code>items</code>, <code>get</code>, <code>merge</code>, <code>filter</code>, <code>map_values</code>, <code>invert</code>, <code>pick</code> and <code>omit</code>.</td></tr>
+                <tr><td><code>std/math</code></td><td>Constants (<code>PI</code>, <code>TAU</code>, <code>E</code>), <code>clamp</code>, <code>lerp</code>, <code>gcd</code>, <code>lcm</code>, <code>is_prime</code>, <code>atan2</code>/<code>asin</code>/<code>acos</code>, stats (<code>mean</code>, <code>median</code>, <code>stddev</code>) and deterministic <code>make_rng(seed)</code>.</td></tr>
+                <tr><td><code>std/path</code></td><td>Cross-platform POSIX/Windows <code>normalize</code>, <code>join</code>, <code>dirname</code>, <code>basename</code>, <code>ext</code>, <code>stem</code> and <code>with_ext</code>.</td></tr>
+                <tr><td><code>std/test</code></td><td><code>suite(name)</code> assertion harness (<code>check</code>, <code>eq</code>, <code>ne</code>, <code>approx</code>, <code>raises</code>, <code>summary</code>, <code>finish</code>) paired with <code>omg --test</code>.</td></tr>
+                <tr><td><code>std/json</code></td><td>RFC 8259 <code>parse</code>, <code>stringify</code> and <code>pretty</code>, including <code>\uXXXX</code> and UTF-16 surrogate pairs.</td></tr>
+                <tr><td><code>std/bytes</code></td><td>Hex and RFC 4648 Base64 codecs, little/big-endian <code>u16</code>/<code>u32</code>/<code>u64</code> packing, <code>concat</code>, <code>find</code> and repeating-key <code>xor</code>.</td></tr>
+                <tr><td><code>std/crypto</code></td><td>FIPS 180-4 <code>sha256</code>/<code>sha256_hex</code>, RFC 2104 <code>hmac_sha256</code>, IEEE <code>crc32</code>, <code>fnv1a_64</code> and <code>constant_time_eq</code>.</td></tr>
+                <tr><td><code>std/csv</code></td><td>RFC 4180 <code>parse</code>, <code>parse_dicts</code> and <code>stringify</code> with custom delimiter variants.</td></tr>
+                <tr><td><code>std/regex</code></td><td>Linear-time Thompson-NFA <code>compile</code>, <code>is_match</code>, <code>find</code>, <code>find_all</code>, <code>replace</code>, <code>replace_all</code> and <code>split</code>.</td></tr>
+                <tr><td><code>std/cli</code></td><td><code>make_parser(name, description)</code> for flags, short/long options, typed coercion and usage help.</td></tr>
+                <tr><td><code>std/heap</code></td><td><code>make_min_heap</code>, <code>make_max_heap</code>, custom <code>make_heap(cmp)</code>, <code>heap_sort</code>, <code>nlargest</code> and <code>nsmallest</code>.</td></tr>
+                <tr><td><code>std/set</code></td><td><code>make()</code> and <code>from_list(xs)</code> sets with membership, union, intersection and difference.</td></tr>
+                <tr><td><code>std/url</code></td><td><code>parse</code>, <code>format</code>, percent-encoding (<code>encode_component</code>/<code>decode_component</code>) and query strings.</td></tr>
+                <tr><td><code>std/toml</code></td><td>TOML <code>parse</code> and <code>stringify</code> with tables, arrays of tables, dotted keys and multiline strings.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="note">
+            <p>
+              The <code>std/</code> files ship in the repository and resolve automatically when running <code>omg</code>
+              on your machine. In the browser sandbox on this site, only files declared on the page are loaded in
+              memory.
+            </p>
+          </div>
+        </section>
+
         <!-- ───────────── Files ───────────── -->
         <section id="files">
-          <h2><span class="num">13</span>Files</h2>
+          <h2><span class="num">16</span>Files</h2>
           <p>
             <code>read_file</code> reads a whole text file in one go, and raises a <code>ModuleImportError</code> if
             the file is missing or cannot be read. Check with <code>file_exists</code> first, or wrap the call in
@@ -963,7 +1252,7 @@ emit read_dir(".")
 
         <!-- ───────────── Errors ───────────── -->
         <section id="errors">
-          <h2><span class="num">14</span>Errors</h2>
+          <h2><span class="num">17</span>Errors</h2>
           <p>
             Things go wrong: a bad index, a missing key, a division by zero. When nothing handles the error, the
             program stops and prints a traceback that shows where it happened and how it got there.
@@ -1004,6 +1293,31 @@ try {
     emit "oops: " + err
 }
 emit "still running"
+</textarea>
+          </div>
+
+          <p>
+            Add a <code>finally</code> block (with or without <code>except</code>) for cleanup that must run whether the
+            <code>try</code> block finishes normally, catches an error, returns early, or lets an error propagate.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+proc load_item(xs, idx) {
+    try {
+        return xs[idx]
+    } except err {
+        emit f"fallback after {err}"
+        return none
+    } finally {
+        emit "cleanup always runs"
+    }
+}
+
+emit load_item(["a", "b"], 1)
+emit load_item(["a", "b"], 9)
 </textarea>
           </div>
 
@@ -1056,7 +1370,7 @@ facts max(1, 2) == 1        # wrong on purpose
 
         <!-- ───────────── Built-ins ───────────── -->
         <section id="builtins">
-          <h2><span class="num">15</span>Built-in functions</h2>
+          <h2><span class="num">18</span>Built-in functions</h2>
           <p>These are always available, with nothing to import.</p>
 
           <div class="table-wrap">
@@ -1110,6 +1424,7 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>file_exists(p)</code>, <code>is_dir(p)</code></td><td>Test whether a path exists or is a directory.</td></tr>
                 <tr><td><code>file_size(p)</code>, <code>file_mtime(p)</code></td><td>File size in bytes, and modification time in milliseconds since 1970.</td></tr>
                 <tr><td><code>read_dir(p)</code>, <code>make_dir(p)</code></td><td>Sorted entry names (without <code>.</code> or <code>..</code>), or create a directory recursively.</td></tr>
+                <tr><td><code>file_remove(p)</code>, <code>file_rename(old, new)</code></td><td>Delete a file (not a directory), or rename/move a file or directory. Both return <code>none</code> and raise <code>ValueError</code> on failure.</td></tr>
                 <tr><td><code>chmod(p, mode)</code></td><td>Set POSIX permission bits (e.g. <code>0o755</code>); checks existence on Windows.</td></tr>
 
                 <tr><th colspan="2">Console, time, random and process</th></tr>
@@ -1120,7 +1435,8 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>time_ms()</code>, <code>sleep_ms(n)</code></td><td>Current time in milliseconds; pause for <code>n</code> milliseconds.</td></tr>
                 <tr><td><code>random_bytes(n)</code></td><td><code>n</code> cryptographically unpredictable bytes from the OS, as a byte list.</td></tr>
                 <tr><td><code>subprocess(argv)</code>, <code>fork()</code></td><td>Run an external command and return its exit code; Unix <code>fork()</code>.</td></tr>
-                <tr><td><code>getpid()</code>, <code>executable_path()</code></td><td>Current process ID; path to the running native executable (or <code>false</code>).</td></tr>
+                <tr><td><code>getpid()</code>, <code>env_get(name)</code></td><td>Current process ID; environment variable value as a string, or <code>none</code> if unset.</td></tr>
+                <tr><td><code>executable_path()</code></td><td>Path to the running native executable (or <code>false</code>).</td></tr>
                 <tr><td><code>interrupted()</code></td><td>Count of Ctrl-C / SIGTERM signals since first call.</td></tr>
                 <tr><td><code>panic(msg)</code>, <code>raise(msg)</code></td><td>Raise a catchable <code>RuntimeError</code>.</td></tr>
                 <tr><td><code>exit(code)</code>, <code>exit_with_error(msg)</code></td><td>Exit with a status code, or write to stderr and exit 1 (uncatchable).</td></tr>
@@ -1162,7 +1478,7 @@ facts max(1, 2) == 1        # wrong on purpose
 
         <!-- ───────────── Next ───────────── -->
         <section id="next">
-          <h2><span class="num">16</span>Where next</h2>
+          <h2><span class="num">19</span>Where next</h2>
           <p>That is the whole language. Two good places to go from here:</p>
 
           <div class="next">

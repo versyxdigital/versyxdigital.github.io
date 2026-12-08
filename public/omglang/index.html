@@ -118,8 +118,9 @@ for i, name in names {
             <div class="kicker"># the language</div>
             <h2>Everything a language needs, and not much more</h2>
             <p>
-              Six keywords get you most of the way: <code>alloc</code>, <code>emit</code>, <code>if</code>,
-              <code>loop</code>, <code>proc</code> and <code>return</code>. Each card opens the matching lesson, where
+              Six core keywords get you started — <code>alloc</code>, <code>emit</code>, <code>if</code>,
+              <code>loop</code>, <code>proc</code> and <code>return</code> — alongside classes, <code>match</code>,
+              pipes, comprehensions and a 16-module standard library. Each card opens the matching lesson, where
               every example can be edited and run.
             </p>
           </div>
@@ -135,6 +136,30 @@ count += 1
 emit f"count = {count}"  # count = 1</pre>
             </a>
 
+            <a class="card" href="learn/#lists">
+              <div class="card-body">
+                <h3>Lists, bytes and dicts</h3>
+                <p>Negative indexes, step slices, spreads, compact mutable byte lists, and insertion-ordered dicts.</p>
+              </div>
+              <pre data-omg>alloc xs := [10, 20, 30]
+emit xs[::-1]            # [30, 20, 10]
+alloc b := to_bytes("hi")
+emit b                   # [104, 105]</pre>
+            </a>
+
+            <a class="card" href="learn/#loops">
+              <div class="card-body">
+                <h3>Loops, ranges and <code>match</code></h3>
+                <p><code>loop</code>, zero-allocation <code>for</code> over <code>0..n</code> or <code>1..=n</code>, and structural <code>match</code>/<code>case</code>.</p>
+              </div>
+              <pre data-omg>for n in 1..=3 {
+    match n {
+        case 1, 2 { emit "small" }
+        else { emit "three" }
+    }
+}</pre>
+            </a>
+
             <a class="card" href="learn/#functions">
               <div class="card-body">
                 <h3>Functions and closures</h3>
@@ -146,39 +171,38 @@ emit f"count = {count}"  # count = 1</pre>
 emit make_adder(5)(10)   # 15</pre>
             </a>
 
-            <a class="card" href="learn/#lists">
+            <a class="card" href="learn/#classes">
               <div class="card-body">
-                <h3>Lists, bytes and dicts</h3>
-                <p>Negative indexes, open slices, compact mutable byte lists, and insertion-ordered dictionaries.</p>
+                <h3>Classes and inheritance</h3>
+                <p>First-class <code>class</code>, <code>extends</code>, <code>super</code>, <code>self</code>, <code>static</code> members, <code>is</code> checks, and callable <code>__call__</code>.</p>
               </div>
-              <pre data-omg>alloc xs := [10, 20, 30]
-emit xs[1:]              # [20, 30]
-alloc b := to_bytes("hi")
-emit b                   # [104, 105]</pre>
+              <pre data-omg>class Dog extends Animal {
+    proc init(name) { super.init(name) }
+    proc speak() { return f"{self.name} barks" }
+}
+emit Dog("Rex") is Animal # true</pre>
             </a>
 
-            <a class="card" href="learn/#loops">
+            <a class="card" href="learn/#expressions">
               <div class="card-body">
-                <h3>Two loops</h3>
-                <p><code>loop</code> runs while a condition holds. <code>for</code> walks lists, strings or dicts, with optional index or value.</p>
+                <h3>Pipes and comprehensions</h3>
+                <p>Thread values with <code>|&gt;</code>, fall back with <code>??</code>, and build lists or dicts inline.</p>
               </div>
-              <pre data-omg>alloc n := 1
-loop n &lt;= 100 { n *= 2 }
-emit n                   # 128
-
-for k, v in {a: 1, b: 2} { emit f"{k}={v}" }</pre>
+              <pre data-omg>alloc sq := [x ** 2 for x in 1..=4]
+emit sq |&gt; length        # 4
+emit none ?? "default"   # default</pre>
             </a>
 
             <a class="card" href="learn/#errors">
               <div class="card-body">
-                <h3>Errors you can catch</h3>
-                <p>Uncaught errors print a traceback with line numbers. <code>try</code> and <code>except</code> recover.</p>
+                <h3>Errors and <code>finally</code></h3>
+                <p>Uncaught errors print a traceback with line numbers. <code>try</code>, <code>except</code> and <code>finally</code> recover and clean up.</p>
               </div>
               <pre data-omg>try {
     emit [1, 2, 3][99]
 } except err {
     emit f"oops: {err}"
-}</pre>
+} finally { emit "done" }</pre>
             </a>
 
             <a class="card" href="learn/#imports">
@@ -189,6 +213,17 @@ for k, v in {a: 1, b: 2} { emit f"{k}={v}" }</pre>
               <pre data-omg>import "mathlib.omg" as math
 emit math.square(5)      # 25
 emit read_file("notes.txt")</pre>
+            </a>
+
+            <a class="card" href="learn/#stdlib">
+              <div class="card-body">
+                <h3>Standard library</h3>
+                <p>16 pure-OMG modules under <code>std/</code>: text, lists, JSON, CSV, TOML, regex, SHA-256, heaps, sets and more.</p>
+              </div>
+              <pre data-omg>import "std/json" as json
+import "std/str" as str
+alloc d := json.parse("{\"lang\":\"omg\"}")
+emit str.to_upper(d.lang) # OMG</pre>
             </a>
           </div>
         </div>
@@ -251,7 +286,7 @@ Emit</code>
           </div>
 
           <p class="fact">
-            <strong>The compiler is written in OMG.</strong> It is about 4,600 lines in one file, and it compiles itself. So does
+            <strong>The compiler is written in OMG.</strong> It is about 8,900 lines in one file, and it compiles itself. So does
             everything around it: the <code>omg</code> command is an OMG program that writes its own executable, machine
             code and all, with no C compiler and no other language involved. Build it twice and you get the same file,
             byte for byte, and a test checks that on every change. A first version, written in Rust, got things started
@@ -333,11 +368,15 @@ Emit</code>
           <ul class="built-list" style="margin-top: 28px">
             <li>
               <span class="what">compiler &amp; VM</span>
-              <span class="desc">Lexer, parser, bytecode generator, <code>--check</code> static checker, and stack VM. Compiles every program you run, including itself.</span>
+              <span class="desc">Lexer, parser, bytecode generator with peephole optimizer, <code>--check</code>, <code>--fmt</code>, <code>--test</code>, <code>-e</code> and stack VM. Compiles every program you run, including itself.</span>
             </li>
             <li>
               <span class="what">three backends</span>
-              <span class="desc">Direct x86-64 machine code (ELF, PE and bare-metal flat binaries), a whole-program optimizing C backend for macOS/ARM speed, and JavaScript for the web.</span>
+              <span class="desc">Direct x86-64 machine code with inline SSE2 floats (ELF, PE and bare-metal flat binaries), a whole-program optimizing C backend (unboxed integers and floats), and JavaScript for the web.</span>
+            </li>
+            <li>
+              <span class="what">standard library</span>
+              <span class="desc">16 pure-OMG modules under <code>std/</code>: text, lists, dicts, math, paths, JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing and testing.</span>
             </li>
             <li>
               <span class="what">HTTP server</span>
@@ -380,9 +419,12 @@ Emit</code>
 git clone https://github.com/sentrychris/omglang
 cd omglang
 
-<span class="tok-comment"># run a program, or check for undefined names and arity errors</span>
+<span class="tok-comment"># run a file, evaluate inline, check, format or test</span>
 bin/omg examples/hello_world.omg
+bin/omg -e 'emit [x ** 2 for x in 1..=5]'
 bin/omg --check examples/hello_world.omg
+bin/omg --fmt --check examples/hello_world.omg
+bin/omg --test
 
 <span class="tok-comment"># turn it into a stand-alone executable (native x86-64, or --target c)</span>
 bin/omg --build examples/hello_world.omg hello

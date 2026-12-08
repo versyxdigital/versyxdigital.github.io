@@ -786,7 +786,7 @@
           </p>
 
           <div class="stats">
-            <div class="stat"><b>29,500</b><span>lines of OMG make up the whole toolchain</span></div>
+            <div class="stat"><b>40,700</b><span>lines of OMG make up the whole toolchain</span></div>
             <div class="stat"><b>0</b><span>lines of C or C++ between your program and its executable, on Linux and Windows</span></div>
             <div class="stat"><b>1.4 s</b><span>for the native backend to rebuild the toolchain from source</span></div>
             <div class="stat"><b>17 KB</b><span>for a hello world that needs nothing else installed</span></div>
@@ -796,11 +796,12 @@
           <div class="table-wrap">
             <table>
               <tbody>
-                <tr><td><strong>Front end</strong></td><td>The compiler: about 4,600 lines. It turns OMG text into bytecode, checks files with <code>--check</code>, and compiles itself.</td></tr>
-                <tr><td><strong>Virtual machine</strong></td><td>About 1,400 lines. It is what runs a program when you have not built it.</td></tr>
-                <tr><td><strong>Backends</strong></td><td>Three of them: direct x86-64 machine code (about 6,100 lines, including bare-metal kernel output), a whole-program optimizing C backend (about 4,500 lines), and JavaScript (about 800 lines).</td></tr>
+                <tr><td><strong>Front end</strong></td><td>The compiler: about 8,900 lines. Turns OMG text (including first-class classes, pipes, <code>match</code> and comprehensions) into bytecode via zero-opcode lowering, constant folding and a peephole optimizer, checks files with <code>--check</code>, and compiles itself.</td></tr>
+                <tr><td><strong>Virtual machine</strong></td><td>About 1,450 lines. Runs bytecode directly when you have not built a program, alongside the REPL, <code>-e</code> eval, <code>--fmt</code> formatter and <code>--test</code> runner.</td></tr>
+                <tr><td><strong>Backends</strong></td><td>Three of them: direct x86-64 machine code (about 6,800 lines, with inline SSE2 float instructions and bare-metal kernel output), a whole-program optimizing C backend (about 5,200 lines, with unboxed <code>int64_t</code>, <code>double</code> and typed-list specialization), and JavaScript (about 800 lines).</td></tr>
                 <tr><td><strong>Linker</strong></td><td>None. The x86-64 backend lays out the finished ELF, PE (<code>.exe</code>) or flat kernel image itself.</td></tr>
-                <tr><td><strong>Runtime</strong></td><td>About 10,100 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows and sound, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
+                <tr><td><strong>Runtime</strong></td><td>About 10,400 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows and sound, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
+                <tr><td><strong>Standard library</strong></td><td>16 pure-OMG modules under <code>std/</code>: text, lists, dicts, math, paths, JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing and testing.</td></tr>
                 <tr><td><strong>Bootstrapping</strong></td><td>Done. The first compiler was written in Rust and has been retired. Each <code>omg</code> is now built by the one before it.</td></tr>
               </tbody>
             </table>
@@ -823,13 +824,17 @@
 
           <p>
             That build-time gap is not because OMG's native backend is clever; it is because it makes one quick pass
-            and stops, while a C compiler spends those two minutes optimising. Meanwhile, OMG's C backend
-            (<code>--target c</code>) has grown well past its early VM-shaped prototype: it now runs whole-program
-            type inference, unboxes 64-bit integers and booleans into plain C variables, emits direct-arity C calls,
-            and borrows byte-list storage without reference-counting churn. Fed to GCC or Clang, that produces
-            programs <strong>80×–130× faster</strong> than the old interpreter-style C — fast enough to emulate Game
-            Boy Advance at 60 FPS on an ARM handheld. OMG keeps both routes because they do different jobs: instant,
-            C-free builds on x86-64, and heavily optimised builds wherever C, macOS or ARM speed matters.
+            and stops, while a C compiler spends those two minutes optimising. Even so, the native x86-64 backend now
+            emits <strong>inline SSE2 float machine code</strong> directly into <code>xmm</code> registers alongside
+            inline integer math — making native floating-point loops roughly <strong>8× faster</strong> with zero C
+            compiler. Meanwhile, OMG's C backend (<code>--target c</code>) has grown well past its early VM-shaped
+            prototype: it runs whole-program type inference, unboxes <strong>both <code>int64_t</code> integers and
+            <code>double</code> floats</strong> (plus booleans) into plain C variables, emits direct-arity C calls, and
+            borrows byte, integer and homogeneous float list storage without reference-counting churn. Fed to GCC or
+            Clang, that yields up to <strong>30× faster floating-point code</strong> and <strong>80×–130× faster</strong>
+            emulator workloads than the old interpreter-style C — fast enough to emulate Game Boy Advance at 60 FPS on
+            an ARM handheld. OMG keeps both routes because they do different jobs: instant, C-free builds on x86-64,
+            and heavily optimised builds wherever C, macOS or ARM speed matters.
           </p>
 
           <h3>What a hello world needs</h3>
@@ -963,9 +968,12 @@
               compiled through OMG-JS boots right here on the <a href="../os/">OMG-OS</a> page.
             </li>
             <li>
-              <strong>OMG nano, HTTP server and SQL database</strong>: a full-screen terminal text editor
-              (<code>tools/nano.omg</code>), an event-driven HTTP/1.1 server around <code>tcp_poll</code> (about
-              45,000 requests a second built), and <code>omgdb</code>, a paged SQL database on disk.
+              <strong>OMG nano, HTTP server, SQL database and <code>std/</code></strong>: a full-screen terminal text
+              editor (<code>tools/nano.omg</code>), an event-driven HTTP/1.1 server around <code>tcp_poll</code> (about
+              45,000 requests a second built), <code>omgdb</code> (a paged SQL database on disk), and a
+              <strong>16-module pure-OMG standard library</strong> (<code>std/</code>: text, lists, dicts, math, paths,
+              JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing and testing),
+              now paired with first-class classes and inheritance.
             </li>
           </ul>
         </section>
@@ -1006,7 +1014,7 @@
             </li>
           </ul>
           <p>
-            What it is: the whole journey from section 01 to section 04 in under 30,000 lines that one person can
+            What it is: the whole journey from section 01 to section 04 in around 40,000 lines that one person can
             read from end to end. The well-known toolchains are too large for that. LLVM alone is millions of
             lines. If you want to see how a compiler, a backend, an executable file and a runtime actually fit
             together, small is the feature.
