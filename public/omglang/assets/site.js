@@ -69,6 +69,7 @@
     'window_open', 'window_draw', 'window_poll', 'window_close', 'window_title', 'window_cursor',
     'clipboard_get', 'clipboard_set',
     'audio_open', 'audio_write', 'audio_played', 'audio_pause', 'audio_close',
+    'ffi_open', 'ffi_sym', 'ffi_call', 'ffi_close', 'ffi_alloc', 'ffi_free', 'ffi_read', 'ffi_write',
   ]);
 
   const LANGVARS = new Set(['args', 'module_file', 'current_dir']);

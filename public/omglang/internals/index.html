@@ -499,8 +499,10 @@ try {
           <p>
             A built program still needs help while it runs. Something has to join strings, grow lists, hand out
             memory, open files and print. That is the runtime. For machine code it is written in OMG as well, and it
-            talks to the operating system directly: system calls on Linux, <code>kernel32</code> on Windows. Only
-            the parts a program uses are put into its executable.
+            talks to the operating system directly: system calls on Linux, <code>kernel32</code> on Windows. Native
+            Windows x86-64 and <code>--target c</code> builds also expose the C FFI built-ins
+            (<code>ffi_open</code>, <code>ffi_sym</code>, <code>ffi_call</code> and friends) for calling shared
+            libraries directly. Only the parts a program uses are put into its executable.
           </p>
           <p>
             The <code>omg</code> command is built the same way. It is a single program holding the compiler, the VM
@@ -604,9 +606,9 @@ emit add(1, 2 * 3)
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg"><code>native-c.omg</code></a></td><td>The whole-program type-specializing optimizing C backend (unboxed <code>int64_t</code>/<code>double</code>/<code>bool</code>, direct calls, borrowed byte/int/float list indexing).</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-js.omg"><code>native-js.omg</code></a></td><td>The JavaScript backend.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/backend.omg"><code>backend.omg</code></a></td><td>What the three backends share: working out where each name in a program lives.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/runtime/x64"><code>runtime/x64/</code></a></td><td>The runtime for machine code: values, memory, strings, numbers, files, sockets, windows and sound, with one file each for Linux and Windows.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/runtime/x64"><code>runtime/x64/</code></a></td><td>The runtime for machine code: values, memory, strings, numbers, files, sockets, windows, sound and native C FFI, with one file each for Linux and Windows.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/browser"><code>src/browser/</code></a></td><td>Entry points for the browser bundles: <code>omg-web.omg</code>, <code>omg-explorer.omg</code> and <code>omg-os.omg</code>.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/std"><code>std/</code></a></td><td>16 pure-OMG standard library modules: <code>str</code>, <code>list</code>, <code>dict</code>, <code>math</code>, <code>path</code>, <code>test</code>, <code>json</code>, <code>bytes</code>, <code>crypto</code>, <code>csv</code>, <code>regex</code>, <code>cli</code>, <code>heap</code>, <code>set</code>, <code>url</code> and <code>toml</code>.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/std"><code>std/</code></a></td><td>17 pure-OMG standard library modules: <code>str</code>, <code>list</code>, <code>dict</code>, <code>math</code>, <code>path</code>, <code>test</code>, <code>json</code>, <code>bytes</code>, <code>crypto</code>, <code>csv</code>, <code>regex</code>, <code>cli</code>, <code>heap</code>, <code>set</code>, <code>url</code>, <code>toml</code> and <code>ffi</code>.</td></tr>
 
                 <tr><th colspan="2">Flagship programs written in OMG</th></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/os"><code>tools/os/</code></a></td><td>OMG-OS 2.0: bare-metal 64-bit x86-64 operating system, BIOS+VBE bootloader, OMGFS, in-kernel OMG-VM and 10 GUI apps.</td></tr>

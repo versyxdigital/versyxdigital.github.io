@@ -800,8 +800,8 @@
                 <tr><td><strong>Virtual machine</strong></td><td>About 1,450 lines. Runs bytecode directly when you have not built a program, alongside the REPL, <code>-e</code> eval, <code>--fmt</code> formatter and <code>--test</code> runner.</td></tr>
                 <tr><td><strong>Backends</strong></td><td>Three of them: direct x86-64 machine code (about 6,800 lines, with inline SSE2 float instructions and bare-metal kernel output), a whole-program optimizing C backend (about 5,200 lines, with unboxed <code>int64_t</code>, <code>double</code> and typed-list specialization), and JavaScript (about 800 lines).</td></tr>
                 <tr><td><strong>Linker</strong></td><td>None. The x86-64 backend lays out the finished ELF, PE (<code>.exe</code>) or flat kernel image itself.</td></tr>
-                <tr><td><strong>Runtime</strong></td><td>About 10,400 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows and sound, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
-                <tr><td><strong>Standard library</strong></td><td>16 pure-OMG modules under <code>std/</code>: text, lists, dicts, math, paths, JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing and testing.</td></tr>
+                <tr><td><strong>Runtime</strong></td><td>About 10,400 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
+                <tr><td><strong>Standard library</strong></td><td>17 pure-OMG modules under <code>std/</code>: text, lists, dicts, math, paths, JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing, testing and C FFI (<code>std/ffi</code>).</td></tr>
                 <tr><td><strong>Bootstrapping</strong></td><td>Done. The first compiler was written in Rust and has been retired. Each <code>omg</code> is now built by the one before it.</td></tr>
               </tbody>
             </table>
@@ -971,9 +971,9 @@
               <strong>OMG nano, HTTP server, SQL database and <code>std/</code></strong>: a full-screen terminal text
               editor (<code>tools/nano.omg</code>), an event-driven HTTP/1.1 server around <code>tcp_poll</code> (about
               45,000 requests a second built), <code>omgdb</code> (a paged SQL database on disk), and a
-              <strong>16-module pure-OMG standard library</strong> (<code>std/</code>: text, lists, dicts, math, paths,
-              JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing and testing),
-              now paired with first-class classes and inheritance.
+              <strong>17-module pure-OMG standard library</strong> (<code>std/</code>: text, lists, dicts, math, paths,
+              JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing, testing and
+              native C FFI), paired with first-class classes and inheritance.
             </li>
           </ul>
         </section>

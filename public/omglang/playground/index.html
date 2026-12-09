@@ -251,7 +251,7 @@ alloc h := file_open("out.txt", "w")
 file_write(h, "saved in memory\n")
 file_close(h)
 emit read_file("out.txt")        # raises ModuleImportError if missing
-# Locally: import "std/json" as json (16 pure-OMG std/ modules)</pre>
+# Locally: import "std/json" as json (17 pure-OMG std/ modules, incl. std/ffi)</pre>
           </div>
           <div class="ref-item">
             <b>Native &amp; VM only</b>
@@ -262,7 +262,22 @@ emit read_file("out.txt")        # raises ModuleImportError if missing
 # graphics: window_open, window_draw, window_poll, window_title,
 #           window_cursor, window_close, clipboard_get, clipboard_set
 # audio:    audio_open, audio_write, audio_played, audio_pause, audio_close
-# Unix PTY: pty_spawn, pty_read, pty_write, pty_resize, pty_close</pre>
+# Unix PTY: pty_spawn, pty_read, pty_write, pty_resize, pty_close
+# C FFI:    ffi_open, ffi_sym, ffi_call, ffi_close,
+#           ffi_alloc, ffi_free, ffi_read, ffi_write</pre>
+          </div>
+          <div class="ref-item">
+            <b>Native C FFI &amp; <code>std/ffi</code></b>
+            <pre data-omg>alloc lib := ffi_open("libm.so.6")       # .dll / .so / .dylib
+alloc fn  := ffi_sym(lib, "cos")         # exported C function pointer
+emit ffi_call(fn, "f64:f64", [0.0])      # 1.0  (sig: "&lt;ret&gt;:&lt;t0&gt;,...")
+ffi_close(lib)
+
+alloc p := ffi_alloc(8)                  # zeroed native heap memory
+ffi_write(p, "i32", 0, 42)               # scalar, "cstr" or "bytes"
+emit ffi_read(p, "i32", 0)               # 42   (or int byte count)
+ffi_free(p)
+# std/ffi: Library, Buffer, Struct (.bind, .allocate, .get, .set, .to_dict)</pre>
           </div>
 
           <p style="margin: 18px 0 0; color: var(--text-3)">

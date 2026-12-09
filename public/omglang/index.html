@@ -120,8 +120,8 @@ for i, name in names {
             <p>
               Six core keywords get you started — <code>alloc</code>, <code>emit</code>, <code>if</code>,
               <code>loop</code>, <code>proc</code> and <code>return</code> — alongside classes, <code>match</code>,
-              pipes, comprehensions and a 16-module standard library. Each card opens the matching lesson, where
-              every example can be edited and run.
+              pipes, comprehensions, native C FFI and a 17-module standard library. Each card opens the matching lesson,
+              where every example can be edited and run.
             </p>
           </div>
 
@@ -218,7 +218,7 @@ emit read_file("notes.txt")</pre>
             <a class="card" href="learn/#stdlib">
               <div class="card-body">
                 <h3>Standard library</h3>
-                <p>16 pure-OMG modules under <code>std/</code>: text, lists, JSON, CSV, TOML, regex, SHA-256, heaps, sets and more.</p>
+                <p>17 pure-OMG modules under <code>std/</code>: text, lists, JSON, CSV, TOML, regex, SHA-256, heaps, sets, C FFI and more.</p>
               </div>
               <pre data-omg>import "std/json" as json
 import "std/str" as str
@@ -372,11 +372,11 @@ Emit</code>
             </li>
             <li>
               <span class="what">three backends</span>
-              <span class="desc">Direct x86-64 machine code with inline SSE2 floats (ELF, PE and bare-metal flat binaries), a whole-program optimizing C backend (unboxed integers and floats), and JavaScript for the web.</span>
+              <span class="desc">Direct x86-64 machine code with inline SSE2 floats (ELF, PE and bare-metal flat binaries), a whole-program optimizing C backend (unboxed integers and floats), JavaScript for the web, and native C FFI.</span>
             </li>
             <li>
               <span class="what">standard library</span>
-              <span class="desc">16 pure-OMG modules under <code>std/</code>: text, lists, dicts, math, paths, JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing and testing.</span>
+              <span class="desc">17 pure-OMG modules under <code>std/</code>: text, lists, dicts, math, paths, JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing, testing and C FFI.</span>
             </li>
             <li>
               <span class="what">HTTP server</span>

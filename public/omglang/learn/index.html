@@ -1130,7 +1130,7 @@ emit math.PI * math.square(2)
         <section id="stdlib">
           <h2><span class="num">15</span>The standard library (<code>std/</code>)</h2>
           <p>
-            OMG ships with 16 pure-OMG modules under <code>std/</code>. Import any module by its short path — the
+            OMG ships with 17 pure-OMG modules under <code>std/</code>. Import any module by its short path — the
             <code>.omg</code> suffix is optional — and <code>omg</code> resolves it automatically beside the executable
             or in the repository's <code>std/</code> folder.
           </p>
@@ -1146,7 +1146,7 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
           <div class="table-wrap">
             <table>
               <tbody>
-                <tr><th colspan="2">16 pure-OMG standard library modules</th></tr>
+                <tr><th colspan="2">17 pure-OMG standard library modules</th></tr>
                 <tr><td><code>std/str</code></td><td>Trim, split, join, case conversion, padding, substring search, reverse and character predicates.</td></tr>
                 <tr><td><code>std/list</code></td><td><code>map</code>, <code>filter</code>, <code>reduce</code>, <code>any</code>, <code>all</code>, <code>zip</code>, <code>chunk</code>, <code>unique</code>, stable O(N log N) <code>sort</code>/<code>sort_by</code>, <code>binary_search</code> and <code>group_by</code>.</td></tr>
                 <tr><td><code>std/dict</code></td><td><code>keys</code>, <code>values</code>, <code>items</code>, <code>get</code>, <code>merge</code>, <code>filter</code>, <code>map_values</code>, <code>invert</code>, <code>pick</code> and <code>omit</code>.</td></tr>
@@ -1163,6 +1163,7 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
                 <tr><td><code>std/set</code></td><td><code>make()</code> and <code>from_list(xs)</code> sets with membership, union, intersection and difference.</td></tr>
                 <tr><td><code>std/url</code></td><td><code>parse</code>, <code>format</code>, percent-encoding (<code>encode_component</code>/<code>decode_component</code>) and query strings.</td></tr>
                 <tr><td><code>std/toml</code></td><td>TOML <code>parse</code> and <code>stringify</code> with tables, arrays of tables, dotted keys and multiline strings.</td></tr>
+                <tr><td><code>std/ffi</code></td><td><code>Library</code>, <code>Buffer</code> and <code>Struct</code> OOP wrappers for C shared libraries, native heap buffers and ABI-aligned C structs with <code>.bind()</code>, <code>.allocate()</code>, <code>.get()</code>, <code>.set()</code> and <code>.to_dict()</code>.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1459,6 +1460,16 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><th colspan="2">Pseudo-terminals (PTY) — Unix native and VM</th></tr>
                 <tr><td><code>pty_spawn(argv)</code>, <code>pty_close(fd)</code></td><td>Spawn a child process attached to a pseudo-terminal, and close it.</td></tr>
                 <tr><td><code>pty_read(fd)</code>, <code>pty_write(fd, s)</code>, <code>pty_resize(fd, rows, cols)</code></td><td>Read, write and resize an active pseudo-terminal.</td></tr>
+
+                <tr><th colspan="2">Native C FFI</th></tr>
+                <tr><td><code>ffi_open(path)</code></td><td>Load a shared library (<code>.dll</code> / <code>.so</code> / <code>.dylib</code>) and return a handle (<code>int</code>).</td></tr>
+                <tr><td><code>ffi_sym(lib, name)</code></td><td>Look up an exported C function pointer (<code>int</code>).</td></tr>
+                <tr><td><code>ffi_call(fn_ptr, sig, args)</code></td><td>Invoke a C function with up to 6 typed arguments; <code>sig</code> = <code>"&lt;ret&gt;:&lt;t0&gt;,&lt;t1&gt;,..."</code> with <code>void</code>, <code>i8..u64</code>, <code>f32</code>, <code>f64</code>, <code>ptr</code>, <code>str</code>.</td></tr>
+                <tr><td><code>ffi_close(lib)</code></td><td>Unload a shared library.</td></tr>
+                <tr><td><code>ffi_alloc(size)</code></td><td>Allocate zeroed native heap memory (<code>int</code> pointer).</td></tr>
+                <tr><td><code>ffi_free(ptr)</code></td><td>Free memory allocated by <code>ffi_alloc</code>.</td></tr>
+                <tr><td><code>ffi_read(ptr, kind, offset)</code></td><td>Read a typed scalar (<code>"i8".."u64"</code>, <code>"f32"</code>, <code>"f64"</code>, <code>"ptr"</code>, <code>"cstr"</code>) or an <code>int</code> byte count (byte list) from memory.</td></tr>
+                <tr><td><code>ffi_write(ptr, kind, offset, value)</code></td><td>Write a typed scalar, <code>"cstr"</code> or <code>"bytes"</code> into memory.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1469,9 +1480,15 @@ facts max(1, 2) == 1        # wrong on purpose
             folder <code>omg</code> was run from.
           </p>
           <p>
-            OS-level built-ins (TCP sockets, native windows, audio, PTYs, raw terminal input, <code>subprocess</code>
-            and <code>fork</code>) require a real operating system and are not available inside the browser sandbox on
-            this site. The complete reference lives in
+            For Native C FFI, <code>ffi_open</code> and <code>ffi_call</code> work on native Windows x86-64 and
+            <code>--target c</code> on Windows, Linux and macOS; static Linux ELF executables support
+            <code>ffi_alloc</code>, <code>ffi_read</code> and <code>ffi_write</code> directly, while the JavaScript
+            backend raises a catchable <code>ValueError</code>.
+          </p>
+          <p>
+            OS-level built-ins (TCP sockets, native windows, audio, PTYs, Native C FFI, raw terminal input,
+            <code>subprocess</code> and <code>fork</code>) require a real operating system and are not available inside
+            the browser sandbox on this site. The complete reference lives in
             <a href="https://github.com/sentrychris/omglang/blob/main/docs/agents/language.md"><code>docs/agents/language.md</code></a>.
           </p>
         </section>
