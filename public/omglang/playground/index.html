@@ -264,7 +264,8 @@ emit read_file("out.txt")        # raises ModuleImportError if missing
 # audio:    audio_open, audio_write, audio_played, audio_pause, audio_close
 # Unix PTY: pty_spawn, pty_read, pty_write, pty_resize, pty_close
 # C FFI:    ffi_open, ffi_sym, ffi_call, ffi_close,
-#           ffi_alloc, ffi_free, ffi_read, ffi_write</pre>
+#           ffi_alloc, ffi_free, ffi_read, ffi_write,
+#           ffi_callback, ffi_callback_free</pre>
           </div>
           <div class="ref-item">
             <b>Native C FFI &amp; <code>std/ffi</code></b>
@@ -277,7 +278,11 @@ alloc p := ffi_alloc(8)                  # zeroed native heap memory
 ffi_write(p, "i32", 0, 42)               # scalar, "cstr" or "bytes"
 emit ffi_read(p, "i32", 0)               # 42   (or int byte count)
 ffi_free(p)
-# std/ffi: Library, Buffer, Struct (.bind, .allocate, .get, .set, .to_dict)</pre>
+
+alloc cb := ffi_callback("i32:i32", proc(x) { return x * 2 })
+emit ffi_call(cb, "i32:i32", [21])       # 42   (pass cb to C APIs too)
+ffi_callback_free(cb)
+# std/ffi: Library, Buffer, Struct, Callback (.bind, .allocate, .get, .set)</pre>
           </div>
 
           <p style="margin: 18px 0 0; color: var(--text-3)">

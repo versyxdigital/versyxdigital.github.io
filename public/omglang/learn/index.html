@@ -1163,7 +1163,7 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
                 <tr><td><code>std/set</code></td><td><code>make()</code> and <code>from_list(xs)</code> sets with membership, union, intersection and difference.</td></tr>
                 <tr><td><code>std/url</code></td><td><code>parse</code>, <code>format</code>, percent-encoding (<code>encode_component</code>/<code>decode_component</code>) and query strings.</td></tr>
                 <tr><td><code>std/toml</code></td><td>TOML <code>parse</code> and <code>stringify</code> with tables, arrays of tables, dotted keys and multiline strings.</td></tr>
-                <tr><td><code>std/ffi</code></td><td><code>Library</code>, <code>Buffer</code> and <code>Struct</code> OOP wrappers for C shared libraries, native heap buffers and ABI-aligned C structs with <code>.bind()</code>, <code>.allocate()</code>, <code>.get()</code>, <code>.set()</code> and <code>.to_dict()</code>.</td></tr>
+                <tr><td><code>std/ffi</code></td><td><code>Library</code>, <code>Buffer</code>, <code>Struct</code> and <code>Callback</code> OOP wrappers for C shared libraries, native heap buffers, ABI-aligned C structs and native C callbacks with <code>.bind()</code>, <code>.allocate()</code>, <code>.get()</code>, <code>.set()</code> and <code>.to_dict()</code>.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1470,6 +1470,8 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>ffi_free(ptr)</code></td><td>Free memory allocated by <code>ffi_alloc</code>.</td></tr>
                 <tr><td><code>ffi_read(ptr, kind, offset)</code></td><td>Read a typed scalar (<code>"i8".."u64"</code>, <code>"f32"</code>, <code>"f64"</code>, <code>"ptr"</code>, <code>"cstr"</code>) or an <code>int</code> byte count (byte list) from memory.</td></tr>
                 <tr><td><code>ffi_write(ptr, kind, offset, value)</code></td><td>Write a typed scalar, <code>"cstr"</code> or <code>"bytes"</code> into memory.</td></tr>
+                <tr><td><code>ffi_callback(sig, fn)</code></td><td>Wrap an OMG function <code>fn</code> as a native C function pointer (<code>int</code>) using the same <code>sig</code> format as <code>ffi_call</code> (e.g. for <code>qsort</code> or Win32 <code>WNDPROC</code>).</td></tr>
+                <tr><td><code>ffi_callback_free(cb_ptr)</code></td><td>Release a callback trampoline created by <code>ffi_callback</code>.</td></tr>
               </tbody>
             </table>
           </div>

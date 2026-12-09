@@ -70,6 +70,7 @@
     'clipboard_get', 'clipboard_set',
     'audio_open', 'audio_write', 'audio_played', 'audio_pause', 'audio_close',
     'ffi_open', 'ffi_sym', 'ffi_call', 'ffi_close', 'ffi_alloc', 'ffi_free', 'ffi_read', 'ffi_write',
+    'ffi_callback', 'ffi_callback_free',
   ]);
 
   const LANGVARS = new Set(['args', 'module_file', 'current_dir']);
