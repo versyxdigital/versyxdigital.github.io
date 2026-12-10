@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.1",
+      "softwareVersion": "0.1.2",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.1-2" />
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.2" />
+  <script src="./app.js?v=0.1.2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -159,13 +159,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.1"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.2"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.1 release notes on GitHub"
+          title="View v0.1.2 release notes on GitHub"
+          data-release-link
+          data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          v0.1.1
+          <span data-release-tag>v0.1.2</span>
         </a>
         <a
           class="icon-link"
@@ -216,7 +218,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            Download v0.1.1
+            <span>Download <span data-release-tag>v0.1.2</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -239,7 +241,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD v0.1.1</span>
+          <span>BUILD <span data-release-tag>v0.1.2</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -267,7 +269,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono">v0.1.1</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.2</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -309,7 +311,7 @@
                 aria-selected="false"
                 data-tour-tab
                 data-img="./assets/screenshots/mission-control.png"
-                data-alt="VersyxDesk Mission Control home screen showing saved Windows targets, built-in Windows 11 Sandbox, and v0.1.1 footer."
+                data-alt="VersyxDesk Mission Control home screen showing saved Windows targets, built-in Windows 11 Sandbox, and AI co-pilot sidebar."
                 data-label="Mission Control"
                 data-caption="Launch the built-in Windows 11 Sandbox with zero setup, or connect directly to your saved Windows PCs over Versyx Native, RDP, or VNC."
               >
@@ -1297,7 +1299,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE v0.1.1 · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.2</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -1305,7 +1307,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                CURRENT BUILD · v0.1.1
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.2</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -1321,7 +1323,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release v0.1.1</span>
+                <span>Download Release <span data-release-tag>v0.1.2</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -1353,7 +1355,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (v0.1.1)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.2</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -1375,7 +1377,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (v0.1.1)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.2</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -1421,7 +1423,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono">v0.1.1 · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.2</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">

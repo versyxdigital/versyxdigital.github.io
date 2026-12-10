@@ -208,4 +208,158 @@
       renderSlide(currentSlide + 1);
     }
   });
+
+  // 5. Latest GitHub Release badge & release-tag link updater (static HTML fallback)
+  const releaseTagEls = Array.from(document.querySelectorAll("[data-release-tag]"));
+  const releaseLinkEls = Array.from(document.querySelectorAll("a[data-release-link]"));
+  const releaseTitleEls = Array.from(document.querySelectorAll("[data-release-title]"));
+
+  if (releaseTagEls.length || releaseLinkEls.length || releaseTitleEls.length) {
+    const RELEASE_API = "https://api.github.com/repos/versyxdigital/versyxdesk/releases/latest";
+    const RELEASE_TAG_PREFIX = "/versyxdigital/versyxdesk/releases/tag/";
+    const CACHE_KEY = "versyxdesk:latest-release:v1";
+    const CACHE_TTL_MS = 15 * 60 * 1000;
+    const FETCH_TIMEOUT_MS = 5000;
+    const TAG_RE =
+      /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+
+    const parseTag = (rawTag) => {
+      if (typeof rawTag !== "string") return null;
+      const trimmed = rawTag.trim();
+      if (!TAG_RE.test(trimmed)) return null;
+      return {
+        raw: trimmed,
+        display: trimmed.startsWith("v") ? trimmed : `v${trimmed}`,
+      };
+    };
+
+    const parseSafeReleaseUrl = (value, expectedDisplayTag) => {
+      if (typeof value !== "string") return null;
+      try {
+        const parsed = new URL(value);
+        if (
+          parsed.origin !== "https://github.com" ||
+          parsed.username ||
+          parsed.password ||
+          !parsed.pathname.startsWith(RELEASE_TAG_PREFIX) ||
+          parsed.search ||
+          parsed.hash
+        ) {
+          return null;
+        }
+        const suffix = parsed.pathname.slice(RELEASE_TAG_PREFIX.length);
+        if (!suffix || suffix.includes("/") || suffix.includes("\\")) return null;
+        const decoded = decodeURIComponent(suffix);
+        if (!TAG_RE.test(decoded)) return null;
+        const urlDisplayTag = decoded.startsWith("v") ? decoded : `v${decoded}`;
+        if (expectedDisplayTag && urlDisplayTag !== expectedDisplayTag) return null;
+        return parsed.href;
+      } catch {
+        return null;
+      }
+    };
+
+    const normalizeRelease = (rawTag, rawUrl) => {
+      const parsedTag = parseTag(rawTag);
+      if (!parsedTag) return null;
+      let url;
+      if (rawUrl == null || rawUrl === "") {
+        url = `https://github.com${RELEASE_TAG_PREFIX}${encodeURIComponent(parsedTag.raw)}`;
+      } else {
+        url = parseSafeReleaseUrl(rawUrl, parsedTag.display);
+        if (!url) return null;
+      }
+      return { tag: parsedTag.display, url };
+    };
+
+    const applyRelease = ({ tag, url }) => {
+      releaseTagEls.forEach((el) => {
+        el.textContent = tag;
+      });
+      releaseLinkEls.forEach((el) => {
+        el.setAttribute("href", url);
+      });
+      releaseTitleEls.forEach((el) => {
+        const template = el.dataset.releaseTitle || "";
+        if (template) {
+          el.setAttribute("title", template.replace(/\{tag\}/g, () => tag));
+        }
+      });
+    };
+
+    const readCachedRelease = () => {
+      try {
+        const raw = window.sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return null;
+        if (typeof parsed.fetchedAt !== "number" || !Number.isFinite(parsed.fetchedAt)) {
+          return null;
+        }
+        const age = Date.now() - parsed.fetchedAt;
+        if (age < 0 || age >= CACHE_TTL_MS) return null;
+        if (typeof parsed.url !== "string" || !parsed.url) return null;
+        return normalizeRelease(parsed.tag, parsed.url);
+      } catch {
+        return null;
+      }
+    };
+
+    const writeCachedRelease = (release) => {
+      try {
+        window.sessionStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({
+            tag: release.tag,
+            url: release.url,
+            fetchedAt: Date.now(),
+          })
+        );
+      } catch {
+        // Ignore storage quota or private-mode restrictions.
+      }
+    };
+
+    const refreshLatestRelease = async () => {
+      if (typeof window.fetch !== "function") return;
+      let timeout = null;
+      try {
+        const AbortCtrl =
+          typeof window.AbortController === "function"
+            ? window.AbortController
+            : typeof AbortController === "function"
+              ? AbortController
+              : null;
+        const controller = AbortCtrl ? new AbortCtrl() : null;
+        if (controller) {
+          timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+        }
+        const response = await window.fetch(RELEASE_API, {
+          signal: controller ? controller.signal : undefined,
+          credentials: "omit",
+          headers: { Accept: "application/vnd.github+json" },
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!data || typeof data !== "object" || data.draft || data.prerelease) return;
+        const release = normalizeRelease(data.tag_name, data.html_url);
+        if (!release) return;
+        applyRelease(release);
+        writeCachedRelease(release);
+      } catch {
+        // Keep the static version badges and release links already present in the HTML.
+      } finally {
+        if (timeout !== null) clearTimeout(timeout);
+      }
+    };
+
+    const cached = readCachedRelease();
+    if (cached) {
+      applyRelease(cached);
+    } else if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(refreshLatestRelease, { timeout: 1500 });
+    } else {
+      setTimeout(refreshLatestRelease, 0);
+    }
+  }
 })();
