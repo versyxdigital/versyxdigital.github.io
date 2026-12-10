@@ -249,12 +249,13 @@ async function desktop(browser) {
   const catalogue = [
     ['MKEditor', 'project:scan'],
     ['Vigil', 'project:rings'],
+    ['VersyxDesk', 'project:blocks'],
     ['ED:CS', 'project:stars'],
     ['OMG', 'project:steps'],
     ['Wssh', 'project:rings'],
   ];
   const entries = await page.locator('[data-project-index] button').allTextContents();
-  check('explorer: the catalogue lists the five projects in order', entries.length === catalogue.length && catalogue.every(([name], i) => entries[i].includes(name)));
+  check('explorer: the catalogue lists the six projects in order', entries.length === catalogue.length && catalogue.every(([name], i) => entries[i].includes(name)));
   await page.locator('[data-project-index] button', { hasText: 'Wssh' }).click();
   await page.waitForTimeout(2200);
   check('explorer: selecting a project opens the inspector', (await page.locator('#inspection-bay h3').first().innerText()) === 'Wssh');

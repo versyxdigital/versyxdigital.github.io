@@ -20,6 +20,7 @@ describe('visual mode', () => {
     const expected = {
       mkeditor: 'project:scan',
       vigil: 'project:rings',
+      versyxdesk: 'project:blocks',
       edcs: 'project:stars',
       omg: 'project:steps',
       wssh: 'project:rings',
@@ -39,7 +40,7 @@ describe('visual mode', () => {
 
   it('always resolves to a mode the field knows', () => {
     for (const section of ['hero', 'about', 'tech', 'projects', 'contact'] as const) {
-      for (const selectedProject of [null, 'mkeditor', 'vigil', 'edcs', 'omg', 'wssh', 'missing']) {
+      for (const selectedProject of [null, 'mkeditor', 'vigil', 'versyxdesk', 'edcs', 'omg', 'wssh', 'missing']) {
         for (const selectedTech of [null, 'python']) {
           expect(fieldModes[resolveVisualMode({ activeSection: section, selectedProject, selectedTech })]).toBeDefined();
         }
@@ -79,7 +80,7 @@ describe('highlight', () => {
   it('lights the projects that exemplify a hovered service, and their technologies', () => {
     const h = resolveHighlight({ ...intent, hoveredService: 'apis' });
     expect(h.active).toBe(true);
-    expect([...h.projects]).toEqual(['vigil', 'edcs']);
+    expect([...h.projects]).toEqual(['vigil', 'versyxdesk', 'edcs']);
     expect(h.techs.has('laravel')).toBe(true);
   });
 

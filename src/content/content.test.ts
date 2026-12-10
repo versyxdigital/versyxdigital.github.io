@@ -55,8 +55,8 @@ describe('content integrity', () => {
     }
   });
 
-  it('shows the five catalogue projects in order', () => {
-    expect(projects.map((p) => p.id)).toEqual(['mkeditor', 'vigil', 'edcs', 'omg', 'wssh']);
+  it('shows the six catalogue projects in order', () => {
+    expect(projects.map((p) => p.id)).toEqual(['mkeditor', 'vigil', 'versyxdesk', 'edcs', 'omg', 'wssh']);
   });
 
   it('gives every project at least one link and one verified fact', () => {
@@ -88,8 +88,8 @@ describe('derived relationship graph', () => {
   });
 
   it('derives which projects exemplify a service, and their technologies', () => {
-    expect(projectsOfService('apis')).toEqual(['vigil', 'edcs']);
-    expect(projectsOfService('ai')).toEqual(['mkeditor']);
+    expect(projectsOfService('apis')).toEqual(['vigil', 'versyxdesk', 'edcs']);
+    expect(projectsOfService('ai')).toEqual(['mkeditor', 'versyxdesk']);
     expect(projectsOfService('consulting')).toEqual([]);
     expect(techsOfService('apis')).toContain('laravel');
     expect(techsOfService('consulting')).toEqual([]);
