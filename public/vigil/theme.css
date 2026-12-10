@@ -1,0 +1,61 @@
+@font-face {
+  font-family: Montserrat;
+  src: url("./fonts/Montserrat.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Lato;
+  src: url("./fonts/Lato-300.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Lato;
+  src: url("./fonts/Lato-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./fonts/IBMPlexMono-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./fonts/IBMPlexMono-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --canvas: #101014;
+  --surface: #18181e;
+  --elevated: #202027;
+  --hover: #25252e;
+  --border: #2c2c35;
+  --text: #e4e4e7;
+  --secondary: #a1a1aa;
+  --muted: #71717a;
+  --violet: #8b5cf6;
+  --highlight: #a78bfa;
+  --selection: #282037;
+  --healthy: #34d399;
+  --warning: #eab54f;
+  --critical: #f87171;
+  --info: #60a5fa;
+  --font-ui: Montserrat, system-ui, sans-serif;
+  --font-reading: Lato, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
