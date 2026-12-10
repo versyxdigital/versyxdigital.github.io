@@ -246,7 +246,15 @@ async function desktop(browser) {
   check('explorer: before a project is chosen, the first project is on display', (await page.locator('#inspection-bay h3').first().innerText()) === 'MKEditor');
   const projectsText = await page.locator('#projects').innerText();
   check('projects: plain wording, no explorer or catalogue jargon', /Projects\s+we.ve built/i.test(projectsText.replace(/\s+/g, ' ')) && !/system explorer|inspection bay|standing by|catalogue|SYS-/i.test(projectsText));
-  check('explorer: the catalogue lists the six projects', (await page.locator('[data-project-index] button').count()) === 6);
+  const catalogue = [
+    ['MKEditor', 'project:scan'],
+    ['Vigil', 'project:rings'],
+    ['ED:CS', 'project:stars'],
+    ['OMG', 'project:steps'],
+    ['Wssh', 'project:rings'],
+  ];
+  const entries = await page.locator('[data-project-index] button').allTextContents();
+  check('explorer: the catalogue lists the five projects in order', entries.length === catalogue.length && catalogue.every(([name], i) => entries[i].includes(name)));
   await page.locator('[data-project-index] button', { hasText: 'Wssh' }).click();
   await page.waitForTimeout(2200);
   check('explorer: selecting a project opens the inspector', (await page.locator('#inspection-bay h3').first().innerText()) === 'Wssh');
@@ -283,13 +291,13 @@ async function desktop(browser) {
   check('explorer: focus returns to the catalogue entry', await page.evaluate(() => document.activeElement?.textContent?.includes('Wssh') ?? false));
   check('explorer: field returns to the section mode', (await mode()) === 'section:projects', await mode());
 
-  // Every catalogued system opens, takes its own field behaviour and draws its diagram.
-  const behaviours = new Set();
-  for (const name of ['MKEditor', 'The Home Counties', 'Aldervast', 'ED:CS', 'OMG', 'Wssh']) {
+  // Every catalogued system opens, takes its assigned field behaviour and draws its diagram.
+  for (const [name, signature] of catalogue) {
     await page.locator('[data-project-index] button', { hasText: name }).click();
     await page.waitForTimeout(1900);
     const title = await page.locator('#inspection-bay h3').first().innerText();
-    behaviours.add(await mode());
+    const currentMode = await mode();
+    check(`explorer: ${name} uses its assigned field behaviour`, currentMode === signature, currentMode);
     // A project with a screenshot opens on its overview, image first; the rest open on their diagram.
     const shot = page.locator('#inspection-bay [role="tabpanel"] figure a img');
     if ((await shot.count()) > 0) {
@@ -305,7 +313,6 @@ async function desktop(browser) {
     const stages = await page.locator('#inspection-bay svg [role="button"]').count();
     check(`explorer: ${name} has an architecture diagram`, title === name && stages >= 6, `${stages} stages`);
   }
-  check('explorer: each project gives the field a distinct behaviour', behaviours.size === 6, [...behaviours].join(', '));
   await page.screenshot({ path: 'qa-screens/e2e-desktop-project-last.png' });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(900);
@@ -429,9 +436,9 @@ async function reducedMotion(browser) {
   check('reduced motion: field holds still', stats !== null && stats.changed < 0.01, stats ? `${(stats.changed * 100).toFixed(1)}% of sampled pixels changed` : '');
   check('reduced motion: content is visible without scroll reveals', await page.evaluate(() => getComputedStyle(document.querySelector('#about h2')).opacity === '1'));
   await goTo(page, 'projects', 800);
-  await page.locator('[data-project-index] button', { hasText: 'Aldervast' }).click();
+  await page.locator('[data-project-index] button', { hasText: 'Vigil' }).click();
   await page.waitForTimeout(600);
-  check('reduced motion: explorer still works', (await page.locator('#inspection-bay h3').first().innerText()) === 'Aldervast');
+  check('reduced motion: explorer still works', (await page.locator('#inspection-bay h3').first().innerText()) === 'Vigil');
   await page.screenshot({ path: 'qa-screens/e2e-reduced-project.png' });
   check('console: no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await context.close();

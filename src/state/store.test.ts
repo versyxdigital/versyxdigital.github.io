@@ -20,8 +20,6 @@ describe('visual mode', () => {
     const expected = {
       mkeditor: 'project:scan',
       vigil: 'project:rings',
-      homecounties: 'project:blocks',
-      aldervast: 'project:island',
       edcs: 'project:stars',
       omg: 'project:steps',
       wssh: 'project:rings',
@@ -41,7 +39,7 @@ describe('visual mode', () => {
 
   it('always resolves to a mode the field knows', () => {
     for (const section of ['hero', 'about', 'tech', 'projects', 'contact'] as const) {
-      for (const selectedProject of [null, 'mkeditor', 'homecounties', 'aldervast', 'edcs', 'omg', 'wssh', 'missing']) {
+      for (const selectedProject of [null, 'mkeditor', 'vigil', 'edcs', 'omg', 'wssh', 'missing']) {
         for (const selectedTech of [null, 'python']) {
           expect(fieldModes[resolveVisualMode({ activeSection: section, selectedProject, selectedTech })]).toBeDefined();
         }
@@ -64,7 +62,7 @@ describe('highlight', () => {
     expect(h.techs.has('tornado')).toBe(true);
     expect(h.techs.has('paramiko')).toBe(true);
     expect(h.techs.has('laravel')).toBe(false);
-    expect([...h.projects].sort()).toEqual(['homecounties', 'wssh']);
+    expect([...h.projects]).toEqual(['wssh']);
   });
 
   it('lets hover take precedence over selection', () => {

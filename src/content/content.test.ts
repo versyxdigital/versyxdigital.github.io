@@ -55,8 +55,8 @@ describe('content integrity', () => {
     }
   });
 
-  it('shows exactly the six requested projects, in the order given', () => {
-    expect(projects.map((p) => p.id)).toEqual(['mkeditor', 'vigil', 'homecounties', 'aldervast', 'edcs', 'omg', 'wssh']);
+  it('shows the five catalogue projects in order', () => {
+    expect(projects.map((p) => p.id)).toEqual(['mkeditor', 'vigil', 'edcs', 'omg', 'wssh']);
   });
 
   it('gives every project at least one link and one verified fact', () => {
@@ -83,7 +83,7 @@ describe('content integrity', () => {
 describe('derived relationship graph', () => {
   it('derives project usage from project data', () => {
     expect(projectsUsing('typescript').sort()).toEqual(['edcs', 'mkeditor', 'omg', 'vigil']);
-    expect(projectsUsing('godot').sort()).toEqual(['aldervast', 'homecounties']);
+    expect(projectsUsing('godot')).toEqual([]);
     expect(projectsUsing('postgresql')).toEqual([]);
   });
 
