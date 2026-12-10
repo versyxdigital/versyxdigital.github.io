@@ -506,7 +506,7 @@ kbd {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
   gap: clamp(24px, 5vw, 64px);
-  align-items: end;
+  align-items: start;
 }
 
 .hero-grid > *,
@@ -543,24 +543,24 @@ kbd {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 28px;
 }
 
 .featured-badge {
   display: inline-flex;
   align-items: center;
-  border-radius: 8px;
+  border-radius: 10px;
   transition: opacity 140ms ease, transform 140ms ease;
 }
 
 .featured-badge:hover {
-  opacity: 0.92;
+  opacity: 0.94;
   transform: translateY(-1px);
 }
 
 .featured-badge img {
   display: block;
-  width: 252px;
+  width: 236px;
   max-width: 100%;
   height: auto;
 }
