@@ -405,7 +405,7 @@
           <div class="proof-cell">
             <dt class="mono">STARTUP</dt>
             <dd>
-              <strong class="mono tabular">0.18 s</strong>
+              <strong class="mono tabular">0.34 s</strong>
               <span>Cold launch directly to Mission Control</span>
             </dd>
           </div>
@@ -806,7 +806,7 @@
               Full Spec Table
             </button>
           </div>
-          <span class="bench-env mono">1920×1080 · Local LAN · Build v0.1.1</span>
+          <span class="bench-env mono">1920×1080 · Local LAN · Build v0.1.5</span>
         </div>
 
         <!-- Visual Comparison Bars -->
@@ -817,16 +817,16 @@
                 <h3>Cold App Startup</h3>
                 <p>Double-click to interactive Mission Control</p>
               </div>
-              <span class="bench-delta mono">14× faster</span>
+              <span class="bench-delta mono">7.6× faster</span>
             </div>
             <div class="bench-bars">
               <div class="bar-row is-primary">
                 <div class="bar-meta">
                   <span>VersyxDesk</span>
-                  <strong class="mono tabular">0.18 s</strong>
+                  <strong class="mono tabular">0.34 s</strong>
                 </div>
                 <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 7%;"></div>
+                  <div class="bar-fill" style="--pct: 13%;"></div>
                 </div>
               </div>
               <div class="bar-row">
@@ -848,16 +848,16 @@
                 <h3>Host Memory at Idle</h3>
                 <p>Background tray companion waiting for connections</p>
               </div>
-              <span class="bench-delta mono">11× lighter</span>
+              <span class="bench-delta mono">15× lighter</span>
             </div>
             <div class="bench-bars">
               <div class="bar-row is-primary">
                 <div class="bar-meta">
                   <span>VersyxDesk Host</span>
-                  <strong class="mono tabular">24 MB</strong>
+                  <strong class="mono tabular">18 MB</strong>
                 </div>
                 <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 9%;"></div>
+                  <div class="bar-fill" style="--pct: 6%;"></div>
                 </div>
               </div>
               <div class="bar-row">
@@ -870,7 +870,7 @@
                 </div>
               </div>
             </div>
-            <p class="bench-note">Lower is better. Leaves your RAM free for real workloads.</p>
+            <p class="bench-note">Lower is better. Tray private working set (~2 MB headless).</p>
           </article>
 
           <article class="bench-card">
@@ -943,7 +943,7 @@
             <thead>
               <tr>
                 <th scope="col">Metric</th>
-                <th scope="col">VersyxDesk v0.1.1</th>
+                <th scope="col">VersyxDesk v0.1.5</th>
                 <th scope="col">Browser / Web-Gateway Tools</th>
                 <th scope="col">Legacy VNC Setups</th>
               </tr>
@@ -951,13 +951,13 @@
             <tbody>
               <tr>
                 <td>Cold launch time</td>
-                <td class="mono tabular is-good">~0.18 s</td>
+                <td class="mono tabular is-good">~0.34 s</td>
                 <td class="mono tabular">2.4 – 4.5 s</td>
                 <td class="mono tabular">0.6 – 1.2 s</td>
               </tr>
               <tr>
                 <td>Idle host RAM footprint</td>
-                <td class="mono tabular is-good">~24 MB</td>
+                <td class="mono tabular is-good">~18 MB (2 MB headless)</td>
                 <td class="mono tabular">180 – 420 MB</td>
                 <td class="mono tabular">35 – 90 MB</td>
               </tr>
@@ -997,7 +997,8 @@
 
         <p class="section-footnote">
           Measured on Windows 11 (1920×1080 primary display, gigabit local network) using VersyxDesk
-          v0.1.1. Results vary by display resolution, hardware, and network conditions.
+          v0.1.5 (median launch to interactive Mission Control; idle host private working set in
+          tray). Results vary by display resolution, hardware, and network conditions.
         </p>
       </div>
     </section>

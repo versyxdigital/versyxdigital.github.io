@@ -356,7 +356,7 @@ export const projects: Project[] = [
       'GitHub Actions runs Clippy, unit tests and release builds, publishing standalone Windows executables and SHA256SUMS.txt manifests verified by both the client and host in-app updaters.',
     ],
     achievements: [
-      'Measured cold launch around 0.18 seconds, idle host memory around 24 MB and 0.0% idle tray CPU on Windows 11 over a local 1080p network.',
+      'Measured cold launch around 0.34 seconds, idle host tray memory around 18 MB (2 MB headless) and 0.0% idle tray CPU on Windows 11 over a local 1080p network.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser, Java or third-party VNC server required.',
       'Built-in Windows 11 sandbox and 114 automated tests verify protocol framing, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
     ],
