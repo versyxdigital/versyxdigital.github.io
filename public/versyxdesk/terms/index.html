@@ -57,7 +57,7 @@
       <h1>Terms and Conditions</h1>
 
       <p class="legal-meta mono">
-        <span>Last updated: <time datetime="2026-12-16">16 December 2026</time></span>
+        <span>Last updated: <time datetime="2026-12-19">19 December 2026</time></span>
         <span class="legal-meta-sep" aria-hidden="true">·</span>
         <span>Published by Versyx Digital (United Kingdom)</span>
       </p>
@@ -340,10 +340,12 @@
           <p>
             Official Windows executables are published on
             <a href="https://github.com/versyxdigital/versyxdesk/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
-            with matching <code>SHA256SUMS.txt</code> checksums. The in-app updater verifies those
-            checksums before installing an update; if you download executables manually, verify
-            their source and checksums yourself. You can disable automatic launch update checks at
-            any time via the Update modal or <code>VERSYXDESK_DISABLE_STARTUP_UPDATE_CHECK=1</code>.
+            with matching <code>SHA256SUMS.txt</code> checksums. The in-app updaters in
+            <code>VersyxDesk.exe</code> and <code>VersyxDesk-Host.exe</code> verify those checksums
+            before installing standalone or Windows Service updates; if you download executables
+            manually, verify their source and checksums yourself. You can disable automatic launch
+            update checks at any time via the Update modal or overlay, or by setting
+            <code>VERSYXDESK_DISABLE_STARTUP_UPDATE_CHECK=1</code>.
           </p>
           <p>
             We may modify, temporarily restrict, or withdraw the product website or update

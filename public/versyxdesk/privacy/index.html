@@ -57,7 +57,7 @@
       <h1>Privacy Policy</h1>
 
       <p class="legal-meta mono">
-        <span>Last updated: <time datetime="2026-12-16">16 December 2026</time></span>
+        <span>Last updated: <time datetime="2026-12-19">19 December 2026</time></span>
         <span class="legal-meta-sep" aria-hidden="true">·</span>
         <span>Published by Versyx Digital (United Kingdom)</span>
       </p>
@@ -132,10 +132,10 @@
               TLS&nbsp;1.3 encryption (rejecting TLS&nbsp;1.2 and plaintext fallbacks) combined with
               channel-bound mutual HMAC-SHA256 authentication. Both ends cryptographically bind your
               shared Access Token (<code>VXD-…</code>) and per-session random nonces to the live
-              TLS leaf certificate’s SHA-256 digest. Host metadata (computer name, monitor list,
-              and resolutions) is withheld until authentication succeeds, and repeated invalid
-              attempts trigger an automatic per-IP lockout (5 failed attempts within 5 minutes
-              triggers a 60-second ban).
+              TLS leaf certificate’s SHA-256 digest. Host metadata (computer name, host version,
+              monitor list, and resolutions) is withheld until authentication succeeds, and repeated
+              invalid attempts trigger an automatic per-IP lockout (5 failed attempts within 5
+              minutes triggers a 60-second ban).
             </li>
             <li>
               <strong>Direct RDP (default port <code>3389</code>):</strong> Connects directly to a
@@ -238,11 +238,15 @@
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">Host service log snapshot<br /><code>%LOCALAPPDATA%\VersyxDesk-Host\</code></th>
+                  <th scope="row">Host UI prefs, updates &amp; log snapshot<br /><code>%LOCALAPPDATA%\VersyxDesk-Host\</code></th>
                   <td>
-                    <code>service-host.log</code> — a capped read-only tail retrieved over the
-                    local-only Named Pipe (<code>\\.\pipe\VersyxDeskHostControl</code>) when you
-                    click <strong>Host Log</strong> in Service mode.
+                    <code>ui-prefs.json</code> (Host Card update preferences such as
+                    <code>checkOnLaunch</code> and <code>skippedVersion</code>),
+                    <code>updates\v&lt;version&gt;\</code> (staged update executable and
+                    <code>SHA256SUMS.txt</code>), and <code>service-host.log</code> (a capped
+                    read-only tail retrieved over the local-only Named Pipe
+                    <code>\\.\pipe\VersyxDeskHostControl</code> when you click
+                    <strong>Host Log</strong> in Service mode).
                   </td>
                   <td>
                     Stored in your owner-only user directory so <code>ProgramData</code> ACLs stay
@@ -410,8 +414,9 @@
         <section aria-labelledby="updates">
           <h2 id="updates">5. Automatic update checks and GitHub Releases</h2>
           <p>
-            By default, <code>VersyxDesk.exe</code> runs a single quiet background update check
-            approximately 1.5 seconds after launch by sending an HTTPS request to
+            By default, <code>VersyxDesk.exe</code> and the <code>VersyxDesk-Host.exe</code> Host
+            Card each run a single quiet background update check approximately 1.5 seconds after
+            launch by sending an HTTPS request to
             <code>https://api.github.com/repos/versyxdigital/versyxdesk/releases/latest</code>.
             This request sends only standard HTTP metadata, a version header
             (<code>User-Agent: VersyxDesk/&lt;version&gt;</code>), and an optional
@@ -420,20 +425,22 @@
           </p>
           <p>
             Update checks never download or install binaries automatically. If you choose to
-            download an update from the Update modal, VersyxDesk fetches
-            <code>SHA256SUMS.txt</code> and the release executable strictly over HTTPS from pinned
-            GitHub hosts (<code>api.github.com</code>, <code>github.com</code>,
-            <code>objects.githubusercontent.com</code>,
+            download an update from the client Update modal or the Host Card Update overlay,
+            VersyxDesk fetches <code>SHA256SUMS.txt</code> and the matching release executable
+            strictly over HTTPS from pinned GitHub hosts (<code>api.github.com</code>,
+            <code>github.com</code>, <code>objects.githubusercontent.com</code>,
             <code>release-assets.githubusercontent.com</code>, and
             <code>github-releases.githubusercontent.com</code>) and verifies the SHA-256 digest
-            before swapping the binary.
+            before swapping the binary (or applying an elevated Windows <code>SYSTEM</code> Service
+            upgrade with automatic rollback).
           </p>
           <p>
-            You can disable launch update checks at any time inside the Update modal
-            (<code>updates.checkOnLaunch: false</code> in <code>config.json</code>) or by setting
-            the environment variable <code>VERSYXDESK_DISABLE_STARTUP_UPDATE_CHECK=1</code>.
-            GitHub processes standard network connection data (such as your IP address and
-            <code>User-Agent</code>) under the
+            You can disable launch update checks at any time inside the Update modal or overlay
+            (<code>updates.checkOnLaunch: false</code> in <code>config.json</code> for the client,
+            or <code>checkOnLaunch: false</code> in <code>ui-prefs.json</code> for the Host Card) or
+            by setting the environment variable
+            <code>VERSYXDESK_DISABLE_STARTUP_UPDATE_CHECK=1</code>. GitHub processes standard
+            network connection data (such as your IP address and <code>User-Agent</code>) under the
             <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub General Privacy Statement</a>.
           </p>
         </section>

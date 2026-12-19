@@ -353,12 +353,12 @@ export const projects: Project[] = [
       'The embedded Axum server exposes REST endpoints, a WebSocket event stream and a Streamable HTTP JSON-RPC 2.0 MCP server with 16 desktop tools so external CLI agents can operate active sessions safely.',
       'The AI sidebar supports Anthropic Claude, OpenAI API keys and ChatGPT subscription OAuth, local CLI harnesses (Claude Code, Codex, OpenCode) and offline Ollama vision models, rendering scrollable Markdown tables and native Mermaid diagrams inline.',
       'Drag-and-drop uploads up to 25 MB deliver directly into Desktop\\VersyxDesk Transfers on native hosts with filename sanitisation and path traversal protection.',
-      'GitHub Actions runs Clippy, unit tests and release builds, publishing standalone Windows executables on tagged releases.',
+      'GitHub Actions runs Clippy, unit tests and release builds, publishing standalone Windows executables and SHA256SUMS.txt manifests verified by both the client and host in-app updaters.',
     ],
     achievements: [
       'Measured cold launch around 0.18 seconds, idle host memory around 24 MB and 0.0% idle tray CPU on Windows 11 over a local 1080p network.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser, Java or third-party VNC server required.',
-      'Built-in Windows 11 sandbox and 64 automated tests verify protocol framing, guardrails, visual diffing, file transfer safety, service IPC and MCP tool execution.',
+      'Built-in Windows 11 sandbox and 114 automated tests verify protocol framing, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -370,7 +370,7 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.2', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.5', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [
@@ -409,9 +409,9 @@ export const projects: Project[] = [
       {
         src: versyxdeskShot('05'),
         thumb: versyxdeskShot('05-thumb'),
-        alt: 'VersyxDesk Host GUI companion card showing Ready status, masked rotating access token, live permission toggles, TLS SHA-256 fingerprint and one-click SYSTEM service install.',
+        alt: 'VersyxDesk Host GUI companion card showing Ready status, titlebar version update badge, masked rotating access token, live permission toggles, TLS SHA-256 fingerprint and one-click SYSTEM service install.',
         width: 408,
-        height: 752,
+        height: 768,
         caption: 'The Windows host companion card with live permission toggles.',
       },
     ],
