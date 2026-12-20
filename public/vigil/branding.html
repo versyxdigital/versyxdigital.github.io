@@ -155,21 +155,24 @@
             <p>Normal utilisation uses violet traces and meters. Warning and critical utilisation use amber and red. On paired charts such as network throughput and disk I/O, keep a label for each series and distinguish the violet strokes.</p>
             <div class="g-table-wrap">
               <table class="g-table">
-                <caption>Default utilisation thresholds</caption>
+                <caption>Default utilisation and temperature thresholds</caption>
                 <thead>
                   <tr><th scope="col">Metric</th><th scope="col">Warning</th><th scope="col">Critical</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">CPU, memory and disk</th><td>80%</td><td>95%</td></tr>
-                  <tr><th scope="row">GPU</th><td>85%</td><td>95%</td></tr>
+                  <tr><th scope="row">CPU, memory and disk utilisation</th><td>80%</td><td>95%</td></tr>
+                  <tr><th scope="row">GPU utilisation</th><td>85%</td><td>95%</td></tr>
+                  <tr><th scope="row">CPU temperature</th><td>75 °C</td><td>90 °C</td></tr>
+                  <tr><th scope="row">GPU temperature</th><td>80 °C</td><td>92 °C</td></tr>
+                  <tr><th scope="row">Drive temperature</th><td>55 °C</td><td>65 °C</td></tr>
                 </tbody>
               </table>
             </div>
-            <p class="g-caption">Thresholds are inclusive and can be set per metric in <a href="https://github.com/versyxdigital/vigil#configuration"><code>settings.json</code></a>.</p>
-            <p>Green marks healthy connections and online services. Amber marks slow services and red marks offline services. The browser navbar labels its connection state, and the desktop dashboard’s title bar provides the same status through a tooltip and accessible text.</p>
+            <p class="g-caption">Thresholds are inclusive, drive both colour bands and sustained alerts, and can be edited live in Settings’ <strong>Alerts</strong> tab or in <a href="https://github.com/versyxdigital/vigil#configuration"><code>settings.json</code></a>.</p>
+            <p>Green marks healthy connections and online services. Amber marks slow services, nearing TLS expiries and warning alerts, and red marks offline services and critical alerts. The browser navbar labels its connection state, and the desktop dashboard’s title bar provides the same status through a tooltip and accessible text.</p>
             <figure class="g-shot">
-              <img src="./dashboard.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Vigil dashboard with a critical CPU reading in red, a normal memory reading with a violet meter, disk usage in amber and online services in green" />
-              <figcaption>Vigil’s dashboard with example readings.</figcaption>
+              <img src="./dashboard.webp" width="1440" height="980" loading="lazy" decoding="async" alt="Vigil v1.2.0 dashboard with a critical CPU reading in red, a normal memory reading with a violet meter and swap, disk usage in amber, TLS and TCP service probes and an active alerts pill" />
+              <figcaption>Vigil v1.2.0 dashboard with example live readings.</figcaption>
             </figure>
           </section>
 

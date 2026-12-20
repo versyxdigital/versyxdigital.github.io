@@ -395,6 +395,11 @@ h2 { font-size: clamp(2rem, 3.65vw, 3.4rem); }
   font-size: .88rem;
 }
 
+.feature code {
+  font: 400 .88em/1.4 var(--font-mono);
+  color: var(--text);
+}
+
 .site-footer {
   padding-block: 1.55rem;
   border-block-start: 1px solid var(--border);
