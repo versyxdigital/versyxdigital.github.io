@@ -338,7 +338,7 @@ export const projects: Project[] = [
     kind: 'Remote desktop workbench',
     tagline: 'Fast, encrypted Windows remote desktop with a built-in AI co-pilot.',
     description:
-      'A native Rust remote desktop workbench and Windows host companion for 60 FPS encrypted streaming, direct RDP and VNC connections, drag-and-drop file transfer, visual DVR replay and an integrated AI co-pilot with safety guardrails.',
+      'A native Rust remote desktop workbench and Windows host companion for 60 FPS encrypted streaming, low-latency remote system audio, direct RDP and VNC connections, drag-and-drop file transfer, visual DVR replay and an integrated AI co-pilot with safety guardrails.',
     purpose:
       'Control Windows machines directly over a local network or private VPN, alongside optional AI agents bounded by live permissions and human approval gates.',
     challenges: [
@@ -349,7 +349,7 @@ export const projects: Project[] = [
     ],
     implementation: [
       'Structured as a three-crate Rust workspace: versyxdesk-core holds the streaming protocols, framebuffer compositor, guardrails, DVR ring buffer, AI runner and embedded Axum server; versyxdesk-app renders the native GPUI workbench; versyxdesk-host provides the Windows tray companion with optional SYSTEM service mode for UAC prompts, elevated apps and Lock Screen access.',
-      'Versyx Native streams LZ4-compressed dirty-region updates over TLS 1.3 on port 4685, alongside built-in direct RDP (IronRDP) and VNC clients and a self-contained Windows 11 sandbox simulator.',
+      'Versyx Native streams LZ4/JPEG dirty-region updates and optional 48 kHz stereo Opus system audio (Windows WASAPI loopback with silence suppression) over TLS 1.3 on port 4685, alongside built-in direct RDP (IronRDP) and VNC clients and a self-contained Windows 11 sandbox simulator.',
       'The embedded Axum server exposes REST endpoints, a WebSocket event stream and a Streamable HTTP JSON-RPC 2.0 MCP server with 16 desktop tools so external CLI agents can operate active sessions safely.',
       'The AI sidebar supports Anthropic Claude, OpenAI API keys and ChatGPT subscription OAuth, local CLI harnesses (Claude Code, Codex, OpenCode) and offline Ollama vision models, rendering scrollable Markdown tables and native Mermaid diagrams inline.',
       'Drag-and-drop uploads up to 25 MB deliver directly into Desktop\\VersyxDesk Transfers on native hosts with filename sanitisation and path traversal protection.',
@@ -358,7 +358,7 @@ export const projects: Project[] = [
     achievements: [
       'Measured cold launch around 0.34 seconds, idle host tray memory around 18 MB (2 MB headless) and 0.0% idle tray CPU on Windows 11 over a local 1080p network.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser, Java or third-party VNC server required.',
-      'Built-in Windows 11 sandbox and 118 automated tests verify protocol framing, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
+      'Built-in Windows 11 sandbox and 142 automated tests verify protocol framing, Opus audio streaming, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -370,7 +370,7 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.6', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.7', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [
@@ -409,9 +409,9 @@ export const projects: Project[] = [
       {
         src: versyxdeskShot('05'),
         thumb: versyxdeskShot('05-thumb'),
-        alt: 'VersyxDesk Host flat monochrome companion card showing Ready status, titlebar version update shortcut, masked rotating access token, live permission toggle rows, inline SYSTEM service install, TLS SHA-256 fingerprint and footer Settings and Help menus.',
+        alt: 'VersyxDesk Host flat monochrome companion card showing Ready status, titlebar v0.1.7 version update shortcut, masked rotating access token, five live permission toggle rows including System audio, inline SYSTEM service install, TLS SHA-256 fingerprint and footer Settings and Help menus.',
         width: 408,
-        height: 644,
+        height: 678,
         caption: 'The Windows host companion card with live permission toggles.',
       },
     ],
@@ -423,21 +423,21 @@ export const projects: Project[] = [
         {
           id: 'host',
           label: 'Windows host',
-          sub: 'DXGI · 60 FPS',
+          sub: 'DXGI · WASAPI audio',
           kind: 'source',
           col: 0,
           row: 1,
-          detail: 'VersyxDesk-Host captures only changed screen regions through DXGI Desktop Duplication, enforces live host permissions and idles at 0% CPU between sessions.',
+          detail: 'VersyxDesk-Host captures changed screen regions through DXGI Desktop Duplication and optional system output via WASAPI loopback (Opus), enforces live host permissions and idles at 0% CPU between sessions.',
           tech: ['rust'],
         },
         {
           id: 'tunnel',
           label: 'TLS 1.3 stream',
-          sub: 'dirty tiles · HMAC',
+          sub: 'tiles · Opus · HMAC',
           kind: 'transport',
           col: 1,
           row: 1,
-          detail: 'LZ4-compressed dirty-region tiles, input events, clipboard sync and file transfers move over TLS 1.3 with HMAC token verification and automatic certificate pinning.',
+          detail: 'LZ4/JPEG dirty-region tiles, prioritized 48 kHz Opus system audio, input events, clipboard sync and file transfers move over TLS 1.3 with HMAC token verification and automatic certificate pinning.',
           tech: ['rust'],
         },
         {
