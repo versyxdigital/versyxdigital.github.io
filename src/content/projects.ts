@@ -186,7 +186,7 @@ export const projects: Project[] = [
     kind: 'System monitoring',
     tagline: 'A lightweight Rust system monitor with live charts, alerts, Prometheus metrics and a Windows desktop HUD.',
     description:
-      'Vigil is a lightweight Rust monitor for Windows, Linux and macOS. Its embedded dashboard tracks CPU per-core load, multi-GPU usage, memory and swap, drive temperatures, per-adapter network traffic, processes, HTTP/TCP probes with TLS expiry, sustained alerts and 15-minute live history. On Windows, the tray app adds a native Slint compact monitor, a 36 px always-on-top HUD strip, live tray meter icon and Settings.',
+      'Vigil is a lightweight Rust monitor for Windows, Linux and macOS. Its embedded dashboard tracks CPU per-core load, multi-GPU usage, memory and swap, drive temperatures, per-adapter network traffic, processes, HTTP/TCP probes with TLS expiry, sustained alerts and 15-minute live history. On Windows, the tray app adds a native Slint compact monitor with expandable per-core CPU and network-adapter drawers, a 36 px always-on-top HUD strip, live tray meter icon, SHA-256-verified self-updater and Settings.',
     purpose: 'Monitor a machine from its desktop or across a network with minimal overhead, sustained breach alerting, Prometheus scraping and zero runtime dependencies.',
     challenges: [
       'Process scans and CPU frequency reads dominated a sampler tick on Linux. Moving those reads to every fifth tick and refreshing the mount list every sixtieth cut the measured average from about 11 to 3 milliseconds.',
@@ -202,12 +202,12 @@ export const projects: Project[] = [
       'Exposes a lazy Prometheus 0.0.4 text exporter (`GET /metrics`), single-flight HTTP/HTTPS/TCP service probes (`GET /probes`), privacy-safe Markdown/JSON diagnostics export and optional hot-reloadable `api_token` authentication (Bearer, Basic or `HttpOnly` cookie with live WebSocket eviction).',
       'The built-in Vue 3, TypeScript and Pinia dashboard renders D3 charts hydrated instantaneously across 30s, 1m, 5m and 15m windows, streaming over WebSocket (via single-use 5-second worker IDs) or polling over HTTP in static mode.',
       'Cargo builds the dashboard with Vite and embeds it inside the release binary. Graphite surfaces and violet telemetry run across the web dashboard and native Slint windows, turning amber or red at configurable warning and critical thresholds.',
-      'The six-tab native Settings window updates the listener, public API token, connections, logs, probes, thresholds, alerts, Start with Windows, tray meter icon and global hotkey live without restarting Vigil.',
+      'The six-tab native Settings window updates the listener, public API token, connections, logs, probes, thresholds, alerts, Start with Windows, tray meter icon and global hotkey live without restarting Vigil, alongside live self-footprint telemetry, Markdown diagnostics and a SHA-256-verified GitHub Releases self-updater.',
     ],
     achievements: [
-      'Measured idle CPU around 0.23% of a core on Linux and ~19 MiB live RSS on Windows for the complete v1.2.0 release binary.',
-      'Single ~16 MB release executable embeds the web dashboard, HTTP/WebSocket/Prometheus APIs, native Slint compact/HUD/Settings windows and zero external runtime dependencies.',
-      'Verified by 295 Rust tests (including headless Slint rendering), 145 Vitest specs, Playwright Chromium E2E tests and cross-platform CI smoke tests on Windows, Linux and macOS.',
+      'Measured idle CPU around 0.23% of a core on Linux and ~19 MiB live RSS on Windows for the complete v1.4.1 release binary.',
+      'Single ~17 MB release executable embeds the web dashboard, HTTP/WebSocket/Prometheus APIs, native Slint compact/HUD/Settings windows, GitHub Releases self-updater and zero external runtime dependencies.',
+      'Verified by 313 Rust tests (including headless Slint rendering), 152 Vitest specs, Playwright Chromium E2E tests and cross-platform CI smoke tests on Windows, Linux and macOS.',
     ],
     facts: [
       { label: 'Backend', value: 'Rust · Tokio · Axum' },
@@ -221,16 +221,16 @@ export const projects: Project[] = [
     services: ['webapps', 'apis'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/vigil/', kind: 'live' },
-      { label: 'Download for Windows · v1.2.0', href: 'https://github.com/versyxdigital/vigil/releases/download/v1.2.0/vigil.exe', kind: 'live' },
+      { label: 'Download for Windows · v1.4.1', href: 'https://github.com/versyxdigital/vigil/releases/download/v1.4.1/vigil.exe', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/vigil', kind: 'source' },
     ],
     images: [
-      { src: vigilShot('01'), thumb: vigilShot('01-thumb'), alt: 'The v1.2.0 graphite dashboard showing CPU, multi-GPU, memory with swap, amber disk usage, TLS and TCP service probes with latency strips, active alerts pill and live timeframe charts.', width: 1440, height: 980, caption: 'Live dashboard with 30s–15m history, TLS/TCP probes and alerts.' },
+      { src: vigilShot('01'), thumb: vigilShot('01-thumb'), alt: 'The v1.4.1 graphite dashboard showing CPU, multi-GPU, memory with swap, amber disk usage, TLS and TCP service probes with latency strips, active alerts pill and live timeframe charts.', width: 1440, height: 980, caption: 'Live dashboard with 30s–15m history, TLS/TCP probes and alerts.' },
       { src: vigilShot('05'), thumb: vigilShot('05-thumb'), alt: 'Expanded Recent Incidents timeline with an active critical CPU breach capturing top processes at onset, a TLS expiry warning and per-adapter network speeds.', width: 1440, height: 960, caption: 'Sustained incident timeline with onset processes and network adapters.' },
-      { src: vigilShot('04'), thumb: vigilShot('04-thumb'), alt: 'The native compact Windows monitor with pin and HUD strip controls, drive temperatures, swap usage, violet sparklines, HTTP and TCP service checks and top processes.', width: 840, height: 1556, caption: 'The native compact monitor on Windows.' },
+      { src: vigilShot('04'), thumb: vigilShot('04-thumb'), alt: 'The native compact Windows monitor with pin and HUD strip controls, expandable 16-core CPU bar grid, drive temperatures, swap usage, per-adapter network list, violet sparklines, service status and top processes.', width: 840, height: 1543, caption: 'The native compact monitor on Windows.' },
       { src: vigilShot('06'), thumb: vigilShot('06-thumb'), alt: 'Vigil’s 36-pixel horizontal HUD strip in dark and light themes, pinned always on top with live CPU, GPU, memory and network rates.', width: 1440, height: 600, caption: 'Always-on-top 36 px horizontal HUD strip.' },
       { src: vigilShot('02'), thumb: vigilShot('02-thumb'), alt: 'The full dashboard in its frameless Windows WebView2 window with the Vigil mark, green connection dot, diagnostics export, Settings gear and window controls.', width: 1440, height: 956, caption: 'The full dashboard in its WebView2 window.' },
-      { src: vigilShot('03'), thumb: vigilShot('03-thumb'), alt: 'Native Windows Settings showing live Public API token protection alongside utilisation/temperature thresholds and ntfy webhook configuration.', width: 1440, height: 980, caption: 'Native Settings: live API token protection, thresholds and webhooks.' },
+      { src: vigilShot('03'), thumb: vigilShot('03-thumb'), alt: 'Native Windows Settings showing utilisation and temperature thresholds with ntfy webhooks alongside the About tab with live footprint, in-app GitHub Releases updater and Markdown diagnostics.', width: 1440, height: 980, caption: 'Native Settings: thresholds, webhooks, in-app updates and diagnostics.' },
     ],
     diagram: {
       caption: 'From the machine being watched to charts, alerts, Prometheus scrapes and the desktop HUD.',

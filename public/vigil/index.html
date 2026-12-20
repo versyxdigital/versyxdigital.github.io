@@ -52,9 +52,9 @@
           <h1 id="hero-title">System monitoring,<br /><span>at a glance.</span></h1>
           <p class="hero-lede">Vigil is a free, lightweight Rust monitor for CPU, multi-GPU, memory, disks, network, processes, service probes and sustained alerts. Watch live readings from the desktop tray, a floating HUD strip, or any browser on your network.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.2.0/vigil.exe">
+            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.4.1/vigil.exe">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12" /></svg>
-              Download for Windows · v1.2.0
+              Download for Windows · v1.4.1
             </a>
             <a class="button" href="https://github.com/versyxdigital/vigil#readme" target="_blank" rel="noopener">Read the docs</a>
           </div>
@@ -67,8 +67,8 @@
         </div>
 
         <figure class="hero-shot">
-          <img src="./hero-windows.png" width="1328" height="2170" alt="Vigil’s compact Windows monitor with drive temperatures, swap and TCP probes behind the six-tab Settings window." fetchpriority="high" />
-          <figcaption>Vigil v1.2.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
+          <img src="./hero-windows.png" width="1328" height="2170" alt="Vigil’s compact Windows monitor with expandable per-core CPU bars, per-adapter network traffic, drive temperatures and swap behind the six-tab Settings window." fetchpriority="high" />
+          <figcaption>Vigil v1.4.1 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
         </figure>
       </section>
 
@@ -114,7 +114,7 @@
             <div class="gallery-panel narrow-shot" id="gallery-compact">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./compact.webp" width="840" height="1556" alt="The native compact Windows monitor with pin and HUD strip controls, drive temperatures, swap usage, violet sparklines, HTTP and TCP service checks and top processes." loading="lazy" />
+                  <img src="./compact.webp" width="840" height="1543" alt="The native compact Windows monitor with pin and HUD strip controls, expandable 16-core CPU bar grid, drive temperatures, swap usage, per-adapter network list, violet sparklines, service status and top processes." loading="lazy" />
                 </div>
                 <figcaption><span>Native compact monitor opened from the Windows tray</span><a href="./compact.webp" target="_blank" rel="noopener">Open compact monitor image</a></figcaption>
               </figure>
@@ -130,15 +130,15 @@
             <div class="gallery-panel" id="gallery-settings">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./window-settings.webp" width="1440" height="980" alt="Native Windows Settings showing the Server tab with a protected Public API token alongside the Alerts tab with utilisation thresholds, temperature thresholds, desktop alerts and ntfy webhook configuration." loading="lazy" />
+                  <img src="./window-settings.webp" width="1440" height="980" alt="Native Windows Settings showing the Alerts tab with utilisation thresholds, temperature thresholds, desktop alerts and ntfy webhook configuration alongside the About tab with live footprint, in-app GitHub Releases updater and Markdown diagnostics export." loading="lazy" />
                 </div>
-                <figcaption><span>Native Settings on Windows: live API token protection, thresholds and webhooks</span><a href="./window-settings.webp" target="_blank" rel="noopener">Open Settings image</a></figcaption>
+                <figcaption><span>Native Settings on Windows: thresholds, webhooks, in-app updates and diagnostics</span><a href="./window-settings.webp" target="_blank" rel="noopener">Open Settings image</a></figcaption>
               </figure>
             </div>
             <div class="gallery-panel" id="gallery-light">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.2.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and live charts." loading="lazy" />
+                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.4.1 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and live charts." loading="lazy" />
                 </div>
                 <figcaption><span>Dashboard in the light theme</span><a href="./dashboard-light.webp" target="_blank" rel="noopener">Open light theme image</a></figcaption>
               </figure>
@@ -146,7 +146,7 @@
             <div class="gallery-panel" id="gallery-processes">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./processes.webp" width="1440" height="940" alt="Top processes with Memory, CPU and GPU metric toggles beside per-drive storage bars and live drive temperatures." loading="lazy" />
+                  <img src="./processes.webp" width="1440" height="968" alt="Top processes with Memory, CPU and GPU metric toggles beside per-drive storage bars and live drive temperatures." loading="lazy" />
                 </div>
                 <figcaption><span>Top processes (Memory, CPU, GPU) and per-drive storage with temperatures</span><a href="./processes.webp" target="_blank" rel="noopener">Open processes and storage image</a></figcaption>
               </figure>
@@ -208,7 +208,7 @@ cargo run --release</code></pre>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8m-4-4v4" /></svg></div>
               <h3>Windows tray, compact &amp; HUD strip</h3>
-              <p>Pin the software-rendered Slint monitor always on top or collapse it into a 36 px horizontal HUD strip, with an opt-in CPU/RAM tray meter icon, live hover tooltip, startup toggle and global hotkey.</p>
+              <p>Pin the software-rendered Slint monitor always on top with expandable per-core CPU and network-adapter drawers, or collapse it into a 36 px horizontal HUD strip, with an opt-in CPU/RAM tray meter icon, live hover tooltip, startup toggle and global hotkey.</p>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h6" /></svg></div>
@@ -217,8 +217,8 @@ cargo run --release</code></pre>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="m2 17 10 5 10-5M2 12l10 5 10-5" /></svg></div>
-              <h3>Single binary, zero disk churn</h3>
-              <p>One self-contained Rust executable ships the entire Vue 3 + D3 dashboard across Windows, Linux and macOS with no runtime dependencies and zero per-second disk writes.</p>
+              <h3>Single binary, self-updating</h3>
+              <p>One self-contained Rust executable ships the entire Vue 3 + D3 dashboard across Windows, Linux and macOS with zero per-second disk writes and a SHA-256-verified in-app updater from GitHub Releases.</p>
             </article>
           </div>
         </div>
