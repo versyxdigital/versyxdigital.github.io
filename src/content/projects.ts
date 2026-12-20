@@ -358,7 +358,7 @@ export const projects: Project[] = [
     achievements: [
       'Measured cold launch around 0.34 seconds, idle host tray memory around 18 MB (2 MB headless) and 0.0% idle tray CPU on Windows 11 over a local 1080p network.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser, Java or third-party VNC server required.',
-      'Built-in Windows 11 sandbox and 114 automated tests verify protocol framing, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
+      'Built-in Windows 11 sandbox and 118 automated tests verify protocol framing, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -370,7 +370,7 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.5', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.6', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [
@@ -409,9 +409,9 @@ export const projects: Project[] = [
       {
         src: versyxdeskShot('05'),
         thumb: versyxdeskShot('05-thumb'),
-        alt: 'VersyxDesk Host GUI companion card showing Ready status, titlebar version update badge, masked rotating access token, live permission toggles, TLS SHA-256 fingerprint and one-click SYSTEM service install.',
+        alt: 'VersyxDesk Host flat monochrome companion card showing Ready status, titlebar version update shortcut, masked rotating access token, live permission toggle rows, inline SYSTEM service install, TLS SHA-256 fingerprint and footer Settings and Help menus.',
         width: 408,
-        height: 768,
+        height: 644,
         caption: 'The Windows host companion card with live permission toggles.',
       },
     ],
