@@ -6,7 +6,7 @@
   <title>VersyxDesk — Fast, Encrypted Remote Desktop &amp; AI Workbench</title>
   <meta
     name="description"
-    content="VersyxDesk is a fast, encrypted Windows remote desktop app with a built-in AI co-pilot, 60 FPS streaming, 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, instant file transfer, session DVR replay, and a zero-config host tray companion. By Versyx Digital."
+    content="VersyxDesk is a fast, encrypted Windows remote desktop app with a built-in AI co-pilot, 60 FPS streaming, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, instant file transfer, and a zero-config host tray companion. By Versyx Digital."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.10",
+      "softwareVersion": "0.1.11",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.10" />
-  <script src="./app.js?v=0.1.10" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.11" />
+  <script src="./app.js?v=0.1.11" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -160,15 +160,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.10"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.11"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.10 release notes on GitHub"
+          title="View v0.1.11 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.10</span>
+          <span data-release-tag>v0.1.11</span>
         </a>
         <a
           class="icon-link"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.10</span></span>
+            <span>Download <span data-release-tag>v0.1.11</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -243,7 +243,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.10</span></span>
+          <span>BUILD <span data-release-tag>v0.1.11</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -271,7 +271,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.10</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.11</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -352,9 +352,9 @@
                 aria-selected="false"
                 data-tour-tab
                 data-img="./assets/screenshots/dvr-replay.png"
-                data-alt="VersyxDesk Session DVR Timeline tab showing automatic visual checkpoints, thumbnail preview, and playback controls."
-                data-label="Session DVR Replay"
-                data-caption="Automatic visual checkpoints captured during sessions. Scrub backwards, compare before and after, or step through every recorded action."
+                data-alt="VersyxDesk Session DVR tab showing manual snapshots, the Export DVR Replay card (WebP, GIF, MP4, Markdown), coordinate highlight badges, and timeline playback."
+                data-label="Session DVR &amp; Replay Export"
+                data-caption="Automatic and manual visual checkpoints with click coordinate highlights. Scrub playback or export straight to Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
               >
                 Session DVR
               </button>
@@ -490,11 +490,11 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-clock" /></svg>
             </div>
-            <h3>Visual Session DVR</h3>
+            <h3>Exportable Visual Session DVR</h3>
             <p>
-              VersyxDesk automatically captures visual checkpoints whenever actions take place. Scrub
-              through up to 120 recent frames, inspect exact changes, and replay steps whenever you need
-              clarity.
+              Automatically capture up to 120 crisp visual checkpoints (or snap manually in one click)
+              with recorded click &amp; drag highlights. Scrub playback inline or export straight to
+              Animated WebP, Animated GIF, optional H.264 MP4, and redacted Markdown audit reports.
             </p>
           </article>
 
@@ -579,11 +579,12 @@
 
             <div class="copilot-item">
               <div class="copilot-tag mono">SAFETY GUARDRAILS</div>
-              <h3>Blocked hotkeys &amp; protected click zones</h3>
+              <h3>Interactive region drawing &amp; protected click zones</h3>
               <p>
                 <kbd>Win+L</kbd> is blocked for AI agents by default so you are never locked out of a
-                remote session. Define extra blocked shortcuts and mark sensitive areas of the screen
-                as off-limits to automated clicks.
+                remote session. Drag directly across the live viewport to draw sky-blue Saved Regions
+                for AI inspection and amber hatched Protected Zones that block automated clicks and
+                drags.
               </p>
             </div>
           </div>
@@ -650,12 +651,12 @@
                   type="button"
                   data-lightbox-trigger
                   data-img="./assets/screenshots/controls-guardrails.png"
-                  data-title="Controls, Instant Paste &amp; File Transfer"
-                  data-caption="One-click Windows Key Deck, instant clipboard paste injector, drag-and-drop file transfer, named regions, and AI safety guardrails."
+                  data-title="Interactive Viewport Overlays &amp; Guardrails"
+                  data-caption="Draw sky-blue Saved Regions and amber hatched Protected No-Click Zones directly on the live remote viewport, toggle translucent overlays, and manage AI guardrails in Controls."
                 >
                   <img
                     src="./assets/screenshots/controls-guardrails.png"
-                    alt="VersyxDesk Controls sidebar displaying the Windows Key Deck, text and instant paste injector, and drag-and-drop file transfer panel."
+                    alt="VersyxDesk Controls sidebar and live remote viewport displaying translucent sky-blue Saved Regions, amber diagonal-hatched Protected No-Click Zones, and Draw/Overlays controls."
                     loading="lazy"
                     width="1540"
                     height="940"
@@ -666,8 +667,8 @@
                   </span>
                 </button>
                 <figcaption>
-                  <strong>Controls &amp; guardrails</strong>
-                  <span>Windows Key Deck, instant paste, file delivery, and safety zones.</span>
+                  <strong>Viewport zones &amp; guardrails</strong>
+                  <span>Drag-to-draw Saved Regions, hatched Protected Zones, and Key Deck.</span>
                 </figcaption>
               </figure>
             </div>
@@ -1227,12 +1228,12 @@
               type="button"
               data-lightbox-trigger
               data-img="./assets/screenshots/dvr-replay.png"
-              data-title="Session DVR Visual Timeline"
-              data-caption="Browse automatic visual checkpoints captured across your session, inspect timestamps, and play back recorded steps."
+              data-title="Session DVR Timeline &amp; Replay Export"
+              data-caption="Capture manual or automatic checkpoints with click coordinate badges, and export animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
             >
               <img
                 src="./assets/screenshots/dvr-replay.png"
-                alt="VersyxDesk Session DVR tab with captured visual checkpoints and replay controls."
+                alt="VersyxDesk Session DVR tab with expanded Export DVR Replay card (WebP, GIF, MP4, Markdown), click highlight badges, and timeline playback."
                 loading="lazy"
                 width="1540"
                 height="940"
@@ -1243,8 +1244,8 @@
               </span>
             </button>
             <figcaption>
-              <strong>Session DVR Timeline</strong>
-              <span>Visual action history with thumbnail previews and playback.</span>
+              <strong>Session DVR &amp; Export</strong>
+              <span>Exportable WebP/GIF/MP4 replays, Markdown audits, and click badges.</span>
             </figcaption>
           </figure>
 
@@ -1254,12 +1255,12 @@
               type="button"
               data-lightbox-trigger
               data-img="./assets/screenshots/controls-guardrails.png"
-              data-title="Controls, Key Deck &amp; File Transfer"
-              data-caption="Send special Windows shortcuts in one click, paste text directly, transfer files up to 25 MB, and configure AI safety guardrails."
+              data-title="Viewport Overlays, Named Regions &amp; Guardrails"
+              data-caption="Drag-select sky-blue Saved Regions and amber diagonal-hatched Protected No-Click Zones directly on the live desktop, toggle overlays from the TopBar or Controls, and configure AI guardrails."
             >
               <img
                 src="./assets/screenshots/controls-guardrails.png"
-                alt="VersyxDesk Controls sidebar showing Windows Key Deck, Instant Paste Injector, and File Transfer."
+                alt="VersyxDesk live viewport with translucent sky-blue Saved Regions, amber hatched Protected No-Click Zones, and the Controls sidebar showing Draw and Overlays buttons."
                 loading="lazy"
                 width="1540"
                 height="940"
@@ -1270,8 +1271,8 @@
               </span>
             </button>
             <figcaption>
-              <strong>Controls &amp; File Transfer</strong>
-              <span>Windows Key Deck, instant paste, file upload, and guardrails.</span>
+              <strong>Viewport Overlays &amp; Guardrails</strong>
+              <span>Interactive Saved Regions, hatched Protected Zones, and Controls.</span>
             </figcaption>
           </figure>
 
@@ -1312,7 +1313,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">4 OF 5 CORE MILESTONES SHIPPED</span>
+          <span class="rule-meta">5 OF 5 CORE MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
@@ -1329,25 +1330,25 @@
           <div class="rm-metric">
             <dt class="mono">CORE MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">4 / 5</strong>
+              <strong class="mono tabular">5 / 5</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 80%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 100%;"></span>
               </div>
-              <span>v0.1.7 through v0.1.10 shipped</span>
+              <span>v0.1.7 through v0.1.11 shipped</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">7 <span class="rm-metric-dim">/ 24</span></strong>
-              <span>7 shipped · 2 up next · 15 backlog</span>
+              <strong class="mono tabular">9 <span class="rm-metric-dim">/ 24</span></strong>
+              <span>9 shipped · 15 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
-            <dt class="mono">UP NEXT</dt>
+            <dt class="mono">NEXT HORIZON</dt>
             <dd>
-              <strong>Milestone 05</strong>
-              <span>Viewport drawing &amp; DVR replay export</span>
+              <strong>Milestone 06</strong>
+              <span>15 backlog capabilities across 5 tracks</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1392,8 +1393,7 @@
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
-              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (7)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Up Next (2)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (9)</span>
               <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Backlog (15)</span>
             </div>
           </div>
@@ -1401,8 +1401,8 @@
           <!-- Interactive Schematic Flightpath Rail (Timeline Mode) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap>
             <div class="roadmap-track" aria-hidden="true">
-              <div class="roadmap-track-shipped" style="--shipped-pct: 60%;"></div>
-              <div class="roadmap-track-active" data-rm-track-active style="--active-pct: 60%;"></div>
+              <div class="roadmap-track-shipped" style="--shipped-pct: 80%;"></div>
+              <div class="roadmap-track-active" data-rm-track-active style="--active-pct: 80%;"></div>
             </div>
 
             <div class="roadmap-rail" role="tablist" aria-label="VersyxDesk release milestones">
@@ -1476,15 +1476,15 @@
               </button>
 
               <button
-                class="rm-node is-shipped is-active"
+                class="rm-node is-shipped"
                 type="button"
                 role="tab"
-                aria-selected="true"
+                aria-selected="false"
                 data-rm-node="m4"
                 data-rm-index="3"
                 data-rm-short="M4 · Self-Update &amp; Discovery"
                 data-rm-title="1-Click Remote Host Self-Update &amp; Zero-Typing Discovery"
-                data-rm-eyebrow="MILESTONE 04 · LATEST RELEASE v0.1.10"
+                data-rm-eyebrow="MILESTONE 04 · SHIPPED IN v0.1.10"
                 data-rm-summary="Opt-in remote host self-updates pinned strictly to official GitHub HTTPS + SHA256SUMS.txt, pure-Rust LAN mDNS and Tailscale peer discovery, and one-click versyxdesk:// pairing links with pre-auth TLS pinning."
                 data-rm-crates="core,host,app"
                 data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.10"
@@ -1495,28 +1495,30 @@
                 </span>
                 <span class="rm-node-tag mono">M4 · v0.1.10</span>
                 <span class="rm-node-name">Self-Update &amp; Discovery</span>
-                <span class="rm-node-sub mono">2 shipped · Latest</span>
+                <span class="rm-node-sub mono">2 shipped</span>
               </button>
 
               <button
-                class="rm-node is-next"
+                class="rm-node is-shipped is-active"
                 type="button"
                 role="tab"
-                aria-selected="false"
+                aria-selected="true"
                 data-rm-node="m5"
                 data-rm-index="4"
                 data-rm-short="M5 · Draw &amp; DVR Export"
                 data-rm-title="Interactive Viewport Drawing &amp; DVR Replay Export"
-                data-rm-eyebrow="MILESTONE 05 · UP NEXT"
-                data-rm-summary="Drag-select rectangles directly on the live desktop canvas for Saved Regions and Protected Zones, and export 120-frame DVR timelines as animated replays with Markdown audit reports."
+                data-rm-eyebrow="MILESTONE 05 · LATEST RELEASE v0.1.11"
+                data-rm-summary="Drag-select sky-blue Saved Regions and amber hatched Protected No-Click Zones directly on the live desktop canvas with toggleable overlays, and export 120-frame DVR timelines as Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
                 data-rm-crates="core,app"
-                data-rm-release=""
-                data-rm-release-label=""
+                data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.11"
+                data-rm-release-label="Release v0.1.11"
               >
-                <span class="rm-node-pin" aria-hidden="true"></span>
-                <span class="rm-node-tag mono">M5 · UP NEXT</span>
+                <span class="rm-node-pin" aria-hidden="true">
+                  <svg class="icon"><use href="#ic-check" /></svg>
+                </span>
+                <span class="rm-node-tag mono">M5 · v0.1.11</span>
                 <span class="rm-node-name">Draw &amp; DVR Export</span>
-                <span class="rm-node-sub mono">2 planned</span>
+                <span class="rm-node-sub mono">2 shipped · Latest</span>
               </button>
 
               <button
@@ -1547,8 +1549,7 @@
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
               <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (24)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (7)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Up Next (2)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (9)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Backlog (15)</button>
             </div>
 
@@ -1568,23 +1569,24 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 04 · LATEST RELEASE v0.1.10</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 05 · LATEST RELEASE v0.1.11</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.10"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.11"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.10</span>
+                    <span data-rm-release-text>Release v0.1.11</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
-                <h3 data-rm-stage-title>1-Click Remote Host Self-Update &amp; Zero-Typing Discovery</h3>
+                <h3 data-rm-stage-title>Interactive Viewport Drawing &amp; DVR Replay Export</h3>
                 <p data-rm-stage-summary>
-                  Opt-in remote host self-updates pinned strictly to official GitHub HTTPS +
-                  SHA256SUMS.txt, pure-Rust LAN mDNS and Tailscale peer discovery, and one-click
-                  versyxdesk:// pairing links with pre-auth TLS pinning.
+                  Drag-select sky-blue Saved Regions and amber hatched Protected No-Click Zones
+                  directly on the live desktop canvas with toggleable overlays, and export 120-frame
+                  DVR timelines as Animated WebP, GIF, optional H.264 MP4, and redacted Markdown
+                  audit reports.
                 </p>
               </div>
 
@@ -1608,7 +1610,7 @@
                   </button>
                   <span class="rm-crate-wire is-lit" aria-hidden="true" data-rm-wire="core-host"></span>
                   <button
-                    class="rm-crate-box is-lit"
+                    class="rm-crate-box"
                     type="button"
                     aria-pressed="false"
                     data-rm-crate="host"
@@ -1636,14 +1638,14 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 2 capabilities in Milestone 04</span>
+              <span class="rm-count mono" data-rm-count>Showing 2 capabilities in Milestone 05</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M3 · UI Automation</span>
+                  <span data-rm-prev-label>M4 · Self-Update &amp; Discovery</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M5 · Draw &amp; DVR Export</span>
+                  <span data-rm-next-label>M6 · Future Backlog</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
@@ -1766,33 +1768,33 @@
                 </div>
               </article>
 
-              <!-- M5 (Up Next) -->
-              <article class="rm-card" data-rm-milestone="m5" data-rm-status="next" data-rm-track="ux" data-rm-crates="app" tabindex="0">
+              <!-- M5 (v0.1.11) -->
+              <article class="rm-card" data-rm-milestone="m5" data-rm-status="shipped" data-rm-track="ux" data-rm-crates="app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">UP NEXT · M5</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.11</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Interactive Viewport Drawing for Saved Regions &amp; Protected Zones</h4>
                 <p>
                   Drag-select rectangles directly over the live remote desktop canvas to create and
-                  edit Saved Regions and AI Protected Click Zones with toggleable translucent
-                  overlays instead of typing raw pixel coordinates.
+                  redraw sky-blue Saved Regions and amber diagonal-hatched Protected Click Zones
+                  with toggleable overlays, TopBar Zones popover, and hover highlights.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m5" data-rm-status="next" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m5" data-rm-status="shipped" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">UP NEXT · M5</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.11</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Exportable Session DVR Replays</h4>
                 <p>
-                  Export the 120-frame visual DVR timeline and recorded action history as an
-                  animated WebP/GIF or MP4 with click highlights plus a Markdown audit summary for
-                  QA reports and AI run reviews.
+                  Pure-Rust streaming export of the 120-frame visual DVR timeline and action log as
+                  Animated WebP, Animated GIF, optional H.264 MP4 (via local <code>ffmpeg</code>),
+                  and redacted GFM Markdown audit reports with click/drag highlights and HUD captions.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
@@ -2055,7 +2057,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.10</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.11</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -2063,7 +2065,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.10</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.11</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -2079,7 +2081,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.10</span></span>
+                <span>Download Release <span data-release-tag>v0.1.11</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -2104,10 +2106,11 @@
                 Run on the laptop or desktop you are sitting at. Includes Mission Control with LAN
                 mDNS &amp; Tailscale host discovery, one-click <code>versyxdesk://</code> Quick
                 Pair with pre-auth TLS pinning, 60 FPS remote viewer with system audio controls,
-                rich image clipboard auto-sync, live RTT/FPS/host telemetry, auto-reconnect,
-                1-click remote host self-updates, native Windows UI Automation + offline local
-                Windows OCR, RDP/VNC support, AI Co-Pilot, DVR replay, verified in-app updates, and
-                the built-in Windows 11 Sandbox.
+                interactive viewport Saved Region &amp; Protected Zone drawing, rich image clipboard
+                auto-sync, live RTT/FPS/host telemetry, auto-reconnect, 1-click remote host
+                self-updates, native Windows UI Automation + offline local Windows OCR, RDP/VNC
+                support, AI Co-Pilot, exportable DVR replays (Animated WebP, GIF, optional MP4 &amp;
+                Markdown audit), verified in-app updates, and the built-in Windows 11 Sandbox.
               </p>
               <a
                 class="artifact-link mono"
@@ -2115,7 +2118,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.10</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.11</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2143,7 +2146,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.10</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.11</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2191,7 +2194,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.10</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.11</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">

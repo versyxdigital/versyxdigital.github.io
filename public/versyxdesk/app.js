@@ -242,7 +242,7 @@
 
     const state = {
       mode: "timeline",
-      milestone: "m4",
+      milestone: "m5",
       status: "all",
       track: "all",
       crate: null,
@@ -450,7 +450,7 @@
 
     nodes.forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.milestone = btn.dataset.rmNode || "m4";
+        state.milestone = btn.dataset.rmNode || "m5";
         state.track = "all";
         state.crate = null;
         state.hoverCrates = null;
@@ -468,7 +468,7 @@
         if (nextIdx !== null) {
           event.preventDefault();
           const target = nodes[nextIdx];
-          state.milestone = target.dataset.rmNode || "m4";
+          state.milestone = target.dataset.rmNode || "m5";
           state.track = "all";
           state.crate = null;
           updateRoadmap();
