@@ -6,7 +6,7 @@
   <title>VersyxDesk — Fast, Encrypted Remote Desktop &amp; AI Workbench</title>
   <meta
     name="description"
-    content="VersyxDesk is a fast, encrypted Windows remote desktop app with a built-in AI co-pilot, 60 FPS streaming, low-latency remote system audio, instant file transfer, session DVR replay, and a zero-config host tray companion. By Versyx Digital."
+    content="VersyxDesk is a fast, encrypted Windows remote desktop app with a built-in AI co-pilot, 60 FPS streaming, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, instant file transfer, session DVR replay, and a zero-config host tray companion. By Versyx Digital."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.7",
+      "softwareVersion": "0.1.8",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.7" />
-  <script src="./app.js?v=0.1.7" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.8" />
+  <script src="./app.js?v=0.1.8" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -159,15 +159,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.7"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.8"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.7 release notes on GitHub"
+          title="View v0.1.8 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.7</span>
+          <span data-release-tag>v0.1.8</span>
         </a>
         <a
           class="icon-link"
@@ -218,7 +218,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.7</span></span>
+            <span>Download <span data-release-tag>v0.1.8</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -241,7 +241,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.7</span></span>
+          <span>BUILD <span data-release-tag>v0.1.8</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -269,7 +269,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.7</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.8</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -450,12 +450,12 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-monitor" /></svg>
             </div>
-            <h3>Direct 60 FPS Video &amp; System Audio</h3>
+            <h3>Direct 60 FPS Video, Audio &amp; Telemetry</h3>
             <p>
               Pair the desktop app with the lightweight VersyxDesk Host companion for smooth 60 FPS
-              Windows streaming and low-latency 48 kHz stereo system audio (Opus via WASAPI loopback).
-              Only changed screen regions are sent, and one-click mute and volume controls sit right
-              in the top bar.
+              Windows streaming, low-latency 48 kHz stereo system audio (Opus via WASAPI loopback),
+              and a live top-bar telemetry readout showing RTT, FPS, stream bitrate, and optional
+              remote host CPU &amp; RAM usage.
             </p>
           </article>
 
@@ -463,10 +463,11 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-network" /></svg>
             </div>
-            <h3>Native Host, RDP &amp; VNC</h3>
+            <h3>Native Host, RDP, VNC &amp; Auto-Reconnect</h3>
             <p>
               Use Versyx Native for effortless Windows-to-Windows connections, or connect directly to
-              existing RDP and VNC machines on your network from the very same Mission Control screen.
+              existing RDP and VNC machines from Mission Control. Automatic exponential-backoff
+              reconnect recovers seamlessly across Wi-Fi blips, VPN roaming, and Windows reboots.
             </p>
           </article>
 
@@ -498,11 +499,11 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-grid" /></svg>
             </div>
-            <h3>Precision Grid &amp; Key Deck</h3>
+            <h3>Precision Grid, Key Deck &amp; Rich Clipboard</h3>
             <p>
               Toggle a customisable coordinate grid with live HSV/RGB colour selection, fire tricky
-              Windows chords like <kbd>Ctrl+Alt+Del</kbd> or <kbd>Win+R</kbd> in one click, and paste
-              text straight across clipboards.
+              Windows chords like <kbd>Ctrl+Alt+Del</kbd> or <kbd>Win+R</kbd> in one click, and sync
+              both text and <kbd>Win+Shift+S</kbd> screenshots automatically across clipboards.
             </p>
           </article>
 
@@ -752,7 +753,7 @@
               >
                 <img
                   src="./assets/screenshots/host-card.png"
-                  alt="VersyxDesk Host GUI card showing Ready status, titlebar v0.1.7 version shortcut, masked access token, five live permission toggle rows including System audio, inline Install service link, TLS SHA-256 fingerprint, and footer Settings and Help menus."
+                  alt="VersyxDesk Host GUI card showing Ready status, titlebar v0.1.8 version shortcut, masked access token, five live permission toggle rows including System audio, inline Install service link, TLS SHA-256 fingerprint, and footer Settings and Help menus."
                   loading="lazy"
                   width="408"
                   height="678"
@@ -1028,7 +1029,7 @@
           <li>
             <span class="flow-step mono">01</span>
             <strong>TLS 1.3 Encryption</strong>
-            <p>Every frame, system audio stream, keystroke, clipboard item, and file moves through an encrypted TLS 1.3 tunnel.</p>
+            <p>Every frame, system audio stream, keystroke, clipboard text or screenshot, telemetry reading, and file moves through an encrypted TLS 1.3 tunnel.</p>
           </li>
           <li>
             <span class="flow-step mono">02</span>
@@ -1304,7 +1305,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.7</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.8</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -1312,7 +1313,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.7</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.8</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -1328,7 +1329,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.7</span></span>
+                <span>Download Release <span data-release-tag>v0.1.8</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -1351,8 +1352,9 @@
               <h3><code>VersyxDesk.exe</code></h3>
               <p>
                 Run on the laptop or desktop you are sitting at. Includes Mission Control, native
-                60 FPS remote viewer with remote system audio controls, RDP/VNC support, AI Co-Pilot,
-                DVR replay, verified in-app updates, and the built-in Windows 11 Sandbox.
+                60 FPS remote viewer with system audio controls, rich image clipboard auto-sync,
+                live RTT/FPS/host telemetry, auto-reconnect, RDP/VNC support, AI Co-Pilot, DVR
+                replay, verified in-app updates, and the built-in Windows 11 Sandbox.
               </p>
               <a
                 class="artifact-link mono"
@@ -1360,7 +1362,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.7</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.8</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -1373,9 +1375,10 @@
               <h3><code>VersyxDesk-Host.exe</code></h3>
               <p>
                 Run on each Windows PC you want to access remotely. Opens a clean status card with your
-                address, rotating access token, TLS 1.3 encryption, WASAPI system audio streaming, live
-                permission toggles, verified self-updates, and optional one-click Windows Service mode
-                for UAC prompts and Lock Screen control.
+                address, rotating access token, TLS 1.3 encryption, WASAPI system audio streaming, rich
+                image clipboard sync, optional live CPU/RAM telemetry (<code>--no-telemetry</code>
+                opt-out), live permission toggles, verified self-updates, and optional one-click
+                Windows Service mode for UAC prompts and Lock Screen control.
               </p>
               <a
                 class="artifact-link mono"
@@ -1383,7 +1386,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.7</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.8</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -1429,7 +1432,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.7</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.8</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">

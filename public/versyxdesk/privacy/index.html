@@ -121,11 +121,13 @@
             When you connect <code>VersyxDesk.exe</code> (or <code>VersyxDesk-Server.exe</code>) to
             a remote computer, desktop video frames, optional remote system audio (48&nbsp;kHz
             stereo Opus captured via Windows WASAPI loopback — system playback output only, never
-            microphone input), mouse and keyboard input, optional clipboard
-            text (up to 1&nbsp;MiB), and optional transferred files (up to 25&nbsp;MiB per file) travel
-            directly between your client machine and the target host across your local network or
-            your own private VPN (such as Tailscale or WireGuard). Versyx Digital does not operate
-            a relay, broker, or session-recording server and cannot inspect your remote sessions.
+            microphone input), mouse and keyboard input, optional clipboard text (up to
+            1&nbsp;MiB) and images/screenshots (PNG up to 16&nbsp;MiB, decoded RGBA capped at
+            64&nbsp;MiB), optional host-wide CPU and physical RAM metrics, and optional transferred
+            files (up to 25&nbsp;MiB per file) travel directly between your client machine and the
+            target host across your local network or your own private VPN (such as Tailscale or
+            WireGuard). Versyx Digital does not operate a relay, broker, or session-recording server
+            and cannot inspect your remote sessions.
           </p>
           <p>Transport encryption depends on the connection protocol you select:</p>
           <ul>
@@ -159,14 +161,18 @@
             </li>
           </ul>
           <p>
-            On a Versyx Native host, <code>VersyxDesk-Host.exe</code> suspends screen and audio
-            capture (0.0% idle capture) whenever no authenticated client is connected (and suspends
-            audio capture whenever listening clients are muted or audio is disabled). Live host
-            controls let the person at the host machine disable remote Input, Clipboard Sync, File
-            Transfer, System Audio (or launch with <code>--no-audio</code>), or Screen Streaming
-            immediately without dropping the session. Clipboard synchronisation
-            is automatically suppressed while Windows is showing the Secure Desktop
-            (<code>Winlogon</code> — UAC admin prompts and the Lock/Login screen).
+            On a Versyx Native host, <code>VersyxDesk-Host.exe</code> suspends screen, audio,
+            clipboard, and host CPU/RAM telemetry sampling (0.0% idle capture / 0 wakeups/sec when
+            idle) whenever no authenticated client is connected (and suspends audio capture whenever
+            listening clients are muted or audio is disabled). Live host controls let the person at
+            the host machine disable remote Input, Clipboard Sync, File Transfer, System Audio (or
+            launch with <code>--no-audio</code>), or Screen Streaming immediately without dropping
+            the session; host CPU/RAM telemetry can also be disabled with
+            <code>--no-telemetry</code> or <code>"allowTelemetry": false</code> in
+            <code>host.json</code>. On the client side, automatic clipboard sync can be toggled at
+            any time in the Clipboard popover (persisted in <code>config.json</code>), and host
+            clipboard synchronisation is automatically suppressed while Windows is showing the
+            Secure Desktop (<code>Winlogon</code> — UAC admin prompts and the Lock/Login screen).
           </p>
         </section>
 
@@ -220,7 +226,8 @@
                   <td>
                     Session DVR visual timeline (up to 120 JPEG checkpoints per session), recorded
                     session actions, active AI run steps, up to 30 recent AI run summaries (with
-                    screenshots stripped), and live clipboard sync buffer.
+                    screenshots stripped), live session telemetry, and live clipboard sync buffer
+                    (text and latest image).
                   </td>
                   <td>
                     Never written to disk by VersyxDesk. Cleared when you click Clear, close the
@@ -231,7 +238,8 @@
                   <th scope="row">Host config &amp; keys<br /><code>%LOCALAPPDATA%\VersyxDesk-Host\</code><br /><em>or</em> <code>C:\ProgramData\VersyxDesk-Host\</code></th>
                   <td>
                     <code>host.json</code> (bind IP, port, <code>VXD-…</code> Access Token, target
-                    FPS, transfers path), <code>host-cert.der</code> and <code>host-key.der</code>
+                    FPS, transfers path, <code>allowAudio</code> and <code>allowTelemetry</code>
+                    settings), <code>host-cert.der</code> and <code>host-key.der</code>
                     (locally generated self-signed TLS&nbsp;1.3 certificate and private key), and
                     <code>host.log</code> / <code>host.log.1</code> (rolling diagnostic log, up to
                     10&nbsp;MiB).
