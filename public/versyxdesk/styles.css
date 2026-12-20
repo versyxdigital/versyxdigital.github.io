@@ -1365,11 +1365,751 @@ kbd {
   flex: 1;
 }
 
-/* 07 / Download */
-.download-panel {
+/* 07 / Interactive Roadmap */
+.roadmap-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--bg-2);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.rm-metric {
+  padding: 20px 22px;
+  border-right: 1px solid var(--line-soft);
+}
+
+.rm-metric:last-child {
+  border-right: 0;
+}
+
+.rm-metric dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.11em;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+
+.rm-metric dd {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rm-metric dd strong {
+  font-size: 1.38rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.rm-metric-dim {
+  font-size: 0.95rem;
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.rm-metric dd span {
+  font-size: 0.82rem;
+  color: var(--text-3);
+  line-height: 1.45;
+}
+
+.rm-mini-bar {
+  height: 5px;
+  border-radius: 3px;
+  background: #1d1d1d;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.rm-mini-fill {
+  display: block;
+  height: 100%;
+  width: var(--rm-pct, 80%);
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(74, 222, 128, 0.55) 0%, var(--live) 100%);
+  transform-origin: left center;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roadmap-metrics.is-awaiting .rm-mini-fill {
+  transform: scaleX(0);
+}
+
+.rm-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+  align-self: flex-start;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 2px;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.rm-source-link .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.rm-source-link:hover {
+  color: #ffffff;
+  border-bottom-color: var(--accent);
+}
+
+.roadmap-console {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-2);
+  overflow: hidden;
+}
+
+.roadmap-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.roadmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+}
+
+.rm-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.rm-dot.is-shipped {
+  background: var(--live);
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+}
+
+.rm-dot.is-next {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(242, 242, 242, 0.14);
+}
+
+.rm-dot.is-planned {
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+/* Interactive Schematic Flightpath Rail */
+.roadmap-rail-wrap {
+  position: relative;
+  padding: 26px 22px 24px;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(60% 100% at 50% 0%, rgba(74, 222, 128, 0.04), transparent 72%),
+    var(--bg);
+}
+
+.roadmap-track {
+  position: absolute;
+  top: 40px;
+  left: calc(22px + (100% - 44px) / 12);
+  right: calc(22px + (100% - 44px) / 12);
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--line-strong) 0,
+    var(--line-strong) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+  pointer-events: none;
+}
+
+.roadmap-track-shipped {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--shipped-pct, 60%);
+  background: linear-gradient(90deg, rgba(74, 222, 128, 0.45) 0%, var(--live) 100%);
+  transform-origin: left center;
+  transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roadmap-rail-wrap.is-awaiting .roadmap-track-shipped {
+  transform: scaleX(0);
+}
+
+.roadmap-track-active {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 4px;
+  width: var(--active-pct, 60%);
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 70%, rgba(242, 242, 242, 0.6) 100%);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roadmap-rail {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rm-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  padding: 0 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-2);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.rm-node:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--line);
+}
+
+.rm-node.is-active {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.rm-node-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--text-3);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.rm-node-pin .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+
+.rm-node.is-shipped .rm-node-pin {
+  border-color: var(--live-border);
+  background: #0d1d14;
+  color: var(--live);
+}
+
+.rm-node.is-shipped.is-active .rm-node-pin {
+  border-color: var(--live);
+  background: var(--live);
+  color: #05120a;
+  box-shadow: 0 0 0 5px rgba(74, 222, 128, 0.18);
+  transform: scale(1.08);
+}
+
+.rm-node.is-next .rm-node-pin {
+  border-color: rgba(242, 242, 242, 0.7);
+  background: var(--raised);
+  box-shadow: 0 0 0 4px rgba(242, 242, 242, 0.08);
+}
+
+.rm-node.is-next .rm-node-pin::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.rm-node.is-next.is-active .rm-node-pin {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px rgba(242, 242, 242, 0.16);
+  transform: scale(1.08);
+}
+
+.rm-node.is-planned .rm-node-pin::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--text-3);
+}
+
+.rm-node.is-planned.is-active .rm-node-pin {
+  border-color: var(--accent);
+  background: var(--raised);
+  transform: scale(1.08);
+}
+
+.rm-node.is-planned.is-active .rm-node-pin::after {
+  border-color: var(--accent);
+}
+
+.rm-node-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  color: var(--text-3);
+}
+
+.rm-node.is-shipped .rm-node-tag {
+  color: var(--live);
+}
+
+.rm-node.is-next .rm-node-tag {
+  color: var(--accent);
+}
+
+.rm-node-name {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.rm-node-sub {
+  font-size: 0.7rem;
+  color: var(--text-3);
+}
+
+/* Filter Controls Bar */
+.roadmap-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+  background: #090909;
+}
+
+.rm-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rm-filter-label {
+  font-size: 0.69rem;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  margin-right: 4px;
+}
+
+.rm-chip {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.rm-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.rm-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Inspector Stage */
+.roadmap-stage {
+  padding: clamp(20px, 3vw, 28px) clamp(18px, 3vw, 26px);
+}
+
+.rm-stage-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  gap: 20px 32px;
+  align-items: start;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.rm-stage-head > * {
+  min-width: 0;
+}
+
+.rm-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.rm-stage-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--live);
+}
+
+.rm-stage-eyebrow.is-next {
+  color: var(--accent);
+}
+
+.rm-stage-eyebrow.is-planned {
+  color: var(--text-3);
+}
+
+.rm-stage-release {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--live-border);
+  border-radius: var(--radius-sm);
+  background: var(--live-soft);
+  color: var(--live);
+  font-size: 0.72rem;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.rm-stage-release .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.rm-stage-release:hover {
+  background: rgba(74, 222, 128, 0.2);
+  border-color: var(--live);
+}
+
+.rm-stage-copy h3 {
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+
+.rm-stage-copy p {
+  font-size: 0.92rem;
+  color: var(--text-2);
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+/* 3-Crate Workspace Impact Schematic */
+.rm-crates-panel {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.rm-crates-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.69rem;
+  letter-spacing: 0.09em;
+  color: var(--text-3);
+  margin-bottom: 12px;
+}
+
+.rm-crates-head > span:first-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rm-crates-hint {
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rm-crates-schematic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr);
+  align-items: center;
+}
+
+.rm-crate-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+  opacity: 0.34;
+  transition: opacity 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.rm-crate-box.is-lit {
+  opacity: 1;
+  border-color: var(--line-strong);
+  background: var(--raised);
+}
+
+.rm-crate-box[aria-pressed="true"] {
+  opacity: 1;
+  border-color: var(--live);
+  background: rgba(74, 222, 128, 0.09);
+  box-shadow: 0 0 0 1px var(--live-border);
+}
+
+.rm-crate-box:hover {
+  opacity: 1;
+  border-color: #555555;
+}
+
+.rm-crate-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  margin-bottom: 2px;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.rm-crate-box.is-lit .rm-crate-dot {
+  background: var(--live);
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+}
+
+.rm-crate-name {
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.rm-crate-role {
+  font-size: 0.68rem;
+  color: var(--text-3);
+  line-height: 1.25;
+}
+
+.rm-crate-wire {
+  height: 1.5px;
+  background: var(--line-soft);
+  transition: background-color 160ms ease;
+}
+
+.rm-crate-wire.is-lit {
+  background: linear-gradient(90deg, var(--live-border), var(--live), var(--live-border));
+}
+
+/* Stage Sub-Bar & Stepper */
+.rm-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0 16px;
+}
+
+.rm-count {
+  font-size: 0.76rem;
+  color: var(--text-3);
+  letter-spacing: 0.03em;
+}
+
+.rm-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rm-step-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 0.74rem;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.rm-step-btn .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.rm-step-btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--raised);
+  color: var(--text);
+}
+
+.rm-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Capability Cards Grid */
+.rm-items-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rm-items-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.rm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.rm-card:hover,
+.rm-card:focus-visible {
+  border-color: var(--line-strong);
+  background: #161616;
+  outline: none;
+}
+
+.rm-card:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.rm-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.69rem;
+  letter-spacing: 0.08em;
+}
+
+.rm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  color: var(--text-3);
+  background: var(--bg-2);
+}
+
+.rm-badge.is-shipped {
+  border-color: var(--live-border);
+  background: var(--live-soft);
+  color: var(--live);
+}
+
+.rm-badge.is-next {
+  border-color: rgba(242, 242, 242, 0.4);
+  background: rgba(242, 242, 242, 0.09);
+  color: var(--accent);
+}
+
+.rm-track-tag {
+  color: var(--text-3);
+}
+
+.rm-card h4 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.rm-card p {
+  font-size: 0.89rem;
+  color: var(--text-2);
+  line-height: 1.58;
+  flex: 1;
+}
+
+.rm-card-crates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.rm-card-crates span {
+  font-size: 0.7rem;
+  color: var(--text-3);
+  padding: 2px 7px;
+  border: 1px solid var(--line-soft);
+  border-radius: 3px;
+  background: var(--bg-2);
+}
+
+.rm-empty {
+  padding: 36px 20px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.rm-empty p {
+  font-size: 0.84rem;
+  color: var(--text-3);
+  margin-bottom: 14px;
+}
+
+/* 08 / Download */
+.download-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
   padding: clamp(24px, 4vw, 44px);
 }
 
@@ -1691,18 +2431,39 @@ kbd {
   }
 
   .proof-strip,
-  .security-flow {
+  .security-flow,
+  .roadmap-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .proof-cell:nth-child(2),
-  .security-flow li:nth-child(2) {
+  .security-flow li:nth-child(2),
+  .rm-metric:nth-child(2) {
     border-right: 0;
   }
 
   .proof-cell:nth-child(-n + 2),
-  .security-flow li:nth-child(-n + 2) {
+  .security-flow li:nth-child(-n + 2),
+  .rm-metric:nth-child(-n + 2) {
     border-bottom: 1px solid var(--line-soft);
+  }
+
+  .roadmap-track {
+    display: none;
+  }
+
+  .roadmap-rail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rm-node {
+    padding: 12px 10px;
+    border-color: var(--line-soft);
+    background: var(--bg-2);
+  }
+
+  .rm-stage-head {
+    grid-template-columns: 1fr;
   }
 
   .feature-grid,
@@ -1762,9 +2523,29 @@ kbd {
   .security-flow,
   .security-grid,
   .gallery-grid,
+  .roadmap-metrics,
+  .rm-items-grid,
   .download-artifacts,
   .quickstart-steps {
     grid-template-columns: 1fr;
+  }
+
+  .roadmap-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rm-crates-schematic {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .rm-crate-wire {
+    display: none;
+  }
+
+  .rm-stepper {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .gallery-grid .shot-card,
@@ -1774,13 +2555,15 @@ kbd {
   }
 
   .proof-cell,
-  .security-flow li {
+  .security-flow li,
+  .rm-metric {
     border-right: 0;
     border-bottom: 1px solid var(--line-soft);
   }
 
   .proof-cell:last-child,
-  .security-flow li:last-child {
+  .security-flow li:last-child,
+  .rm-metric:last-child {
     border-bottom: 0;
   }
 
@@ -1801,7 +2584,9 @@ kbd {
     animation: none !important;
   }
 
-  .bench-grid.is-awaiting .bar-fill {
+  .bench-grid.is-awaiting .bar-fill,
+  .roadmap-metrics.is-awaiting .rm-mini-fill,
+  .roadmap-rail-wrap.is-awaiting .roadmap-track-shipped {
     transform: none !important;
   }
 }

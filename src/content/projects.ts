@@ -339,18 +339,18 @@ export const projects: Project[] = [
     kind: 'Remote desktop workbench',
     tagline: 'Fast, encrypted Windows remote desktop with a built-in AI co-pilot.',
     description:
-      'A native Rust remote desktop workbench and Windows host companion for 60 FPS encrypted streaming, native Windows UI Automation and offline local OCR, low-latency remote system audio, bidirectional image clipboard sync, live RTT/FPS/host telemetry, exponential-backoff auto-reconnect, direct RDP and VNC connections, drag-and-drop file transfer, visual DVR replay and an integrated AI co-pilot with safety guardrails.',
+      'A native Rust remote desktop workbench and Windows host companion for 60 FPS encrypted streaming, 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and versyxdesk:// pairing links, native Windows UI Automation and offline local OCR, low-latency remote system audio, bidirectional image clipboard sync, live RTT/FPS/host telemetry, exponential-backoff auto-reconnect, direct RDP and VNC connections, drag-and-drop file transfer, visual DVR replay and an integrated AI co-pilot with safety guardrails.',
     purpose:
       'Control Windows machines directly over a local network or private VPN, alongside optional AI agents bounded by live permissions and human approval gates.',
     challenges: [
       'Streaming a 1080p Windows desktop at 60 FPS without burning idle CPU. The host companion uses DXGI Desktop Duplication with GPU dirty-region tracking and sleeps at 0.0% CPU until a client authenticates.',
       'Keeping long multi-hour desktop sessions free of GPU memory leaks. Frame textures are explicitly dropped on every swap so VRAM usage remains flat.',
-      'Establishing encrypted trust without central cloud relays or a certificate authority. Native connections run over TLS 1.3 with HMAC challenge-response token authentication, automatic Trust-On-First-Use certificate pinning and brute-force rate limiting.',
+      'Establishing encrypted trust without central cloud relays or a certificate authority. Native connections run over TLS 1.3 with channel-bound mutual HMAC challenge-response authentication, optional pre-auth constant-time SHA-256 certificate pinning via versyxdesk:// pairing links and brute-force rate limiting.',
       'Giving AI agents desktop control without risking lockout or unintended input. The session engine enforces order-independent blocked hotkeys (including Win+L by default), protected click zones, optional step approval gates and instant Esc human takeover.',
     ],
     implementation: [
       'Structured as a three-crate Rust workspace: versyxdesk-core holds the streaming protocols, framebuffer compositor, guardrails, DVR ring buffer, AI runner and embedded Axum server; versyxdesk-app renders the native GPUI workbench; versyxdesk-host provides the Windows tray companion with optional SYSTEM service mode for UAC prompts, elevated apps and Lock Screen access.',
-      'Versyx Native streams LZ4/JPEG dirty-region updates, on-demand Windows UI Automation trees (dedicated 0%-idle COM MTA worker with fail-closed password/PIN redaction and Winlogon value suppression) backed by offline local Windows OCR fallback, optional 48 kHz stereo Opus system audio (Windows WASAPI loopback with silence suppression), bidirectional text and PNG/DIB screenshot clipboard sync (with Secure Desktop suppression) and optional host CPU/RAM telemetry over TLS 1.3 on port 4685, alongside exponential-backoff auto-reconnect across Native, RDP (IronRDP) and VNC sessions plus a self-contained Windows 11 sandbox simulator.',
+      'Versyx Native streams LZ4/JPEG dirty-region updates, on-demand Windows UI Automation trees (dedicated 0%-idle COM MTA worker with fail-closed password/PIN redaction and Winlogon value suppression) backed by offline local Windows OCR fallback, optional 48 kHz stereo Opus system audio (Windows WASAPI loopback with silence suppression), bidirectional text and PNG/DIB screenshot clipboard sync (with Secure Desktop suppression), optional host CPU/RAM telemetry and opt-in 1-click remote host self-updates (strictly pinned to official GitHub HTTPS + SHA256SUMS.txt, never exposed via MCP) over TLS 1.3 on port 4685, paired with zero-idle-CPU RFC 6762/6763 LAN mDNS discovery, on-demand Tailscale peer discovery, versyxdesk:// Quick Pair URIs with pre-auth TLS pinning, exponential-backoff auto-reconnect across Native, RDP (IronRDP) and VNC sessions plus a self-contained Windows 11 sandbox simulator.',
       'The embedded Axum server exposes REST endpoints, a WebSocket event stream and a Streamable HTTP JSON-RPC 2.0 MCP server with 17 desktop tools (including read-only desktop_inspect_ui) so external CLI agents can inspect and operate active sessions safely.',
       'The AI sidebar supports Anthropic Claude, OpenAI API keys and ChatGPT subscription OAuth, local CLI harnesses (Claude Code, Codex, OpenCode) and offline Ollama vision models, rendering scrollable Markdown tables and native Mermaid diagrams inline.',
       'Drag-and-drop uploads up to 25 MB deliver directly into Desktop\\VersyxDesk Transfers on native hosts with filename sanitisation and path traversal protection.',
@@ -359,7 +359,7 @@ export const projects: Project[] = [
     achievements: [
       'Measured cold launch around 0.34 seconds, idle host tray memory around 18 MB (2 MB headless) and 0.0% idle tray CPU on Windows 11 over a local 1080p network.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser, Java or third-party VNC server required.',
-      'Built-in Windows 11 sandbox and 190 automated tests verify protocol framing, Windows UI Automation and password redaction, local WinRT OCR, Opus audio streaming, PNG clipboard sync, host telemetry, auto-reconnect, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
+      'Built-in Windows 11 sandbox and 211 automated tests verify protocol framing, LAN mDNS and Tailscale discovery, versyxdesk:// pairing URIs, pre-auth TLS certificate pinning, opt-in remote host self-updates, Windows UI Automation and password redaction, local WinRT OCR, Opus audio streaming, PNG clipboard sync, host telemetry, auto-reconnect, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -371,7 +371,7 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.9', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.10', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [
@@ -410,7 +410,7 @@ export const projects: Project[] = [
       {
         src: versyxdeskShot('05'),
         thumb: versyxdeskShot('05-thumb'),
-        alt: 'VersyxDesk Host flat monochrome companion card showing Ready status, titlebar v0.1.9 version update shortcut, masked rotating access token, six live permission toggle rows including System audio and UI inspection, inline SYSTEM service install, TLS SHA-256 fingerprint and footer Settings and Help menus.',
+        alt: 'VersyxDesk Host flat monochrome companion card showing Ready status, titlebar v0.1.10 version update shortcut, one-click Copy pairing link button, masked rotating access token, six live permission toggle rows including System audio and UI inspection, inline SYSTEM service install, TLS SHA-256 fingerprint and footer Settings and Help menus.',
         width: 408,
         height: 712,
         caption: 'The Windows host companion card with live permission toggles.',
@@ -438,7 +438,7 @@ export const projects: Project[] = [
           kind: 'transport',
           col: 1,
           row: 1,
-          detail: 'LZ4/JPEG dirty-region tiles, prioritized 48 kHz Opus system audio, input events, bidirectional text & PNG clipboard sync, host CPU/RAM telemetry and file transfers move over TLS 1.3 with HMAC token verification and automatic certificate pinning.',
+          detail: 'LZ4/JPEG dirty-region tiles, prioritized 48 kHz Opus system audio, input events, bidirectional text & PNG clipboard sync, host CPU/RAM telemetry, opt-in remote self-update status and file transfers move over TLS 1.3 with channel-bound mutual HMAC verification and optional pre-auth certificate pinning.',
           tech: ['rust'],
         },
         {

@@ -139,10 +139,13 @@
               TLS&nbsp;1.3 encryption (rejecting TLS&nbsp;1.2 and plaintext fallbacks) combined with
               channel-bound mutual HMAC-SHA256 authentication. Both ends cryptographically bind your
               shared Access Token (<code>VXD-…</code>) and per-session random nonces to the live
-              TLS leaf certificate’s SHA-256 digest. Host metadata (computer name, host version,
-              monitor list, and resolutions) is withheld until authentication succeeds, and repeated
-              invalid attempts trigger an automatic per-IP lockout (5 failed attempts within 5
-              minutes triggers a 60-second ban).
+              TLS leaf certificate’s SHA-256 digest; when paired via a <code>versyxdesk://</code>
+              link (<code>fp=</code>) or saved <code>pinnedCertSha256</code>, the client also
+              enforces constant-time pre-auth certificate pinning before sending
+              <code>ClientAuth</code> and halts without auto-retrying on mismatch. Host metadata
+              (computer name, host version, monitor list, and resolutions) is withheld until
+              authentication succeeds, and repeated invalid attempts trigger an automatic per-IP
+              lockout (5 failed attempts within 5 minutes triggers a 60-second ban).
             </li>
             <li>
               <strong>Direct RDP (default port <code>3389</code>):</strong> Connects directly to a
@@ -182,6 +185,21 @@
             suppresses values on all text-entry controls (and omits password/PIN values on every
             desktop).
           </p>
+          <p>
+            <strong>Optional local host discovery &amp; pairing links:</strong> When bound to a
+            non-loopback address with LAN discovery enabled (disable anytime in Host Card Settings
+            (<code>⚙</code>), with <code>--no-discovery</code>, or via
+            <code>"allowDiscovery": false</code> in <code>host.json</code>),
+            <code>VersyxDesk-Host.exe</code> responds on Private-network multicast UDP
+            <code>5353</code> (<code>_versyxdesk._tcp.local.</code>) with only the host name, port,
+            host version, and TLS certificate SHA-256 fingerprint — never the Access Token. On the
+            client, opening <strong>Add Windows PC</strong> or clicking <strong>Scan</strong> sends
+            a bounded local-LAN mDNS query and, if Tailscale is installed locally, reads
+            <code>tailscale status --json</code> strictly from the local Tailscale daemon to list
+            online peers (nothing is sent to Versyx Digital). Copying a
+            <code>versyxdesk://pair?…</code> link embeds your host address, port, TLS fingerprint,
+            and Access Token for convenience — treat copied pairing links as sensitive credentials.
+          </p>
         </section>
 
         <section aria-labelledby="local-storage">
@@ -206,10 +224,11 @@
                 <tr>
                   <th scope="row">Client config<br /><code>%LOCALAPPDATA%\VersyxDesk\</code></th>
                   <td>
-                    <code>config.json</code> (saved hosts, hostnames/IPs, ports, usernames, domains,
-                    saved screen regions, guardrails, saved host passwords / Access Tokens, AI
-                    provider API keys, ChatGPT/OpenAI OAuth tokens and account labels, Ollama/CLI
-                    settings, update and UI preferences).
+                    <code>config.json</code> (saved hosts, hostnames/IPs, ports, optional
+                    <code>pinnedCertSha256</code> TLS pins, usernames, domains, saved screen
+                    regions, guardrails, saved host passwords / Access Tokens, AI provider API
+                    keys, ChatGPT/OpenAI OAuth tokens and account labels, Ollama/CLI settings,
+                    update and UI preferences).
                   </td>
                   <td>
                     Persisted until changed or deleted. Owner-only Windows NTFS ACL
@@ -246,8 +265,9 @@
                   <th scope="row">Host config &amp; keys<br /><code>%LOCALAPPDATA%\VersyxDesk-Host\</code><br /><em>or</em> <code>C:\ProgramData\VersyxDesk-Host\</code></th>
                   <td>
                     <code>host.json</code> (bind IP, port, <code>VXD-…</code> Access Token, target
-                    FPS, transfers path, <code>allowAudio</code>, <code>allowTelemetry</code>, and
-                    <code>allowUiAutomation</code> settings), <code>host-cert.der</code> and
+                    FPS, transfers path, <code>allowAudio</code>, <code>allowTelemetry</code>,
+                    <code>allowUiAutomation</code>, <code>allowDiscovery</code>, and
+                    <code>allowRemoteUpdate</code> settings), <code>host-cert.der</code> and
                     <code>host-key.der</code>
                     (locally generated self-signed TLS&nbsp;1.3 certificate and private key), and
                     <code>host.log</code> / <code>host.log.1</code> (rolling diagnostic log, up to
@@ -432,8 +452,10 @@
             read or write the synced remote clipboard, read or write staged files, and send input,
             subject to your session’s <strong>MCP Gate</strong> (<code>Auto</code>,
             <code>Confirm Submits</code>, or <code>Confirm All</code>) and configured host
-            guardrails. Information retrieved by an external MCP client is governed by that
-            client’s own privacy policy.
+            guardrails. Remote host self-update (<code>POST /api/sessions/{id}/update-host</code>)
+            is strictly local-REST-only and is never exposed as an MCP tool to AI agents.
+            Information retrieved by an external MCP client is governed by that client’s own
+            privacy policy.
           </p>
         </section>
 
@@ -458,7 +480,12 @@
             <code>release-assets.githubusercontent.com</code>, and
             <code>github-releases.githubusercontent.com</code>) and verifies the SHA-256 digest
             before swapping the binary (or applying an elevated Windows <code>SYSTEM</code> Service
-            upgrade with automatic rollback).
+            upgrade with automatic rollback). If you explicitly opt in to <strong>Remote
+            self-update</strong> on a host (disabled by default; controlled in Host Card Settings
+            <code>⚙</code> or <code>--allow-remote-update</code>), an authenticated Versyx Native
+            v2 client may request a host upgrade, instructing the host itself to download and
+            SHA-256-verify the official GitHub Release directly over HTTPS from those same pinned
+            GitHub hosts before swapping and restarting.
           </p>
           <p>
             You can disable launch update checks at any time inside the Update modal or overlay

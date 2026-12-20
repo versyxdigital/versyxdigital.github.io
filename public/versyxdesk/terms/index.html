@@ -169,10 +169,11 @@
               screen or input traffic, always tunnel VNC over a trusted LAN or encrypted VPN.
             </li>
             <li>
-              <strong>Credential hygiene:</strong> Protect your Access Tokens and saved host
-              credentials, keep Windows account permissions and disk encryption enabled, and click
-              <strong>Rotate</strong> (or run <code>--reset-token</code>) immediately if you
-              believe a host Access Token has been disclosed.
+              <strong>Credential hygiene:</strong> Protect your Access Tokens, copied
+              <code>versyxdesk://</code> pairing links, and saved host credentials, keep Windows
+              account permissions and disk encryption enabled, and click <strong>Rotate</strong>
+              (or run <code>--reset-token</code>) immediately if you believe a host Access Token or
+              pairing link has been disclosed.
             </li>
             <li>
               <strong>Optional Windows <code>SYSTEM</code> Service mode:</strong> Installing
@@ -343,10 +344,12 @@
             Official Windows executables are published on
             <a href="https://github.com/versyxdigital/versyxdesk/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
             with matching <code>SHA256SUMS.txt</code> checksums. The in-app updaters in
-            <code>VersyxDesk.exe</code> and <code>VersyxDesk-Host.exe</code> verify those checksums
-            before installing standalone or Windows Service updates; if you download executables
-            manually, verify their source and checksums yourself. You can disable automatic launch
-            update checks at any time via the Update modal or overlay, or by setting
+            <code>VersyxDesk.exe</code> and <code>VersyxDesk-Host.exe</code> (including optional
+            opt-in remote host self-updates, which are disabled by default until enabled on the
+            host) verify those checksums strictly over pinned GitHub HTTPS origins before
+            installing standalone or Windows Service updates; if you download executables manually,
+            verify their source and checksums yourself. You can disable automatic launch update
+            checks at any time via the Update modal or overlay, or by setting
             <code>VERSYXDESK_DISABLE_STARTUP_UPDATE_CHECK=1</code>.
           </p>
           <p>

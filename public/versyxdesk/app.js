@@ -209,7 +209,390 @@
     }
   });
 
-  // 5. Latest GitHub Release badge & release-tag link updater (static HTML fallback)
+  // 5. Interactive Engineering Roadmap (Flightpath + 3-Crate Schematic + Matrix Explorer)
+  const roadmapRoot = document.querySelector("[data-roadmap]");
+  if (roadmapRoot) {
+    const modeButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-mode]"));
+    const railWrap = roadmapRoot.querySelector("[data-rm-rail-wrap]");
+    const trackActive = roadmapRoot.querySelector("[data-rm-track-active]");
+    const nodes = Array.from(roadmapRoot.querySelectorAll("[data-rm-node]"));
+    const filtersEl = roadmapRoot.querySelector("[data-rm-filters]");
+    const statusGroup = roadmapRoot.querySelector("[data-rm-status-group]");
+    const statusButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-status-filter]"));
+    const trackButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-track-filter]"));
+    const eyebrowEl = roadmapRoot.querySelector("[data-rm-stage-eyebrow]");
+    const releaseLinkEl = roadmapRoot.querySelector("[data-rm-release-link]");
+    const releaseTextEl = roadmapRoot.querySelector("[data-rm-release-text]");
+    const titleEl = roadmapRoot.querySelector("[data-rm-stage-title]");
+    const summaryEl = roadmapRoot.querySelector("[data-rm-stage-summary]");
+    const crateHintEl = roadmapRoot.querySelector("[data-rm-crate-hint]");
+    const crateButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-crate]"));
+    const wireCoreHost = roadmapRoot.querySelector('[data-rm-wire="core-host"]');
+    const wireHostApp = roadmapRoot.querySelector('[data-rm-wire="host-app"]');
+    const countEl = roadmapRoot.querySelector("[data-rm-count]");
+    const stepperEl = roadmapRoot.querySelector("[data-rm-stepper]");
+    const prevBtn = roadmapRoot.querySelector("[data-rm-prev]");
+    const nextBtn = roadmapRoot.querySelector("[data-rm-next]");
+    const prevLabel = roadmapRoot.querySelector("[data-rm-prev-label]");
+    const nextLabel = roadmapRoot.querySelector("[data-rm-next-label]");
+    const gridEl = roadmapRoot.querySelector("[data-rm-grid]");
+    const cards = Array.from(roadmapRoot.querySelectorAll(".rm-card"));
+    const emptyEl = roadmapRoot.querySelector("[data-rm-empty]");
+    const resetBtn = roadmapRoot.querySelector("[data-rm-reset]");
+
+    const state = {
+      mode: "timeline",
+      milestone: "m4",
+      status: "all",
+      track: "all",
+      crate: null,
+      hoverCrates: null,
+      hoverLabel: null,
+    };
+
+    const parseCrates = (raw) =>
+      new Set(
+        (raw || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      );
+
+    const activeNode = () => nodes.find((n) => n.dataset.rmNode === state.milestone) || nodes[0];
+
+    const renderCrates = (cratesSet) => {
+      const hasCore = cratesSet.has("core");
+      const hasHost = cratesSet.has("host");
+      const hasApp = cratesSet.has("app");
+
+      crateButtons.forEach((btn) => {
+        const key = btn.dataset.rmCrate || "";
+        const lit = cratesSet.has(key);
+        btn.classList.toggle("is-lit", lit);
+        btn.setAttribute("aria-pressed", String(state.crate === key));
+      });
+
+      if (wireCoreHost) {
+        wireCoreHost.classList.toggle("is-lit", hasCore && (hasHost || hasApp));
+      }
+      if (wireHostApp) {
+        wireHostApp.classList.toggle("is-lit", hasApp && (hasHost || hasCore));
+      }
+
+      if (crateHintEl) {
+        if (state.hoverLabel) {
+          crateHintEl.textContent = `Tracing: ${state.hoverLabel}`;
+        } else if (state.crate) {
+          crateHintEl.textContent = `Filtered to versyxdesk-${state.crate} (click to clear)`;
+        } else if (state.mode === "matrix") {
+          crateHintEl.textContent = "Click any crate to filter capabilities";
+        } else {
+          crateHintEl.textContent = "Hover any card to trace crates";
+        }
+      }
+    };
+
+    const updateRoadmap = () => {
+      const isTimeline = state.mode === "timeline";
+      const node = activeNode();
+      const idx = node ? Number(node.dataset.rmIndex || 0) : 0;
+
+      modeButtons.forEach((btn) => {
+        const current = btn.dataset.rmMode === state.mode;
+        btn.classList.toggle("is-active", current);
+        btn.setAttribute("aria-selected", String(current));
+      });
+
+      if (railWrap) railWrap.hidden = !isTimeline;
+      if (stepperEl) stepperEl.hidden = !isTimeline;
+
+      if (isTimeline && node) {
+        nodes.forEach((btn) => {
+          const isCurrent = btn === node;
+          btn.classList.toggle("is-active", isCurrent);
+          btn.setAttribute("aria-selected", String(isCurrent));
+          btn.setAttribute("tabindex", isCurrent ? "0" : "-1");
+        });
+
+        if (trackActive && nodes.length > 1) {
+          const pct = (idx / (nodes.length - 1)) * 100;
+          trackActive.style.setProperty("--active-pct", `${pct}%`);
+        }
+
+        const isBacklog = state.milestone === "m6";
+        if (filtersEl) filtersEl.hidden = !isBacklog;
+        if (statusGroup) statusGroup.hidden = true;
+
+        if (eyebrowEl) {
+          eyebrowEl.textContent = node.dataset.rmEyebrow || "";
+          eyebrowEl.classList.toggle("is-next", node.classList.contains("is-next"));
+          eyebrowEl.classList.toggle("is-planned", node.classList.contains("is-planned"));
+        }
+        if (titleEl) titleEl.textContent = node.dataset.rmTitle || "";
+        if (summaryEl) summaryEl.textContent = node.dataset.rmSummary || "";
+
+        if (releaseLinkEl && releaseTextEl) {
+          const href = node.dataset.rmRelease || "";
+          if (href) {
+            releaseLinkEl.hidden = false;
+            releaseLinkEl.setAttribute("href", href);
+            releaseTextEl.textContent = node.dataset.rmReleaseLabel || "View release";
+          } else {
+            releaseLinkEl.hidden = true;
+          }
+        }
+
+        if (prevBtn && prevLabel) {
+          const prevNode = idx > 0 ? nodes[idx - 1] : null;
+          prevBtn.disabled = !prevNode;
+          prevLabel.textContent = prevNode ? prevNode.dataset.rmShort || "Previous" : "Start";
+        }
+        if (nextBtn && nextLabel) {
+          const nextNode = idx < nodes.length - 1 ? nodes[idx + 1] : null;
+          nextBtn.disabled = !nextNode;
+          nextLabel.textContent = nextNode ? nextNode.dataset.rmShort || "Next" : "End";
+        }
+      } else {
+        if (filtersEl) filtersEl.hidden = false;
+        if (statusGroup) statusGroup.hidden = false;
+
+        if (eyebrowEl) {
+          eyebrowEl.textContent = "FULL ENGINEERING MATRIX · 24 CAPABILITIES";
+          eyebrowEl.classList.remove("is-next", "is-planned");
+        }
+        if (titleEl) titleEl.textContent = "All Shipped & Planned VersyxDesk Capabilities";
+        if (summaryEl) {
+          summaryEl.textContent =
+            "Filter every tracked milestone and backlog capability by release status, functional track, or target Rust crate across versyxdesk-core, versyxdesk-host, and versyxdesk-app.";
+        }
+        if (releaseLinkEl) releaseLinkEl.hidden = true;
+      }
+
+      statusButtons.forEach((btn) => {
+        const active = btn.dataset.rmStatusFilter === state.status;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      trackButtons.forEach((btn) => {
+        const active = btn.dataset.rmTrackFilter === state.track;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+
+      let visibleCount = 0;
+      const visibleCrates = new Set();
+
+      cards.forEach((card) => {
+        const cardMs = card.dataset.rmMilestone || "";
+        const cardStatus = card.dataset.rmStatus || "";
+        const cardTrack = card.dataset.rmTrack || "";
+        const cardCrates = parseCrates(card.dataset.rmCrates);
+
+        let visible = true;
+        if (isTimeline) {
+          if (cardMs !== state.milestone) visible = false;
+          if (state.milestone === "m6" && state.track !== "all" && cardTrack !== state.track) {
+            visible = false;
+          }
+        } else {
+          if (state.status !== "all" && cardStatus !== state.status) visible = false;
+          if (state.track !== "all" && cardTrack !== state.track) visible = false;
+        }
+        if (state.crate && !cardCrates.has(state.crate)) {
+          visible = false;
+        }
+
+        card.hidden = !visible;
+        if (visible) {
+          visibleCount += 1;
+          cardCrates.forEach((c) => visibleCrates.add(c));
+        }
+      });
+
+      if (gridEl) {
+        gridEl.classList.toggle("is-single", visibleCount === 1);
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visibleCount > 0;
+      }
+      if (countEl) {
+        const noun = visibleCount === 1 ? "capability" : "capabilities";
+        if (isTimeline && node) {
+          const msNum = String(idx + 1).padStart(2, "0");
+          countEl.textContent = `Showing ${visibleCount} ${noun} in Milestone ${msNum}`;
+        } else {
+          countEl.textContent = `Showing ${visibleCount} of ${cards.length} tracked capabilities`;
+        }
+      }
+
+      const defaultCrates =
+        state.hoverCrates ||
+        (state.crate
+          ? new Set([state.crate])
+          : visibleCrates.size
+            ? visibleCrates
+            : parseCrates(node ? node.dataset.rmCrates : "core,host,app"));
+      renderCrates(defaultCrates);
+    };
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.rmMode || "timeline";
+        state.hoverCrates = null;
+        state.hoverLabel = null;
+        if (state.mode === "timeline") {
+          state.crate = null;
+          state.track = "all";
+        }
+        updateRoadmap();
+      });
+    });
+
+    nodes.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.milestone = btn.dataset.rmNode || "m4";
+        state.track = "all";
+        state.crate = null;
+        state.hoverCrates = null;
+        state.hoverLabel = null;
+        updateRoadmap();
+      });
+
+      btn.addEventListener("keydown", (event) => {
+        const idx = Number(btn.dataset.rmIndex || 0);
+        let nextIdx = null;
+        if (event.key === "ArrowRight") nextIdx = (idx + 1) % nodes.length;
+        else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + nodes.length) % nodes.length;
+        else if (event.key === "Home") nextIdx = 0;
+        else if (event.key === "End") nextIdx = nodes.length - 1;
+        if (nextIdx !== null) {
+          event.preventDefault();
+          const target = nodes[nextIdx];
+          state.milestone = target.dataset.rmNode || "m4";
+          state.track = "all";
+          state.crate = null;
+          updateRoadmap();
+          target.focus();
+        }
+      });
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        const idx = Number(activeNode()?.dataset.rmIndex || 0);
+        if (idx > 0) {
+          state.milestone = nodes[idx - 1].dataset.rmNode || "m1";
+          state.track = "all";
+          state.crate = null;
+          updateRoadmap();
+        }
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        const idx = Number(activeNode()?.dataset.rmIndex || 0);
+        if (idx < nodes.length - 1) {
+          state.milestone = nodes[idx + 1].dataset.rmNode || "m6";
+          state.track = "all";
+          state.crate = null;
+          updateRoadmap();
+        }
+      });
+    }
+
+    statusButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.status = btn.dataset.rmStatusFilter || "all";
+        updateRoadmap();
+      });
+    });
+
+    trackButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.track = btn.dataset.rmTrackFilter || "all";
+        updateRoadmap();
+      });
+    });
+
+    crateButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.rmCrate || "";
+        if (state.mode === "timeline") {
+          state.mode = "matrix";
+          state.status = "all";
+          state.track = "all";
+          state.crate = key;
+        } else {
+          state.crate = state.crate === key ? null : key;
+        }
+        state.hoverCrates = null;
+        state.hoverLabel = null;
+        updateRoadmap();
+      });
+    });
+
+    cards.forEach((card) => {
+      const enter = () => {
+        state.hoverCrates = parseCrates(card.dataset.rmCrates);
+        const h4 = card.querySelector("h4");
+        state.hoverLabel = h4 ? (h4.textContent || "").trim() : null;
+        renderCrates(state.hoverCrates);
+      };
+      const leave = () => {
+        state.hoverCrates = null;
+        state.hoverLabel = null;
+        updateRoadmap();
+      };
+      card.addEventListener("mouseenter", enter);
+      card.addEventListener("mouseleave", leave);
+      card.addEventListener("focus", enter);
+      card.addEventListener("blur", leave);
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        state.status = "all";
+        state.track = "all";
+        state.crate = null;
+        updateRoadmap();
+      });
+    }
+
+    // Gentle scroll reveal for shipped progress rail & telemetry fill
+    const rmMetrics = document.querySelector("[data-rm-metrics]");
+    if (!prefersReduced && "IntersectionObserver" in window) {
+      if (rmMetrics) {
+        rmMetrics.classList.add("is-awaiting");
+        const mObs = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              rmMetrics.classList.remove("is-awaiting");
+              mObs.disconnect();
+            }
+          },
+          { threshold: 0.2 }
+        );
+        mObs.observe(rmMetrics);
+      }
+      if (railWrap) {
+        railWrap.classList.add("is-awaiting");
+        const rObs = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              railWrap.classList.remove("is-awaiting");
+              rObs.disconnect();
+            }
+          },
+          { threshold: 0.2 }
+        );
+        rObs.observe(railWrap);
+      }
+    }
+
+    updateRoadmap();
+  }
+
+  // 6. Latest GitHub Release badge & release-tag link updater (static HTML fallback)
   const releaseTagEls = Array.from(document.querySelectorAll("[data-release-tag]"));
   const releaseLinkEls = Array.from(document.querySelectorAll("a[data-release-link]"));
   const releaseTitleEls = Array.from(document.querySelectorAll("[data-release-title]"));
