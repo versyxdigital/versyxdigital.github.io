@@ -1555,8 +1555,8 @@ kbd {
 .roadmap-track {
   position: absolute;
   top: 14px;
-  left: calc((100% - 40px) / 10);
-  right: calc((100% - 40px) / 10);
+  left: calc((100% - (var(--rail-cols, 5) - 1) * 10px) / (var(--rail-cols, 5) * 2));
+  right: calc((100% - (var(--rail-cols, 5) - 1) * 10px) / (var(--rail-cols, 5) * 2));
   height: 2px;
   background: repeating-linear-gradient(
     to right,
@@ -1596,7 +1596,7 @@ kbd {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--rail-cols, 5), minmax(0, 1fr));
   gap: 10px;
 }
 

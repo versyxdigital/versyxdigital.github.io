@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.14" />
-  <script src="./app.js?v=0.1.14" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.14-r2" />
+  <script src="./app.js?v=0.1.14-r2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -1315,7 +1315,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">6 OF 10 MILESTONES SHIPPED</span>
+          <span class="rule-meta">6 OF 11 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
@@ -1323,7 +1323,7 @@
           <p class="section-lead">
             Every milestone lands end-to-end across our three-crate Rust workspace with strict CI
             checks and zero runtime bloat. Inspect what just shipped, see what is up next, or
-            explore all 24 tracked capabilities.
+            explore all 27 tracked capabilities.
           </p>
         </div>
 
@@ -1332,18 +1332,18 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">6 / 10</strong>
+              <strong class="mono tabular">6 / 11</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 60%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 54.5%;"></span>
               </div>
-              <span>M1–M6 shipped · M7–M10 planned</span>
+              <span>M1–M6 shipped · M7–M11 planned</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">12 <span class="rm-metric-dim">/ 24</span></strong>
-              <span>12 shipped · 3 next · 9 planned</span>
+              <strong class="mono tabular">12 <span class="rm-metric-dim">/ 27</span></strong>
+              <span>12 shipped · 3 next · 12 planned</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1390,31 +1390,31 @@
                 aria-selected="false"
                 data-rm-mode="matrix"
               >
-                All Capabilities (24)
+                All Capabilities (27)
               </button>
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
               <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (12)</span>
               <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (9)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (12)</span>
             </div>
           </div>
 
-          <!-- Interactive Dual-Phase Schematic Flightpath Rail (Timeline Mode: M1-M6 Shipped + M7-M10 Planned) -->
+          <!-- Interactive Dual-Phase Schematic Flightpath Rail (Timeline Mode: M1-M6 Shipped + M7-M11 Horizon) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · FOUNDATION RELEASES (v0.1.7 – v0.1.13)</span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.14)</span>
               </div>
-              <div class="roadmap-rail-row">
+              <div class="roadmap-rail-row" style="--rail-cols: 6;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
-                  <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%; opacity: 1;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M5)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M6)">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1529,21 +1529,6 @@
                     <span class="rm-node-name">Draw &amp; DVR Export</span>
                     <span class="rm-node-sub mono">2 shipped</span>
                   </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="roadmap-rail-phase">
-              <div class="roadmap-phase-label mono">
-                <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 02 · NATIVE UX SHIPPED &amp; HORIZON (v0.1.14 → M10)</span>
-              </div>
-              <div class="roadmap-rail-row">
-                <div class="roadmap-track" aria-hidden="true">
-                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 1;"></div>
-                </div>
-
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Latest release and prioritized horizon (M6 to M10)">
                   <button
                     class="rm-node is-shipped is-active"
                     type="button"
@@ -1566,7 +1551,21 @@
                     <span class="rm-node-name">Native Feel UX</span>
                     <span class="rm-node-sub mono">3 shipped · Latest</span>
                   </button>
+                </div>
+              </div>
+            </div>
 
+            <div class="roadmap-rail-phase">
+              <div class="roadmap-phase-label mono">
+                <span class="rm-dot is-next" aria-hidden="true"></span>
+                <span>PHASE 02 · PRIORITISED HORIZON (M7 → M11)</span>
+              </div>
+              <div class="roadmap-rail-row" style="--rail-cols: 5;">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
+                </div>
+
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M7 to M11)">
                   <button
                     class="rm-node is-next"
                     type="button"
@@ -1616,18 +1615,18 @@
                     aria-selected="false"
                     data-rm-node="m9"
                     data-rm-index="8"
-                    data-rm-short="M9 · Display, Privacy &amp; Codec"
-                    data-rm-title="Advanced Display, Privacy &amp; Media Codec"
+                    data-rm-short="M9 · Installer &amp; Signing"
+                    data-rm-title="Windows Installer, Code Signing &amp; Distribution"
                     data-rm-eyebrow="MILESTONE 09 · PLANNED"
-                    data-rm-summary="Dynamic resolution/DPI matching with headless virtual displays, Privacy Curtain blanking and attended Knock-to-Connect approval, hardware-accelerated H.264/HEVC streaming with lossless text tiles, and Direct RDP audio."
+                    data-rm-summary="Ship an Inno Setup installer alongside portable EXEs into a unified Program Files directory with optional Host SYSTEM service setup, versyxdesk:// URI registration, single-UAC silent client upgrades, Authenticode signing, and WinGet publishing."
                     data-rm-crates="core,host,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
                     <span class="rm-node-tag mono">M9 · PLANNED</span>
-                    <span class="rm-node-name">Display, Privacy &amp; Codec</span>
-                    <span class="rm-node-sub mono">4 planned</span>
+                    <span class="rm-node-name">Installer &amp; Signing</span>
+                    <span class="rm-node-sub mono">3 planned</span>
                   </button>
 
                   <button
@@ -1637,16 +1636,37 @@
                     aria-selected="false"
                     data-rm-node="m10"
                     data-rm-index="9"
-                    data-rm-short="M10 · Cross-Platform Client"
-                    data-rm-title="Cross-Platform Reach (macOS &amp; Linux)"
+                    data-rm-short="M10 · Display, Privacy &amp; Codec"
+                    data-rm-title="Advanced Display, Privacy &amp; Media Codec"
                     data-rm-eyebrow="MILESTONE 10 · PLANNED"
+                    data-rm-summary="Dynamic resolution/DPI matching with headless virtual displays, Privacy Curtain blanking and attended Knock-to-Connect approval, hardware-accelerated H.264/HEVC streaming with lossless text tiles, and Direct RDP audio."
+                    data-rm-crates="core,host,app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                  >
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono">M10 · PLANNED</span>
+                    <span class="rm-node-name">Display, Privacy &amp; Codec</span>
+                    <span class="rm-node-sub mono">4 planned</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m11"
+                    data-rm-index="10"
+                    data-rm-short="M11 · Cross-Platform Client"
+                    data-rm-title="Cross-Platform Reach (macOS &amp; Linux)"
+                    data-rm-eyebrow="MILESTONE 11 · PLANNED"
                     data-rm-summary="Extend native VersyxDesk client builds and GitHub release artifacts to macOS and Linux using pure-Rust versyxdesk-core, GPUI, and cpal audio to control Windows hosts from any workstation."
                     data-rm-crates="core,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M10 · PLANNED</span>
+                    <span class="rm-node-tag mono">M11 · PLANNED</span>
                     <span class="rm-node-name">macOS &amp; Linux Client</span>
                     <span class="rm-node-sub mono">1 planned</span>
                   </button>
@@ -1659,10 +1679,10 @@
           <div class="roadmap-filters" data-rm-filters hidden>
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
-              <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (24)</button>
+              <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (27)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (12)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (9)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (12)</button>
             </div>
 
             <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -1672,7 +1692,7 @@
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="media">Protocol &amp; Media</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="admin">Remote Admin</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="ux">Workbench UX</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="platform">Cross-Platform</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="platform">Platform &amp; Packaging</button>
             </div>
           </div>
 
@@ -1764,7 +1784,7 @@
               </div>
             </div>
 
-            <!-- All 24 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
+            <!-- All 27 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
             <div class="rm-items-grid" data-rm-grid>
               <!-- M1 (v0.1.7) -->
               <article class="rm-card" data-rm-milestone="m1" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
@@ -2078,10 +2098,63 @@
                 </div>
               </article>
 
-              <!-- M9 (Planned): Advanced Display, Privacy & Media Codec (4) -->
-              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <!-- M9 (Planned): Windows Installer, Code Signing & Distribution (3) -->
+              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
                   <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
+                </div>
+                <h4>Unified Windows Installer (<code>VersyxDesk-Setup.exe</code>) &amp; OS Integration</h4>
+                <p>
+                  Inno Setup installer alongside standalone portable EXEs into a unified
+                  <code>C:\Program Files\VersyxDesk\</code> directory with Client/Host/Server
+                  component selection, optional Host <code>SYSTEM</code> Service toggle, Start Menu
+                  shortcuts, <code>versyxdesk://</code> URI handler registration, silent
+                  <code>/VERYSILENT</code> deployment, and clean Installed Apps uninstallation.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
+                </div>
+                <h4>Installer-Aware Self-Updates (<code>Program Files</code>) &amp; Host Version Sync</h4>
+                <p>
+                  Upgrade <code>Program Files</code> Client installs via SHA-256-verified
+                  <code>VersyxDesk-Setup.exe /SILENT</code> (keeping Add/Remove Programs versions in
+                  sync with a single signed UAC prompt), while portable EXEs keep zero-UAC in-place
+                  swaps and Host service / 1-click remote updates keep <code>--update-service</code>.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
+                </div>
+                <h4>Authenticode Code Signing &amp; WinGet Package Publishing</h4>
+                <p>
+                  Sign <code>VersyxDesk.exe</code>, <code>VersyxDesk-Host.exe</code>,
+                  <code>VersyxDesk-Server.exe</code>, and <code>VersyxDesk-Setup.exe</code> in CI
+                  with Authenticode and RFC 3161 timestamping for SmartScreen trust and verified UAC
+                  prompts, plus automated WinGet manifest updates.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <!-- M10 (Planned): Advanced Display, Privacy & Media Codec (4) -->
+              <article class="rm-card" data-rm-milestone="m10" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M10</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Dynamic Resolution Matching &amp; Headless Virtual Display</h4>
@@ -2094,9 +2167,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m10" data-rm-status="planned" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-badge is-planned">PLANNED · M10</span>
                   <span class="rm-track-tag">REMOTE ADMIN</span>
                 </div>
                 <h4>Privacy Curtain Mode &amp; Attended “Knock to Connect”</h4>
@@ -2110,9 +2183,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m10" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-badge is-planned">PLANNED · M10</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Adaptive Hardware Video Codec (H.264 / HEVC) + Lossless Text</h4>
@@ -2126,9 +2199,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m10" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-badge is-planned">PLANNED · M10</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Direct RDP Audio Playback (<code>RDPSND</code>)</h4>
@@ -2141,11 +2214,11 @@
                 </div>
               </article>
 
-              <!-- M10 (Planned): Cross-Platform Reach (1) -->
-              <article class="rm-card" data-rm-milestone="m10" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
+              <!-- M11 (Planned): Cross-Platform Reach (1) -->
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M10</span>
-                  <span class="rm-track-tag">CROSS-PLATFORM</span>
+                  <span class="rm-badge is-planned">PLANNED · M11</span>
+                  <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>macOS &amp; Linux Desktop Client (<code>versyxdesk</code>)</h4>
                 <p>

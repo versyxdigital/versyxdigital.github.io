@@ -214,7 +214,10 @@
   if (roadmapRoot) {
     const modeButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-mode]"));
     const railWrap = roadmapRoot.querySelector("[data-rm-rail-wrap]");
-    const trackActiveEls = Array.from(roadmapRoot.querySelectorAll("[data-rm-track-active]"));
+    const railRows = Array.from(roadmapRoot.querySelectorAll(".roadmap-rail-row")).map((rowEl) => ({
+      nodes: Array.from(rowEl.querySelectorAll("[data-rm-node]")),
+      trackActive: rowEl.querySelector("[data-rm-track-active]"),
+    }));
     const nodes = Array.from(roadmapRoot.querySelectorAll("[data-rm-node]"));
     const filtersEl = roadmapRoot.querySelector("[data-rm-filters]");
     const statusGroup = roadmapRoot.querySelector("[data-rm-status-group]");
@@ -314,18 +317,17 @@
           btn.setAttribute("tabindex", isCurrent ? "0" : "-1");
         });
 
-        const rowSize = 5;
-        trackActiveEls.forEach((trackEl) => {
-          const rowIdx = Number(trackEl.dataset.rmTrackActive || 0);
-          const rowStart = rowIdx * rowSize;
-          const rowEnd = rowStart + rowSize - 1;
-          if (idx >= rowStart && idx <= rowEnd) {
-            const localPct = ((idx - rowStart) / (rowSize - 1)) * 100;
-            trackEl.style.opacity = "1";
-            trackEl.style.setProperty("--active-pct", `${localPct}%`);
+        railRows.forEach((row) => {
+          if (!row.trackActive) return;
+          const localIdx = row.nodes.indexOf(node);
+          if (localIdx !== -1) {
+            const denom = Math.max(1, row.nodes.length - 1);
+            const localPct = (localIdx / denom) * 100;
+            row.trackActive.style.opacity = "1";
+            row.trackActive.style.setProperty("--active-pct", `${localPct}%`);
           } else {
-            trackEl.style.opacity = "0";
-            trackEl.style.setProperty("--active-pct", "0%");
+            row.trackActive.style.opacity = "0";
+            row.trackActive.style.setProperty("--active-pct", "0%");
           }
         });
 
@@ -366,7 +368,7 @@
         if (statusGroup) statusGroup.hidden = false;
 
         if (eyebrowEl) {
-          eyebrowEl.textContent = "FULL ENGINEERING MATRIX · 24 CAPABILITIES";
+          eyebrowEl.textContent = `FULL ENGINEERING MATRIX · ${cards.length} CAPABILITIES`;
           eyebrowEl.classList.remove("is-next", "is-planned");
         }
         if (titleEl) titleEl.textContent = "All Shipped & Planned VersyxDesk Capabilities";
@@ -466,16 +468,23 @@
 
       btn.addEventListener("keydown", (event) => {
         const idx = Number(btn.dataset.rmIndex || 0);
-        let nextIdx = null;
-        if (event.key === "ArrowRight") nextIdx = (idx + 1) % nodes.length;
-        else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + nodes.length) % nodes.length;
-        else if (event.key === "ArrowDown") nextIdx = (idx + 5) % nodes.length;
-        else if (event.key === "ArrowUp") nextIdx = (idx - 5 + nodes.length) % nodes.length;
-        else if (event.key === "Home") nextIdx = 0;
-        else if (event.key === "End") nextIdx = nodes.length - 1;
-        if (nextIdx !== null) {
+        let target = null;
+        if (event.key === "ArrowRight") target = nodes[(idx + 1) % nodes.length];
+        else if (event.key === "ArrowLeft") target = nodes[(idx - 1 + nodes.length) % nodes.length];
+        else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          const curRowIdx = railRows.findIndex((r) => r.nodes.includes(btn));
+          if (curRowIdx !== -1 && railRows.length > 1) {
+            const colIdx = railRows[curRowIdx].nodes.indexOf(btn);
+            const delta = event.key === "ArrowDown" ? 1 : -1;
+            const nextRow = railRows[(curRowIdx + delta + railRows.length) % railRows.length];
+            if (nextRow && nextRow.nodes.length) {
+              target = nextRow.nodes[Math.min(colIdx, nextRow.nodes.length - 1)];
+            }
+          }
+        } else if (event.key === "Home") target = nodes[0];
+        else if (event.key === "End") target = nodes[nodes.length - 1];
+        if (target) {
           event.preventDefault();
-          const target = nodes[nextIdx];
           state.milestone = target.dataset.rmNode || "m6";
           state.track = "all";
           state.crate = null;
