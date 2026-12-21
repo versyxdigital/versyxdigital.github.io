@@ -6,7 +6,7 @@
   <title>VersyxDesk — Fast, Encrypted Remote Desktop &amp; AI Workbench</title>
   <meta
     name="description"
-    content="VersyxDesk is a fast, encrypted Windows remote desktop app with a built-in AI co-pilot, 60 FPS streaming, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, instant file transfer, and a zero-config host tray companion. By Versyx Digital."
+    content="VersyxDesk is a fast, encrypted Windows remote desktop app with a built-in AI co-pilot, 60 FPS streaming, native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, instant file transfer, and a zero-config host tray companion. By Versyx Digital."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.13",
+      "softwareVersion": "0.1.14",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.13-rm" />
-  <script src="./app.js?v=0.1.13-rm" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.14" />
+  <script src="./app.js?v=0.1.14" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -160,15 +160,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.13"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.14"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.13 release notes on GitHub"
+          title="View v0.1.14 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.13</span>
+          <span data-release-tag>v0.1.14</span>
         </a>
         <a
           class="icon-link"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.13</span></span>
+            <span>Download <span data-release-tag>v0.1.14</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -243,7 +243,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.13</span></span>
+          <span>BUILD <span data-release-tag>v0.1.14</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -271,7 +271,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.13</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.14</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -452,12 +452,12 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-monitor" /></svg>
             </div>
-            <h3>Direct 60 FPS Video, Audio &amp; Telemetry</h3>
+            <h3>Direct 60 FPS Video, Multi-Monitor &amp; Audio</h3>
             <p>
-              Pair the desktop app with the lightweight VersyxDesk Host companion for smooth 60 FPS
-              Windows streaming, low-latency 48 kHz stereo system audio (Opus via WASAPI loopback),
-              and a live top-bar telemetry readout showing RTT, FPS, stream bitrate, and optional
-              remote host CPU &amp; RAM usage.
+              Pair the desktop app with VersyxDesk Host for smooth 60 FPS Windows streaming,
+              native remote cursor shape sync, simultaneous multi-monitor viewing (Side-by-Side or
+              pop-out GPUI windows over one TLS 1.3 tunnel), low-latency 48 kHz Opus system audio,
+              and live RTT, FPS, bitrate, and host CPU/RAM telemetry.
             </p>
           </article>
 
@@ -503,11 +503,12 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-grid" /></svg>
             </div>
-            <h3>Precision Grid, Key Deck &amp; Rich Clipboard</h3>
+            <h3>Grab All Keys, Session Tabs &amp; Rich Clipboard</h3>
             <p>
-              Toggle a customisable coordinate grid with live HSV/RGB colour selection, fire tricky
-              Windows chords like <kbd>Ctrl+Alt+Del</kbd> or <kbd>Win+R</kbd> in one click, and sync
-              both text and <kbd>Win+Shift+S</kbd> screenshots automatically across clipboards.
+              Switch active PCs via the compact Session Tab Bar (<kbd>Ctrl+Tab</kbd>) and live
+              Mission Control thumbnails, forward <kbd>Alt+Tab</kbd> and <kbd>Win</kbd> chords in
+              Grab-All-Keys fullscreen with an auto-hiding pill, toggle the customisable coordinate
+              grid, and auto-sync text and <kbd>Win+Shift+S</kbd> screenshots across clipboards.
             </p>
           </article>
 
@@ -1314,7 +1315,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">5 OF 10 MILESTONES SHIPPED</span>
+          <span class="rule-meta">6 OF 10 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
@@ -1331,25 +1332,25 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">5 / 10</strong>
+              <strong class="mono tabular">6 / 10</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 50%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 60%;"></span>
               </div>
-              <span>M1–M5 shipped · M6–M10 planned</span>
+              <span>M1–M6 shipped · M7–M10 planned</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">9 <span class="rm-metric-dim">/ 24</span></strong>
-              <span>9 shipped · 3 next · 12 planned</span>
+              <strong class="mono tabular">12 <span class="rm-metric-dim">/ 24</span></strong>
+              <span>12 shipped · 3 next · 9 planned</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">NEXT UP</dt>
             <dd>
-              <strong>Milestone 06</strong>
-              <span>“Feels Local” Daily Remote UX (3)</span>
+              <strong>Milestone 07</strong>
+              <span>AI Visual Trust &amp; Multi-Host MCP (3)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1394,23 +1395,23 @@
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
-              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (9)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (12)</span>
               <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (12)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (9)</span>
             </div>
           </div>
 
-          <!-- Interactive Dual-Phase Schematic Flightpath Rail (Timeline Mode: M1-M5 Shipped + M6-M10 Planned) -->
+          <!-- Interactive Dual-Phase Schematic Flightpath Rail (Timeline Mode: M1-M6 Shipped + M7-M10 Planned) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.13)</span>
+                <span>PHASE 01 · FOUNDATION RELEASES (v0.1.7 – v0.1.13)</span>
               </div>
               <div class="roadmap-rail-row">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
-                  <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
                 </div>
 
                 <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M5)">
@@ -1507,10 +1508,10 @@
                   </button>
 
                   <button
-                    class="rm-node is-shipped is-active"
+                    class="rm-node is-shipped"
                     type="button"
                     role="tab"
-                    aria-selected="true"
+                    aria-selected="false"
                     data-rm-node="m5"
                     data-rm-index="4"
                     data-rm-short="M5 · Draw &amp; DVR Export"
@@ -1526,7 +1527,7 @@
                     </span>
                     <span class="rm-node-tag mono">M5 · v0.1.13</span>
                     <span class="rm-node-name">Draw &amp; DVR Export</span>
-                    <span class="rm-node-sub mono">2 shipped · Latest</span>
+                    <span class="rm-node-sub mono">2 shipped</span>
                   </button>
                 </div>
               </div>
@@ -1534,38 +1535,40 @@
 
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
-                <span class="rm-dot is-next" aria-hidden="true"></span>
-                <span>PHASE 02 · PRIORITIZED HORIZON (M6 – M10)</span>
+                <span class="rm-dot is-shipped" aria-hidden="true"></span>
+                <span>PHASE 02 · NATIVE UX SHIPPED &amp; HORIZON (v0.1.14 → M10)</span>
               </div>
               <div class="roadmap-rail-row">
                 <div class="roadmap-track" aria-hidden="true">
-                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 1;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritized horizon (M6 to M10)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Latest release and prioritized horizon (M6 to M10)">
                   <button
-                    class="rm-node is-next"
+                    class="rm-node is-shipped is-active"
                     type="button"
                     role="tab"
-                    aria-selected="false"
+                    aria-selected="true"
                     data-rm-node="m6"
                     data-rm-index="5"
                     data-rm-short="M6 · Native Feel UX"
                     data-rm-title="“Feels Local” Daily Remote UX"
-                    data-rm-eyebrow="MILESTONE 06 · NEXT UP"
-                    data-rm-summary="Eliminate double-cursor lag with DXGI cursor shape sync, forward Alt+Tab and Win chords in Grab-All-Keys fullscreen with an auto-hiding pill, and juggle multiple Windows PCs and monitors via session tabs and pop-out windows."
+                    data-rm-eyebrow="MILESTONE 06 · SHIPPED IN v0.1.14"
+                    data-rm-summary="Eliminate double-cursor lag with DXGI cursor shape sync (OS + custom RGBA cursors), forward Alt+Tab and Win chords in Grab-All-Keys fullscreen with a configurable escape chord and auto-hiding floating pill, and juggle multiple Windows PCs and displays via the Session Tab Bar, Mission Control thumbnails, and single-TLS Side-by-Side or pop-out GPUI windows."
                     data-rm-crates="core,host,app"
-                    data-rm-release=""
-                    data-rm-release-label=""
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.14"
+                    data-rm-release-label="Release v0.1.14"
                   >
-                    <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M6 · NEXT UP</span>
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M6 · v0.1.14</span>
                     <span class="rm-node-name">Native Feel UX</span>
-                    <span class="rm-node-sub mono">3 planned</span>
+                    <span class="rm-node-sub mono">3 shipped · Latest</span>
                   </button>
 
                   <button
-                    class="rm-node is-planned"
+                    class="rm-node is-next"
                     type="button"
                     role="tab"
                     aria-selected="false"
@@ -1573,14 +1576,14 @@
                     data-rm-index="6"
                     data-rm-short="M7 · AI &amp; Multi-Host MCP"
                     data-rm-title="AI Co-Pilot Visual Trust, Workflows &amp; Multi-Host MCP"
-                    data-rm-eyebrow="MILESTONE 07 · PLANNED"
+                    data-rm-eyebrow="MILESTONE 07 · NEXT UP"
                     data-rm-summary="Preview pending AI click reticles and drag vectors live on the desktop before approval, launch reusable parameterized playbooks in one click, and coordinate multiple Windows PCs through multi-host MCP tools and resources."
                     data-rm-crates="core,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M7 · PLANNED</span>
+                    <span class="rm-node-tag mono">M7 · NEXT UP</span>
                     <span class="rm-node-name">AI &amp; Multi-Host MCP</span>
                     <span class="rm-node-sub mono">3 planned</span>
                   </button>
@@ -1657,9 +1660,9 @@
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
               <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (24)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (9)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (12)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (12)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (9)</button>
             </div>
 
             <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -1678,24 +1681,25 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 05 · SHIPPED v0.1.11 · ENHANCED v0.1.13</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 06 · SHIPPED IN v0.1.14</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.13"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.14"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.13</span>
+                    <span data-rm-release-text>Release v0.1.14</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
-                <h3 data-rm-stage-title>Interactive Viewport Drawing &amp; DVR Replay Export</h3>
+                <h3 data-rm-stage-title>“Feels Local” Daily Remote UX</h3>
                 <p data-rm-stage-summary>
-                  Drag-select sky-blue Saved Regions and amber hatched Protected No-Click Zones
-                  directly on the live desktop canvas with toggleable overlays, and export two-tier
-                  120-frame DVR timelines (up to 1920w Full HD or cropped to a saved region) as
-                  Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports.
+                  Eliminate double-cursor lag with DXGI cursor shape sync (OS + custom RGBA
+                  cursors), forward Alt+Tab and Win chords in Grab-All-Keys fullscreen with a
+                  configurable escape chord and auto-hiding floating pill, and juggle multiple
+                  Windows PCs and displays via the Session Tab Bar, Mission Control thumbnails,
+                  and single-TLS Side-by-Side or pop-out GPUI windows.
                 </p>
               </div>
 
@@ -1719,7 +1723,7 @@
                   </button>
                   <span class="rm-crate-wire is-lit" aria-hidden="true" data-rm-wire="core-host"></span>
                   <button
-                    class="rm-crate-box"
+                    class="rm-crate-box is-lit"
                     type="button"
                     aria-pressed="false"
                     data-rm-crate="host"
@@ -1747,14 +1751,14 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 2 capabilities in Milestone 05</span>
+              <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 06</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M4 · Self-Update &amp; Discovery</span>
+                  <span data-rm-prev-label>M5 · Draw &amp; DVR Export</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M6 · Native Feel UX</span>
+                  <span data-rm-next-label>M7 · AI &amp; Multi-Host MCP</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
@@ -1912,58 +1916,61 @@
                 </div>
               </article>
 
-              <!-- M6 (Next Up): "Feels Local" Daily Remote UX (3) -->
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <!-- M6 (v0.1.14): "Feels Local" Daily Remote UX (3) -->
+              <article class="rm-card" data-rm-milestone="m6" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M6</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.14</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Native Remote Cursor Shape Sync</h4>
                 <p>
-                  Capture DXGI pointer shape updates on the host and apply matching OS cursors
-                  (I-beam, resize handles, custom shapes) directly in the client viewport to
-                  eliminate double-cursor lag.
+                  Streams DXGI <code>GetFramePointerShape</code> and Win32 <code>GetCursorInfo</code>
+                  updates over TLS 1.3 (<code>0x1C</code>) and applies matching native OS cursors
+                  plus isolated custom RGBA overlays in GPUI to eliminate double-cursor lag.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="next" data-rm-track="ux" data-rm-crates="app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m6" data-rm-status="shipped" data-rm-track="ux" data-rm-crates="app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M6</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.14</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>“Grab All Keys” Fullscreen &amp; Auto-Hiding Pill</h4>
                 <p>
-                  Forward OS-intercepted chords (<kbd>Alt+Tab</kbd>, <kbd>Win+D</kbd>,
-                  <kbd>Win+1..9</kbd>) to the remote machine in fullscreen mode with a configurable
-                  escape chord and minimal floating toolbar pill.
+                  Lock-free Win32 <code>WH_KEYBOARD_LL</code> engine forwarding
+                  <kbd>Alt+Tab</kbd>, <kbd>Win+D</kbd>, <kbd>Win+1..9</kbd>, <kbd>Alt+F4</kbd>, and
+                  <kbd>Ctrl+Shift+Esc</kbd> only when armed, with configurable escape chord
+                  (<kbd>Ctrl+Alt+G</kbd> default) and a pinnable auto-hiding floating pill.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="next" data-rm-track="ux" data-rm-crates="app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m6" data-rm-status="shipped" data-rm-track="ux" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M6</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.14</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Multi-Session Tabs &amp; Multi-Monitor Simultaneous View</h4>
                 <p>
-                  Switch between active Windows hosts via compact session tabs and view or pop out
-                  secondary remote monitors side by side in separate GPUI windows.
+                  Compact Session Tab Bar (<kbd>Ctrl+Tab</kbd>) and live 320×180 Mission Control
+                  thumbnails, plus single-TLS multiplexed multi-monitor streaming
+                  (<code>0x2B</code>/<code>0x2C</code>, up to 4 displays) for layout-ordered
+                  Side-by-Side view and dedicated pop-out GPUI windows.
                 </p>
                 <div class="rm-card-crates mono">
-                  <span>versyxdesk-app</span>
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <!-- M7 (Planned): AI Co-Pilot Visual Trust, Workflows & Multi-Host MCP (3) -->
-              <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <!-- M7 (Next Up): AI Co-Pilot Visual Trust, Workflows & Multi-Host MCP (3) -->
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M7</span>
+                  <span class="rm-badge is-next">NEXT · M7</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Ghost Action Preview Before Approval</h4>
@@ -1976,9 +1983,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M7</span>
+                  <span class="rm-badge is-next">NEXT · M7</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Playbooks, Reusable Workflows &amp; Prompt Library</h4>
@@ -1992,9 +1999,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="ai" data-rm-crates="core" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M7</span>
+                  <span class="rm-badge is-next">NEXT · M7</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Multi-Host MCP Orchestration &amp; MCP Resources</h4>
@@ -2168,7 +2175,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.13</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.14</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -2176,7 +2183,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.13</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.14</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -2192,7 +2199,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.13</span></span>
+                <span>Download Release <span data-release-tag>v0.1.14</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -2214,14 +2221,17 @@
               </div>
               <h3><code>VersyxDesk.exe</code></h3>
               <p>
-                Run on the laptop or desktop you are sitting at. Includes Mission Control with LAN
-                mDNS &amp; Tailscale host discovery, one-click <code>versyxdesk://</code> Quick
-                Pair with pre-auth TLS pinning, 60 FPS remote viewer with system audio controls,
-                interactive viewport Saved Region &amp; Protected Zone drawing, rich image clipboard
-                auto-sync, live RTT/FPS/host telemetry, auto-reconnect, 1-click remote host
-                self-updates, native Windows UI Automation + offline local Windows OCR, RDP/VNC
-                support, AI Co-Pilot, exportable DVR replays (Animated WebP, GIF, optional MP4 &amp;
-                Markdown audit), verified in-app updates, and the built-in Windows 11 Sandbox.
+                Run on the laptop or desktop you are sitting at. Includes Mission Control with live
+                session thumbnails, Session Tab Bar (<kbd>Ctrl+Tab</kbd>), LAN mDNS &amp; Tailscale
+                host discovery, one-click <code>versyxdesk://</code> Quick Pair with pre-auth TLS
+                pinning, 60 FPS remote viewer with native remote cursor shape sync, Grab-All-Keys
+                fullscreen + auto-hiding pill, simultaneous multi-monitor Side-by-Side &amp;
+                pop-out GPUI windows, system audio controls, interactive viewport Saved Region &amp;
+                Protected Zone drawing, rich image clipboard auto-sync, live RTT/FPS/host telemetry,
+                auto-reconnect, 1-click remote host self-updates, native Windows UI Automation +
+                offline local Windows OCR, RDP/VNC support, AI Co-Pilot, exportable DVR replays
+                (Animated WebP, GIF, optional MP4 &amp; Markdown audit), verified in-app updates,
+                and the built-in Windows 11 Sandbox.
               </p>
               <a
                 class="artifact-link mono"
@@ -2229,7 +2239,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.13</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.14</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2243,11 +2253,13 @@
               <p>
                 Run on each Windows PC you want to access remotely. Opens a clean status card with
                 one-click <code>versyxdesk://</code> pairing link copy, rotating access token,
-                TLS 1.3 encryption, zero-idle-CPU LAN mDNS discovery (<code>--no-discovery</code>
-                opt-out), WASAPI system audio streaming, rich image clipboard sync, optional live
-                CPU/RAM telemetry (<code>--no-telemetry</code> opt-out), on-demand Windows UI
-                Automation with fail-closed password redaction (<code>--no-ui-automation</code>
-                opt-out), live permission toggles, opt-in 1-click remote self-update
+                TLS 1.3 encryption, DXGI remote cursor shape sync, single-TLS simultaneous
+                multi-monitor capture (up to 4 displays, 0% overhead in single-monitor mode),
+                zero-idle-CPU LAN mDNS discovery (<code>--no-discovery</code> opt-out), WASAPI
+                system audio streaming, rich image clipboard sync, optional live CPU/RAM telemetry
+                (<code>--no-telemetry</code> opt-out), on-demand Windows UI Automation with
+                fail-closed password redaction (<code>--no-ui-automation</code> opt-out), live
+                permission toggles, opt-in 1-click remote self-update
                 (<code>--allow-remote-update</code>, off by default), verified local updates, and
                 optional one-click Windows Service mode for UAC prompts and Lock Screen control.
               </p>
@@ -2257,7 +2269,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.13</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.14</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2305,7 +2317,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.13</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.14</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
