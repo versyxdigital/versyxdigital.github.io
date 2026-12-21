@@ -214,7 +214,7 @@
   if (roadmapRoot) {
     const modeButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-mode]"));
     const railWrap = roadmapRoot.querySelector("[data-rm-rail-wrap]");
-    const trackActive = roadmapRoot.querySelector("[data-rm-track-active]");
+    const trackActiveEls = Array.from(roadmapRoot.querySelectorAll("[data-rm-track-active]"));
     const nodes = Array.from(roadmapRoot.querySelectorAll("[data-rm-node]"));
     const filtersEl = roadmapRoot.querySelector("[data-rm-filters]");
     const statusGroup = roadmapRoot.querySelector("[data-rm-status-group]");
@@ -314,13 +314,22 @@
           btn.setAttribute("tabindex", isCurrent ? "0" : "-1");
         });
 
-        if (trackActive && nodes.length > 1) {
-          const pct = (idx / (nodes.length - 1)) * 100;
-          trackActive.style.setProperty("--active-pct", `${pct}%`);
-        }
+        const rowSize = 5;
+        trackActiveEls.forEach((trackEl) => {
+          const rowIdx = Number(trackEl.dataset.rmTrackActive || 0);
+          const rowStart = rowIdx * rowSize;
+          const rowEnd = rowStart + rowSize - 1;
+          if (idx >= rowStart && idx <= rowEnd) {
+            const localPct = ((idx - rowStart) / (rowSize - 1)) * 100;
+            trackEl.style.opacity = "1";
+            trackEl.style.setProperty("--active-pct", `${localPct}%`);
+          } else {
+            trackEl.style.opacity = "0";
+            trackEl.style.setProperty("--active-pct", "0%");
+          }
+        });
 
-        const isBacklog = state.milestone === "m6";
-        if (filtersEl) filtersEl.hidden = !isBacklog;
+        if (filtersEl) filtersEl.hidden = true;
         if (statusGroup) statusGroup.hidden = true;
 
         if (eyebrowEl) {
@@ -363,7 +372,7 @@
         if (titleEl) titleEl.textContent = "All Shipped & Planned VersyxDesk Capabilities";
         if (summaryEl) {
           summaryEl.textContent =
-            "Filter every tracked milestone and backlog capability by release status, functional track, or target Rust crate across versyxdesk-core, versyxdesk-host, and versyxdesk-app.";
+            "Filter every shipped and planned milestone capability by release status, functional track, or target Rust crate across versyxdesk-core, versyxdesk-host, and versyxdesk-app.";
         }
         if (releaseLinkEl) releaseLinkEl.hidden = true;
       }
@@ -391,9 +400,6 @@
         let visible = true;
         if (isTimeline) {
           if (cardMs !== state.milestone) visible = false;
-          if (state.milestone === "m6" && state.track !== "all" && cardTrack !== state.track) {
-            visible = false;
-          }
         } else {
           if (state.status !== "all" && cardStatus !== state.status) visible = false;
           if (state.track !== "all" && cardTrack !== state.track) visible = false;
@@ -463,6 +469,8 @@
         let nextIdx = null;
         if (event.key === "ArrowRight") nextIdx = (idx + 1) % nodes.length;
         else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + nodes.length) % nodes.length;
+        else if (event.key === "ArrowDown") nextIdx = (idx + 5) % nodes.length;
+        else if (event.key === "ArrowUp") nextIdx = (idx - 5 + nodes.length) % nodes.length;
         else if (event.key === "Home") nextIdx = 0;
         else if (event.key === "End") nextIdx = nodes.length - 1;
         if (nextIdx !== null) {

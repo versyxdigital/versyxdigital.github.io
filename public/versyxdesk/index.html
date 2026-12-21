@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.13" />
-  <script src="./app.js?v=0.1.13" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.13-rm" />
+  <script src="./app.js?v=0.1.13-rm" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -1314,7 +1314,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">5 OF 5 CORE MILESTONES SHIPPED</span>
+          <span class="rule-meta">5 OF 10 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
@@ -1322,34 +1322,34 @@
           <p class="section-lead">
             Every milestone lands end-to-end across our three-crate Rust workspace with strict CI
             checks and zero runtime bloat. Inspect what just shipped, see what is up next, or
-            explore the full engineering backlog.
+            explore all 24 tracked capabilities.
           </p>
         </div>
 
         <!-- Roadmap Telemetry Strip -->
         <dl class="roadmap-metrics" aria-label="Roadmap progress summary" data-rm-metrics>
           <div class="rm-metric">
-            <dt class="mono">CORE MILESTONES</dt>
+            <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">5 / 5</strong>
+              <strong class="mono tabular">5 / 10</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 100%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 50%;"></span>
               </div>
-              <span>v0.1.7 through v0.1.13 shipped</span>
+              <span>M1–M5 shipped · M6–M10 planned</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
               <strong class="mono tabular">9 <span class="rm-metric-dim">/ 24</span></strong>
-              <span>9 shipped · 15 backlog</span>
+              <span>9 shipped · 3 next · 12 planned</span>
             </dd>
           </div>
           <div class="rm-metric">
-            <dt class="mono">NEXT HORIZON</dt>
+            <dt class="mono">NEXT UP</dt>
             <dd>
               <strong>Milestone 06</strong>
-              <span>15 backlog capabilities across 5 tracks</span>
+              <span>“Feels Local” Daily Remote UX (3)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1395,163 +1395,271 @@
 
             <div class="roadmap-legend mono" aria-label="Status legend">
               <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (9)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Backlog (15)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (12)</span>
             </div>
           </div>
 
-          <!-- Interactive Schematic Flightpath Rail (Timeline Mode) -->
-          <div class="roadmap-rail-wrap" data-rm-rail-wrap>
-            <div class="roadmap-track" aria-hidden="true">
-              <div class="roadmap-track-shipped" style="--shipped-pct: 80%;"></div>
-              <div class="roadmap-track-active" data-rm-track-active style="--active-pct: 80%;"></div>
+          <!-- Interactive Dual-Phase Schematic Flightpath Rail (Timeline Mode: M1-M5 Shipped + M6-M10 Planned) -->
+          <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
+            <div class="roadmap-rail-phase">
+              <div class="roadmap-phase-label mono">
+                <span class="rm-dot is-shipped" aria-hidden="true"></span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.13)</span>
+              </div>
+              <div class="roadmap-rail-row">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%;"></div>
+                </div>
+
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M5)">
+                  <button
+                    class="rm-node is-shipped"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m1"
+                    data-rm-index="0"
+                    data-rm-short="M1 · Remote Audio"
+                    data-rm-title="Remote Audio Streaming"
+                    data-rm-eyebrow="MILESTONE 01 · SHIPPED IN v0.1.7"
+                    data-rm-summary="End-to-end 48 kHz stereo Windows system audio over Versyx Native v2 TLS 1.3 via WASAPI loopback and pure-Rust Opus with silence suppression."
+                    data-rm-crates="core,host,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.7"
+                    data-rm-release-label="Release v0.1.7"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M1 · v0.1.7</span>
+                    <span class="rm-node-name">Remote Audio</span>
+                    <span class="rm-node-sub mono">1 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m2"
+                    data-rm-index="1"
+                    data-rm-short="M2 · Clipboard &amp; Telemetry"
+                    data-rm-title="Rich Clipboard, Telemetry &amp; Auto-Reconnect"
+                    data-rm-eyebrow="MILESTONE 02 · SHIPPED IN v0.1.8"
+                    data-rm-summary="Bidirectional PNG/DIB screenshot clipboard sync, live top-bar RTT/FPS/bitrate and host CPU/RAM telemetry, and exponential-backoff auto-reconnect across reboots."
+                    data-rm-crates="core,host,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.8"
+                    data-rm-release-label="Release v0.1.8"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M2 · v0.1.8</span>
+                    <span class="rm-node-name">Clipboard &amp; Telemetry</span>
+                    <span class="rm-node-sub mono">3 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m3"
+                    data-rm-index="2"
+                    data-rm-short="M3 · UI Automation"
+                    data-rm-title="Windows UI Automation &amp; Local OCR"
+                    data-rm-eyebrow="MILESTONE 03 · SHIPPED IN v0.1.9"
+                    data-rm-summary="Dedicated 0%-idle Win32 IUIAutomation worker with fail-closed password/PIN redaction, offline Windows.Media.Ocr fallback, and the read-only desktop_inspect_ui MCP tool."
+                    data-rm-crates="core,host,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.9"
+                    data-rm-release-label="Release v0.1.9"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M3 · v0.1.9</span>
+                    <span class="rm-node-name">UI Automation</span>
+                    <span class="rm-node-sub mono">1 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m4"
+                    data-rm-index="3"
+                    data-rm-short="M4 · Self-Update &amp; Discovery"
+                    data-rm-title="1-Click Remote Host Self-Update &amp; Zero-Typing Discovery"
+                    data-rm-eyebrow="MILESTONE 04 · SHIPPED IN v0.1.10"
+                    data-rm-summary="Opt-in remote host self-updates pinned strictly to official GitHub HTTPS + SHA256SUMS.txt, pure-Rust LAN mDNS and Tailscale peer discovery, and one-click versyxdesk:// pairing links with pre-auth TLS pinning."
+                    data-rm-crates="core,host,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.10"
+                    data-rm-release-label="Release v0.1.10"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M4 · v0.1.10</span>
+                    <span class="rm-node-name">Self-Update &amp; Discovery</span>
+                    <span class="rm-node-sub mono">2 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped is-active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    data-rm-node="m5"
+                    data-rm-index="4"
+                    data-rm-short="M5 · Draw &amp; DVR Export"
+                    data-rm-title="Interactive Viewport Drawing &amp; DVR Replay Export"
+                    data-rm-eyebrow="MILESTONE 05 · SHIPPED v0.1.11 · ENHANCED v0.1.13"
+                    data-rm-summary="Drag-select sky-blue Saved Regions and amber hatched Protected No-Click Zones directly on the live desktop canvas with toggleable overlays, and export two-tier 120-frame DVR timelines (up to 1920w Full HD or cropped to a saved region) as Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
+                    data-rm-crates="core,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.13"
+                    data-rm-release-label="Release v0.1.13"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M5 · v0.1.13</span>
+                    <span class="rm-node-name">Draw &amp; DVR Export</span>
+                    <span class="rm-node-sub mono">2 shipped · Latest</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div class="roadmap-rail" role="tablist" aria-label="VersyxDesk release milestones">
-              <button
-                class="rm-node is-shipped"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-rm-node="m1"
-                data-rm-index="0"
-                data-rm-short="M1 · Remote Audio"
-                data-rm-title="Remote Audio Streaming"
-                data-rm-eyebrow="MILESTONE 01 · SHIPPED IN v0.1.7"
-                data-rm-summary="End-to-end 48 kHz stereo Windows system audio over Versyx Native v2 TLS 1.3 via WASAPI loopback and pure-Rust Opus with silence suppression."
-                data-rm-crates="core,host,app"
-                data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.7"
-                data-rm-release-label="Release v0.1.7"
-              >
-                <span class="rm-node-pin" aria-hidden="true">
-                  <svg class="icon"><use href="#ic-check" /></svg>
-                </span>
-                <span class="rm-node-tag mono">M1 · v0.1.7</span>
-                <span class="rm-node-name">Remote Audio</span>
-                <span class="rm-node-sub mono">1 shipped</span>
-              </button>
+            <div class="roadmap-rail-phase">
+              <div class="roadmap-phase-label mono">
+                <span class="rm-dot is-next" aria-hidden="true"></span>
+                <span>PHASE 02 · PRIORITIZED HORIZON (M6 – M10)</span>
+              </div>
+              <div class="roadmap-rail-row">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
+                </div>
 
-              <button
-                class="rm-node is-shipped"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-rm-node="m2"
-                data-rm-index="1"
-                data-rm-short="M2 · Clipboard &amp; Telemetry"
-                data-rm-title="Rich Clipboard, Telemetry &amp; Auto-Reconnect"
-                data-rm-eyebrow="MILESTONE 02 · SHIPPED IN v0.1.8"
-                data-rm-summary="Bidirectional PNG/DIB screenshot clipboard sync, live top-bar RTT/FPS/bitrate and host CPU/RAM telemetry, and exponential-backoff auto-reconnect across reboots."
-                data-rm-crates="core,host,app"
-                data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.8"
-                data-rm-release-label="Release v0.1.8"
-              >
-                <span class="rm-node-pin" aria-hidden="true">
-                  <svg class="icon"><use href="#ic-check" /></svg>
-                </span>
-                <span class="rm-node-tag mono">M2 · v0.1.8</span>
-                <span class="rm-node-name">Clipboard &amp; Telemetry</span>
-                <span class="rm-node-sub mono">3 shipped</span>
-              </button>
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritized horizon (M6 to M10)">
+                  <button
+                    class="rm-node is-next"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m6"
+                    data-rm-index="5"
+                    data-rm-short="M6 · Native Feel UX"
+                    data-rm-title="“Feels Local” Daily Remote UX"
+                    data-rm-eyebrow="MILESTONE 06 · NEXT UP"
+                    data-rm-summary="Eliminate double-cursor lag with DXGI cursor shape sync, forward Alt+Tab and Win chords in Grab-All-Keys fullscreen with an auto-hiding pill, and juggle multiple Windows PCs and monitors via session tabs and pop-out windows."
+                    data-rm-crates="core,host,app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                  >
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono">M6 · NEXT UP</span>
+                    <span class="rm-node-name">Native Feel UX</span>
+                    <span class="rm-node-sub mono">3 planned</span>
+                  </button>
 
-              <button
-                class="rm-node is-shipped"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-rm-node="m3"
-                data-rm-index="2"
-                data-rm-short="M3 · UI Automation"
-                data-rm-title="Windows UI Automation &amp; Local OCR"
-                data-rm-eyebrow="MILESTONE 03 · SHIPPED IN v0.1.9"
-                data-rm-summary="Dedicated 0%-idle Win32 IUIAutomation worker with fail-closed password/PIN redaction, offline Windows.Media.Ocr fallback, and the read-only desktop_inspect_ui MCP tool."
-                data-rm-crates="core,host,app"
-                data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.9"
-                data-rm-release-label="Release v0.1.9"
-              >
-                <span class="rm-node-pin" aria-hidden="true">
-                  <svg class="icon"><use href="#ic-check" /></svg>
-                </span>
-                <span class="rm-node-tag mono">M3 · v0.1.9</span>
-                <span class="rm-node-name">UI Automation</span>
-                <span class="rm-node-sub mono">1 shipped</span>
-              </button>
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m7"
+                    data-rm-index="6"
+                    data-rm-short="M7 · AI &amp; Multi-Host MCP"
+                    data-rm-title="AI Co-Pilot Visual Trust, Workflows &amp; Multi-Host MCP"
+                    data-rm-eyebrow="MILESTONE 07 · PLANNED"
+                    data-rm-summary="Preview pending AI click reticles and drag vectors live on the desktop before approval, launch reusable parameterized playbooks in one click, and coordinate multiple Windows PCs through multi-host MCP tools and resources."
+                    data-rm-crates="core,app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                  >
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono">M7 · PLANNED</span>
+                    <span class="rm-node-name">AI &amp; Multi-Host MCP</span>
+                    <span class="rm-node-sub mono">3 planned</span>
+                  </button>
 
-              <button
-                class="rm-node is-shipped"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-rm-node="m4"
-                data-rm-index="3"
-                data-rm-short="M4 · Self-Update &amp; Discovery"
-                data-rm-title="1-Click Remote Host Self-Update &amp; Zero-Typing Discovery"
-                data-rm-eyebrow="MILESTONE 04 · SHIPPED IN v0.1.10"
-                data-rm-summary="Opt-in remote host self-updates pinned strictly to official GitHub HTTPS + SHA256SUMS.txt, pure-Rust LAN mDNS and Tailscale peer discovery, and one-click versyxdesk:// pairing links with pre-auth TLS pinning."
-                data-rm-crates="core,host,app"
-                data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.10"
-                data-rm-release-label="Release v0.1.10"
-              >
-                <span class="rm-node-pin" aria-hidden="true">
-                  <svg class="icon"><use href="#ic-check" /></svg>
-                </span>
-                <span class="rm-node-tag mono">M4 · v0.1.10</span>
-                <span class="rm-node-name">Self-Update &amp; Discovery</span>
-                <span class="rm-node-sub mono">2 shipped</span>
-              </button>
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m8"
+                    data-rm-index="7"
+                    data-rm-short="M8 · Files, Power &amp; Polish"
+                    data-rm-title="Power-User Transfers, Power Control &amp; Polish"
+                    data-rm-eyebrow="MILESTONE 08 · PLANNED"
+                    data-rm-summary="Lift the 25 MiB cap with bidirectional chunked file transfers and progress bars, wake sleeping PCs with Wake-on-LAN and safe power actions, plus a Help/MCP setup drawer and Host Card connection audit history."
+                    data-rm-crates="core,host,app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                  >
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono">M8 · PLANNED</span>
+                    <span class="rm-node-name">Files, Power &amp; Polish</span>
+                    <span class="rm-node-sub mono">4 planned</span>
+                  </button>
 
-              <button
-                class="rm-node is-shipped is-active"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                data-rm-node="m5"
-                data-rm-index="4"
-                data-rm-short="M5 · Draw &amp; DVR Export"
-                data-rm-title="Interactive Viewport Drawing &amp; DVR Replay Export"
-                data-rm-eyebrow="MILESTONE 05 · SHIPPED v0.1.11 · ENHANCED v0.1.13"
-                data-rm-summary="Drag-select sky-blue Saved Regions and amber hatched Protected No-Click Zones directly on the live desktop canvas with toggleable overlays, and export two-tier 120-frame DVR timelines (up to 1920w Full HD or cropped to a saved region) as Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
-                data-rm-crates="core,app"
-                data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.13"
-                data-rm-release-label="Release v0.1.13"
-              >
-                <span class="rm-node-pin" aria-hidden="true">
-                  <svg class="icon"><use href="#ic-check" /></svg>
-                </span>
-                <span class="rm-node-tag mono">M5 · v0.1.13</span>
-                <span class="rm-node-name">Draw &amp; DVR Export</span>
-                <span class="rm-node-sub mono">2 shipped · Latest</span>
-              </button>
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m9"
+                    data-rm-index="8"
+                    data-rm-short="M9 · Display, Privacy &amp; Codec"
+                    data-rm-title="Advanced Display, Privacy &amp; Media Codec"
+                    data-rm-eyebrow="MILESTONE 09 · PLANNED"
+                    data-rm-summary="Dynamic resolution/DPI matching with headless virtual displays, Privacy Curtain blanking and attended Knock-to-Connect approval, hardware-accelerated H.264/HEVC streaming with lossless text tiles, and Direct RDP audio."
+                    data-rm-crates="core,host,app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                  >
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono">M9 · PLANNED</span>
+                    <span class="rm-node-name">Display, Privacy &amp; Codec</span>
+                    <span class="rm-node-sub mono">4 planned</span>
+                  </button>
 
-              <button
-                class="rm-node is-planned"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-rm-node="m6"
-                data-rm-index="5"
-                data-rm-short="M6 · Future Backlog"
-                data-rm-title="Backlog &amp; Future Releases"
-                data-rm-eyebrow="MILESTONE 06 · HORIZON BACKLOG"
-                data-rm-summary="Fifteen prioritized capabilities across AI Co-Pilot &amp; MCP orchestration, H.264/HEVC media &amp; chunked transfers, remote admin privacy tools, workbench UX, and macOS/Linux clients."
-                data-rm-crates="core,host,app"
-                data-rm-release=""
-                data-rm-release-label=""
-              >
-                <span class="rm-node-pin" aria-hidden="true"></span>
-                <span class="rm-node-tag mono">M6 · BACKLOG</span>
-                <span class="rm-node-name">Future Horizon</span>
-                <span class="rm-node-sub mono">15 planned</span>
-              </button>
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m10"
+                    data-rm-index="9"
+                    data-rm-short="M10 · Cross-Platform Client"
+                    data-rm-title="Cross-Platform Reach (macOS &amp; Linux)"
+                    data-rm-eyebrow="MILESTONE 10 · PLANNED"
+                    data-rm-summary="Extend native VersyxDesk client builds and GitHub release artifacts to macOS and Linux using pure-Rust versyxdesk-core, GPUI, and cpal audio to control Windows hosts from any workstation."
+                    data-rm-crates="core,app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                  >
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono">M10 · PLANNED</span>
+                    <span class="rm-node-name">macOS &amp; Linux Client</span>
+                    <span class="rm-node-sub mono">1 planned</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Filter Controls (shown in Matrix Mode, or track pills when M6 Backlog is active) -->
+          <!-- Filter Controls (shown in Matrix Mode) -->
           <div class="roadmap-filters" data-rm-filters hidden>
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
               <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (24)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (9)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Backlog (15)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (12)</button>
             </div>
 
             <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -1646,7 +1754,7 @@
                   <span data-rm-prev-label>M4 · Self-Update &amp; Discovery</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M6 · Future Backlog</span>
+                  <span data-rm-next-label>M6 · Native Feel UX</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
@@ -1804,90 +1912,10 @@
                 </div>
               </article>
 
-              <!-- M6 Backlog: AI Co-Pilot & MCP (3) -->
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <!-- M6 (Next Up): "Feels Local" Daily Remote UX (3) -->
+              <article class="rm-card" data-rm-milestone="m6" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">AI &amp; MCP</span>
-                </div>
-                <h4>Ghost Action Preview Before Approval</h4>
-                <p>
-                  Render the exact pending click reticle, drag vector arrow, or text preview on the
-                  live viewport while a Co-Pilot step or MCP call is awaiting approval.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
-                </div>
-              </article>
-
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">AI &amp; MCP</span>
-                </div>
-                <h4>Playbooks, Reusable Workflows &amp; Prompt Library</h4>
-                <p>
-                  Save parameterized multi-step AI prompts or deterministic action sequences per
-                  host or globally, launchable in one click from the Agent tab and exposed as MCP
-                  prompts.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
-                </div>
-              </article>
-
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">AI &amp; MCP</span>
-                </div>
-                <h4>Multi-Host MCP Orchestration &amp; MCP Resources</h4>
-                <p>
-                  Add <code>desktop_list_sessions</code>, <code>desktop_list_hosts</code>, and
-                  <code>desktop_connect_host</code> tools plus live MCP resource subscriptions to
-                  coordinate multiple Windows PCs.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span>
-                </div>
-              </article>
-
-              <!-- M6 Backlog: Versyx Native Protocol & Media (5) -->
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
-                </div>
-                <h4>Bidirectional &amp; Chunked File Transfers (&gt;25 MiB)</h4>
-                <p>
-                  Stream large files with progress bars and cancellation alongside host-to-client
-                  file pull from the remote Transfers folder while preserving strict path
-                  sanitisation.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
-                </div>
-              </article>
-
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
-                </div>
-                <h4>Adaptive Hardware Video Codec (H.264 / HEVC) + Lossless Text</h4>
-                <p>
-                  Optional GPU-accelerated video encoding (NVENC / QuickSync / AMF) with adaptive
-                  bitrate for 4K60 over WAN/Tailscale, automatically refining static code &amp; text
-                  with lossless LZ4 tiles.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-host</span>
-                </div>
-              </article>
-
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
+                  <span class="rm-badge is-next">NEXT · M6</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Native Remote Cursor Shape Sync</h4>
@@ -1901,87 +1929,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m6" data-rm-status="next" data-rm-track="ux" data-rm-crates="app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
-                </div>
-                <h4>Dynamic Resolution Matching &amp; Headless Virtual Display</h4>
-                <p>
-                  Match remote host display resolution and DPI to the client viewport on demand,
-                  plus optional Virtual Display Driver support for monitorless Windows PCs.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
-                </div>
-              </article>
-
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,app" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
-                </div>
-                <h4>Direct RDP Audio Playback (<code>RDPSND</code>)</h4>
-                <p>
-                  Wire <code>ironrdp-rdpsnd</code> playback into the shared client audio engine so
-                  remote audio works across both Versyx Native and Direct RDP connections.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
-                </div>
-              </article>
-
-              <!-- M6 Backlog: Remote Admin & Host Operations (2) -->
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">REMOTE ADMIN</span>
-                </div>
-                <h4>Privacy Curtain Mode &amp; Attended “Knock to Connect”</h4>
-                <p>
-                  Blank or dim the remote physical monitor during sensitive sessions (with local
-                  <kbd>Ctrl+Alt+Del</kbd> escape), plus an optional Host Card approval prompt for
-                  attended support.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
-                </div>
-              </article>
-
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">REMOTE ADMIN</span>
-                </div>
-                <h4>Wake-on-LAN (WoL) &amp; Remote Power Actions</h4>
-                <p>
-                  Store an optional MAC address per saved host to wake sleeping PCs straight from
-                  Mission Control, alongside confirmed Lock, Sleep, and Restart actions.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
-                </div>
-              </article>
-
-              <!-- M6 Backlog: Client Workbench & Host Card UX (4) -->
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ux" data-rm-crates="app" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
-                  <span class="rm-track-tag">WORKBENCH UX</span>
-                </div>
-                <h4>Multi-Session Tabs &amp; Multi-Monitor Simultaneous View</h4>
-                <p>
-                  Switch between active Windows hosts via compact session tabs and view or pop out
-                  secondary remote monitors side by side in separate GPUI windows.
-                </p>
-                <div class="rm-card-crates mono">
-                  <span>versyxdesk-app</span>
-                </div>
-              </article>
-
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ux" data-rm-crates="app" tabindex="0">
-                <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
+                  <span class="rm-badge is-next">NEXT · M6</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>“Grab All Keys” Fullscreen &amp; Auto-Hiding Pill</h4>
@@ -1995,9 +1945,104 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ux" data-rm-crates="app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m6" data-rm-status="next" data-rm-track="ux" data-rm-crates="app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
+                  <span class="rm-badge is-next">NEXT · M6</span>
+                  <span class="rm-track-tag">WORKBENCH UX</span>
+                </div>
+                <h4>Multi-Session Tabs &amp; Multi-Monitor Simultaneous View</h4>
+                <p>
+                  Switch between active Windows hosts via compact session tabs and view or pop out
+                  secondary remote monitors side by side in separate GPUI windows.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <!-- M7 (Planned): AI Co-Pilot Visual Trust, Workflows & Multi-Host MCP (3) -->
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M7</span>
+                  <span class="rm-track-tag">AI &amp; MCP</span>
+                </div>
+                <h4>Ghost Action Preview Before Approval</h4>
+                <p>
+                  Render the exact pending click reticle, drag vector arrow, or text preview on the
+                  live viewport while a Co-Pilot step or MCP call is awaiting approval.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M7</span>
+                  <span class="rm-track-tag">AI &amp; MCP</span>
+                </div>
+                <h4>Playbooks, Reusable Workflows &amp; Prompt Library</h4>
+                <p>
+                  Save parameterized multi-step AI prompts or deterministic action sequences per
+                  host or globally, launchable in one click from the Agent tab and exposed as MCP
+                  prompts.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M7</span>
+                  <span class="rm-track-tag">AI &amp; MCP</span>
+                </div>
+                <h4>Multi-Host MCP Orchestration &amp; MCP Resources</h4>
+                <p>
+                  Add <code>desktop_list_sessions</code>, <code>desktop_list_hosts</code>, and
+                  <code>desktop_connect_host</code> tools plus live MCP resource subscriptions to
+                  coordinate multiple Windows PCs.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span>
+                </div>
+              </article>
+
+              <!-- M8 (Planned): Power-User Transfers, Power Control & Polish (4) -->
+              <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M8</span>
+                  <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
+                </div>
+                <h4>Bidirectional &amp; Chunked File Transfers (&gt;25 MiB)</h4>
+                <p>
+                  Stream large files with progress bars and cancellation alongside host-to-client
+                  file pull from the remote Transfers folder while preserving strict path
+                  sanitisation.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M8</span>
+                  <span class="rm-track-tag">REMOTE ADMIN</span>
+                </div>
+                <h4>Wake-on-LAN (WoL) &amp; Remote Power Actions</h4>
+                <p>
+                  Store an optional MAC address per saved host to wake sleeping PCs straight from
+                  Mission Control, alongside confirmed Lock, Sleep, and Restart actions.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="ux" data-rm-crates="app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M8</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Help, Shortcuts &amp; MCP Quick-Setup Drawer</h4>
@@ -2011,9 +2056,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ux" data-rm-crates="host" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="ux" data-rm-crates="host" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
+                  <span class="rm-badge is-planned">PLANNED · M8</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Host Card Connection History &amp; Session Audit Log</h4>
@@ -2026,10 +2071,73 @@
                 </div>
               </article>
 
-              <!-- M6 Backlog: Cross-Platform Reach (1) -->
-              <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
+              <!-- M9 (Planned): Advanced Display, Privacy & Media Codec (4) -->
+              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">BACKLOG</span>
+                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
+                </div>
+                <h4>Dynamic Resolution Matching &amp; Headless Virtual Display</h4>
+                <p>
+                  Match remote host display resolution and DPI to the client viewport on demand,
+                  plus optional Virtual Display Driver support for monitorless Windows PCs.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-track-tag">REMOTE ADMIN</span>
+                </div>
+                <h4>Privacy Curtain Mode &amp; Attended “Knock to Connect”</h4>
+                <p>
+                  Blank or dim the remote physical monitor during sensitive sessions (with local
+                  <kbd>Ctrl+Alt+Del</kbd> escape), plus an optional Host Card approval prompt for
+                  attended support.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
+                </div>
+                <h4>Adaptive Hardware Video Codec (H.264 / HEVC) + Lossless Text</h4>
+                <p>
+                  Optional GPU-accelerated video encoding (NVENC / QuickSync / AMF) with adaptive
+                  bitrate for 4K60 over WAN/Tailscale, automatically refining static code &amp; text
+                  with lossless LZ4 tiles.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M9</span>
+                  <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
+                </div>
+                <h4>Direct RDP Audio Playback (<code>RDPSND</code>)</h4>
+                <p>
+                  Wire <code>ironrdp-rdpsnd</code> playback into the shared client audio engine so
+                  remote audio works across both Versyx Native and Direct RDP connections.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <!-- M10 (Planned): Cross-Platform Reach (1) -->
+              <article class="rm-card" data-rm-milestone="m10" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M10</span>
                   <span class="rm-track-tag">CROSS-PLATFORM</span>
                 </div>
                 <h4>macOS &amp; Linux Desktop Client (<code>versyxdesk</code>)</h4>
