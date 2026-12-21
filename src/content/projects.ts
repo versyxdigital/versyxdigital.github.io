@@ -339,7 +339,7 @@ export const projects: Project[] = [
     kind: 'Remote desktop workbench',
     tagline: 'Fast, encrypted Windows remote desktop with a built-in AI co-pilot.',
     description:
-      'A native Rust remote desktop workbench and Windows host companion for 60 FPS encrypted streaming, native remote cursor shape sync, Grab All Keys fullscreen with an auto-hiding floating pill, multi-session tabs with live Mission Control thumbnails, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional H.264 MP4 and redacted Markdown audits), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and versyxdesk:// pairing links, native Windows UI Automation and offline local OCR, low-latency remote system audio, bidirectional image clipboard sync, live RTT/FPS/host telemetry, exponential-backoff auto-reconnect, direct RDP and VNC connections, drag-and-drop file transfer and an integrated AI co-pilot with safety guardrails.',
+      'A native Rust remote desktop workbench and Windows host companion for 60 FPS encrypted streaming, native remote cursor shape sync, Grab All Keys fullscreen with an auto-hiding floating pill, multi-session tabs with live Mission Control thumbnails, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional H.264 MP4 and redacted Markdown audits), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and versyxdesk:// pairing links, native Windows UI Automation and offline local OCR, low-latency remote system audio, bidirectional image clipboard sync, live RTT/FPS/host telemetry, exponential-backoff auto-reconnect, direct RDP and VNC connections, drag-and-drop file transfer and an integrated AI co-pilot featuring live Ghost Action Previews, reusable Playbooks, safety guardrails and 20-tool Multi-Host MCP orchestration.',
     purpose:
       'Control Windows machines directly over a local network or private VPN, alongside optional AI agents bounded by live permissions and human approval gates.',
     challenges: [
@@ -349,17 +349,17 @@ export const projects: Project[] = [
       'Giving AI agents desktop control without risking lockout or unintended input. The session engine enforces order-independent blocked hotkeys (including Win+L by default), protected click zones, optional step approval gates and instant Esc human takeover.',
     ],
     implementation: [
-      'Structured as a three-crate Rust workspace: versyxdesk-core holds the streaming protocols, primary and per-monitor framebuffer compositors, guardrails, two-tier 120-frame DVR cache (480px RAM thumbnails + owner-restricted 1920px disk cache) with streaming 640w/1280w/1920w & region-cropped WebP/GIF/optional-MP4/Markdown replay export, AI runner and embedded Axum server; versyxdesk-app renders the native GPUI workbench with Session Tab Bar, live Mission Control thumbnails, Grab All Keys Win32 keyboard hook, Side-by-Side and pop-out monitor windows, native cursor sync and interactive viewport region and protected zone drawing; versyxdesk-host provides the Windows tray companion with optional SYSTEM service mode for UAC prompts, elevated apps and Lock Screen access.',
+      'Structured as a three-crate Rust workspace: versyxdesk-core holds the streaming protocols, primary and per-monitor framebuffer compositors, guardrails, reusable Playbooks engine, two-tier 120-frame DVR cache (480px RAM thumbnails + owner-restricted 1920px disk cache) with streaming 640w/1280w/1920w & region-cropped WebP/GIF/optional-MP4/Markdown replay export, AI runner and embedded Axum server; versyxdesk-app renders the native GPUI workbench with Session Tab Bar, live Mission Control thumbnails, Grab All Keys Win32 keyboard hook, Side-by-Side and pop-out monitor windows, native cursor sync, live Ghost Action Preview overlays, inline Playbooks library and interactive viewport region and protected zone drawing; versyxdesk-host provides the Windows tray companion with optional SYSTEM service mode for UAC prompts, elevated apps and Lock Screen access.',
       'Versyx Native streams LZ4/JPEG dirty-region updates, DXGI/Win32 cursor shape sync (OS + custom RGBA cursors), single-TLS simultaneous multi-monitor feeds (up to 4 displays, 0% secondary capture overhead in single-monitor mode), on-demand Windows UI Automation trees (dedicated 0%-idle COM MTA worker with fail-closed password/PIN redaction and Winlogon value suppression) backed by offline local Windows OCR fallback, optional 48 kHz stereo Opus system audio (Windows WASAPI loopback with silence suppression), bidirectional text and PNG/DIB screenshot clipboard sync (with Secure Desktop suppression), optional host CPU/RAM telemetry and opt-in 1-click remote host self-updates (strictly pinned to official GitHub HTTPS + SHA256SUMS.txt, never exposed via MCP) over TLS 1.3 on port 4685, paired with zero-idle-CPU RFC 6762/6763 LAN mDNS discovery, on-demand Tailscale peer discovery, versyxdesk:// Quick Pair URIs with pre-auth TLS pinning, exponential-backoff auto-reconnect across Native, RDP (IronRDP) and VNC sessions plus a self-contained Windows 11 sandbox simulator.',
-      'The embedded Axum server exposes REST endpoints, a WebSocket event stream and a Streamable HTTP JSON-RPC 2.0 MCP server with 17 desktop tools (including read-only desktop_inspect_ui) so external CLI agents can inspect and operate active sessions safely.',
-      'The AI sidebar supports Anthropic Claude, OpenAI API keys and ChatGPT subscription OAuth, local CLI harnesses (Claude Code, Codex, OpenCode) and offline Ollama vision models, rendering scrollable Markdown tables and native Mermaid diagrams inline.',
+      'The embedded Axum server exposes REST endpoints (including /api/playbooks CRUD and execution), a WebSocket event stream and a Streamable HTTP JSON-RPC 2.0 MCP server with 20 desktop and cold-start multi-host orchestration tools (including desktop_list_hosts, desktop_list_sessions, SSRF-safe desktop_connect_host and read-only desktop_inspect_ui), MCP Prompts backed by Playbooks and closed-scheme versyxdesk:// MCP Resources with bounded SSE subscriptions so external agents can coordinate multiple Windows PCs safely.',
+      'The AI sidebar supports Anthropic Claude, OpenAI API keys and ChatGPT subscription OAuth, local CLI harnesses (Claude Code, Codex, OpenCode) and offline Ollama vision models, pairing live Ghost Action Previews before approval with 1-click parameterized Playbooks (masked secret inputs and telemetry redaction), scrollable Markdown tables and native Mermaid diagrams inline.',
       'Drag-and-drop uploads up to 25 MB deliver directly into Desktop\\VersyxDesk Transfers on native hosts with filename sanitisation and path traversal protection.',
       'GitHub Actions runs Clippy, unit tests and release builds, publishing standalone Windows executables and SHA256SUMS.txt manifests verified by both the client and host in-app updaters.',
     ],
     achievements: [
       'Measured cold launch around 0.34 seconds, idle host tray memory around 18 MB (2 MB headless) and 0.0% idle tray CPU on Windows 11 over a local 1080p network.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser, Java or third-party VNC server required.',
-      'Built-in Windows 11 sandbox and 279 automated tests verify protocol framing, remote cursor shape sync, lock-free Win32 Grab All Keys chord handling, single-TLS simultaneous multi-monitor multiplexing, two-tier 1920px DVR caching, region-cropped WebP/GIF/optional-MP4/Markdown DVR replay export and text redaction, interactive viewport region/zone drawing geometry, LAN mDNS and Tailscale discovery, versyxdesk:// pairing URIs, pre-auth TLS certificate pinning, opt-in remote host self-updates, Windows UI Automation and password redaction, local WinRT OCR, Opus audio streaming, PNG clipboard sync, host telemetry, auto-reconnect, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
+      'Built-in Windows 11 sandbox and 300 automated tests verify protocol framing, Ghost Action Preview geometry and bidi sanitisation, bounded Playbooks interpolation and secret redaction, MCP Prompts and multi-host MCP Resources/SSE subscriptions, remote cursor shape sync, lock-free Win32 Grab All Keys chord handling, single-TLS simultaneous multi-monitor multiplexing, two-tier 1920px DVR caching, region-cropped WebP/GIF/optional-MP4/Markdown DVR replay export and text redaction, interactive viewport region/zone drawing geometry, LAN mDNS and Tailscale discovery, versyxdesk:// pairing URIs, pre-auth TLS certificate pinning, opt-in remote host self-updates, Windows UI Automation and password redaction, local WinRT OCR, Opus audio streaming, PNG clipboard sync, host telemetry, auto-reconnect, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -371,7 +371,7 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.14', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.15', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [
@@ -464,11 +464,11 @@ export const projects: Project[] = [
         {
           id: 'mcp',
           label: 'MCP & REST API',
-          sub: 'Axum · WebSocket',
+          sub: '20 tools · SSE · Prompts',
           kind: 'transport',
           col: 2,
           row: 2,
-          detail: 'An embedded Axum server exposes REST routes, a WebSocket event stream and 17 Streamable HTTP MCP tools (including desktop_inspect_ui with offline local Windows OCR) for external AI agents and CLI harnesses.',
+          detail: 'An embedded Axum server exposes REST routes (including /api/playbooks), a WebSocket event stream and a Streamable HTTP MCP server with 20 desktop and multi-host orchestration tools, MCP Prompts backed by Playbooks and live SSE MCP Resources for external AI agents and CLI harnesses.',
           tech: ['rest', 'websockets'],
           optional: true,
         },
@@ -479,17 +479,17 @@ export const projects: Project[] = [
           kind: 'surface',
           col: 3,
           row: 1,
-          detail: 'Native GPUI desktop interface rendering frames and remote cursors directly from the shared framebuffer with Fit/Fill/1:1 scaling, Session Tab Bar, live Mission Control thumbnails, Grab All Keys fullscreen with auto-hiding pill, Side-by-Side and pop-out monitor windows, live RTT/FPS/bandwidth & host telemetry strip, auto-reconnect HUD, coordinate grid overlay, interactive Saved Region & Protected Zone drawing and live DVR playback & export.',
+          detail: 'Native GPUI desktop interface rendering frames and remote cursors directly from the shared framebuffer with Fit/Fill/1:1 scaling, Session Tab Bar, live Mission Control thumbnails, Grab All Keys fullscreen with auto-hiding pill, Side-by-Side and pop-out monitor windows, live Ghost Action Preview overlays before approval, live RTT/FPS/bandwidth & host telemetry strip, auto-reconnect HUD, coordinate grid overlay, interactive Saved Region & Protected Zone drawing and live DVR playback & export.',
           tech: ['rust'],
         },
         {
           id: 'copilot',
           label: 'AI co-pilot',
-          sub: 'guardrails · gates',
+          sub: 'Ghost preview · Playbooks',
           kind: 'process',
           col: 4,
           row: 1,
-          detail: 'Runs in Human, Co-Pilot, Auto or Watch mode with optional confirmation gates, inline Mermaid diagrams, scrollable tables and immediate Esc takeover.',
+          detail: 'Runs in Human, Co-Pilot, Auto or Watch mode with live Ghost Action Previews before approval, reusable 1-click parameterized Playbooks with masked secret inputs, inline Mermaid diagrams, scrollable tables and immediate Esc takeover.',
           tech: ['rust'],
         },
         {

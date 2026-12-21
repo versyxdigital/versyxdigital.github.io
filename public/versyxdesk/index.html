@@ -6,7 +6,7 @@
   <title>VersyxDesk — Fast, Encrypted Remote Desktop &amp; AI Workbench</title>
   <meta
     name="description"
-    content="VersyxDesk is a fast, encrypted Windows remote desktop app with a built-in AI co-pilot, 60 FPS streaming, native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, instant file transfer, and a zero-config host tray companion. By Versyx Digital."
+    content="VersyxDesk is a fast, encrypted Windows remote desktop app with a built-in AI co-pilot, live Ghost Action Previews before approval, reusable Playbooks &amp; MCP Prompts, 20-tool Multi-Host MCP with live SSE Resources, 60 FPS streaming, native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, instant file transfer, and a zero-config host tray companion. By Versyx Digital."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.14",
+      "softwareVersion": "0.1.15",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.14-r2" />
-  <script src="./app.js?v=0.1.14-r2" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.15" />
+  <script src="./app.js?v=0.1.15" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -160,15 +160,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.14"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.15"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.14 release notes on GitHub"
+          title="View v0.1.15 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.14</span>
+          <span data-release-tag>v0.1.15</span>
         </a>
         <a
           class="icon-link"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.14</span></span>
+            <span>Download <span data-release-tag>v0.1.15</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -243,7 +243,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.14</span></span>
+          <span>BUILD <span data-release-tag>v0.1.15</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -271,7 +271,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.14</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.15</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -548,34 +548,38 @@
         <div class="copilot-layout">
           <div class="copilot-list">
             <div class="copilot-item">
-              <div class="copilot-tag mono">CONTROL MODES</div>
-              <h3>Human, Co-Pilot, Auto, or Watch</h3>
+              <div class="copilot-tag mono">CONTROL MODES &amp; VISUAL TRUST</div>
+              <h3>Ghost Action Previews &amp; instant human takeover</h3>
               <p>
-                Switch modes right in the top bar. Stay fully manual, ask AI to pause for confirmation
-                before submitting forms or clicking sensitive areas, or let it run autonomously while
-                you watch every click highlighted on screen. Press <kbd>Esc</kbd> at any moment to
-                reclaim immediate control.
+                Switch between Human, Co-Pilot, Auto, or Watch right in the top bar. Whenever a
+                Co-Pilot step or external MCP call awaits approval, VersyxDesk renders a live
+                <strong>Ghost Action Preview</strong> — exact click reticles, drag vector arrows,
+                scroll chevrons, or compact typing/hotkey cards — directly onto the remote desktop
+                before execution. Press <kbd>Esc</kbd> at any moment to reclaim immediate control.
               </p>
             </div>
 
             <div class="copilot-item">
-              <div class="copilot-tag mono">RICH RESPONSES</div>
-              <h3>Flowcharts, tables &amp; collapsible steps</h3>
+              <div class="copilot-tag mono">PLAYBOOKS &amp; RICH RESPONSES</div>
+              <h3>1-click Playbooks, flowcharts &amp; collapsible steps</h3>
               <p>
-                Agent answers stay tidy and readable: expand or collapse execution logs, scroll wide
-                diagnostic tables cleanly, view rendered flowcharts and sequence diagrams inline, copy
-                any reply in one click, and submit follow-ups with <kbd>Ctrl+Enter</kbd>.
+                Save reusable parameterized AI prompts or deterministic action sequences per host
+                or globally — with masked secret inputs and automatic MCP Prompt export — right
+                inside the Agent sidebar. Agent answers render scrollable tables, native flowcharts
+                and sequence diagrams, collapsible step logs, one-click copy, and
+                <kbd>Ctrl+Enter</kbd> follow-ups.
               </p>
             </div>
 
             <div class="copilot-item">
-              <div class="copilot-tag mono">BRING YOUR OWN AI</div>
-              <h3>Cloud models, local tools, or fully offline</h3>
+              <div class="copilot-tag mono">BRING YOUR OWN AI &amp; MULTI-HOST MCP</div>
+              <h3>Cloud models, local tools, or 20-tool Multi-Host MCP</h3>
               <p>
-                Choose what you already use: connect Anthropic Claude, sign in with your ChatGPT
-                subscription or OpenAI key, bridge local CLI assistants (Claude Code, Codex, OpenCode),
-                or run private vision models locally via Ollama — grounded by native Windows UI
-                Automation, offline local Windows OCR, and 17 built-in MCP tools for external agents.
+                Connect Anthropic Claude, sign in with your ChatGPT subscription or OpenAI key,
+                bridge local CLI assistants (Claude Code, Codex, OpenCode), or run private vision
+                models locally via Ollama — grounded by native Windows UI Automation, offline
+                Windows OCR, 20 Streamable HTTP MCP tools (including cold-start multi-host
+                discovery and connection), MCP Prompts, and live SSE MCP Resources.
               </p>
             </div>
 
@@ -1315,7 +1319,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">6 OF 11 MILESTONES SHIPPED</span>
+          <span class="rule-meta">7 OF 11 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
@@ -1332,25 +1336,25 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">6 / 11</strong>
+              <strong class="mono tabular">7 / 11</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 54.5%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 63.6%;"></span>
               </div>
-              <span>M1–M6 shipped · M7–M11 planned</span>
+              <span>M1–M7 shipped · M8–M11 planned</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">12 <span class="rm-metric-dim">/ 27</span></strong>
-              <span>12 shipped · 3 next · 12 planned</span>
+              <strong class="mono tabular">15 <span class="rm-metric-dim">/ 27</span></strong>
+              <span>15 shipped · 4 next · 8 planned</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">NEXT UP</dt>
             <dd>
-              <strong>Milestone 07</strong>
-              <span>AI Visual Trust &amp; Multi-Host MCP (3)</span>
+              <strong>Milestone 08</strong>
+              <span>Files, Power &amp; Polish (4)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1395,26 +1399,26 @@
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
-              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (12)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (12)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (15)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (4)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (8)</span>
             </div>
           </div>
 
-          <!-- Interactive Dual-Phase Schematic Flightpath Rail (Timeline Mode: M1-M6 Shipped + M7-M11 Horizon) -->
+          <!-- Interactive Dual-Phase Schematic Flightpath Rail (Timeline Mode: M1-M7 Shipped + M8-M11 Horizon) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.14)</span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.15)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 6;">
+              <div class="roadmap-rail-row" style="--rail-cols: 7;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
                   <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%; opacity: 1;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M6)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M7)">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1530,10 +1534,10 @@
                     <span class="rm-node-sub mono">2 shipped</span>
                   </button>
                   <button
-                    class="rm-node is-shipped is-active"
+                    class="rm-node is-shipped"
                     type="button"
                     role="tab"
-                    aria-selected="true"
+                    aria-selected="false"
                     data-rm-node="m6"
                     data-rm-index="5"
                     data-rm-short="M6 · Native Feel UX"
@@ -1549,6 +1553,29 @@
                     </span>
                     <span class="rm-node-tag mono">M6 · v0.1.14</span>
                     <span class="rm-node-name">Native Feel UX</span>
+                    <span class="rm-node-sub mono">3 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped is-active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    data-rm-node="m7"
+                    data-rm-index="6"
+                    data-rm-short="M7 · AI &amp; Multi-Host MCP"
+                    data-rm-title="AI Co-Pilot Visual Trust, Workflows &amp; Multi-Host MCP"
+                    data-rm-eyebrow="MILESTONE 07 · SHIPPED IN v0.1.15"
+                    data-rm-summary="Preview pending Co-Pilot and external MCP click reticles, drag vector arrows, and typing/hotkey cards directly on the live desktop before approval; launch reusable parameterized Playbooks with masked secrets and automatic MCP Prompt export; and orchestrate multiple Windows PCs via 20 Streamable HTTP MCP tools plus live SSE MCP Resources."
+                    data-rm-crates="core,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.15"
+                    data-rm-release-label="Release v0.1.15"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M7 · v0.1.15</span>
+                    <span class="rm-node-name">AI &amp; Multi-Host MCP</span>
                     <span class="rm-node-sub mono">3 shipped · Latest</span>
                   </button>
                 </div>
@@ -1558,37 +1585,16 @@
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-next" aria-hidden="true"></span>
-                <span>PHASE 02 · PRIORITISED HORIZON (M7 → M11)</span>
+                <span>PHASE 02 · PRIORITISED HORIZON (M8 → M11)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 5;">
+              <div class="roadmap-rail-row" style="--rail-cols: 4;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M7 to M11)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M8 to M11)">
                   <button
                     class="rm-node is-next"
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    data-rm-node="m7"
-                    data-rm-index="6"
-                    data-rm-short="M7 · AI &amp; Multi-Host MCP"
-                    data-rm-title="AI Co-Pilot Visual Trust, Workflows &amp; Multi-Host MCP"
-                    data-rm-eyebrow="MILESTONE 07 · NEXT UP"
-                    data-rm-summary="Preview pending AI click reticles and drag vectors live on the desktop before approval, launch reusable parameterized playbooks in one click, and coordinate multiple Windows PCs through multi-host MCP tools and resources."
-                    data-rm-crates="core,app"
-                    data-rm-release=""
-                    data-rm-release-label=""
-                  >
-                    <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M7 · NEXT UP</span>
-                    <span class="rm-node-name">AI &amp; Multi-Host MCP</span>
-                    <span class="rm-node-sub mono">3 planned</span>
-                  </button>
-
-                  <button
-                    class="rm-node is-planned"
                     type="button"
                     role="tab"
                     aria-selected="false"
@@ -1596,14 +1602,14 @@
                     data-rm-index="7"
                     data-rm-short="M8 · Files, Power &amp; Polish"
                     data-rm-title="Power-User Transfers, Power Control &amp; Polish"
-                    data-rm-eyebrow="MILESTONE 08 · PLANNED"
+                    data-rm-eyebrow="MILESTONE 08 · NEXT UP"
                     data-rm-summary="Lift the 25 MiB cap with bidirectional chunked file transfers and progress bars, wake sleeping PCs with Wake-on-LAN and safe power actions, plus a Help/MCP setup drawer and Host Card connection audit history."
                     data-rm-crates="core,host,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M8 · PLANNED</span>
+                    <span class="rm-node-tag mono">M8 · NEXT UP</span>
                     <span class="rm-node-name">Files, Power &amp; Polish</span>
                     <span class="rm-node-sub mono">4 planned</span>
                   </button>
@@ -1680,9 +1686,9 @@
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
               <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (27)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (12)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (12)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (15)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (4)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (8)</button>
             </div>
 
             <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -1701,25 +1707,25 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 06 · SHIPPED IN v0.1.14</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 07 · SHIPPED IN v0.1.15</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.14"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.15"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.14</span>
+                    <span data-rm-release-text>Release v0.1.15</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
-                <h3 data-rm-stage-title>“Feels Local” Daily Remote UX</h3>
+                <h3 data-rm-stage-title>AI Co-Pilot Visual Trust, Workflows &amp; Multi-Host MCP</h3>
                 <p data-rm-stage-summary>
-                  Eliminate double-cursor lag with DXGI cursor shape sync (OS + custom RGBA
-                  cursors), forward Alt+Tab and Win chords in Grab-All-Keys fullscreen with a
-                  configurable escape chord and auto-hiding floating pill, and juggle multiple
-                  Windows PCs and displays via the Session Tab Bar, Mission Control thumbnails,
-                  and single-TLS Side-by-Side or pop-out GPUI windows.
+                  Preview pending Co-Pilot and external MCP click reticles, drag vector arrows, and
+                  typing/hotkey cards directly on the live desktop before approval; launch reusable
+                  parameterized Playbooks with masked secrets and automatic MCP Prompt export; and
+                  orchestrate multiple Windows PCs via 20 Streamable HTTP MCP tools plus live SSE
+                  MCP Resources.
                 </p>
               </div>
 
@@ -1743,7 +1749,7 @@
                   </button>
                   <span class="rm-crate-wire is-lit" aria-hidden="true" data-rm-wire="core-host"></span>
                   <button
-                    class="rm-crate-box is-lit"
+                    class="rm-crate-box"
                     type="button"
                     aria-pressed="false"
                     data-rm-crate="host"
@@ -1771,14 +1777,14 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 06</span>
+              <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 07</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M5 · Draw &amp; DVR Export</span>
+                  <span data-rm-prev-label>M6 · Native Feel UX</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M7 · AI &amp; Multi-Host MCP</span>
+                  <span data-rm-next-label>M8 · Files, Power &amp; Polish</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
@@ -1987,58 +1993,62 @@
                 </div>
               </article>
 
-              <!-- M7 (Next Up): AI Co-Pilot Visual Trust, Workflows & Multi-Host MCP (3) -->
-              <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <!-- M7 (v0.1.15): AI Co-Pilot Visual Trust, Workflows & Multi-Host MCP (3) -->
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M7</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.15</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Ghost Action Preview Before Approval</h4>
                 <p>
-                  Render the exact pending click reticle, drag vector arrow, or text preview on the
-                  live viewport while a Co-Pilot step or MCP call is awaiting approval.
+                  Renders pending click reticles, double/right-click rings, scroll chevrons, and
+                  drag vector arrows directly on the live desktop (and Side-by-Side primary tile)
+                  plus compact typing/paste/hotkey preview cards above the Approve / Deny banner
+                  with guardrail accents and bidi sanitisation.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M7</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.15</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Playbooks, Reusable Workflows &amp; Prompt Library</h4>
                 <p>
-                  Save parameterized multi-step AI prompts or deterministic action sequences per
-                  host or globally, launchable in one click from the Agent tab and exposed as MCP
-                  prompts.
+                  Global, host-scoped, and 5 built-in starter Playbooks (AI prompts and
+                  deterministic action sequences) with single-pass bounded <code>{{param}}</code>
+                  interpolation, masked secret inputs with telemetry &amp; clipboard echo redaction,
+                  1-click Agent sidebar execution, REST CRUD, and automatic MCP Prompts export.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="ai" data-rm-crates="core" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m7" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M7</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.15</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Multi-Host MCP Orchestration &amp; MCP Resources</h4>
                 <p>
-                  Add <code>desktop_list_sessions</code>, <code>desktop_list_hosts</code>, and
-                  <code>desktop_connect_host</code> tools plus live MCP resource subscriptions to
-                  coordinate multiple Windows PCs.
+                  Adds cold-start <code>desktop_list_hosts</code>, <code>desktop_list_sessions</code>,
+                  and SSRF-safe <code>desktop_connect_host</code> (20 MCP tools total) plus closed
+                  <code>versyxdesk://</code> MCP Resources and bounded Streamable HTTP SSE
+                  subscriptions (<code>Mcp-Session-Id</code>, 500 ms screenshot throttling).
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span>
                 </div>
               </article>
 
-              <!-- M8 (Planned): Power-User Transfers, Power Control & Polish (4) -->
-              <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <!-- M8 (Next Up): Power-User Transfers, Power Control & Polish (4) -->
+              <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M8</span>
+                  <span class="rm-badge is-next">NEXT · M8</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Bidirectional &amp; Chunked File Transfers (&gt;25 MiB)</h4>
@@ -2052,9 +2062,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M8</span>
+                  <span class="rm-badge is-next">NEXT · M8</span>
                   <span class="rm-track-tag">REMOTE ADMIN</span>
                 </div>
                 <h4>Wake-on-LAN (WoL) &amp; Remote Power Actions</h4>
@@ -2067,9 +2077,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="ux" data-rm-crates="app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="ux" data-rm-crates="app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M8</span>
+                  <span class="rm-badge is-next">NEXT · M8</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Help, Shortcuts &amp; MCP Quick-Setup Drawer</h4>
@@ -2083,9 +2093,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="ux" data-rm-crates="host" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="ux" data-rm-crates="host" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M8</span>
+                  <span class="rm-badge is-next">NEXT · M8</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Host Card Connection History &amp; Session Audit Log</h4>
@@ -2248,7 +2258,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.14</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.15</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -2256,7 +2266,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.14</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.15</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -2272,7 +2282,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.14</span></span>
+                <span>Download Release <span data-release-tag>v0.1.15</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -2302,9 +2312,10 @@
                 pop-out GPUI windows, system audio controls, interactive viewport Saved Region &amp;
                 Protected Zone drawing, rich image clipboard auto-sync, live RTT/FPS/host telemetry,
                 auto-reconnect, 1-click remote host self-updates, native Windows UI Automation +
-                offline local Windows OCR, RDP/VNC support, AI Co-Pilot, exportable DVR replays
-                (Animated WebP, GIF, optional MP4 &amp; Markdown audit), verified in-app updates,
-                and the built-in Windows 11 Sandbox.
+                offline local Windows OCR, RDP/VNC support, AI Co-Pilot with live Ghost Action
+                Previews, 1-click parameterized Playbooks, 20-tool Multi-Host MCP + MCP Prompts
+                &amp; live SSE Resources, exportable DVR replays (Animated WebP, GIF, optional MP4
+                &amp; Markdown audit), verified in-app updates, and the built-in Windows 11 Sandbox.
               </p>
               <a
                 class="artifact-link mono"
@@ -2312,7 +2323,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.14</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.15</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2342,7 +2353,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.14</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.15</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2390,7 +2401,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.14</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.15</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
