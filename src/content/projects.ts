@@ -349,7 +349,7 @@ export const projects: Project[] = [
       'Giving AI agents desktop control without risking lockout or unintended input. The session engine enforces order-independent blocked hotkeys (including Win+L by default), protected click zones, optional step approval gates and instant Esc human takeover.',
     ],
     implementation: [
-      'Structured as a three-crate Rust workspace: versyxdesk-core holds the streaming protocols, framebuffer compositor, guardrails, 120-frame DVR ring buffer with streaming WebP/GIF/optional-MP4/Markdown replay export, AI runner and embedded Axum server; versyxdesk-app renders the native GPUI workbench with interactive viewport region and protected zone drawing; versyxdesk-host provides the Windows tray companion with optional SYSTEM service mode for UAC prompts, elevated apps and Lock Screen access.',
+      'Structured as a three-crate Rust workspace: versyxdesk-core holds the streaming protocols, framebuffer compositor, guardrails, two-tier 120-frame DVR cache (480px RAM thumbnails + owner-restricted 1920px disk cache) with streaming 640w/1280w/1920w & region-cropped WebP/GIF/optional-MP4/Markdown replay export, AI runner and embedded Axum server; versyxdesk-app renders the native GPUI workbench with interactive viewport region and protected zone drawing; versyxdesk-host provides the Windows tray companion with optional SYSTEM service mode for UAC prompts, elevated apps and Lock Screen access.',
       'Versyx Native streams LZ4/JPEG dirty-region updates, on-demand Windows UI Automation trees (dedicated 0%-idle COM MTA worker with fail-closed password/PIN redaction and Winlogon value suppression) backed by offline local Windows OCR fallback, optional 48 kHz stereo Opus system audio (Windows WASAPI loopback with silence suppression), bidirectional text and PNG/DIB screenshot clipboard sync (with Secure Desktop suppression), optional host CPU/RAM telemetry and opt-in 1-click remote host self-updates (strictly pinned to official GitHub HTTPS + SHA256SUMS.txt, never exposed via MCP) over TLS 1.3 on port 4685, paired with zero-idle-CPU RFC 6762/6763 LAN mDNS discovery, on-demand Tailscale peer discovery, versyxdesk:// Quick Pair URIs with pre-auth TLS pinning, exponential-backoff auto-reconnect across Native, RDP (IronRDP) and VNC sessions plus a self-contained Windows 11 sandbox simulator.',
       'The embedded Axum server exposes REST endpoints, a WebSocket event stream and a Streamable HTTP JSON-RPC 2.0 MCP server with 17 desktop tools (including read-only desktop_inspect_ui) so external CLI agents can inspect and operate active sessions safely.',
       'The AI sidebar supports Anthropic Claude, OpenAI API keys and ChatGPT subscription OAuth, local CLI harnesses (Claude Code, Codex, OpenCode) and offline Ollama vision models, rendering scrollable Markdown tables and native Mermaid diagrams inline.',
@@ -359,7 +359,7 @@ export const projects: Project[] = [
     achievements: [
       'Measured cold launch around 0.34 seconds, idle host tray memory around 18 MB (2 MB headless) and 0.0% idle tray CPU on Windows 11 over a local 1080p network.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser, Java or third-party VNC server required.',
-      'Built-in Windows 11 sandbox and 233 automated tests verify protocol framing, streaming WebP/GIF/optional-MP4/Markdown DVR replay export and text redaction, interactive viewport region/zone drawing geometry, LAN mDNS and Tailscale discovery, versyxdesk:// pairing URIs, pre-auth TLS certificate pinning, opt-in remote host self-updates, Windows UI Automation and password redaction, local WinRT OCR, Opus audio streaming, PNG clipboard sync, host telemetry, auto-reconnect, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
+      'Built-in Windows 11 sandbox and 245 automated tests verify protocol framing, two-tier 1920px DVR caching, region-cropped WebP/GIF/optional-MP4/Markdown DVR replay export and text redaction, interactive viewport region/zone drawing geometry, LAN mDNS and Tailscale discovery, versyxdesk:// pairing URIs, pre-auth TLS certificate pinning, opt-in remote host self-updates, Windows UI Automation and password redaction, local WinRT OCR, Opus audio streaming, PNG clipboard sync, host telemetry, auto-reconnect, guardrails, visual diffing, file transfer safety, service IPC, self-updates and MCP tools.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -371,7 +371,7 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.11', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.13', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [
@@ -458,7 +458,7 @@ export const projects: Project[] = [
           kind: 'process',
           col: 2,
           row: 1,
-          detail: 'Composites the live RGBA framebuffer, enforces AI hotkey and click-zone guardrails, stages 25 MB file transfers, records a 120-frame visual DVR timeline with click/drag highlights and streams Animated WebP, GIF, optional MP4 and Markdown audit exports.',
+          detail: 'Composites the live RGBA framebuffer, enforces AI hotkey and click-zone guardrails, stages 25 MB file transfers, records a two-tier 120-frame visual DVR timeline (up to 1920px) with click/drag highlights and streams 640w/1280w/1920w or region-cropped Animated WebP, GIF, optional MP4 and Markdown audit exports.',
           tech: ['rust'],
         },
         {

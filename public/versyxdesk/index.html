@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.11",
+      "softwareVersion": "0.1.13",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.11" />
-  <script src="./app.js?v=0.1.11" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.13" />
+  <script src="./app.js?v=0.1.13" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -160,15 +160,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.11"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.13"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.11 release notes on GitHub"
+          title="View v0.1.13 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.11</span>
+          <span data-release-tag>v0.1.13</span>
         </a>
         <a
           class="icon-link"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.11</span></span>
+            <span>Download <span data-release-tag>v0.1.13</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -243,7 +243,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.11</span></span>
+          <span>BUILD <span data-release-tag>v0.1.13</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -271,7 +271,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.11</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.13</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -352,7 +352,7 @@
                 aria-selected="false"
                 data-tour-tab
                 data-img="./assets/screenshots/dvr-replay.png"
-                data-alt="VersyxDesk Session DVR tab showing manual snapshots, the Export DVR Replay card (WebP, GIF, MP4, Markdown), coordinate highlight badges, and timeline playback."
+                data-alt="VersyxDesk Session DVR tab showing manual snapshots, the Export DVR Replay card (WebP, GIF, MP4, Markdown; 640w/1280w/1920w resolution &amp; region crop), coordinate highlight badges, and timeline playback."
                 data-label="Session DVR &amp; Replay Export"
                 data-caption="Automatic and manual visual checkpoints with click coordinate highlights. Scrub playback or export straight to Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
               >
@@ -492,9 +492,10 @@
             </div>
             <h3>Exportable Visual Session DVR</h3>
             <p>
-              Automatically capture up to 120 crisp visual checkpoints (or snap manually in one click)
-              with recorded click &amp; drag highlights. Scrub playback inline or export straight to
-              Animated WebP, Animated GIF, optional H.264 MP4, and redacted Markdown audit reports.
+              Automatically capture up to 120 two-tier checkpoints (compact RAM thumbnails paired with
+              up to 1920px Full HD cached frames) with click &amp; drag highlights. Scrub inline or
+              export to Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audits—at
+              640w, 1280w, or 1920w, full screen or cropped to any saved region.
             </p>
           </article>
 
@@ -1228,12 +1229,12 @@
               type="button"
               data-lightbox-trigger
               data-img="./assets/screenshots/dvr-replay.png"
-              data-title="Session DVR Timeline &amp; Replay Export"
-              data-caption="Capture manual or automatic checkpoints with click coordinate badges, and export animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
+              data-title="Session DVR Timeline &amp; High-Res Replay Export"
+              data-caption="Capture two-tier 1920px checkpoints with click coordinate badges, choose 640w/1280w/1920w output or crop to any saved viewport region, and export Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
             >
               <img
                 src="./assets/screenshots/dvr-replay.png"
-                alt="VersyxDesk Session DVR tab with expanded Export DVR Replay card (WebP, GIF, MP4, Markdown), click highlight badges, and timeline playback."
+                alt="VersyxDesk Session DVR tab with expanded Export DVR Replay card (WebP, GIF, MP4, Markdown; 640w/1280w/1920w resolution picker and Crop Region selector), click highlight badges, and timeline playback."
                 loading="lazy"
                 width="1540"
                 height="940"
@@ -1245,7 +1246,7 @@
             </button>
             <figcaption>
               <strong>Session DVR &amp; Export</strong>
-              <span>Exportable WebP/GIF/MP4 replays, Markdown audits, and click badges.</span>
+              <span>Up to 1920w WebP/GIF/MP4 replays, region crop, Markdown audits &amp; click badges.</span>
             </figcaption>
           </figure>
 
@@ -1334,7 +1335,7 @@
               <div class="rm-mini-bar" aria-hidden="true">
                 <span class="rm-mini-fill" style="--rm-pct: 100%;"></span>
               </div>
-              <span>v0.1.7 through v0.1.11 shipped</span>
+              <span>v0.1.7 through v0.1.13 shipped</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1507,16 +1508,16 @@
                 data-rm-index="4"
                 data-rm-short="M5 · Draw &amp; DVR Export"
                 data-rm-title="Interactive Viewport Drawing &amp; DVR Replay Export"
-                data-rm-eyebrow="MILESTONE 05 · LATEST RELEASE v0.1.11"
-                data-rm-summary="Drag-select sky-blue Saved Regions and amber hatched Protected No-Click Zones directly on the live desktop canvas with toggleable overlays, and export 120-frame DVR timelines as Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
+                data-rm-eyebrow="MILESTONE 05 · SHIPPED v0.1.11 · ENHANCED v0.1.13"
+                data-rm-summary="Drag-select sky-blue Saved Regions and amber hatched Protected No-Click Zones directly on the live desktop canvas with toggleable overlays, and export two-tier 120-frame DVR timelines (up to 1920w Full HD or cropped to a saved region) as Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports."
                 data-rm-crates="core,app"
-                data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.11"
-                data-rm-release-label="Release v0.1.11"
+                data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.13"
+                data-rm-release-label="Release v0.1.13"
               >
                 <span class="rm-node-pin" aria-hidden="true">
                   <svg class="icon"><use href="#ic-check" /></svg>
                 </span>
-                <span class="rm-node-tag mono">M5 · v0.1.11</span>
+                <span class="rm-node-tag mono">M5 · v0.1.13</span>
                 <span class="rm-node-name">Draw &amp; DVR Export</span>
                 <span class="rm-node-sub mono">2 shipped · Latest</span>
               </button>
@@ -1569,24 +1570,24 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 05 · LATEST RELEASE v0.1.11</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 05 · SHIPPED v0.1.11 · ENHANCED v0.1.13</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.11"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.13"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.11</span>
+                    <span data-rm-release-text>Release v0.1.13</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
                 <h3 data-rm-stage-title>Interactive Viewport Drawing &amp; DVR Replay Export</h3>
                 <p data-rm-stage-summary>
                   Drag-select sky-blue Saved Regions and amber hatched Protected No-Click Zones
-                  directly on the live desktop canvas with toggleable overlays, and export 120-frame
-                  DVR timelines as Animated WebP, GIF, optional H.264 MP4, and redacted Markdown
-                  audit reports.
+                  directly on the live desktop canvas with toggleable overlays, and export two-tier
+                  120-frame DVR timelines (up to 1920w Full HD or cropped to a saved region) as
+                  Animated WebP, GIF, optional H.264 MP4, and redacted Markdown audit reports.
                 </p>
               </div>
 
@@ -1787,14 +1788,16 @@
 
               <article class="rm-card" data-rm-milestone="m5" data-rm-status="shipped" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-shipped">SHIPPED · v0.1.11</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.11 / v0.1.13</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Exportable Session DVR Replays</h4>
                 <p>
-                  Pure-Rust streaming export of the 120-frame visual DVR timeline and action log as
-                  Animated WebP, Animated GIF, optional H.264 MP4 (via local <code>ffmpeg</code>),
-                  and redacted GFM Markdown audit reports with click/drag highlights and HUD captions.
+                  Two-tier 120-frame capture (480px RAM thumbnails + owner-restricted 1920px disk
+                  cache) with pure-Rust streaming export as Animated WebP, GIF, optional H.264 MP4
+                  (auto-detecting local <code>ffmpeg</code> via Registry/WinGet/Scoop), and redacted
+                  GFM Markdown audits with 640w/1280w/1920w presets, region cropping, scaled click
+                  highlights, and adaptive HUD captions.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
@@ -2057,7 +2060,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.11</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.13</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -2065,7 +2068,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.11</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.13</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -2081,7 +2084,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.11</span></span>
+                <span>Download Release <span data-release-tag>v0.1.13</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -2118,7 +2121,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.11</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.13</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2146,7 +2149,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.11</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.13</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2194,7 +2197,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.11</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.13</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
