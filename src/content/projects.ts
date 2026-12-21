@@ -205,9 +205,9 @@ export const projects: Project[] = [
       'The six-tab native Settings window updates the listener, public API token, connections, HUD strip preferences, logs, probes, thresholds, alerts and maintenance mute, Start with Windows, tray meter icon and global hotkey live without restarting Vigil, alongside live self-footprint telemetry, Markdown diagnostics and a SHA-256-verified GitHub Releases self-updater.',
     ],
     achievements: [
-      'Measured idle CPU around 0.23% of a core on Linux (with 30-tick dormant process throttling) and ~19 MiB live RSS on Windows for the complete v1.5.1 release binary.',
+      'Measured idle CPU around 0.23% of a core on Linux (with 30-tick dormant process throttling) and ~19 MiB live RSS on Windows for the complete v1.5.2 release binary.',
       'Single ~17 MB release executable embeds the web dashboard, HTTP/WebSocket/Prometheus/healthz APIs, Linux systemd & cgroup v2 support, native Slint compact/HUD/Settings windows, GitHub Releases self-updater and zero external runtime dependencies.',
-      'Verified by 333 Rust tests (including headless Slint rendering), 164 Vitest specs, Playwright Chromium E2E tests and cross-platform CI smoke tests on Windows, Linux and macOS.',
+      'Verified by 336 Rust tests (including headless Slint rendering), 164 Vitest specs, Playwright Chromium E2E tests and cross-platform CI smoke tests on Windows, Linux and macOS.',
     ],
     facts: [
       { label: 'Backend', value: 'Rust · Tokio · Axum' },
@@ -221,11 +221,11 @@ export const projects: Project[] = [
     services: ['webapps', 'apis'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/vigil/', kind: 'live' },
-      { label: 'Download for Windows · v1.5.1', href: 'https://github.com/versyxdigital/vigil/releases/download/v1.5.1/vigil.exe', kind: 'live' },
+      { label: 'Download for Windows · v1.5.2', href: 'https://github.com/versyxdigital/vigil/releases/download/v1.5.2/vigil.exe', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/vigil', kind: 'source' },
     ],
     images: [
-      { src: vigilShot('01'), thumb: vigilShot('01-thumb'), alt: 'The v1.5.1 graphite dashboard showing CPU physical/logical cores, multi-GPU power and fan RPM, SMBIOS memory speed with swap, amber disk usage, TLS and TCP service probes, active alerts pill and five interactive live timeframe charts.', width: 1440, height: 980, caption: 'Live dashboard with interactive 30s–15m charts, Load/Temps toggle and CSV export.' },
+      { src: vigilShot('01'), thumb: vigilShot('01-thumb'), alt: 'The v1.5.2 graphite dashboard showing CPU physical/logical cores, multi-GPU power and fan RPM, SMBIOS memory speed with swap, amber disk usage, TLS and TCP service probes, active alerts pill and five interactive live timeframe charts.', width: 1440, height: 980, caption: 'Live dashboard with interactive 30s–15m charts, Load/Temps toggle and CSV export.' },
       { src: vigilShot('05'), thumb: vigilShot('05-thumb'), alt: 'Expanded Recent Incidents timeline with an active critical CPU breach capturing top processes at onset, a TLS expiry warning and per-adapter network speeds.', width: 1440, height: 960, caption: 'Sustained incident timeline with onset processes and network adapters.' },
       { src: vigilShot('04'), thumb: vigilShot('04-thumb'), alt: 'The native compact Windows monitor with pin and HUD strip controls, expandable 16-core CPU bar grid, GPU power draw, SMBIOS RAM speed, drive temperatures, swap usage, per-adapter network list, violet sparklines, service status and grouped process counts.', width: 840, height: 1544, caption: 'The native compact monitor on Windows.' },
       { src: vigilShot('06'), thumb: vigilShot('06-thumb'), alt: 'Vigil’s 36-pixel horizontal HUD strip in dark and light themes, pinned always on top with live CPU, GPU, memory, network and disk I/O readouts and click-through border indicator.', width: 1440, height: 600, caption: 'Always-on-top 36 px HUD strip with click-through mode and disk I/O.' },
