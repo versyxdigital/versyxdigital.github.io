@@ -25,6 +25,20 @@
 
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="ic-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7.5" />
+      </symbol>
+      <symbol id="ic-arrow-up-right" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M9 7h8v8" />
+      </symbol>
+      <symbol id="ic-chevron-left" viewBox="0 0 24 24">
+        <path d="m15 6-6 6 6 6" />
+      </symbol>
+      <symbol id="ic-chevron-right" viewBox="0 0 24 24">
+        <path d="m9 6 6 6-6 6" />
+      </symbol>
+    </svg>
     <header class="site-header">
       <div class="wrap header-inner">
         <a href="./" class="brand">
@@ -35,6 +49,7 @@
           <a href="#preview">Preview</a>
           <a href="#start">Get started</a>
           <a href="#features">Features</a>
+          <a href="#roadmap">Roadmap</a>
         </nav>
         <a class="button support" href="https://donate.stripe.com/9B63cv6QhcgDfoNgLQ2Ry02" target="_blank" rel="noopener" data-stripe-link>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -223,6 +238,899 @@ cargo run --release</code></pre>
           </div>
         </div>
       </section>
+
+      <section id="roadmap" class="section roadmap-section" aria-labelledby="roadmap-title">
+        <div class="wrap">
+          <div class="rm-section-rule mono">
+            <span class="rm-rule-index"><span class="rm-rule-node" aria-hidden="true"></span>ROADMAP</span>
+            <span class="rm-rule-ticks" aria-hidden="true"></span>
+            <span class="rm-rule-meta">4 OF 9 MILESTONES SHIPPED</span>
+          </div>
+
+          <div class="rm-section-head">
+            <h2 id="roadmap-title">Shipped in the open. <span>Built in milestones.</span></h2>
+            <p class="rm-section-lead">
+              Every milestone lands end-to-end across Vigil’s single Rust binary—from the zero-idle
+              sampler to the software-rendered Slint monitor, HUD strip and embedded web dashboard.
+              Inspect what shipped, see what is up next for the compact desktop app, or filter all
+              26 tracked capabilities.
+            </p>
+          </div>
+
+          <!-- Roadmap Telemetry Strip -->
+          <dl class="roadmap-metrics" aria-label="Roadmap progress summary" data-rm-metrics>
+            <div class="rm-metric">
+              <dt class="mono">ROADMAP MILESTONES</dt>
+              <dd>
+                <strong class="mono tabular">4 / 9</strong>
+                <div class="rm-mini-bar" aria-hidden="true">
+                  <span class="rm-mini-fill" style="--rm-pct: 44.4%;"></span>
+                </div>
+                <span>M1–M4 shipped · M5–M9 planned</span>
+              </dd>
+            </div>
+            <div class="rm-metric">
+              <dt class="mono">TRACKED CAPABILITIES</dt>
+              <dd>
+                <strong class="mono tabular">8 <span class="rm-metric-dim">/ 26</span></strong>
+                <span>8 shipped · 3 next · 15 planned</span>
+              </dd>
+            </div>
+            <div class="rm-metric">
+              <dt class="mono">NEXT UP</dt>
+              <dd>
+                <strong>Milestone 05</strong>
+                <span>Compact Alerts &amp; Freeze (3)</span>
+              </dd>
+            </div>
+            <div class="rm-metric">
+              <dt class="mono">PUBLIC SOURCE</dt>
+              <dd>
+                <a
+                  class="rm-source-link mono"
+                  href="https://github.com/versyxdigital/vigil/blob/main/ROADMAP.md"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <span>ROADMAP.md</span>
+                  <svg class="rm-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
+                </a>
+                <span>Live tracked in the repository</span>
+              </dd>
+            </div>
+          </dl>
+
+          <!-- Interactive Roadmap Console -->
+          <div class="roadmap-console" data-roadmap>
+            <div class="roadmap-toolbar">
+              <div class="rm-segmented" role="tablist" aria-label="Roadmap view mode">
+                <button
+                  class="rm-seg-btn is-active"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-rm-mode="timeline"
+                >
+                  Milestone Flightpath
+                </button>
+                <button
+                  class="rm-seg-btn"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-rm-mode="matrix"
+                >
+                  All Capabilities (26)
+                </button>
+              </div>
+
+              <div class="roadmap-legend mono" aria-label="Status legend">
+                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (8)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (15)</span>
+              </div>
+            </div>
+
+            <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1–M4 Shipped + M5–M9 Compact Horizon) -->
+            <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="Vigil release milestones">
+              <div class="roadmap-rail-phase">
+                <div class="roadmap-phase-label mono">
+                  <span class="rm-dot is-shipped" aria-hidden="true"></span>
+                  <span>PHASE 01 · SHIPPED RELEASES (v1.2.0 – v1.5.2)</span>
+                </div>
+                <div class="roadmap-rail-row" style="--rail-cols: 4;">
+                  <div class="roadmap-track" aria-hidden="true">
+                    <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
+                    <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
+                  </div>
+
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M4)">
+                    <button
+                      class="rm-node is-shipped"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m1"
+                      data-rm-index="0"
+                      data-rm-short="M1 · Alerts, HUD &amp; Auth"
+                      data-rm-title="Deep Telemetry, Alerts, HUD Strip &amp; Auth"
+                      data-rm-eyebrow="MILESTONE 01 · SHIPPED IN v1.2.0"
+                      data-rm-summary="Sustained threshold alerting with top-3 onset process capture, tray notifications and webhooks; always-on-top compact pin, 36 px HUD strip, tray CPU/RAM meter and global hotkey; plus multi-GPU, NVML, battery, PSI, TLS probe expiry, Prometheus /metrics, diagnostics export and optional api_token auth."
+                      data-rm-layers="core,native,web"
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.2.0"
+                      data-rm-release-label="Release v1.2.0"
+                    >
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M1 · v1.2.0</span>
+                      <span class="rm-node-name">Alerts, HUD &amp; Auth</span>
+                      <span class="rm-node-sub mono">3 shipped</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-shipped"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m2"
+                      data-rm-index="1"
+                      data-rm-short="M2 · Self-Updater"
+                      data-rm-title="Verified Self-Updater"
+                      data-rm-eyebrow="MILESTONE 02 · SHIPPED IN v1.3.0 · REFINED v1.4.1"
+                      data-rm-summary="ETag-cached GitHub Releases checks with pinned HTTPS hosts, live download progress, Windows PE header and constant-time SHA-256 verification against SHA256SUMS.txt, atomic .new/.old rollback swap, skip-version prefs, and inline update banners."
+                      data-rm-layers="core,native,web"
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.3.0"
+                      data-rm-release-label="Release v1.3.0"
+                    >
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M2 · v1.3.0</span>
+                      <span class="rm-node-name">Self-Updater</span>
+                      <span class="rm-node-sub mono">1 shipped</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-shipped"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m3"
+                      data-rm-index="2"
+                      data-rm-short="M3 · Compact Drawers"
+                      data-rm-title="Expandable Compact Drawers"
+                      data-rm-eyebrow="MILESTONE 03 · SHIPPED IN v1.4.0"
+                      data-rm-summary="Zero-idle-cost expandable per-logical-core CPU utilisation grids and per-adapter network lists with negotiated link speeds and drop/error badges across both the native Slint monitor and web compact layout."
+                      data-rm-layers="core,native,web"
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.4.0"
+                      data-rm-release-label="Release v1.4.0"
+                    >
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M3 · v1.4.0</span>
+                      <span class="rm-node-name">Compact Drawers</span>
+                      <span class="rm-node-sub mono">1 shipped</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-shipped"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m4"
+                      data-rm-index="3"
+                      data-rm-short="M4 · Charts &amp; Click-Through"
+                      data-rm-title="Interactive Charts, Smarter Alerts &amp; Click-Through HUD"
+                      data-rm-eyebrow="MILESTONE 04 · SHIPPED v1.5.0 · REFINED v1.5.2"
+                      data-rm-summary="Interactive D3 hover crosshair, Load/Temps toggle, pause/resume and CSV export; maintenance alert snooze, wake-from-sleep guard and six zero-syscall alert rules; plus click-through HUD transparency with auto-sized custom readouts, disk saturation/latency, GPU power/fan, SMBIOS speed/slots, cgroup v2, /healthz and systemd sd_notify."
+                      data-rm-layers="core,native,web"
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.5.2"
+                      data-rm-release-label="Release v1.5.2"
+                    >
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M4 · v1.5.2</span>
+                      <span class="rm-node-name">Charts &amp; Click-Through</span>
+                      <span class="rm-node-sub mono">3 shipped · Latest</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="roadmap-rail-phase">
+                <div class="roadmap-phase-label mono">
+                  <span class="rm-dot is-next" aria-hidden="true"></span>
+                  <span>PHASE 02 · PRIORITISED COMPACT &amp; DESKTOP HORIZON (M5 → M9)</span>
+                </div>
+                <div class="roadmap-rail-row" style="--rail-cols: 5;">
+                  <div class="roadmap-track" aria-hidden="true">
+                    <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 1;"></div>
+                  </div>
+
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised compact and desktop horizon (M5 to M9)">
+                    <button
+                      class="rm-node is-next is-active"
+                      type="button"
+                      role="tab"
+                      aria-selected="true"
+                      tabindex="0"
+                      data-rm-node="m5"
+                      data-rm-index="4"
+                      data-rm-short="M5 · Compact Alerts &amp; Freeze"
+                      data-rm-title="Compact Alerts, Threshold Parity &amp; Live Freeze"
+                      data-rm-eyebrow="MILESTONE 05 · NEXT UP"
+                      data-rm-summary="Bring active alerts, top-3 onset processes and quick snooze straight into the native compact window, add a one-click Live/Pause freeze toggle in the compact title bar, and wire user-configured temp_thresholds across Snapshot, Compact, HUD and Web."
+                      data-rm-layers="core,native,web"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M5 · NEXT UP</span>
+                      <span class="rm-node-name">Compact Alerts &amp; Freeze</span>
+                      <span class="rm-node-sub mono">3 next</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-planned"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m6"
+                      data-rm-index="5"
+                      data-rm-short="M6 · Everyday Compact UX"
+                      data-rm-title="Everyday Compact Ergonomics &amp; Context Controls"
+                      data-rm-eyebrow="MILESTONE 06 · PLANNED"
+                      data-rm-summary="Add hover tooltips and native Win32 right-click context menus to Compact and HUD, keyboard shortcuts and draggable scrolling, persisted Top Processes sort with safe row drill-down actions, and a quiet server status dot with one-click diagnostics copy."
+                      data-rm-layers="core,native"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M6 · PLANNED</span>
+                      <span class="rm-node-name">Everyday Compact UX</span>
+                      <span class="rm-node-sub mono">4 planned</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-planned"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m7"
+                      data-rm-index="6"
+                      data-rm-short="M7 · Floating HUD Polish"
+                      data-rm-title="Floating HUD Strip &amp; Overlay Polish"
+                      data-rm-eyebrow="MILESTONE 07 · PLANNED"
+                      data-rm-summary="Upgrade the 36 px HUD strip into a seamless desktop overlay: opt-in taskbar and Alt+Tab hiding (WS_EX_TOOLWINDOW), configurable opacity with quick click-through override, magnetic monitor-edge snapping, and optional Battery, VRAM, alert dot and 2 px micro-bars."
+                      data-rm-layers="core,native"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M7 · PLANNED</span>
+                      <span class="rm-node-name">Floating HUD Polish</span>
+                      <span class="rm-node-sub mono">4 planned</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-planned"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m8"
+                      data-rm-index="7"
+                      data-rm-short="M8 · Telemetry &amp; Sparklines"
+                      data-rm-title="Deep Telemetry Parity &amp; Interactive Sparklines"
+                      data-rm-eyebrow="MILESTONE 08 · PLANNED"
+                      data-rm-summary="Surface the remaining rich collector telemetry directly inside Compact: multi-GPU switcher/drawer, TLS expiry and uptime % badges with manual service recheck, expandable Disk I/O, Memory DIMM slots and CPU sensor source, plus 1m/5m/15m, Temps-mode and hover-peak sparklines."
+                      data-rm-layers="core,native"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M8 · PLANNED</span>
+                      <span class="rm-node-name">Telemetry &amp; Sparklines</span>
+                      <span class="rm-node-sub mono">4 planned</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-planned"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m9"
+                      data-rm-index="8"
+                      data-rm-short="M9 · Flyout &amp; Auto Theme"
+                      data-rm-title="Personalisation, Tray Flyout &amp; System Theme"
+                      data-rm-eyebrow="MILESTONE 09 · PLANNED"
+                      data-rm-summary="Make Vigil adapt to your desktop layout: hideable compact cards with optional auto-fit height, single-click tray toggle with anchored taskbar-flyout mode, and Auto light/dark theme syncing live with Windows."
+                      data-rm-layers="core,native,web"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M9 · PLANNED</span>
+                      <span class="rm-node-name">Flyout &amp; Auto Theme</span>
+                      <span class="rm-node-sub mono">3 planned</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filter Controls (shown in Matrix Mode) -->
+            <div class="roadmap-filters" data-rm-filters hidden>
+              <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
+                <span class="rm-filter-label mono">STATUS</span>
+                <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (26)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (8)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (15)</button>
+              </div>
+
+              <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
+                <span class="rm-filter-label mono">TRACK</span>
+                <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-track-filter="all">All Tracks</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="alerts">Compact &amp; Alerts</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="ux">Desktop UX</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="hud">HUD &amp; Overlay</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="telemetry">Telemetry &amp; Charts</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-track-filter="platform">Platform &amp; Delivery</button>
+              </div>
+            </div>
+
+            <!-- Live Milestone & Architecture Impact Inspector -->
+            <div class="roadmap-stage">
+              <div class="rm-stage-head">
+                <div class="rm-stage-copy" aria-live="polite">
+                  <div class="rm-stage-meta">
+                    <span class="rm-stage-eyebrow mono is-next" data-rm-stage-eyebrow>MILESTONE 05 · NEXT UP</span>
+                    <a
+                      class="rm-stage-release mono"
+                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.5.2"
+                      target="_blank"
+                      rel="noopener"
+                      data-rm-release-link
+                      hidden
+                    >
+                      <span data-rm-release-text>Release v1.5.2</span>
+                      <svg class="rm-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
+                    </a>
+                  </div>
+                  <h3 data-rm-stage-title>Compact Alerts, Threshold Parity &amp; Live Freeze</h3>
+                  <p data-rm-stage-summary>
+                    Bring active alerts, top-3 onset processes and quick snooze straight into the
+                    native compact window, add a one-click Live/Pause freeze toggle in the compact
+                    title bar, and wire user-configured temp_thresholds across Snapshot, Compact,
+                    HUD and Web.
+                  </p>
+                </div>
+
+                <!-- 3-Layer Architecture Impact Schematic -->
+                <div class="rm-layers-panel">
+                  <div class="rm-layers-head mono">
+                    <span>ARCHITECTURE IMPACT</span>
+                    <span class="rm-layers-hint" data-rm-layer-hint>Hover any card to trace layers</span>
+                  </div>
+                  <div class="rm-layers-schematic" role="group" aria-label="Architecture layer impact">
+                    <button
+                      class="rm-layer-box is-lit"
+                      type="button"
+                      aria-pressed="false"
+                      data-rm-layer="core"
+                      title="collector-core — sampler, collectors, alerts, probes, HTTP/WS/Prometheus API &amp; config"
+                    >
+                      <span class="rm-layer-dot" aria-hidden="true"></span>
+                      <span class="rm-layer-name mono">collector-core</span>
+                      <span class="rm-layer-role">Sampler · Alerts · API</span>
+                    </button>
+                    <span class="rm-layer-wire is-lit" aria-hidden="true" data-rm-wire="core-native"></span>
+                    <button
+                      class="rm-layer-box is-lit"
+                      type="button"
+                      aria-pressed="false"
+                      data-rm-layer="native"
+                      title="native-desktop — software-rendered Slint compact monitor, 36 px HUD strip, Settings &amp; tray"
+                    >
+                      <span class="rm-layer-dot" aria-hidden="true"></span>
+                      <span class="rm-layer-name mono">native-desktop</span>
+                      <span class="rm-layer-role">Slint · HUD · Tray</span>
+                    </button>
+                    <span class="rm-layer-wire is-lit" aria-hidden="true" data-rm-wire="native-web"></span>
+                    <button
+                      class="rm-layer-box is-lit"
+                      type="button"
+                      aria-pressed="false"
+                      data-rm-layer="web"
+                      title="web-dashboard — embedded Vue 3 + D3 dashboard &amp; WebView2 window bridge"
+                    >
+                      <span class="rm-layer-dot" aria-hidden="true"></span>
+                      <span class="rm-layer-name mono">web-dashboard</span>
+                      <span class="rm-layer-role">Vue 3 · D3 · WebView2</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
+              <div class="rm-stage-bar">
+                <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 05</span>
+                <div class="rm-stepper" data-rm-stepper>
+                  <button class="rm-step-btn mono" type="button" data-rm-prev>
+                    <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
+                    <span data-rm-prev-label>M4 · Charts &amp; Click-Through</span>
+                  </button>
+                  <button class="rm-step-btn mono" type="button" data-rm-next>
+                    <span data-rm-next-label>M6 · Everyday Compact UX</span>
+                    <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- All 26 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
+              <div class="rm-items-grid" data-rm-grid>
+                <!-- M1 (v1.2.0 — 3 shipped) -->
+                <article class="rm-card" data-rm-milestone="m1" data-rm-status="shipped" data-rm-track="alerts" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-shipped">SHIPPED · v1.2.0</span>
+                    <span class="rm-track-tag">COMPACT &amp; ALERTS</span>
+                  </div>
+                  <h4>Sustained Alert Engine, Incident Timeline &amp; Webhooks</h4>
+                  <p>
+                    Zero-syscall sustained threshold breach evaluation with recovery hysteresis,
+                    cooldowns, top-3 onset process capture (<code>GET /events</code>), tray balloons
+                    and status badges, bounded async webhooks (ntfy, Discord, Slack, generic JSON),
+                    and the dashboard incident timeline.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m1" data-rm-status="shipped" data-rm-track="hud" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-shipped">SHIPPED · v1.2.0</span>
+                    <span class="rm-track-tag">HUD &amp; OVERLAY</span>
+                  </div>
+                  <h4>Always-on-Top Pin, 36 px HUD Strip &amp; Tray Utilities</h4>
+                  <p>
+                    Always-on-top z-order pin, collapsible 36 px horizontal HUD strip with
+                    remembered placement, opt-in 8-step CPU/RAM tray meter icon, live hover
+                    tooltip, Start with Windows toggle, and configurable global show/hide hotkey.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m1" data-rm-status="shipped" data-rm-track="platform" data-rm-layers="core,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-shipped">SHIPPED · v1.2.0</span>
+                    <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
+                  </div>
+                  <h4>Extended Hardware Metrics, Prometheus Exporter &amp; Auth</h4>
+                  <p>
+                    Multi-GPU collection (including lazy Linux NVML), per-core CPU, drive temps,
+                    battery, Linux PSI, <code>tcp://</code> probes with hourly HTTPS TLS expiry,
+                    900-sample history ring, lazy Prometheus <code>GET /metrics</code>, diagnostics
+                    export, and optional hot-reloadable <code>api_token</code> auth.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <!-- M2 (v1.3.0 — 1 shipped) -->
+                <article class="rm-card" data-rm-milestone="m2" data-rm-status="shipped" data-rm-track="platform" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-shipped">SHIPPED · v1.3.0 · v1.4.1</span>
+                    <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
+                  </div>
+                  <h4>In-App GitHub Releases Self-Updater</h4>
+                  <p>
+                    ETag-cached launch and manual checks, pinned HTTPS allowlist, streaming download
+                    progress, Windows PE and constant-time SHA-256 verification against
+                    <code>SHA256SUMS.txt</code>, atomic <code>.new</code>/<code>.old</code> swap
+                    with rollback, and inline update banners.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <!-- M3 (v1.4.0 — 1 shipped) -->
+                <article class="rm-card" data-rm-milestone="m3" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-shipped">SHIPPED · v1.4.0</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>Expandable Per-Core CPU &amp; Per-Adapter Network Drawers</h4>
+                  <p>
+                    Zero-idle-cost expandable per-logical-core CPU utilisation grids and per-adapter
+                    network rows (live receive/send rates, negotiated link speeds and drop/error
+                    badges) persisted across runs in <code>window.json</code> and
+                    <code>localStorage</code>.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <!-- M4 (v1.5.0–v1.5.2 — 3 shipped) -->
+                <article class="rm-card" data-rm-milestone="m4" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-shipped">SHIPPED · v1.5.0 · v1.5.1</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>Interactive D3 Charts, Crosshair, Load/Temps &amp; CSV Export</h4>
+                  <p>
+                    Direct D3 hover crosshair, flipping tooltip and <code>avg · peak</code> readout
+                    with zero Vue reactivity cost, <kbd>Space</kbd> pause/resume, Load/Temps mode,
+                    5th live GPU chart, keyboard shortcuts, and RFC 4180 CSV export of buffered
+                    history.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m4" data-rm-status="shipped" data-rm-track="alerts" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-shipped">SHIPPED · v1.5.0</span>
+                    <span class="rm-track-tag">COMPACT &amp; ALERTS</span>
+                  </div>
+                  <h4>Maintenance Alert Snooze &amp; Zero-Syscall Alert Rules</h4>
+                  <p>
+                    15-minute to 24-hour alert mute from tray, Settings and
+                    <code>/control/alerts/snooze</code>, Windows wake-from-sleep spike suppression,
+                    and sustained swap, low-battery, Linux PSI, network-burst, slow-probe and
+                    fast-filling-disk rules.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m4" data-rm-status="shipped" data-rm-track="hud" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-shipped">SHIPPED · v1.5.0 · v1.5.2</span>
+                    <span class="rm-track-tag">HUD &amp; OVERLAY</span>
+                  </div>
+                  <h4>Click-Through HUD Strip, Custom Readouts &amp; Linux Parity</h4>
+                  <p>
+                    Mouse pass-through transparency on the 36 px HUD strip with customisable Temps,
+                    Network and Disk I/O toggles and auto-sizing (<code>v1.5.2</code>), plus disk
+                    saturation/latency, GPU power/fan, SMBIOS speed/slots, cgroup v2 caps,
+                    <code>GET /healthz</code> and <code>systemd</code> <code>sd_notify</code>.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <!-- M5 (Next Up — 3) -->
+                <article class="rm-card" data-rm-milestone="m5" data-rm-status="next" data-rm-track="alerts" data-rm-layers="core,native" tabindex="0">
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-next">NEXT · M5</span>
+                    <span class="rm-track-tag">COMPACT &amp; ALERTS</span>
+                  </div>
+                  <h4>Active Alerts Banner, Incident Drawer &amp; Quick Snooze</h4>
+                  <p>
+                    Close the tray-balloon click dead end by surfacing <code>Feed.alerts</code>
+                    directly in the compact monitor: a slim warning/critical/muted banner with
+                    one-click <strong>Mute 30m / 2h / Resume</strong> controls and an expandable
+                    incident drawer listing peak vs threshold, duration, and top-3 onset processes.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m5" data-rm-status="next" data-rm-track="ux" data-rm-layers="native" tabindex="0">
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-next">NEXT · M5</span>
+                    <span class="rm-track-tag">DESKTOP UX</span>
+                  </div>
+                  <h4>Live / Pause Freeze Toggle in Compact Title Bar</h4>
+                  <p>
+                    Expose the already-wired <code>CompactWindow.live</code> state right in the
+                    compact title bar as a clickable Live / Paused pill (paired with
+                    <kbd>Space</kbd>) so you can freeze fast-moving process rankings or sparkline
+                    spikes without opening Settings.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m5" data-rm-status="next" data-rm-track="alerts" data-rm-layers="core,native,web" tabindex="0">
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-next">NEXT · M5</span>
+                    <span class="rm-track-tag">COMPACT &amp; ALERTS</span>
+                  </div>
+                  <h4>Configured <code>temp_thresholds</code> Across Snapshot, Compact &amp; HUD</h4>
+                  <p>
+                    Carry user-configured <code>temp_thresholds</code> on <code>Snapshot</code>
+                    (matching <code>usage_thresholds</code>) and replace hardcoded 50/70 °C and
+                    45/60 °C bands so CPU, GPU and drive temperature colours match
+                    <code>settings.json</code> everywhere.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <!-- M6 (Planned — 4) -->
+                <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ux" data-rm-layers="native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M6</span>
+                    <span class="rm-track-tag">DESKTOP UX</span>
+                  </div>
+                  <h4>Hover Tooltips &amp; Native Right-Click Context Menus</h4>
+                  <p>
+                    Add clear hover tooltips for every icon button in the compact title bar and HUD
+                    strip, plus a native Win32 right-click menu for quick access to Pin, HUD mode,
+                    Click-through, HUD segments, Pause/Live, Copy Diagnostics, Full Dashboard and
+                    Settings.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ux" data-rm-layers="native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M6</span>
+                    <span class="rm-track-tag">DESKTOP UX</span>
+                  </div>
+                  <h4>Keyboard Shortcuts, Scrolling &amp; Draggable Scrollbar</h4>
+                  <p>
+                    Bring full keyboard ergonomics to the native Slint monitor (<kbd>Esc</kbd>
+                    hide, <kbd>Space</kbd> pause, <kbd>P</kbd> pin, <kbd>H</kbd> HUD,
+                    <kbd>T</kbd> theme, <kbd>F</kbd> full dashboard, <kbd>Ctrl+,</kbd> Settings,
+                    <kbd>R</kbd> recheck services, arrow/page scroll) plus a draggable scrollbar
+                    thumb.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ux" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M6</span>
+                    <span class="rm-track-tag">DESKTOP UX</span>
+                  </div>
+                  <h4>Persisted Process Sort &amp; Safe Row Drill-Down Actions</h4>
+                  <p>
+                    Remember the Top Processes sort column (CPU / GPU / Memory) in
+                    <code>window.json</code>, allow inspecting a row for PID, username and instance
+                    details, and offer a safe right-click menu (Copy Name / PID, Open File Location,
+                    Open Task Manager).
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m6" data-rm-status="planned" data-rm-track="ux" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M6</span>
+                    <span class="rm-track-tag">DESKTOP UX</span>
+                  </div>
+                  <h4>Compact Server Status Indicator &amp; One-Click Diagnostics Copy</h4>
+                  <p>
+                    Display a quiet serving / stopped / error status dot (with live WebSocket client
+                    count on hover) in the compact chrome, plus one-click privacy-safe Markdown
+                    diagnostics copy right from the compact window.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <!-- M7 (Planned — 4) -->
+                <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="hud" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M7</span>
+                    <span class="rm-track-tag">HUD &amp; OVERLAY</span>
+                  </div>
+                  <h4>Hide HUD from Taskbar &amp; <code>Alt+Tab</code> (<code>WS_EX_TOOLWINDOW</code>)</h4>
+                  <p>
+                    Add an opt-in preference to hide the pinned HUD strip from the Windows taskbar
+                    and <kbd>Alt+Tab</kbd> switcher (plus optional virtual-desktop stickiness) so it
+                    behaves like a true floating overlay.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="hud" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M7</span>
+                    <span class="rm-track-tag">HUD &amp; OVERLAY</span>
+                  </div>
+                  <h4>Configurable HUD Opacity &amp; Quick Click-Through Override</h4>
+                  <p>
+                    Dial in HUD translucency (60%–100%, with optional hover-to-brighten when
+                    interactive) and bind a global hotkey or modifier override to toggle or briefly
+                    bypass click-through without visiting the tray menu.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="hud" data-rm-layers="native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M7</span>
+                    <span class="rm-track-tag">HUD &amp; OVERLAY</span>
+                  </div>
+                  <h4>Magnetic Monitor-Edge &amp; Corner Snapping</h4>
+                  <p>
+                    Snap the HUD strip and compact monitor cleanly to any display’s work-area edges
+                    and corners during drag (<code>WM_MOVING</code>), paired with quick Snap
+                    Top-Right, Top-Center and Bottom-Right actions in the HUD menu.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m7" data-rm-status="planned" data-rm-track="hud" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M7</span>
+                    <span class="rm-track-tag">HUD &amp; OVERLAY</span>
+                  </div>
+                  <h4>Expanded HUD Segments &amp; Peripheral Micro-Bars</h4>
+                  <p>
+                    Add optional Battery %, GPU VRAM and an auto-hiding alert / degraded-service dot
+                    to the 36 px HUD strip, plus subtle 2 px coloured utilisation underline bars
+                    beneath CPU, GPU and RAM at zero extra width.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <!-- M8 (Planned — 4) -->
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M8</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>Multi-GPU Switcher &amp; Expandable Adapter Drawer</h4>
+                  <p>
+                    Surface every adapter in <code>Snapshot.gpus</code> directly in the compact GPU
+                    card via an inline <code>#0/#1</code> switcher or expandable drawer showing
+                    usage, VRAM, temperature, power draw and fan RPM per card.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M8</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>Service Checks: TLS Expiry Badges, Uptime % &amp; Manual Recheck</h4>
+                  <p>
+                    Surface <code>tls_expiry_days</code> warning pills (<code>TLS Nd</code>) and
+                    rolling <code>uptime_percent</code> badges inside the compact Services panel,
+                    plus a manual <strong>Recheck now</strong> header button to re-probe
+                    immediately.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M8</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>Expandable Disk I/O, Memory Slots &amp; CPU Sensor Source</h4>
+                  <p>
+                    Make Disk cards expandable to show split Read/Write rates, IOPS,
+                    <code>avg_await_ms</code>, <code>queue_depth</code> and filesystem type; show
+                    SMBIOS DIMM slot counts cleanly on Memory; and reveal active
+                    <code>cpu.temp_source</code> inside the expanded CPU drawer.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M8</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>Interactive Sparklines (<code>1m</code> / <code>5m</code> / <code>15m</code>, Temps &amp; Hover Peak)</h4>
+                  <p>
+                    Feed compact sparklines from the full 900-sample <code>HistoryStore</code> with
+                    selectable 1m / 5m / 15m spans, toggle CPU and GPU traces between utilisation
+                    and temperature history, and show <code>avg · peak</code> on sparkline hover.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <!-- M9 (Planned — 3) -->
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="ux" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M9</span>
+                    <span class="rm-track-tag">DESKTOP UX</span>
+                  </div>
+                  <h4>Customisable Card Visibility &amp; Auto-Fit Window Height</h4>
+                  <p>
+                    Hide compact cards you don’t need in <code>window.json</code> (such as the
+                    static Platform card or secondary drives) and optionally auto-fit window height
+                    when expandable drawers open or close.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="ux" data-rm-layers="core,native" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M9</span>
+                    <span class="rm-track-tag">DESKTOP UX</span>
+                  </div>
+                  <h4>Single-Click Tray Toggle &amp; Anchored Flyout Mode</h4>
+                  <p>
+                    Add an opt-in single-left-click tray toggle alongside double-click, plus an
+                    anchored tray-flyout mode docked cleanly above the Windows notification area
+                    with optional auto-hide on focus loss when unpinned.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="ux" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M9</span>
+                    <span class="rm-track-tag">DESKTOP UX</span>
+                  </div>
+                  <h4>Follow Windows System Theme (Auto Light / Dark)</h4>
+                  <p>
+                    Support an <strong>Auto</strong> theme alongside Dark and Light that reads
+                    <code>AppsUseLightTheme</code> and reacts live to
+                    <code>WM_SETTINGCHANGE</code> across Compact, Settings and the WebView2
+                    dashboard.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+              </div>
+
+              <div class="rm-empty" data-rm-empty hidden>
+                <p class="mono">No capabilities match the current filter combination.</p>
+                <button class="button rm-reset-btn" type="button" data-rm-reset>Reset filters</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="site-footer">
@@ -233,6 +1141,7 @@ cargo run --release</code></pre>
         </div>
         <nav aria-label="Footer">
           <a href="https://github.com/versyxdigital/vigil">GitHub</a>
+          <a href="https://github.com/versyxdigital/vigil/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a>
           <a href="./branding.html">Branding</a>
         </nav>
       </div>
