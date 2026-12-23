@@ -32,6 +32,9 @@
   --live: #4ade80;
   --live-soft: rgba(74, 222, 128, 0.12);
   --live-border: rgba(74, 222, 128, 0.32);
+  --backlog: #d9a85c;
+  --backlog-soft: rgba(217, 168, 92, 0.1);
+  --backlog-border: rgba(217, 168, 92, 0.34);
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -1547,6 +1550,11 @@ kbd {
   background: var(--bg);
 }
 
+.rm-dot.is-backlog {
+  border: 1px dashed var(--backlog);
+  background: var(--backlog-soft);
+}
+
 /* Interactive Dual-Phase Schematic Flightpath Rail */
 .roadmap-rail-wrap {
   position: relative;
@@ -1726,6 +1734,33 @@ kbd {
   border-color: var(--accent);
 }
 
+.rm-node.is-backlog .rm-node-pin {
+  border-style: dashed;
+  border-color: var(--backlog-border);
+  background: var(--bg);
+}
+
+.rm-node.is-backlog .rm-node-pin::after {
+  content: "";
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--backlog);
+  opacity: 0.75;
+}
+
+.rm-node.is-backlog.is-active .rm-node-pin {
+  border-style: solid;
+  border-color: var(--backlog);
+  background: var(--backlog-soft);
+  box-shadow: 0 0 0 4px rgba(217, 168, 92, 0.14);
+  transform: scale(1.08);
+}
+
+.rm-node.is-backlog.is-active .rm-node-pin::after {
+  opacity: 1;
+}
+
 .rm-node-tag {
   font-size: 0.7rem;
   letter-spacing: 0.07em;
@@ -1738,6 +1773,19 @@ kbd {
 
 .rm-node.is-next .rm-node-tag {
   color: var(--accent);
+}
+
+.rm-node.is-backlog .rm-node-tag {
+  color: var(--backlog);
+}
+
+.rm-node.is-backlog .rm-node-name {
+  color: var(--text-2);
+}
+
+.rm-node.is-backlog:hover .rm-node-name,
+.rm-node.is-backlog.is-active .rm-node-name {
+  color: var(--text);
 }
 
 .rm-node-name {
@@ -1838,6 +1886,10 @@ kbd {
 
 .rm-stage-eyebrow.is-planned {
   color: var(--text-3);
+}
+
+.rm-stage-eyebrow.is-backlog {
+  color: var(--backlog);
 }
 
 .rm-stage-release {
@@ -2101,6 +2153,13 @@ kbd {
   border-color: rgba(242, 242, 242, 0.4);
   background: rgba(242, 242, 242, 0.09);
   color: var(--accent);
+}
+
+.rm-badge.is-backlog {
+  border-color: var(--backlog-border);
+  border-style: dashed;
+  background: var(--backlog-soft);
+  color: var(--backlog);
 }
 
 .rm-track-tag {

@@ -338,6 +338,7 @@
           eyebrowEl.textContent = node.dataset.rmEyebrow || "";
           eyebrowEl.classList.toggle("is-next", node.classList.contains("is-next"));
           eyebrowEl.classList.toggle("is-planned", node.classList.contains("is-planned"));
+          eyebrowEl.classList.toggle("is-backlog", node.classList.contains("is-backlog"));
         }
         if (titleEl) titleEl.textContent = node.dataset.rmTitle || "";
         if (summaryEl) summaryEl.textContent = node.dataset.rmSummary || "";
@@ -369,12 +370,12 @@
 
         if (eyebrowEl) {
           eyebrowEl.textContent = `FULL ENGINEERING MATRIX · ${cards.length} CAPABILITIES`;
-          eyebrowEl.classList.remove("is-next", "is-planned");
+          eyebrowEl.classList.remove("is-next", "is-planned", "is-backlog");
         }
-        if (titleEl) titleEl.textContent = "All Shipped & Planned VersyxDesk Capabilities";
+        if (titleEl) titleEl.textContent = "All Shipped, Planned & Backlogged Capabilities";
         if (summaryEl) {
           summaryEl.textContent =
-            "Filter every shipped and planned milestone capability by release status, functional track, or target Rust crate across versyxdesk-core, versyxdesk-host, and versyxdesk-app.";
+            "Filter every shipped, planned, and backlogged milestone capability by release status, functional track, or target Rust crate across versyxdesk-core, versyxdesk-host, and versyxdesk-app.";
         }
         if (releaseLinkEl) releaseLinkEl.hidden = true;
       }
