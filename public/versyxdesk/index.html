@@ -6,7 +6,7 @@
   <title>VersyxDesk — Fast, Encrypted Remote Desktop &amp; AI Workbench</title>
   <meta
     name="description"
-    content="VersyxDesk is a fast, encrypted Windows remote desktop app with 60 FPS adaptive H.264 / HW HEVC streaming (and lossless LZ4 text polish), dynamic resolution/DPI matching with Windows Virtual Display Driver support, Privacy Curtain blanking with optional local input lock, attended Knock-to-Connect approval, Direct RDP RDPSND audio, a built-in AI co-pilot with live Ghost Action Previews, reusable Playbooks &amp; MCP Prompts, 20-tool Multi-Host MCP with live SSE Resources, bidirectional chunked file transfers up to 2 GiB, Wake-on-LAN &amp; opt-in confirmed remote power actions, an interactive Help, MCP Quick-Setup &amp; Diagnostics drawer, a Host Card Activity session audit log, native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, and a zero-config host tray companion. By Versyx Digital."
+    content="VersyxDesk is a fast, encrypted Windows remote desktop app with 60 FPS adaptive H.264 / HW HEVC streaming (and lossless LZ4 text polish), a Windows DPAPI Security Vault with optional Windows Hello or Master Passphrase unlock, multi-token scoped host access &amp; expiring guest links, passphrase-encrypted .vxdbackup migration, pure-Rust in-process SSH jump-host tunneling, dynamic resolution/DPI matching with Windows Virtual Display Driver support, Privacy Curtain blanking with optional local input lock, attended Knock-to-Connect approval, Direct RDP RDPSND audio, a built-in AI co-pilot with live Ghost Action Previews, reusable Playbooks &amp; MCP Prompts, 20-tool Multi-Host MCP with live SSE Resources, bidirectional chunked file transfers up to 2 GiB, Wake-on-LAN &amp; opt-in confirmed remote power actions, an interactive Help, MCP Quick-Setup &amp; Diagnostics drawer, a 3-tab Host Card (Overview, Access, Activity), native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, and a zero-config host tray companion. By Versyx Digital."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.21",
+      "softwareVersion": "0.1.22",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.21-2" />
-  <script src="./app.js?v=0.1.21-1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.22-1" />
+  <script src="./app.js?v=0.1.22-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -160,15 +160,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.21"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.22"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.21 release notes on GitHub"
+          title="View v0.1.22 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.21</span>
+          <span data-release-tag>v0.1.22</span>
         </a>
         <a
           class="icon-link"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.21</span></span>
+            <span>Download <span data-release-tag>v0.1.22</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -243,7 +243,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.21</span></span>
+          <span>BUILD <span data-release-tag>v0.1.22</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -271,7 +271,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.21</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.22</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -495,13 +495,14 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-network" /></svg>
             </div>
-            <h3>Zero-Typing Discovery, Wake-on-LAN &amp; Auto-Reconnect</h3>
+            <h3>Zero-Typing Discovery, SSH Bastions &amp; Wake-on-LAN</h3>
             <p>
-              Discover nearby Windows hosts automatically over LAN mDNS or your Tailscale tailnet,
-              paste a one-click <code>versyxdesk://</code> pairing link with pre-auth TLS pinning,
-              wake sleeping PCs with Wake-on-LAN right from Mission Control, or trigger opt-in
-              confirmed Lock, Sleep, and Restart actions. Auto-reconnect recovers seamlessly across
-              Wi-Fi blips, VPN roaming, and Windows reboots.
+              Discover nearby Windows hosts over LAN mDNS or your Tailscale tailnet, paste a
+              one-click <code>versyxdesk://</code> pairing link with pre-auth TLS pinning, or route
+              Native, RDP, and VNC sessions through a pure-Rust in-process SSH jump host (zero local
+              TCP ports, fail-closed SHA-256 <strong>Probe &amp; Pin</strong>). Wake sleeping PCs
+              with Wake-on-LAN, trigger opt-in confirmed Lock/Sleep/Restart, and recover across
+              blips and reboots with auto-reconnect.
             </p>
           </article>
 
@@ -750,13 +751,14 @@
               <li>
                 <span class="point-marker" aria-hidden="true"><svg class="icon"><use href="#ic-check" /></svg></span>
                 <div>
-                  <strong>Live permission toggles &amp; Activity audit log</strong>
+                  <strong>Multi-token scoped access, live permissions &amp; Activity audit log</strong>
                   <p>
-                    Enable or revoke remote Input, Clipboard Sync, File Transfer (up to 2 GiB),
-                    System Audio, UI Inspection (with fail-closed password &amp; PIN redaction),
-                    opt-in Remote Power Actions, or Screen Streaming in real time — and inspect live
-                    and recent sessions, peer IPs, file transfers, power events, and rejected auth
-                    attempts in the built-in <strong>Activity</strong> tab.
+                    Issue up to 16 named, individually revocable DPAPI-sealed tokens
+                    (<strong>Owner</strong>, <strong>View-Only</strong>, <strong>AI Agent</strong>,
+                    <strong>Guest</strong>, or <strong>Custom</strong>) with optional expiry and use
+                    caps in the <strong>Access</strong> tab, toggle Input, Clipboard, Files (up to
+                    2 GiB), System Audio, UI Inspection, or Screen streaming live, and inspect every
+                    session and rejected auth attempt in the <strong>Activity</strong> tab.
                   </p>
                 </div>
               </li>
@@ -767,8 +769,8 @@
                   <p>
                     Start zero-config right out of the box, or install the optional background
                     service in one click to control UAC admin prompts, elevated apps,
-                    <kbd>Ctrl+Alt+Del</kbd>, and the Windows Lock Screen — migrating your token
-                    and certificate automatically.
+                    <kbd>Ctrl+Alt+Del</kbd>, and the Windows Lock Screen — automatically migrating
+                    your certificate and re-sealing DPAPI tokens under <code>NT AUTHORITY\SYSTEM</code>.
                   </p>
                 </div>
               </li>
@@ -1095,8 +1097,8 @@
           </li>
           <li>
             <span class="flow-step mono">02</span>
-            <strong>Challenge Auth</strong>
-            <p>Your access token is verified cryptographically on both ends without ever being sent in the clear.</p>
+            <strong>Scoped Challenge Auth</strong>
+            <p>Named access tokens (Owner, View-Only, AI Agent, Guest, or Custom) are verified in constant time on both ends without ever being sent in the clear.</p>
           </li>
           <li>
             <span class="flow-step mono">03</span>
@@ -1105,8 +1107,8 @@
           </li>
           <li>
             <span class="flow-step mono">04</span>
-            <strong>Live Host Control &amp; Audit</strong>
-            <p>Toggle Input, Clipboard, Files, System Audio, UI Inspection, opt-in Power Actions, or Screen streaming live — and review every session in the Host Card Activity audit log.</p>
+            <strong>Vault, Live Control &amp; Audit</strong>
+            <p>Secrets stay DPAPI-encrypted at rest (with optional Windows Hello / Master Passphrase lock), permissions and scoped tokens revoke live, and every session logs to Activity.</p>
           </li>
         </ol>
 
@@ -1115,12 +1117,12 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-key" /></svg>
             </div>
-            <h3>Rotating Access Tokens &amp; Lockout</h3>
+            <h3>Scoped Access Tokens &amp; Expiring Links</h3>
             <p>
-              Each host generates a high-entropy 16-character
+              Issue up to 16 named, individually revocable
               <code class="token-code">VXD-XXXX-XXXX-XXXX-XXXX</code>
-              token. Rotate it with one click whenever you like, backed by automatic brute-force rate
-              limiting.
+              tokens with per-token capability scopes, optional expiry and use caps, instant
+              targeted revocation, and automatic brute-force rate limiting.
             </p>
           </article>
 
@@ -1128,10 +1130,13 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-shield" /></svg>
             </div>
-            <h3>No Cloud Relay Required</h3>
+            <h3>Security Vault, <code>.vxdbackup</code> &amp; SSH Bastions</h3>
             <p>
-              Connect directly across your home or office LAN, or over your own private VPN such as
-              Tailscale or WireGuard. Your desktop never routes through someone else’s servers.
+              Saved keys, passwords, and tokens are transparently encrypted at rest via Windows
+              DPAPI with opt-in Windows Hello or Master Passphrase (<code>Argon2id</code> +
+              <code>XChaCha20-Poly1305</code>) startup lock and fail-closed <code>423 Locked</code>
+              API/MCP gating — plus encrypted <code>.vxdbackup</code> migration and pure-Rust
+              in-process SSH jump-host tunnels (zero local TCP ports).
             </p>
           </article>
 
@@ -1141,8 +1146,9 @@
             </div>
             <h3>AI Guardrails &amp; Instant Takeover</h3>
             <p>
-              AI actions respect blocked hotkeys, protected click zones, and optional confirmation gates.
-              Human input always takes priority — press <kbd>Esc</kbd> to stop any AI run immediately.
+              AI actions respect token scopes, blocked hotkeys, protected click zones, and optional
+              confirmation gates — while Watch-only sessions clamp input automatically and
+              <kbd>Esc</kbd> stops any AI run immediately.
             </p>
           </article>
         </div>
@@ -1367,7 +1373,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">9 OF 17 MILESTONES SHIPPED</span>
+          <span class="rule-meta">10 OF 17 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
@@ -1384,25 +1390,25 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">9 / 17</strong>
+              <strong class="mono tabular">10 / 17</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 52.9%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 58.8%;"></span>
               </div>
-              <span>M1–M9 shipped · M10–M15 planned · M16–M17 backlog</span>
+              <span>M1–M10 shipped · M11–M15 planned · M16–M17 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">23 <span class="rm-metric-dim">/ 47</span></strong>
-              <span>23 shipped · 3 next · 17 planned · 4 backlog</span>
+              <strong class="mono tabular">26 <span class="rm-metric-dim">/ 47</span></strong>
+              <span>26 shipped · 5 next · 12 planned · 4 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">NEXT UP</dt>
             <dd>
-              <strong>Milestone 10</strong>
-              <span>Security Vault &amp; Scoped Access (3)</span>
+              <strong>Milestone 11</strong>
+              <span>Semantic AI &amp; Multi-Host Fleet (5)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1447,27 +1453,27 @@
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
-              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (23)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (17)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (26)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (5)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (12)</span>
               <span class="rm-legend-item"><span class="rm-dot is-backlog" aria-hidden="true"></span>Backlog (4)</span>
             </div>
           </div>
 
-          <!-- Interactive Tri-Phase Schematic Flightpath Rail (M1-M9 Shipped + M10-M15 Horizon + M16-M17 Backlog) -->
+          <!-- Interactive Tri-Phase Schematic Flightpath Rail (M1-M10 Shipped + M11-M15 Horizon + M16-M17 Backlog) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.21)</span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.22)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 9;">
+              <div class="roadmap-rail-row" style="--rail-cols: 10;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
                   <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%; opacity: 1;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M9)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M10)">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1652,10 +1658,10 @@
                   </button>
 
                   <button
-                    class="rm-node is-shipped is-active"
+                    class="rm-node is-shipped"
                     type="button"
                     role="tab"
-                    aria-selected="true"
+                    aria-selected="false"
                     data-rm-node="m9"
                     data-rm-index="8"
                     data-rm-short="M9 · Display, Privacy &amp; Codec"
@@ -1671,7 +1677,30 @@
                     </span>
                     <span class="rm-node-tag mono">M9 · v0.1.21</span>
                     <span class="rm-node-name">Display, Privacy &amp; Codec</span>
-                    <span class="rm-node-sub mono">4 shipped · Latest</span>
+                    <span class="rm-node-sub mono">4 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped is-active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    data-rm-node="m10"
+                    data-rm-index="9"
+                    data-rm-short="M10 · Security Vault"
+                    data-rm-title="Security Vault &amp; Scoped Access"
+                    data-rm-eyebrow="MILESTONE 10 · SHIPPED IN v0.1.22"
+                    data-rm-summary="Transparent Windows DPAPI at-rest encryption (with automatic NT AUTHORITY\SYSTEM re-sealing in Service mode) plus opt-in Windows Hello or Master Passphrase (Argon2id + XChaCha20-Poly1305) lock with fail-closed 423 Locked API/MCP gating; up to 16 named scoped &amp; expiring host access tokens in the 3-tab Host Card with client TopBar scope pill; encrypted .vxdbackup migration archives; and pure-Rust in-process SSH jump-host tunneling (zero local TCP ports, fail-closed SHA-256 Probe &amp; Pin)."
+                    data-rm-crates="core,host,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.22"
+                    data-rm-release-label="Release v0.1.22"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M10 · v0.1.22</span>
+                    <span class="rm-node-name">Security Vault</span>
+                    <span class="rm-node-sub mono">3 shipped · Latest</span>
                   </button>
                 </div>
               </div>
@@ -1680,37 +1709,16 @@
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-next" aria-hidden="true"></span>
-                <span>PHASE 02 · PRIORITISED HORIZON (M10 → M15)</span>
+                <span>PHASE 02 · PRIORITISED HORIZON (M11 → M15)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 6;">
+              <div class="roadmap-rail-row" style="--rail-cols: 5;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M10 to M15)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M11 to M15)">
                   <button
                     class="rm-node is-next"
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    data-rm-node="m10"
-                    data-rm-index="9"
-                    data-rm-short="M10 · Security Vault"
-                    data-rm-title="Security Vault &amp; Scoped Access"
-                    data-rm-eyebrow="MILESTONE 10 · NEXT UP"
-                    data-rm-summary="Encrypt stored credentials at rest with Windows DPAPI (plus optional Windows Hello unlock), add multiple named scoped and expiring host access tokens, and ship passphrase-encrypted .vxdbackup migration bundles alongside per-host SSH jump-host tunnels."
-                    data-rm-crates="core,host,app"
-                    data-rm-release=""
-                    data-rm-release-label=""
-                  >
-                    <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M10 · NEXT UP</span>
-                    <span class="rm-node-name">Security Vault</span>
-                    <span class="rm-node-sub mono">3 planned</span>
-                  </button>
-
-                  <button
-                    class="rm-node is-planned"
                     type="button"
                     role="tab"
                     aria-selected="false"
@@ -1718,14 +1726,14 @@
                     data-rm-index="10"
                     data-rm-short="M11 · Semantic AI"
                     data-rm-title="Semantic AI, Record-to-Playbook &amp; Multi-Host Orchestration"
-                    data-rm-eyebrow="MILESTONE 11 · PLANNED"
+                    data-rm-eyebrow="MILESTONE 11 · NEXT UP"
                     data-rm-summary="Record manual workflows straight into parameterised Playbooks, click and type by atomic UIA semantics, run independent per-session AI agents and batch fleet Playbooks concurrently, add Google Gemini and OpenAI-compatible providers, and watch desktop regions with OCR alerts."
                     data-rm-crates="core,host,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M11 · PLANNED</span>
+                    <span class="rm-node-tag mono">M11 · NEXT UP</span>
                     <span class="rm-node-name">Semantic AI &amp; Fleet</span>
                     <span class="rm-node-sub mono">5 planned</span>
                   </button>
@@ -1879,9 +1887,9 @@
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
               <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (47)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (23)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (17)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (26)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (5)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (12)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="backlog">Backlog (4)</button>
             </div>
 
@@ -1901,24 +1909,27 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 09 · SHIPPED v0.1.17 · REFINED v0.1.21</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 10 · SHIPPED IN v0.1.22</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.21"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.22"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.21</span>
+                    <span data-rm-release-text>Release v0.1.22</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
-                <h3 data-rm-stage-title>Advanced Display, Privacy &amp; Media Codec</h3>
+                <h3 data-rm-stage-title>Security Vault &amp; Scoped Access</h3>
                 <p data-rm-stage-summary>
-                  Dynamic resolution/DPI matching with Windows Virtual Display Driver integration,
-                  fail-closed Privacy Curtain blanking with optional local physical input lock and
-                  post-HMAC Knock-to-Connect approval, adaptive Windows Media Foundation H.264 / HW
-                  HEVC streaming with lossless LZ4 text refinement, and Direct RDP RDPSND audio.
+                  Transparent Windows DPAPI at-rest encryption (with automatic NT AUTHORITY\SYSTEM
+                  re-sealing in Service mode) plus opt-in Windows Hello or Master Passphrase
+                  (Argon2id + XChaCha20-Poly1305) lock with fail-closed 423 Locked API/MCP gating;
+                  up to 16 named scoped &amp; expiring host access tokens in the 3-tab Host Card
+                  with client TopBar scope pill; encrypted .vxdbackup migration archives; and
+                  pure-Rust in-process SSH jump-host tunneling (zero local TCP ports, fail-closed
+                  SHA-256 Probe &amp; Pin).
                 </p>
               </div>
 
@@ -1970,14 +1981,14 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 4 capabilities in Milestone 09</span>
+              <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 10</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M8 · Files, Power &amp; Polish</span>
+                  <span data-rm-prev-label>M9 · Display, Privacy &amp; Codec</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M10 · Security Vault</span>
+                  <span data-rm-next-label>M11 · Semantic AI</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
@@ -2373,61 +2384,69 @@
                 </div>
               </article>
 
-              <!-- M10 (Next Up): Security Vault & Scoped Access (3) -->
-              <article class="rm-card" data-rm-milestone="m10" data-rm-status="next" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
+              <!-- M10 (v0.1.22): Security Vault & Scoped Access (3) -->
+              <article class="rm-card" data-rm-milestone="m10" data-rm-status="shipped" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M10</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.22</span>
                   <span class="rm-track-tag">REMOTE ADMIN</span>
                 </div>
                 <h4>Windows DPAPI Encryption at Rest &amp; Optional Windows Hello Unlock</h4>
                 <p>
-                  Encrypt stored secrets (<code>api_key</code>, RDP/VNC passwords, OAuth tokens, and
-                  host access tokens) inside <code>config.json</code> and <code>host.json</code> via
-                  Windows DPAPI (<code>CryptProtectData</code>) alongside owner-only NTFS ACLs, with
-                  optional Windows Hello or passphrase unlock on client launch.
+                  Transparently encrypts saved secrets inside <code>config.json</code> and
+                  <code>host.json</code> via strictly account-scoped Windows DPAPI (with automatic
+                  <code>NT AUTHORITY\SYSTEM</code> re-sealing in Service mode) plus opt-in Windows
+                  Hello or Master Passphrase (<code>Argon2id</code> +
+                  <code>XChaCha20-Poly1305</code>) startup lock, idle auto-lock, and fail-closed
+                  <code>423 Locked</code> API/MCP/WS gating.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m10" data-rm-status="next" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m10" data-rm-status="shipped" data-rm-track="admin" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M10</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.22</span>
                   <span class="rm-track-tag">REMOTE ADMIN</span>
                 </div>
                 <h4>Multi-Token Scoped Access &amp; Expiring Guest Links</h4>
                 <p>
-                  Support multiple named, individually revocable host access tokens with per-token
-                  capability scopes (Owner Full, View-Only Observer, AI/MCP-Scoped, and time-limited
-                  Expiring Support Links) manageable live from the Host Card without disconnecting
-                  unrelated sessions.
+                  Issue up to 16 named, individually revocable DPAPI-sealed tokens
+                  (<strong>Owner</strong>, <strong>View-Only</strong>, <strong>AI Agent</strong>,
+                  <strong>Guest</strong>, <strong>Custom</strong>) with per-token capability
+                  enforcement, expiry &amp; use caps, constant-time multi-token HMAC auth, targeted
+                  disconnection, 3-tab <code>Overview | Access | Activity</code> Host Card UI, and
+                  client TopBar scope badge with Watch-mode gating.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m10" data-rm-status="next" data-rm-track="admin" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m10" data-rm-status="shipped" data-rm-track="admin" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M10</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.22</span>
                   <span class="rm-track-tag">REMOTE ADMIN</span>
                 </div>
                 <h4>Encrypted Config Backup (<code>.vxdbackup</code>) &amp; SSH Jump-Host Tunnels</h4>
                 <p>
-                  Export and import passphrase-encrypted <code>.vxdbackup</code> archives of saved
-                  hosts, named regions, guardrails, and Playbooks for clean workstation migration,
-                  plus per-host optional SSH bastion port forwarding behind locked-down networks.
+                  Export, dry-run preview, and Merge/Replace restore passphrase-encrypted
+                  <code>.vxdbackup</code> archives (<code>Argon2id</code> +
+                  <code>XChaCha20-Poly1305</code>, AAD header binding, human-only MCP exclusion),
+                  plus pure-Rust in-process SSH jump-host tunneling (<code>russh</code> over
+                  <code>ring</code>, zero local TCP ports, fail-closed SHA-256
+                  <strong>Probe &amp; Pin</strong> &amp; <code>~/.ssh/known_hosts</code>) across
+                  Native, RDP, and VNC.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <!-- M11 (Planned): Semantic AI, Record-to-Playbook & Multi-Host Orchestration (5) -->
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <!-- M11 (Next Up): Semantic AI, Record-to-Playbook & Multi-Host Orchestration (5) -->
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M11</span>
+                  <span class="rm-badge is-next">NEXT · M11</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Record-to-Playbook (“Show, Don’t Prompt” Workflow Recorder)</h4>
@@ -2442,9 +2461,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M11</span>
+                  <span class="rm-badge is-next">NEXT · M11</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Semantic UI-Targeted Actions (<code>desktop_click_element</code> &amp; <code>desktop_type_element</code>)</h4>
@@ -2459,9 +2478,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M11</span>
+                  <span class="rm-badge is-next">NEXT · M11</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Concurrent Per-Session Agent Runs &amp; Fleet Playbook Dispatch</h4>
@@ -2475,9 +2494,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M11</span>
+                  <span class="rm-badge is-next">NEXT · M11</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Additional Native AI Providers (Google Gemini &amp; OpenAI-Compatible)</h4>
@@ -2491,9 +2510,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M11</span>
+                  <span class="rm-badge is-next">NEXT · M11</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Visual Region Watchers &amp; Smart Alerts (“Watch This Region”)</h4>
@@ -2800,7 +2819,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.21</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.22</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -2808,7 +2827,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.21</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.22</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -2824,7 +2843,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.21</span></span>
+                <span>Download Release <span data-release-tag>v0.1.22</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -2846,24 +2865,31 @@
               </div>
               <h3><code>VersyxDesk.exe</code></h3>
               <p>
-                Run on the laptop or desktop you are sitting at. Includes Mission Control with live
-                session thumbnails and Wake-on-LAN, Session Tab Bar (<kbd>Ctrl+Tab</kbd>), LAN mDNS
-                &amp; Tailscale host discovery, one-click <code>versyxdesk://</code> Quick Pair with
-                pre-auth TLS pinning, 60 FPS adaptive H.264 / HW HEVC &amp; tile streaming with
-                lossless LZ4 text polish, native remote cursor shape sync, Grab-All-Keys fullscreen
-                + auto-hiding pill, simultaneous multi-monitor Side-by-Side &amp; pop-out GPUI
-                windows, dynamic resolution/DPI matching, Privacy Curtain &amp; Knock-to-Connect
-                controls, bidirectional chunked file transfers up to 2 GiB (with progress, cancel
-                &amp; host-to-client pull), opt-in confirmed Lock/Sleep/Restart power actions,
-                system audio &amp; Direct RDP <code>RDPSND</code> controls, interactive viewport
-                Saved Region &amp; Protected Zone drawing, rich image clipboard auto-sync, live
-                RTT/FPS/host telemetry, auto-reconnect, 1-click remote host self-updates, native
-                Windows UI Automation + offline local Windows OCR, RDP/VNC support, AI Co-Pilot with
-                live Ghost Action Previews, 1-click parameterized Playbooks, 20-tool Multi-Host MCP
-                + MCP Prompts &amp; live SSE Resources, interactive Help / Shortcuts / MCP
-                Quick-Setup &amp; sanitised Diagnostics drawer, exportable DVR replays (Animated
-                WebP, GIF, optional MP4 &amp; Markdown audit), verified in-app updates, and the
-                built-in Windows 11 Sandbox.
+                Run on the laptop or desktop you are sitting at. Includes transparent Windows DPAPI
+                Security Vault encryption with opt-in Windows Hello or Master Passphrase
+                (<code>Argon2id</code> + <code>XChaCha20-Poly1305</code>) startup lock and
+                fail-closed <code>423 Locked</code> API/MCP gating, encrypted
+                <code>.vxdbackup</code> workstation migration (dry-run preview &amp; Merge/Replace
+                restore), pure-Rust in-process SSH jump-host / bastion tunneling (zero local TCP
+                ports, fail-closed SHA-256 <strong>Probe &amp; Pin</strong> &amp;
+                <code>known_hosts</code> across Native, RDP &amp; VNC), Mission Control with live
+                session thumbnails and Wake-on-LAN, Session Tab Bar (<kbd>Ctrl+Tab</kbd>), TopBar
+                scoped-token pill &amp; Watch-mode gating, LAN mDNS &amp; Tailscale host discovery,
+                one-click <code>versyxdesk://</code> Quick Pair with pre-auth TLS pinning, 60 FPS
+                adaptive H.264 / HW HEVC &amp; tile streaming with lossless LZ4 text polish, native
+                remote cursor shape sync, Grab-All-Keys fullscreen + auto-hiding pill, simultaneous
+                multi-monitor Side-by-Side &amp; pop-out GPUI windows, dynamic resolution/DPI
+                matching, Privacy Curtain &amp; Knock-to-Connect controls, bidirectional chunked
+                file transfers up to 2 GiB (with progress, cancel &amp; host-to-client pull), opt-in
+                confirmed Lock/Sleep/Restart power actions, system audio &amp; Direct RDP
+                <code>RDPSND</code> controls, interactive viewport Saved Region &amp; Protected Zone
+                drawing, rich image clipboard auto-sync, live RTT/FPS/host telemetry, auto-reconnect,
+                1-click remote host self-updates, native Windows UI Automation + offline local
+                Windows OCR, RDP/VNC support, AI Co-Pilot with live Ghost Action Previews, 1-click
+                parameterized Playbooks, 20-tool Multi-Host MCP + MCP Prompts &amp; live SSE
+                Resources, interactive Help / Shortcuts / MCP Quick-Setup &amp; sanitised
+                Diagnostics drawer, exportable DVR replays (Animated WebP, GIF, optional MP4 &amp;
+                Markdown audit), verified in-app updates, and the built-in Windows 11 Sandbox.
               </p>
               <a
                 class="artifact-link mono"
@@ -2871,7 +2897,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.21</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.22</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2883,22 +2909,26 @@
               </div>
               <h3><code>VersyxDesk-Host.exe</code></h3>
               <p>
-                Run on each Windows PC you want to access remotely. Opens a clean status card with
-                one-click <code>versyxdesk://</code> pairing link copy, rotating access token,
-                TLS 1.3 encryption, built-in <strong>Activity</strong> session audit log (live &amp;
-                recent connections, peer IPs, file tags, power actions, and rejected auth attempts),
-                bidirectional chunked file transfer up to 2 GiB (SHA-256 verified, O(1) RAM,
-                host-to-client pull), DXGI remote cursor shape sync, single-TLS simultaneous
-                multi-monitor capture (up to 4 displays, 0% overhead in single-monitor mode),
-                zero-idle-CPU LAN mDNS discovery (<code>--no-discovery</code> opt-out), WASAPI
-                system audio streaming, rich image clipboard sync, optional live CPU/RAM telemetry
-                (<code>--no-telemetry</code> opt-out), on-demand Windows UI Automation with
-                fail-closed password redaction (<code>--no-ui-automation</code> opt-out), live
-                permission toggles, opt-in confirmed Remote Power Actions
-                (<code>--allow-power-actions</code>, off by default), opt-in dynamic display/DPI
-                resize &amp; VDD detection (<code>allow_display_resize</code>, auto-restore on
-                disconnect), fail-closed Privacy Curtain with optional local input lock
-                (<code>allow_privacy_curtain</code>), post-HMAC Knock-to-Connect approval
+                Run on each Windows PC you want to access remotely. Opens a clean 3-tab
+                (<strong>Overview</strong>, <strong>Access</strong>, <strong>Activity</strong>)
+                status card with transparent account-scoped DPAPI secret sealing (automatically
+                re-sealed under <code>NT AUTHORITY\SYSTEM</code> in Service mode), up to 16 named
+                scoped &amp; expiring access tokens (Owner, View-Only, AI Agent, Guest, Custom)
+                with per-token capability enforcement and targeted live revocation, one-click
+                <code>versyxdesk://</code> pairing link copy, TLS 1.3 encryption, built-in
+                <strong>Activity</strong> session audit log (live &amp; recent connections, peer
+                IPs, file tags, power actions, and rejected auth attempts), bidirectional chunked
+                file transfer up to 2 GiB (SHA-256 verified, O(1) RAM, host-to-client pull), DXGI
+                remote cursor shape sync, single-TLS simultaneous multi-monitor capture (up to 4
+                displays, 0% overhead in single-monitor mode), zero-idle-CPU LAN mDNS discovery
+                (<code>--no-discovery</code> opt-out), WASAPI system audio streaming, rich image
+                clipboard sync, optional live CPU/RAM telemetry (<code>--no-telemetry</code>
+                opt-out), on-demand Windows UI Automation with fail-closed password redaction
+                (<code>--no-ui-automation</code> opt-out), live permission toggles, opt-in confirmed
+                Remote Power Actions (<code>--allow-power-actions</code>, off by default), opt-in
+                dynamic display/DPI resize &amp; VDD detection (<code>allow_display_resize</code>,
+                auto-restore on disconnect), fail-closed Privacy Curtain with optional local input
+                lock (<code>allow_privacy_curtain</code>), post-HMAC Knock-to-Connect approval
                 (<code>require_approval_to_connect</code>), adaptive Windows Media Foundation H.264
                 / HW HEVC encoding with LZ4 fallback, opt-in 1-click remote self-update
                 (<code>--allow-remote-update</code>, off by default), verified local updates, and
@@ -2910,7 +2940,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.21</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.22</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2958,7 +2988,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.21</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.22</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
