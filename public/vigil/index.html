@@ -67,9 +67,9 @@
           <h1 id="hero-title">System monitoring,<br /><span>at a glance.</span></h1>
           <p class="hero-lede">Vigil is a free, lightweight Rust monitor for CPU, multi-GPU, memory, disks, network, processes, service probes and sustained alerts. Watch live readings from the desktop tray, a floating HUD strip, or any browser on your network.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.8.0/vigil.exe">
+            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.9.0/vigil.exe">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12" /></svg>
-              Download for Windows · v1.8.0
+              Download for Windows · v1.9.0
             </a>
             <a class="button" href="https://github.com/versyxdigital/vigil#readme" target="_blank" rel="noopener">Read the docs</a>
           </div>
@@ -83,7 +83,7 @@
 
         <figure class="hero-shot">
           <img src="./hero-windows.png" width="1328" height="2170" alt="Vigil’s compact Windows monitor with expandable per-core CPU bars, GPU power, SMBIOS memory speed, per-adapter network traffic, drive temperatures and grouped process counts behind the six-tab Settings window." fetchpriority="high" />
-          <figcaption>Vigil v1.8.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
+          <figcaption>Vigil v1.9.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
         </figure>
       </section>
 
@@ -129,9 +129,9 @@
             <div class="gallery-panel narrow-shot" id="gallery-compact">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./compact.webp" width="840" height="1543" alt="The native compact Windows monitor with pin and HUD strip controls, expandable 16-core CPU bar grid, drive temperatures, swap usage, per-adapter network list, violet sparklines, service status and top processes." loading="lazy" />
+                  <img src="./compact.webp" width="840" height="1320" alt="The native v1.9.0 compact Windows monitor with green server status dot, Live/Pause toggle, pin and HUD strip controls, HISTORY Load/Temps and 1m/5m/15m sparkline controls, expandable Disk I/O, Services Recheck button and top processes." loading="lazy" />
                 </div>
-                <figcaption><span>Native compact monitor opened from the Windows tray</span><a href="./compact.webp" target="_blank" rel="noopener">Open compact monitor image</a></figcaption>
+                <figcaption><span>Native compact monitor with interactive 1m–15m Load/Temps sparklines and live controls</span><a href="./compact.webp" target="_blank" rel="noopener">Open compact monitor image</a></figcaption>
               </figure>
             </div>
             <div class="gallery-panel" id="gallery-hud">
@@ -153,7 +153,7 @@
             <div class="gallery-panel" id="gallery-light">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.8.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and five interactive live charts." loading="lazy" />
+                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.9.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and five interactive live charts." loading="lazy" />
                 </div>
                 <figcaption><span>Dashboard in the light theme</span><a href="./dashboard-light.webp" target="_blank" rel="noopener">Open light theme image</a></figcaption>
               </figure>
@@ -193,7 +193,7 @@ cargo run --release</code></pre>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></div>
               <h3>Interactive live charts &amp; 15m history</h3>
-              <p>One shared sampler with dormant idle throttling, HTTP <code>ETag</code> caching and a 900-sample ring hydrates five D3 charts with hover crosshair, pause/resume, Load/Temps toggle, keyboard shortcuts and CSV export.</p>
+              <p>One shared sampler with dormant idle throttling, HTTP <code>ETag</code> caching and a 900-sample ring hydrates five D3 charts and native compact sparklines across 1m, 5m and 15m spans with hover crosshair, pause/resume, Load/Temps toggle, keyboard shortcuts and CSV export.</p>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3M20 9h3m-3 6h3" /></svg></div>
@@ -208,7 +208,7 @@ cargo run --release</code></pre>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l4 2" /></svg></div>
               <h3>Service probes &amp; TLS expiry</h3>
-              <p>Monitor HTTP, HTTPS and <code>tcp://host:port</code> targets through a single-flight cached runner with rolling uptime percentages, 30-tick latency strips and hourly leaf certificate expiry alerts.</p>
+              <p>Monitor HTTP, HTTPS and <code>tcp://host:port</code> targets through a single-flight cached runner with rolling uptime percentages, 30-tick latency strips, hourly leaf certificate expiry badges and one-click manual Recheck in both web and compact views.</p>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></div>
@@ -218,12 +218,12 @@ cargo run --release</code></pre>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18m-12 0v11" /></svg></div>
               <h3>Top processes &amp; storage</h3>
-              <p>Group the busiest processes by name with persisted CPU, GPU or Memory (PSS when supported) sorting, expandable PID and instance inspection, and safe right-click actions (Copy, Open file location, Task Manager) alongside per-drive IOPS, latency and temperatures.</p>
+              <p>Group the busiest processes by name with persisted CPU, GPU or Memory (PSS when supported) sorting, expandable PID and instance inspection, and safe right-click actions (Copy, Open file location, Task Manager) alongside expandable per-drive Read/Write, IOPS, latency, queue depth and temperatures.</p>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8m-4-4v4" /></svg></div>
               <h3>Windows tray, compact &amp; HUD strip</h3>
-              <p>Drive the software-rendered Slint monitor with hover tooltips, native right-click menus, keyboard shortcuts, a draggable scrollbar and magnetic edge snapping, or collapse into a 36 px floating HUD strip with taskbar/Alt+Tab hiding, 60%–100% opacity, <kbd>Ctrl+Shift</kbd> click-through override, 2 px micro-bars, GPU VRAM, Battery %, an auto-hiding alert dot and global hotkeys.</p>
+              <p>Drive the software-rendered Slint monitor with multi-GPU switching, expandable CPU, Disk I/O and Network drawers, interactive 1m–15m sparklines, hover tooltips, native right-click menus, keyboard shortcuts and magnetic edge snapping, or collapse into a 36 px floating HUD strip with taskbar/Alt+Tab hiding, 60%–100% opacity, <kbd>Ctrl+Shift</kbd> click-through override, 2 px micro-bars, GPU VRAM, Battery %, an auto-hiding alert dot and global hotkeys.</p>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h6" /></svg></div>
@@ -244,7 +244,7 @@ cargo run --release</code></pre>
           <div class="rm-section-rule mono">
             <span class="rm-rule-index"><span class="rm-rule-node" aria-hidden="true"></span>ROADMAP</span>
             <span class="rm-rule-ticks" aria-hidden="true"></span>
-            <span class="rm-rule-meta">7 OF 9 MILESTONES SHIPPED</span>
+            <span class="rm-rule-meta">8 OF 9 MILESTONES SHIPPED</span>
           </div>
 
           <div class="rm-section-head">
@@ -262,25 +262,25 @@ cargo run --release</code></pre>
             <div class="rm-metric">
               <dt class="mono">ROADMAP MILESTONES</dt>
               <dd>
-                <strong class="mono tabular">7 / 9</strong>
+                <strong class="mono tabular">8 / 9</strong>
                 <div class="rm-mini-bar" aria-hidden="true">
-                  <span class="rm-mini-fill" style="--rm-pct: 77.8%;"></span>
+                  <span class="rm-mini-fill" style="--rm-pct: 88.9%;"></span>
                 </div>
-                <span>M1–M7 shipped · M8–M9 planned</span>
+                <span>M1–M8 shipped · M9 next</span>
               </dd>
             </div>
             <div class="rm-metric">
               <dt class="mono">TRACKED CAPABILITIES</dt>
               <dd>
-                <strong class="mono tabular">19 <span class="rm-metric-dim">/ 26</span></strong>
-                <span>19 shipped · 4 next · 3 planned</span>
+                <strong class="mono tabular">23 <span class="rm-metric-dim">/ 26</span></strong>
+                <span>23 shipped · 3 next</span>
               </dd>
             </div>
             <div class="rm-metric">
               <dt class="mono">NEXT UP</dt>
               <dd>
-                <strong>Milestone 08</strong>
-                <span>Telemetry &amp; Sparklines (4)</span>
+                <strong>Milestone 09</strong>
+                <span>Flyout &amp; Auto Theme (3)</span>
               </dd>
             </div>
             <div class="rm-metric">
@@ -325,26 +325,25 @@ cargo run --release</code></pre>
               </div>
 
               <div class="roadmap-legend mono" aria-label="Status legend">
-                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (19)</span>
-                <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (4)</span>
-                <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (3)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (23)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
               </div>
             </div>
 
-            <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1–M7 Shipped + M8–M9 Compact Horizon) -->
+            <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1–M8 Shipped + M9 Compact Horizon) -->
             <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="Vigil release milestones">
               <div class="roadmap-rail-phase">
                 <div class="roadmap-phase-label mono">
                   <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                  <span>PHASE 01 · SHIPPED RELEASES (v1.2.0 – v1.8.0)</span>
+                  <span>PHASE 01 · SHIPPED RELEASES (v1.2.0 – v1.9.0)</span>
                 </div>
-                <div class="roadmap-rail-row" style="--rail-cols: 7;">
+                <div class="roadmap-rail-row" style="--rail-cols: 8;">
                   <div class="roadmap-track" aria-hidden="true">
                     <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
                     <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
                   </div>
 
-                  <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M7)">
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M8)">
                     <button
                       class="rm-node is-shipped"
                       type="button"
@@ -510,6 +509,30 @@ cargo run --release</code></pre>
                       </span>
                       <span class="rm-node-tag mono">M7 · v1.8.0</span>
                       <span class="rm-node-name">Floating HUD Polish</span>
+                      <span class="rm-node-sub mono">4 shipped</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-shipped"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m8"
+                      data-rm-index="7"
+                      data-rm-short="M8 · Telemetry &amp; Sparklines"
+                      data-rm-title="Deep Telemetry Parity &amp; Interactive Sparklines"
+                      data-rm-eyebrow="MILESTONE 08 · SHIPPED IN v1.9.0"
+                      data-rm-summary="Surfaces rich collector telemetry directly inside Compact: multi-GPU #0/#1 switcher and expandable adapter drawer, TLS expiry (TLS Nd) and rolling uptime % badges with manual Recheck, expandable Disk I/O (Read/Write, IOPS, await, queue depth, filesystem), Memory DIMM slot count and CPU temp sensor source, plus 900-sample 1m/5m/15m Load/Temps interactive sparklines with hover crosshair and avg/peak readout."
+                      data-rm-layers="core,native"
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.9.0"
+                      data-rm-release-label="Release v1.9.0"
+                    >
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M8 · v1.9.0</span>
+                      <span class="rm-node-name">Telemetry &amp; Sparklines</span>
                       <span class="rm-node-sub mono">4 shipped · Latest</span>
                     </button>
                   </div>
@@ -519,56 +542,34 @@ cargo run --release</code></pre>
               <div class="roadmap-rail-phase">
                 <div class="roadmap-phase-label mono">
                   <span class="rm-dot is-next" aria-hidden="true"></span>
-                  <span>PHASE 02 · PRIORITISED COMPACT &amp; DESKTOP HORIZON (M8 → M9)</span>
+                  <span>PHASE 02 · PRIORITISED COMPACT &amp; DESKTOP HORIZON (M9)</span>
                 </div>
-                <div class="roadmap-rail-row" style="--rail-cols: 2;">
+                <div class="roadmap-rail-row" style="--rail-cols: 1;">
                   <div class="roadmap-track" aria-hidden="true">
                     <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 1;"></div>
                   </div>
 
-                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised compact and desktop horizon (M8 to M9)">
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised compact and desktop horizon (M9)">
                     <button
                       class="rm-node is-next is-active"
                       type="button"
                       role="tab"
                       aria-selected="true"
                       tabindex="0"
-                      data-rm-node="m8"
-                      data-rm-index="7"
-                      data-rm-short="M8 · Telemetry &amp; Sparklines"
-                      data-rm-title="Deep Telemetry Parity &amp; Interactive Sparklines"
-                      data-rm-eyebrow="MILESTONE 08 · NEXT UP"
-                      data-rm-summary="Surface the remaining rich collector telemetry directly inside Compact: multi-GPU switcher/drawer, TLS expiry and uptime % badges with manual service recheck, expandable Disk I/O, Memory DIMM slots and CPU sensor source, plus 1m/5m/15m, Temps-mode and hover-peak sparklines."
-                      data-rm-layers="core,native"
-                      data-rm-release=""
-                      data-rm-release-label=""
-                    >
-                      <span class="rm-node-pin" aria-hidden="true"></span>
-                      <span class="rm-node-tag mono">M8 · NEXT UP</span>
-                      <span class="rm-node-name">Telemetry &amp; Sparklines</span>
-                      <span class="rm-node-sub mono">4 next</span>
-                    </button>
-
-                    <button
-                      class="rm-node is-planned"
-                      type="button"
-                      role="tab"
-                      aria-selected="false"
-                      tabindex="-1"
                       data-rm-node="m9"
                       data-rm-index="8"
                       data-rm-short="M9 · Flyout &amp; Auto Theme"
                       data-rm-title="Personalisation, Tray Flyout &amp; System Theme"
-                      data-rm-eyebrow="MILESTONE 09 · PLANNED"
+                      data-rm-eyebrow="MILESTONE 09 · NEXT UP"
                       data-rm-summary="Make Vigil adapt to your desktop layout: hideable compact cards with optional auto-fit height, single-click tray toggle with anchored taskbar-flyout mode, and Auto light/dark theme syncing live with Windows."
                       data-rm-layers="core,native,web"
                       data-rm-release=""
                       data-rm-release-label=""
                     >
                       <span class="rm-node-pin" aria-hidden="true"></span>
-                      <span class="rm-node-tag mono">M9 · PLANNED</span>
+                      <span class="rm-node-tag mono">M9 · NEXT UP</span>
                       <span class="rm-node-name">Flyout &amp; Auto Theme</span>
-                      <span class="rm-node-sub mono">3 planned</span>
+                      <span class="rm-node-sub mono">3 next</span>
                     </button>
                   </div>
                 </div>
@@ -580,9 +581,8 @@ cargo run --release</code></pre>
               <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
                 <span class="rm-filter-label mono">STATUS</span>
                 <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (26)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (19)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (4)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (3)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (23)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
               </div>
 
               <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -601,25 +601,24 @@ cargo run --release</code></pre>
               <div class="rm-stage-head">
                 <div class="rm-stage-copy" aria-live="polite">
                   <div class="rm-stage-meta">
-                    <span class="rm-stage-eyebrow mono is-next" data-rm-stage-eyebrow>MILESTONE 08 · NEXT UP</span>
+                    <span class="rm-stage-eyebrow mono is-next" data-rm-stage-eyebrow>MILESTONE 09 · NEXT UP</span>
                     <a
                       class="rm-stage-release mono"
-                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.8.0"
+                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.9.0"
                       target="_blank"
                       rel="noopener"
                       data-rm-release-link
                       hidden
                     >
-                      <span data-rm-release-text>Release v1.8.0</span>
+                      <span data-rm-release-text>Release v1.9.0</span>
                       <svg class="rm-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                     </a>
                   </div>
-                  <h3 data-rm-stage-title>Deep Telemetry Parity &amp; Interactive Sparklines</h3>
+                  <h3 data-rm-stage-title>Personalisation, Tray Flyout &amp; System Theme</h3>
                   <p data-rm-stage-summary>
-                    Surface the remaining rich collector telemetry directly inside Compact:
-                    multi-GPU switcher/drawer, TLS expiry and uptime % badges with manual service
-                    recheck, expandable Disk I/O, Memory DIMM slots and CPU sensor source, plus
-                    1m/5m/15m, Temps-mode and hover-peak sparklines.
+                    Make Vigil adapt to your desktop layout: hideable compact cards with optional
+                    auto-fit height, single-click tray toggle with anchored taskbar-flyout mode, and
+                    Auto light/dark theme syncing live with Windows.
                   </p>
                 </div>
 
@@ -653,9 +652,9 @@ cargo run --release</code></pre>
                       <span class="rm-layer-name mono">native-desktop</span>
                       <span class="rm-layer-role">Slint · HUD · Tray</span>
                     </button>
-                    <span class="rm-layer-wire" aria-hidden="true" data-rm-wire="native-web"></span>
+                    <span class="rm-layer-wire is-lit" aria-hidden="true" data-rm-wire="native-web"></span>
                     <button
-                      class="rm-layer-box"
+                      class="rm-layer-box is-lit"
                       type="button"
                       aria-pressed="false"
                       data-rm-layer="web"
@@ -671,14 +670,14 @@ cargo run --release</code></pre>
 
               <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
               <div class="rm-stage-bar">
-                <span class="rm-count mono" data-rm-count>Showing 4 capabilities in Milestone 08</span>
+                <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 09</span>
                 <div class="rm-stepper" data-rm-stepper>
                   <button class="rm-step-btn mono" type="button" data-rm-prev>
                     <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                    <span data-rm-prev-label>M7 · Floating HUD Polish</span>
+                    <span data-rm-prev-label>M8 · Telemetry &amp; Sparklines</span>
                   </button>
-                  <button class="rm-step-btn mono" type="button" data-rm-next>
-                    <span data-rm-next-label>M9 · Flyout &amp; Auto Theme</span>
+                  <button class="rm-step-btn mono" type="button" data-rm-next disabled>
+                    <span data-rm-next-label>End</span>
                     <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                   </button>
                 </div>
@@ -1016,50 +1015,52 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <!-- M8 (Next Up — 4) -->
-                <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0">
+                <!-- M8 (v1.9.0 — 4 shipped) -->
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M8</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.9.0</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Multi-GPU Switcher &amp; Expandable Adapter Drawer</h4>
                   <p>
-                    Surface every adapter in <code>Snapshot.gpus</code> directly in the compact GPU
-                    card via an inline <code>#0/#1</code> switcher or expandable drawer showing
-                    usage, VRAM, temperature, power draw and fan RPM per card.
+                    Surfaces every adapter in <code>Snapshot.gpus</code> directly in the compact GPU
+                    card via an inline <code>#0</code>/<code>#1</code> selector badge (persisted in
+                    <code>window.json</code>) and an expandable adapter drawer showing utilisation,
+                    VRAM, temperature, power draw and fan RPM per card.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M8</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.9.0</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Service Checks: TLS Expiry Badges, Uptime % &amp; Manual Recheck</h4>
                   <p>
-                    Surface <code>tls_expiry_days</code> warning pills (<code>TLS Nd</code>) and
-                    rolling <code>uptime_percent</code> badges inside the compact Services panel,
-                    plus a manual <strong>Recheck now</strong> header button to re-probe
-                    immediately.
+                    Surfaces colour-coded <code>tls_expiry_days</code> warning pills
+                    (<code>TLS Nd</code>) and rolling <code>uptime_percent</code> badges inside the
+                    compact Services drawer, paired with a manual <strong>Recheck</strong> header
+                    button and live in-flight probe feedback.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M8</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.9.0</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Expandable Disk I/O, Memory Slots &amp; CPU Sensor Source</h4>
                   <p>
-                    Make Disk cards expandable to show split Read/Write rates, IOPS,
-                    <code>avg_await_ms</code>, <code>queue_depth</code> and filesystem type; show
-                    SMBIOS DIMM slot counts cleanly on Memory; and reveal active
+                    Makes Disk cards expandable (persisted in <code>window.json</code>) to show
+                    split Read/Write rates, IOPS, <code>avg_await_ms</code>,
+                    <code>queue_depth</code> and filesystem type; displays SMBIOS DIMM slot counts
+                    (<code>used/total slots</code>) on Memory; and reveals active
                     <code>cpu.temp_source</code> inside the expanded CPU drawer.
                   </p>
                   <div class="rm-card-layers mono">
@@ -1067,26 +1068,28 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M8</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.9.0</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Interactive Sparklines (<code>1m</code> / <code>5m</code> / <code>15m</code>, Temps &amp; Hover Peak)</h4>
                   <p>
-                    Feed compact sparklines from the full 900-sample <code>HistoryStore</code> with
-                    selectable 1m / 5m / 15m spans, toggle CPU and GPU traces between utilisation
-                    and temperature history, and show <code>avg · peak</code> on sparkline hover.
+                    Feeds native-DPI compact sparklines from the 900-sample
+                    <code>HistoryStore</code> with a persisted <code>1m</code> / <code>5m</code> /
+                    <code>15m</code> span and <code>Load</code> / <code>Temps</code> mode bar,
+                    plus hover crosshair scrubbing showing the point value, relative offset and
+                    <code>avg · peak</code> readout pill.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span>
                   </div>
                 </article>
 
-                <!-- M9 (Planned — 3) -->
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="ux" data-rm-layers="core,native" tabindex="0" hidden>
+                <!-- M9 (Next Up — 3) -->
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="next" data-rm-track="ux" data-rm-layers="core,native" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M9</span>
+                    <span class="rm-badge is-next">NEXT · M9</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
                   </div>
                   <h4>Customisable Card Visibility &amp; Auto-Fit Window Height</h4>
@@ -1100,9 +1103,9 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="ux" data-rm-layers="core,native" tabindex="0" hidden>
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="next" data-rm-track="ux" data-rm-layers="core,native" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M9</span>
+                    <span class="rm-badge is-next">NEXT · M9</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
                   </div>
                   <h4>Single-Click Tray Toggle &amp; Anchored Flyout Mode</h4>
@@ -1116,9 +1119,9 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="planned" data-rm-track="ux" data-rm-layers="core,native,web" tabindex="0" hidden>
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="next" data-rm-track="ux" data-rm-layers="core,native,web" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M9</span>
+                    <span class="rm-badge is-next">NEXT · M9</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
                   </div>
                   <h4>Follow Windows System Theme (Auto Light / Dark)</h4>
