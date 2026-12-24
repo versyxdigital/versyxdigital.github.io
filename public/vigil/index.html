@@ -67,9 +67,9 @@
           <h1 id="hero-title">System monitoring,<br /><span>at a glance.</span></h1>
           <p class="hero-lede">Vigil is a free, lightweight Rust monitor for CPU, multi-GPU, memory, disks, network, processes, service probes and sustained alerts. Watch live readings from the desktop tray, a floating HUD strip, or any browser on your network.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.7.0/vigil.exe">
+            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.8.0/vigil.exe">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12" /></svg>
-              Download for Windows · v1.7.0
+              Download for Windows · v1.8.0
             </a>
             <a class="button" href="https://github.com/versyxdigital/vigil#readme" target="_blank" rel="noopener">Read the docs</a>
           </div>
@@ -83,7 +83,7 @@
 
         <figure class="hero-shot">
           <img src="./hero-windows.png" width="1328" height="2170" alt="Vigil’s compact Windows monitor with expandable per-core CPU bars, GPU power, SMBIOS memory speed, per-adapter network traffic, drive temperatures and grouped process counts behind the six-tab Settings window." fetchpriority="high" />
-          <figcaption>Vigil v1.7.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
+          <figcaption>Vigil v1.8.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
         </figure>
       </section>
 
@@ -137,9 +137,9 @@
             <div class="gallery-panel" id="gallery-hud">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./hud-strip.webp" width="1440" height="600" alt="Vigil’s 36-pixel horizontal HUD strip in dark and light themes, pinned always on top with live CPU, GPU, memory, network and disk I/O readouts and click-through border indicator." loading="lazy" />
+                  <img src="./hud-strip.webp" width="1440" height="600" alt="Vigil’s 36-pixel horizontal HUD strip in dark and light themes, pinned always on top with 2 px coloured utilisation micro-bars, GPU VRAM, Battery percentage with charging indicator, network, disk I/O and auto-hiding alert dot." loading="lazy" />
                 </div>
-                <figcaption><span>Always-on-top 36 px HUD strip with click-through mode and customisable readouts</span><a href="./hud-strip.webp" target="_blank" rel="noopener">Open HUD strip image</a></figcaption>
+                <figcaption><span>Always-on-top 36 px floating HUD strip with micro-bars, VRAM, Battery, opacity and snapping</span><a href="./hud-strip.webp" target="_blank" rel="noopener">Open HUD strip image</a></figcaption>
               </figure>
             </div>
             <div class="gallery-panel" id="gallery-settings">
@@ -153,7 +153,7 @@
             <div class="gallery-panel" id="gallery-light">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.7.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and five interactive live charts." loading="lazy" />
+                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.8.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and five interactive live charts." loading="lazy" />
                 </div>
                 <figcaption><span>Dashboard in the light theme</span><a href="./dashboard-light.webp" target="_blank" rel="noopener">Open light theme image</a></figcaption>
               </figure>
@@ -223,7 +223,7 @@ cargo run --release</code></pre>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8m-4-4v4" /></svg></div>
               <h3>Windows tray, compact &amp; HUD strip</h3>
-              <p>Drive the software-rendered Slint monitor with hover tooltips, native right-click menus, keyboard shortcuts, a draggable scrollbar and a live server status dot, or collapse into a 36 px click-through HUD strip with customisable readouts, a CPU/RAM tray meter and global hotkey.</p>
+              <p>Drive the software-rendered Slint monitor with hover tooltips, native right-click menus, keyboard shortcuts, a draggable scrollbar and magnetic edge snapping, or collapse into a 36 px floating HUD strip with taskbar/Alt+Tab hiding, 60%–100% opacity, <kbd>Ctrl+Shift</kbd> click-through override, 2 px micro-bars, GPU VRAM, Battery %, an auto-hiding alert dot and global hotkeys.</p>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h6" /></svg></div>
@@ -244,7 +244,7 @@ cargo run --release</code></pre>
           <div class="rm-section-rule mono">
             <span class="rm-rule-index"><span class="rm-rule-node" aria-hidden="true"></span>ROADMAP</span>
             <span class="rm-rule-ticks" aria-hidden="true"></span>
-            <span class="rm-rule-meta">6 OF 9 MILESTONES SHIPPED</span>
+            <span class="rm-rule-meta">7 OF 9 MILESTONES SHIPPED</span>
           </div>
 
           <div class="rm-section-head">
@@ -262,25 +262,25 @@ cargo run --release</code></pre>
             <div class="rm-metric">
               <dt class="mono">ROADMAP MILESTONES</dt>
               <dd>
-                <strong class="mono tabular">6 / 9</strong>
+                <strong class="mono tabular">7 / 9</strong>
                 <div class="rm-mini-bar" aria-hidden="true">
-                  <span class="rm-mini-fill" style="--rm-pct: 66.7%;"></span>
+                  <span class="rm-mini-fill" style="--rm-pct: 77.8%;"></span>
                 </div>
-                <span>M1–M6 shipped · M7–M9 planned</span>
+                <span>M1–M7 shipped · M8–M9 planned</span>
               </dd>
             </div>
             <div class="rm-metric">
               <dt class="mono">TRACKED CAPABILITIES</dt>
               <dd>
-                <strong class="mono tabular">15 <span class="rm-metric-dim">/ 26</span></strong>
-                <span>15 shipped · 4 next · 7 planned</span>
+                <strong class="mono tabular">19 <span class="rm-metric-dim">/ 26</span></strong>
+                <span>19 shipped · 4 next · 3 planned</span>
               </dd>
             </div>
             <div class="rm-metric">
               <dt class="mono">NEXT UP</dt>
               <dd>
-                <strong>Milestone 07</strong>
-                <span>Floating HUD Polish (4)</span>
+                <strong>Milestone 08</strong>
+                <span>Telemetry &amp; Sparklines (4)</span>
               </dd>
             </div>
             <div class="rm-metric">
@@ -325,26 +325,26 @@ cargo run --release</code></pre>
               </div>
 
               <div class="roadmap-legend mono" aria-label="Status legend">
-                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (15)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (19)</span>
                 <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (4)</span>
-                <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (7)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (3)</span>
               </div>
             </div>
 
-            <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1–M6 Shipped + M7–M9 Compact Horizon) -->
+            <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1–M7 Shipped + M8–M9 Compact Horizon) -->
             <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="Vigil release milestones">
               <div class="roadmap-rail-phase">
                 <div class="roadmap-phase-label mono">
                   <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                  <span>PHASE 01 · SHIPPED RELEASES (v1.2.0 – v1.7.0)</span>
+                  <span>PHASE 01 · SHIPPED RELEASES (v1.2.0 – v1.8.0)</span>
                 </div>
-                <div class="roadmap-rail-row" style="--rail-cols: 6;">
+                <div class="roadmap-rail-row" style="--rail-cols: 7;">
                   <div class="roadmap-track" aria-hidden="true">
                     <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
                     <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
                   </div>
 
-                  <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M6)">
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M7)">
                     <button
                       class="rm-node is-shipped"
                       type="button"
@@ -486,6 +486,30 @@ cargo run --release</code></pre>
                       </span>
                       <span class="rm-node-tag mono">M6 · v1.7.0</span>
                       <span class="rm-node-name">Everyday Compact UX</span>
+                      <span class="rm-node-sub mono">4 shipped</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-shipped"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m7"
+                      data-rm-index="6"
+                      data-rm-short="M7 · Floating HUD Polish"
+                      data-rm-title="Floating HUD Strip &amp; Overlay Polish"
+                      data-rm-eyebrow="MILESTONE 07 · SHIPPED IN v1.8.0"
+                      data-rm-summary="Opt-in taskbar and Alt+Tab hiding (WS_EX_TOOLWINDOW) visible across virtual desktops, configurable 60%–100% HUD opacity with live Settings slider preview and hover-to-brighten, dedicated Click-through HUD global hotkey and zero-hook Ctrl+Shift hover override, DWM visible-frame magnetic snapping with 6 Snap to presets, plus GPU VRAM, Battery %, an auto-hiding Alert / Degraded Service dot and 2 px coloured micro-bars."
+                      data-rm-layers="core,native"
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.8.0"
+                      data-rm-release-label="Release v1.8.0"
+                    >
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M7 · v1.8.0</span>
+                      <span class="rm-node-name">Floating HUD Polish</span>
                       <span class="rm-node-sub mono">4 shipped · Latest</span>
                     </button>
                   </div>
@@ -495,56 +519,34 @@ cargo run --release</code></pre>
               <div class="roadmap-rail-phase">
                 <div class="roadmap-phase-label mono">
                   <span class="rm-dot is-next" aria-hidden="true"></span>
-                  <span>PHASE 02 · PRIORITISED COMPACT &amp; DESKTOP HORIZON (M7 → M9)</span>
+                  <span>PHASE 02 · PRIORITISED COMPACT &amp; DESKTOP HORIZON (M8 → M9)</span>
                 </div>
-                <div class="roadmap-rail-row" style="--rail-cols: 3;">
+                <div class="roadmap-rail-row" style="--rail-cols: 2;">
                   <div class="roadmap-track" aria-hidden="true">
                     <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 1;"></div>
                   </div>
 
-                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised compact and desktop horizon (M7 to M9)">
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised compact and desktop horizon (M8 to M9)">
                     <button
                       class="rm-node is-next is-active"
                       type="button"
                       role="tab"
                       aria-selected="true"
                       tabindex="0"
-                      data-rm-node="m7"
-                      data-rm-index="6"
-                      data-rm-short="M7 · Floating HUD Polish"
-                      data-rm-title="Floating HUD Strip &amp; Overlay Polish"
-                      data-rm-eyebrow="MILESTONE 07 · NEXT UP"
-                      data-rm-summary="Upgrade the 36 px HUD strip into a seamless desktop overlay: opt-in taskbar and Alt+Tab hiding (WS_EX_TOOLWINDOW), configurable opacity with quick click-through override, magnetic monitor-edge snapping, and optional Battery, VRAM, alert dot and 2 px micro-bars."
-                      data-rm-layers="core,native"
-                      data-rm-release=""
-                      data-rm-release-label=""
-                    >
-                      <span class="rm-node-pin" aria-hidden="true"></span>
-                      <span class="rm-node-tag mono">M7 · NEXT UP</span>
-                      <span class="rm-node-name">Floating HUD Polish</span>
-                      <span class="rm-node-sub mono">4 next</span>
-                    </button>
-
-                    <button
-                      class="rm-node is-planned"
-                      type="button"
-                      role="tab"
-                      aria-selected="false"
-                      tabindex="-1"
                       data-rm-node="m8"
                       data-rm-index="7"
                       data-rm-short="M8 · Telemetry &amp; Sparklines"
                       data-rm-title="Deep Telemetry Parity &amp; Interactive Sparklines"
-                      data-rm-eyebrow="MILESTONE 08 · PLANNED"
+                      data-rm-eyebrow="MILESTONE 08 · NEXT UP"
                       data-rm-summary="Surface the remaining rich collector telemetry directly inside Compact: multi-GPU switcher/drawer, TLS expiry and uptime % badges with manual service recheck, expandable Disk I/O, Memory DIMM slots and CPU sensor source, plus 1m/5m/15m, Temps-mode and hover-peak sparklines."
                       data-rm-layers="core,native"
                       data-rm-release=""
                       data-rm-release-label=""
                     >
                       <span class="rm-node-pin" aria-hidden="true"></span>
-                      <span class="rm-node-tag mono">M8 · PLANNED</span>
+                      <span class="rm-node-tag mono">M8 · NEXT UP</span>
                       <span class="rm-node-name">Telemetry &amp; Sparklines</span>
-                      <span class="rm-node-sub mono">4 planned</span>
+                      <span class="rm-node-sub mono">4 next</span>
                     </button>
 
                     <button
@@ -578,9 +580,9 @@ cargo run --release</code></pre>
               <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
                 <span class="rm-filter-label mono">STATUS</span>
                 <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (26)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (15)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (19)</button>
                 <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (4)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (7)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (3)</button>
               </div>
 
               <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -599,25 +601,25 @@ cargo run --release</code></pre>
               <div class="rm-stage-head">
                 <div class="rm-stage-copy" aria-live="polite">
                   <div class="rm-stage-meta">
-                    <span class="rm-stage-eyebrow mono is-next" data-rm-stage-eyebrow>MILESTONE 07 · NEXT UP</span>
+                    <span class="rm-stage-eyebrow mono is-next" data-rm-stage-eyebrow>MILESTONE 08 · NEXT UP</span>
                     <a
                       class="rm-stage-release mono"
-                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.7.0"
+                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.8.0"
                       target="_blank"
                       rel="noopener"
                       data-rm-release-link
                       hidden
                     >
-                      <span data-rm-release-text>Release v1.7.0</span>
+                      <span data-rm-release-text>Release v1.8.0</span>
                       <svg class="rm-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                     </a>
                   </div>
-                  <h3 data-rm-stage-title>Floating HUD Strip &amp; Overlay Polish</h3>
+                  <h3 data-rm-stage-title>Deep Telemetry Parity &amp; Interactive Sparklines</h3>
                   <p data-rm-stage-summary>
-                    Upgrade the 36 px HUD strip into a seamless desktop overlay: opt-in taskbar and
-                    Alt+Tab hiding (WS_EX_TOOLWINDOW), configurable opacity with quick click-through
-                    override, magnetic monitor-edge snapping, and optional Battery, VRAM, alert dot
-                    and 2 px micro-bars.
+                    Surface the remaining rich collector telemetry directly inside Compact:
+                    multi-GPU switcher/drawer, TLS expiry and uptime % badges with manual service
+                    recheck, expandable Disk I/O, Memory DIMM slots and CPU sensor source, plus
+                    1m/5m/15m, Temps-mode and hover-peak sparklines.
                   </p>
                 </div>
 
@@ -669,14 +671,14 @@ cargo run --release</code></pre>
 
               <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
               <div class="rm-stage-bar">
-                <span class="rm-count mono" data-rm-count>Showing 4 capabilities in Milestone 07</span>
+                <span class="rm-count mono" data-rm-count>Showing 4 capabilities in Milestone 08</span>
                 <div class="rm-stepper" data-rm-stepper>
                   <button class="rm-step-btn mono" type="button" data-rm-prev>
                     <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                    <span data-rm-prev-label>M6 · Everyday Compact UX</span>
+                    <span data-rm-prev-label>M7 · Floating HUD Polish</span>
                   </button>
                   <button class="rm-step-btn mono" type="button" data-rm-next>
-                    <span data-rm-next-label>M8 · Telemetry &amp; Sparklines</span>
+                    <span data-rm-next-label>M9 · Flyout &amp; Auto Theme</span>
                     <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                   </button>
                 </div>
@@ -945,75 +947,79 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <!-- M7 (Next Up — 4) -->
-                <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="hud" data-rm-layers="core,native" tabindex="0">
+                <!-- M7 (v1.8.0 — 4 shipped) -->
+                <article class="rm-card" data-rm-milestone="m7" data-rm-status="shipped" data-rm-track="hud" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M7</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.8.0</span>
                     <span class="rm-track-tag">HUD &amp; OVERLAY</span>
                   </div>
                   <h4>Hide HUD from Taskbar &amp; <code>Alt+Tab</code> (<code>WS_EX_TOOLWINDOW</code>)</h4>
                   <p>
-                    Add an opt-in preference to hide the pinned HUD strip from the Windows taskbar
-                    and <kbd>Alt+Tab</kbd> switcher (plus optional virtual-desktop stickiness) so it
-                    behaves like a true floating overlay.
+                    Opt-in preference persisted in <code>window.json</code> applying
+                    <code>WS_EX_TOOLWINDOW</code> strictly in HUD mode (with a single hidden swap on
+                    mode changes) so a pinned strip stays off the taskbar and <kbd>Alt+Tab</kbd>
+                    while remaining visible across Windows 10/11 virtual desktops.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="hud" data-rm-layers="core,native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m7" data-rm-status="shipped" data-rm-track="hud" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M7</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.8.0</span>
                     <span class="rm-track-tag">HUD &amp; OVERLAY</span>
                   </div>
                   <h4>Configurable HUD Opacity &amp; Quick Click-Through Override</h4>
                   <p>
-                    Dial in HUD translucency (60%–100%, with optional hover-to-brighten when
-                    interactive) and bind a global hotkey or modifier override to toggle or briefly
-                    bypass click-through without visiting the tray menu.
+                    Continuous 60%–100% opacity slider in Settings (live-previewed on drag) and HUD
+                    presets, optional flicker-free hover-to-brighten, a zero-hook momentary
+                    <kbd>Ctrl+Shift</kbd> click-through hover override (latching through drags and
+                    menus), and a dedicated Click-through HUD global hotkey.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="hud" data-rm-layers="native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m7" data-rm-status="shipped" data-rm-track="hud" data-rm-layers="native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M7</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.8.0</span>
                     <span class="rm-track-tag">HUD &amp; OVERLAY</span>
                   </div>
                   <h4>Magnetic Monitor-Edge &amp; Corner Snapping</h4>
                   <p>
-                    Snap the HUD strip and compact monitor cleanly to any display’s work-area edges
-                    and corners during drag (<code>WM_MOVING</code>), paired with quick Snap
-                    Top-Right, Top-Center and Bottom-Right actions in the HUD menu.
+                    Snaps both the HUD strip and compact window flush to any display’s work-area
+                    edges, corners and top/bottom centre during drag (<code>WM_MOVING</code> with
+                    <code>DWMWA_EXTENDED_FRAME_BOUNDS</code> visible insets; hold <kbd>Shift</kbd>
+                    to bypass), paired with six <strong>Snap to</strong> context-menu presets.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>native-desktop</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m7" data-rm-status="next" data-rm-track="hud" data-rm-layers="core,native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m7" data-rm-status="shipped" data-rm-track="hud" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M7</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.8.0</span>
                     <span class="rm-track-tag">HUD &amp; OVERLAY</span>
                   </div>
                   <h4>Expanded HUD Segments &amp; Peripheral Micro-Bars</h4>
                   <p>
-                    Add optional Battery %, GPU VRAM and an auto-hiding alert / degraded-service dot
-                    to the 36 px HUD strip, plus subtle 2 px coloured utilisation underline bars
-                    beneath CPU, GPU and RAM at zero extra width.
+                    Adds optional GPU VRAM and Battery % (with emerald charging bolt), an
+                    auto-hiding clickable Alert / Degraded Service dot fed live via
+                    <code>ProbeRunner</code> revisions, and subtle 2 px coloured utilisation
+                    underline bars beneath CPU, GPU and RAM at zero extra width.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span>
                   </div>
                 </article>
 
-                <!-- M8 (Planned — 4) -->
-                <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
+                <!-- M8 (Next Up — 4) -->
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M8</span>
+                    <span class="rm-badge is-next">NEXT · M8</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Multi-GPU Switcher &amp; Expandable Adapter Drawer</h4>
@@ -1027,9 +1033,9 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M8</span>
+                    <span class="rm-badge is-next">NEXT · M8</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Service Checks: TLS Expiry Badges, Uptime % &amp; Manual Recheck</h4>
@@ -1044,9 +1050,9 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M8</span>
+                    <span class="rm-badge is-next">NEXT · M8</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Expandable Disk I/O, Memory Slots &amp; CPU Sensor Source</h4>
@@ -1061,9 +1067,9 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m8" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0" hidden>
+                <article class="rm-card" data-rm-milestone="m8" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M8</span>
+                    <span class="rm-badge is-next">NEXT · M8</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Interactive Sparklines (<code>1m</code> / <code>5m</code> / <code>15m</code>, Temps &amp; Hover Peak)</h4>
