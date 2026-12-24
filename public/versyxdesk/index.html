@@ -6,7 +6,7 @@
   <title>VersyxDesk — Fast, Encrypted Remote Desktop &amp; AI Workbench</title>
   <meta
     name="description"
-    content="VersyxDesk is a fast, encrypted Windows remote desktop app with 60 FPS adaptive H.264 / HW HEVC streaming (and lossless LZ4 text polish), a Windows DPAPI Security Vault with optional Windows Hello or Master Passphrase unlock, multi-token scoped host access &amp; expiring guest links, passphrase-encrypted .vxdbackup migration, pure-Rust in-process SSH jump-host tunneling, dynamic resolution/DPI matching with Windows Virtual Display Driver support, Privacy Curtain blanking with optional local input lock, attended Knock-to-Connect approval, Direct RDP RDPSND audio, a built-in AI co-pilot with live Ghost Action Previews, reusable Playbooks &amp; MCP Prompts, 20-tool Multi-Host MCP with live SSE Resources, bidirectional chunked file transfers up to 2 GiB, Wake-on-LAN &amp; opt-in confirmed remote power actions, an interactive Help, MCP Quick-Setup &amp; Diagnostics drawer, a 3-tab Host Card (Overview, Access, Activity), native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, and a zero-config host tray companion. By Versyx Digital."
+    content="VersyxDesk is a fast, encrypted Windows remote desktop app with 60 FPS adaptive H.264 / HW HEVC streaming (and lossless LZ4 text polish), a Windows DPAPI Security Vault with optional Windows Hello or Master Passphrase unlock, multi-token scoped host access &amp; expiring guest links, passphrase-encrypted .vxdbackup migration, pure-Rust in-process SSH jump-host tunneling, dynamic resolution/DPI matching with Windows Virtual Display Driver support, Privacy Curtain blanking with optional local input lock, attended Knock-to-Connect approval, Direct RDP RDPSND audio, a built-in AI co-pilot with live Ghost Action Previews, Record-to-Playbook workflow recording &amp; 24-step reusable Playbooks, concurrent per-session AI runs, a Unified Cross-Session Approvals Queue &amp; Multi-Host Fleet Playbook Dispatch, Google Gemini, OpenAI-Compatible &amp; Antigravity CLI providers, 22-tool Multi-Host MCP (including atomic semantic UI actions) with live SSE Resources, Visual Region Watchers &amp; Smart Alerts with native Windows Action Center notifications, bidirectional chunked file transfers up to 2 GiB, Wake-on-LAN &amp; opt-in confirmed remote power actions, an interactive Help, MCP Quick-Setup &amp; Diagnostics drawer, a 3-tab Host Card (Overview, Access, Activity), native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, and a zero-config host tray companion. By Versyx Digital."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.22",
+      "softwareVersion": "0.1.23",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.22-1" />
-  <script src="./app.js?v=0.1.22-1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.23-1" />
+  <script src="./app.js?v=0.1.23-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -160,15 +160,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.22"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.23"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.22 release notes on GitHub"
+          title="View v0.1.23 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.22</span>
+          <span data-release-tag>v0.1.23</span>
         </a>
         <a
           class="icon-link"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.22</span></span>
+            <span>Download <span data-release-tag>v0.1.23</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -243,7 +243,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.22</span></span>
+          <span>BUILD <span data-release-tag>v0.1.23</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -271,7 +271,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.22</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.23</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -581,49 +581,58 @@
         <div class="copilot-layout">
           <div class="copilot-list">
             <div class="copilot-item">
-              <div class="copilot-tag mono">CONTROL MODES &amp; VISUAL TRUST</div>
-              <h3>Ghost Action Previews &amp; instant human takeover</h3>
+              <div class="copilot-tag mono">CONTROL MODES &amp; CONCURRENT ORCHESTRATION</div>
+              <h3>Ghost Action Previews, per-session runs &amp; unified approvals</h3>
               <p>
-                Switch between Human, Co-Pilot, Auto, or Watch right in the top bar. Whenever a
-                Co-Pilot step or external MCP call awaits approval, VersyxDesk renders a live
-                <strong>Ghost Action Preview</strong> — exact click reticles, drag vector arrows,
-                scroll chevrons, or compact typing/hotkey cards — directly onto the remote desktop
-                before execution. Press <kbd>Esc</kbd> at any moment to reclaim immediate control.
+                Switch between Human, Co-Pilot, Auto, or Watch right in the top bar and run
+                independent AI agents concurrently across every open PC. Whenever a Co-Pilot step or
+                external MCP call awaits approval, VersyxDesk renders a live
+                <strong>Ghost Action Preview</strong> — exact click reticles, semantic control
+                bounding boxes, drag vector arrows, scroll chevrons, or compact typing/hotkey cards
+                — directly on the remote screen alongside a <strong>Unified Cross-Session Approvals
+                Queue</strong>. Press <kbd>Esc</kbd> at any moment to reclaim immediate control.
               </p>
             </div>
 
             <div class="copilot-item">
-              <div class="copilot-tag mono">PLAYBOOKS &amp; RICH RESPONSES</div>
-              <h3>1-click Playbooks, flowcharts &amp; collapsible steps</h3>
+              <div class="copilot-tag mono">RECORD-TO-PLAYBOOK &amp; FLEET DISPATCH</div>
+              <h3>Show, don’t prompt — record workflows &amp; run across fleets</h3>
               <p>
-                Save reusable parameterized AI prompts or deterministic action sequences per host
-                or globally — with masked secret inputs and automatic MCP Prompt export — right
-                inside the Agent sidebar. Agent answers render scrollable tables, native flowcharts
-                and sequence diagrams, collapsible step logs, one-click copy, and
+                Click <strong>Record</strong> to capture manual clicks, typing, and hotkeys straight
+                into reusable 24-step Playbooks with automatic UI Automation snapping,
+                <code>{{param}}</code> parameterisation, automatic password masking, and MCP Prompt
+                export — then fan them out across selected Windows PCs with human-only
+                <strong>Multi-Host Fleet Playbook Dispatch</strong>. Agent answers render scrollable
+                tables, native flowcharts and sequence diagrams, collapsible step logs, and
                 <kbd>Ctrl+Enter</kbd> follow-ups.
               </p>
             </div>
 
             <div class="copilot-item">
-              <div class="copilot-tag mono">BRING YOUR OWN AI &amp; MULTI-HOST MCP</div>
-              <h3>Cloud models, local tools, or 20-tool Multi-Host MCP</h3>
+              <div class="copilot-tag mono">BRING YOUR OWN AI &amp; 22-TOOL MULTI-HOST MCP</div>
+              <h3>Cloud models, local tools, or 22-tool Semantic Multi-Host MCP</h3>
               <p>
-                Connect Anthropic Claude, sign in with your ChatGPT subscription or OpenAI key,
-                bridge local CLI assistants (Claude Code, Codex, OpenCode), or run private vision
-                models locally via Ollama — grounded by native Windows UI Automation, offline
-                Windows OCR, 20 Streamable HTTP MCP tools (including cold-start multi-host
-                discovery and connection), MCP Prompts, and live SSE MCP Resources.
+                Connect Anthropic Claude, ChatGPT / OpenAI, <strong>Google Gemini</strong>, any
+                <strong>OpenAI-Compatible</strong> endpoint (OpenRouter, LM Studio, vLLM, Azure
+                OpenAI, LiteLLM), local CLI assistants (Claude Code, Codex,
+                <strong>Antigravity CLI <code>agy</code></strong>, OpenCode), or private offline
+                Ollama models — grounded by native Windows UI Automation, offline Windows OCR, and
+                <strong>22 Streamable HTTP MCP tools</strong> (including atomic
+                <code>desktop_click_element</code> &amp; <code>desktop_type_element</code>,
+                cold-start multi-host discovery, MCP Prompts, and live SSE MCP Resources).
               </p>
             </div>
 
             <div class="copilot-item">
-              <div class="copilot-tag mono">SAFETY GUARDRAILS</div>
-              <h3>Interactive region drawing &amp; protected click zones</h3>
+              <div class="copilot-tag mono">SAFETY GUARDRAILS &amp; VISUAL WATCHERS</div>
+              <h3>Protected zones &amp; Visual Region Watchers with smart alerts</h3>
               <p>
                 <kbd>Win+L</kbd> is blocked for AI agents by default so you are never locked out of a
-                remote session. Drag directly across the live viewport to draw sky-blue Saved Regions
-                for AI inspection and amber hatched Protected Zones that block automated clicks and
-                drags.
+                remote session. Drag directly across the live viewport to draw sky-blue Saved Regions,
+                amber hatched Protected No-Click Zones, or dashed <strong>Visual Region Watchers</strong>
+                that monitor builds, renders, installers, or dashboards for visual settle, pixel
+                change, or offline Windows OCR matches and fire native Windows Action Center toasts
+                or auto-trigger non-secret Playbooks.
               </p>
             </div>
           </div>
@@ -1373,7 +1382,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">10 OF 17 MILESTONES SHIPPED</span>
+          <span class="rule-meta">11 OF 17 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
@@ -1390,25 +1399,25 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">10 / 17</strong>
+              <strong class="mono tabular">11 / 17</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 58.8%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 64.7%;"></span>
               </div>
-              <span>M1–M10 shipped · M11–M15 planned · M16–M17 backlog</span>
+              <span>M1–M11 shipped · M12–M15 planned · M16–M17 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">26 <span class="rm-metric-dim">/ 47</span></strong>
-              <span>26 shipped · 5 next · 12 planned · 4 backlog</span>
+              <strong class="mono tabular">31 <span class="rm-metric-dim">/ 47</span></strong>
+              <span>31 shipped · 4 next · 8 planned · 4 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">NEXT UP</dt>
             <dd>
-              <strong>Milestone 11</strong>
-              <span>Semantic AI &amp; Multi-Host Fleet (5)</span>
+              <strong>Milestone 12</strong>
+              <span>HDR Capture, Zero-Copy GPU &amp; Input (4)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1453,27 +1462,27 @@
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
-              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (26)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (5)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (12)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (31)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (4)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (8)</span>
               <span class="rm-legend-item"><span class="rm-dot is-backlog" aria-hidden="true"></span>Backlog (4)</span>
             </div>
           </div>
 
-          <!-- Interactive Tri-Phase Schematic Flightpath Rail (M1-M10 Shipped + M11-M15 Horizon + M16-M17 Backlog) -->
+          <!-- Interactive Tri-Phase Schematic Flightpath Rail (M1-M11 Shipped + M12-M15 Horizon + M16-M17 Backlog) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.22)</span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.23)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 10;">
+              <div class="roadmap-rail-row" style="--rail-cols: 11;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
                   <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%; opacity: 1;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M10)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M11)">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1681,10 +1690,10 @@
                   </button>
 
                   <button
-                    class="rm-node is-shipped is-active"
+                    class="rm-node is-shipped"
                     type="button"
                     role="tab"
-                    aria-selected="true"
+                    aria-selected="false"
                     data-rm-node="m10"
                     data-rm-index="9"
                     data-rm-short="M10 · Security Vault"
@@ -1700,7 +1709,30 @@
                     </span>
                     <span class="rm-node-tag mono">M10 · v0.1.22</span>
                     <span class="rm-node-name">Security Vault</span>
-                    <span class="rm-node-sub mono">3 shipped · Latest</span>
+                    <span class="rm-node-sub mono">3 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped is-active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    data-rm-node="m11"
+                    data-rm-index="10"
+                    data-rm-short="M11 · Semantic AI"
+                    data-rm-title="Semantic AI, Record-to-Playbook &amp; Multi-Host Orchestration"
+                    data-rm-eyebrow="MILESTONE 11 · SHIPPED IN v0.1.23"
+                    data-rm-summary="Record manual workflows straight into parameterised 24-step Playbooks with UIA snapping and password masking; click and type by atomic UIA/OCR semantics (22 MCP tools total); run independent per-session AI agents concurrently with a Unified Cross-Session Approvals Queue and human-only Fleet Playbook Dispatch; add Google Gemini, OpenAI-Compatible endpoints, and ToS-compliant MCP-only Antigravity CLI (agy); and monitor screen regions with Visual Region Watchers &amp; native Windows Action Center toasts."
+                    data-rm-crates="core,host,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.23"
+                    data-rm-release-label="Release v0.1.23"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M11 · v0.1.23</span>
+                    <span class="rm-node-name">Semantic AI &amp; Fleet</span>
+                    <span class="rm-node-sub mono">5 shipped · Latest</span>
                   </button>
                 </div>
               </div>
@@ -1709,37 +1741,16 @@
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-next" aria-hidden="true"></span>
-                <span>PHASE 02 · PRIORITISED HORIZON (M11 → M15)</span>
+                <span>PHASE 02 · PRIORITISED HORIZON (M12 → M15)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 5;">
+              <div class="roadmap-rail-row" style="--rail-cols: 4;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M11 to M15)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M12 to M15)">
                   <button
                     class="rm-node is-next"
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    data-rm-node="m11"
-                    data-rm-index="10"
-                    data-rm-short="M11 · Semantic AI"
-                    data-rm-title="Semantic AI, Record-to-Playbook &amp; Multi-Host Orchestration"
-                    data-rm-eyebrow="MILESTONE 11 · NEXT UP"
-                    data-rm-summary="Record manual workflows straight into parameterised Playbooks, click and type by atomic UIA semantics, run independent per-session AI agents and batch fleet Playbooks concurrently, add Google Gemini and OpenAI-compatible providers, and watch desktop regions with OCR alerts."
-                    data-rm-crates="core,host,app"
-                    data-rm-release=""
-                    data-rm-release-label=""
-                  >
-                    <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M11 · NEXT UP</span>
-                    <span class="rm-node-name">Semantic AI &amp; Fleet</span>
-                    <span class="rm-node-sub mono">5 planned</span>
-                  </button>
-
-                  <button
-                    class="rm-node is-planned"
                     type="button"
                     role="tab"
                     aria-selected="false"
@@ -1747,14 +1758,14 @@
                     data-rm-index="11"
                     data-rm-short="M12 · HDR &amp; Zero-Copy"
                     data-rm-title="HDR Capture, Zero-Copy GPU Video &amp; Precision Input"
-                    data-rm-eyebrow="MILESTONE 12 · PLANNED"
+                    data-rm-eyebrow="MILESTONE 12 · NEXT UP"
                     data-rm-summary="Capture Windows 11 HDR monitors cleanly with scRGB-to-SDR tone mapping, move DXGI-to-Media Foundation encoding to zero-copy D3D11 surfaces across primary and secondary displays, and add raw relative mouse lock plus stylus pressure and trackpad gestures."
                     data-rm-crates="core,host,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M12 · PLANNED</span>
+                    <span class="rm-node-tag mono">M12 · NEXT UP</span>
                     <span class="rm-node-name">HDR &amp; Zero-Copy</span>
                     <span class="rm-node-sub mono">4 planned</span>
                   </button>
@@ -1887,9 +1898,9 @@
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
               <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (47)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (26)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (5)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (12)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (31)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (4)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (8)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="backlog">Backlog (4)</button>
             </div>
 
@@ -1909,27 +1920,27 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 10 · SHIPPED IN v0.1.22</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 11 · SHIPPED IN v0.1.23</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.22"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.23"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.22</span>
+                    <span data-rm-release-text>Release v0.1.23</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
-                <h3 data-rm-stage-title>Security Vault &amp; Scoped Access</h3>
+                <h3 data-rm-stage-title>Semantic AI, Record-to-Playbook &amp; Multi-Host Orchestration</h3>
                 <p data-rm-stage-summary>
-                  Transparent Windows DPAPI at-rest encryption (with automatic NT AUTHORITY\SYSTEM
-                  re-sealing in Service mode) plus opt-in Windows Hello or Master Passphrase
-                  (Argon2id + XChaCha20-Poly1305) lock with fail-closed 423 Locked API/MCP gating;
-                  up to 16 named scoped &amp; expiring host access tokens in the 3-tab Host Card
-                  with client TopBar scope pill; encrypted .vxdbackup migration archives; and
-                  pure-Rust in-process SSH jump-host tunneling (zero local TCP ports, fail-closed
-                  SHA-256 Probe &amp; Pin).
+                  Record manual workflows straight into parameterised 24-step Playbooks with UIA
+                  snapping and password masking; click and type by atomic UIA/OCR semantics (22 MCP
+                  tools total); run independent per-session AI agents concurrently with a Unified
+                  Cross-Session Approvals Queue and human-only Fleet Playbook Dispatch; add Google
+                  Gemini, OpenAI-Compatible endpoints, and ToS-compliant MCP-only Antigravity CLI
+                  (agy); and monitor screen regions with Visual Region Watchers &amp; native Windows
+                  Action Center toasts.
                 </p>
               </div>
 
@@ -1981,14 +1992,14 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 10</span>
+              <span class="rm-count mono" data-rm-count>Showing 5 capabilities in Milestone 11</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M9 · Display, Privacy &amp; Codec</span>
+                  <span data-rm-prev-label>M10 · Security Vault</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M11 · Semantic AI</span>
+                  <span data-rm-next-label>M12 · HDR &amp; Zero-Copy</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
@@ -2443,94 +2454,104 @@
                 </div>
               </article>
 
-              <!-- M11 (Next Up): Semantic AI, Record-to-Playbook & Multi-Host Orchestration (5) -->
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <!-- M11 (v0.1.23): Semantic AI, Record-to-Playbook & Multi-Host Orchestration (5) -->
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M11</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.23</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Record-to-Playbook (“Show, Don’t Prompt” Workflow Recorder)</h4>
                 <p>
                   Record manual clicks, typing, and hotkeys on a live session directly into reusable
-                  deterministic <code>ActionSequence</code> Playbooks — snapping clicks to semantic
-                  UIA controls when available (with coordinate fallback) and letting operators mark
-                  fields as <code>{{param}}</code> or <code>secret: true</code>.
+                  deterministic 24-step <code>ActionSequence</code> Playbooks — snapping clicks to
+                  semantic UIA controls when available (with coordinate fallback), coalescing typing
+                  bursts, and letting operators mark fields as <code>{{param}}</code> or
+                  <code>secret: true</code> with live <code>● REC</code> HUD and automatic password
+                  masking.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M11</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.23</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Semantic UI-Targeted Actions (<code>desktop_click_element</code> &amp; <code>desktop_type_element</code>)</h4>
                 <p>
                   Atomic semantic action tools for the built-in AI Co-Pilot and external MCP clients
-                  that resolve controls by UIA <code>nodeId</code> or <code>{ role, name }</code>
-                  right before clicking or typing — cutting vision tokens, round-trips, and
-                  layout-shift misclicks while honouring Protected Zones and Ghost Action Previews.
+                  (22 MCP tools total) that live-resolve controls by UIA <code>nodeId</code> or
+                  <code>{ role, name }</code> (with offline Windows OCR fallback and host clickable-point
+                  refinement) right before clicking or typing — cutting vision tokens, round-trips,
+                  and layout-shift misclicks while honouring Protected Zones and Ghost Action Previews.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M11</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.23</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Concurrent Per-Session Agent Runs &amp; Fleet Playbook Dispatch</h4>
                 <p>
-                  Upgrade <code>AgentRunner</code> from a single global active run to independent
-                  per-session runs across all open remote sessions, paired with a batch “Run
-                  Playbook Across Selected Hosts” dispatcher and unified Co-Pilot approval queue.
+                  Upgraded <code>AgentRunner</code> to independent concurrent per-session runs across
+                  all open remote sessions, paired with a <strong>Unified Cross-Session Approvals
+                  Queue</strong> and a strictly human-only batch “Run Playbook Across Selected Hosts”
+                  Fleet dispatcher supporting Prompt and ActionSequence fan-out with per-host status
+                  and instant cancellation.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M11</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.23</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
-                <h4>Additional Native AI Providers (Google Gemini &amp; OpenAI-Compatible)</h4>
+                <h4>Additional Native AI Providers (Google Gemini, OpenAI-Compatible &amp; Antigravity CLI)</h4>
                 <p>
-                  Add first-class Google Gemini multimodal vision support and a configurable
-                  OpenAI-Compatible provider profile (OpenRouter, LM Studio, vLLM, Azure OpenAI,
-                  LiteLLM) alongside Anthropic, OpenAI/Codex, Ollama, and CLI harnesses.
+                  First-class <strong>Google Gemini</strong> multimodal vision support
+                  (<code>x-goog-api-key</code> + <code>functionDeclarations</code>), a configurable
+                  <strong>OpenAI-Compatible</strong> provider profile (OpenRouter, LM Studio, vLLM,
+                  Azure OpenAI, LiteLLM, Custom), and a ToS-compliant MCP-only
+                  <strong>Antigravity CLI (<code>agy</code>)</strong> harness preset with full Vault
+                  DPAPI/Passphrase sealing and <code>.vxdbackup</code> support.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m11" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m11" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M11</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.23</span>
                   <span class="rm-track-tag">AI &amp; MCP</span>
                 </div>
                 <h4>Visual Region Watchers &amp; Smart Alerts (“Watch This Region”)</h4>
                 <p>
-                  Reuse <code>desktop_wait_for_change</code> and local offline Windows OCR to watch
-                  a remote screen region (builds, renders, installers, dashboards) and fire a local
-                  Windows toast notification — or trigger a Playbook — when visuals settle or match
-                  an OCR pattern.
+                  Strictly human-only region monitors supporting <code>VisualChange</code>,
+                  <code>VisualSettle</code>, and linear-time offline Windows <code>OcrMatch</code>
+                  (<code>Contains</code> / <code>Exact</code> / <code>Wildcard</code>) with dashed
+                  viewport overlays, clickable Smart Alert banners, fail-closed non-secret Playbook
+                  auto-triggers, and a dedicated Win32 COM STA notification worker for native
+                  Windows Action Center toasts.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <!-- M12 (Planned): HDR Capture, Zero-Copy GPU Video & Precision Input (4) -->
-              <article class="rm-card" data-rm-milestone="m12" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host" tabindex="0">
+              <!-- M12 (Next Up): HDR Capture, Zero-Copy GPU Video & Precision Input (4) -->
+              <article class="rm-card" data-rm-milestone="m12" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M12</span>
+                  <span class="rm-badge is-next">NEXT · M12</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>HDR-to-SDR Tone Mapping in DXGI Capture</h4>
@@ -2545,9 +2566,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m12" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m12" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M12</span>
+                  <span class="rm-badge is-next">NEXT · M12</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Zero-Copy D3D11 Video Pipeline &amp; Multi-Monitor Hardware Video Codec</h4>
@@ -2562,9 +2583,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m12" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m12" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M12</span>
+                  <span class="rm-badge is-next">NEXT · M12</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Relative Mouse Lock Mode (3D / CAD / Creative Apps)</h4>
@@ -2579,9 +2600,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m12" data-rm-status="planned" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m12" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M12</span>
+                  <span class="rm-badge is-next">NEXT · M12</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Pen / Stylus Pressure &amp; High-Precision Trackpad Gestures</h4>
@@ -2819,7 +2840,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.22</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.23</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -2827,7 +2848,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.22</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.23</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -2843,7 +2864,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.22</span></span>
+                <span>Download Release <span data-release-tag>v0.1.23</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -2882,14 +2903,19 @@
                 matching, Privacy Curtain &amp; Knock-to-Connect controls, bidirectional chunked
                 file transfers up to 2 GiB (with progress, cancel &amp; host-to-client pull), opt-in
                 confirmed Lock/Sleep/Restart power actions, system audio &amp; Direct RDP
-                <code>RDPSND</code> controls, interactive viewport Saved Region &amp; Protected Zone
-                drawing, rich image clipboard auto-sync, live RTT/FPS/host telemetry, auto-reconnect,
-                1-click remote host self-updates, native Windows UI Automation + offline local
-                Windows OCR, RDP/VNC support, AI Co-Pilot with live Ghost Action Previews, 1-click
-                parameterized Playbooks, 20-tool Multi-Host MCP + MCP Prompts &amp; live SSE
-                Resources, interactive Help / Shortcuts / MCP Quick-Setup &amp; sanitised
-                Diagnostics drawer, exportable DVR replays (Animated WebP, GIF, optional MP4 &amp;
-                Markdown audit), verified in-app updates, and the built-in Windows 11 Sandbox.
+                <code>RDPSND</code> controls, interactive viewport Saved Region, Protected Zone &amp;
+                dashed <strong>Visual Region Watcher</strong> drawing (with native Windows Action
+                Center toasts and fail-closed Playbook triggers), rich image clipboard auto-sync,
+                live RTT/FPS/host telemetry, auto-reconnect, 1-click remote host self-updates,
+                native Windows UI Automation + offline local Windows OCR, RDP/VNC support,
+                concurrent per-session AI Co-Pilot with live Ghost Action Previews &amp; Unified
+                Cross-Session Approvals Queue, Record-to-Playbook 24-step workflow recording &amp;
+                Multi-Host Fleet Playbook Dispatch, Anthropic / OpenAI / Google Gemini /
+                OpenAI-Compatible / Ollama / Antigravity CLI (<code>agy</code>) providers, 22-tool
+                Semantic Multi-Host MCP + MCP Prompts &amp; live SSE Resources, interactive Help /
+                Shortcuts / MCP Quick-Setup &amp; sanitised Diagnostics drawer, exportable DVR
+                replays (Animated WebP, GIF, optional MP4 &amp; Markdown audit), verified in-app
+                updates, and the built-in Windows 11 Sandbox.
               </p>
               <a
                 class="artifact-link mono"
@@ -2897,7 +2923,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.22</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.23</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2923,12 +2949,13 @@
                 displays, 0% overhead in single-monitor mode), zero-idle-CPU LAN mDNS discovery
                 (<code>--no-discovery</code> opt-out), WASAPI system audio streaming, rich image
                 clipboard sync, optional live CPU/RAM telemetry (<code>--no-telemetry</code>
-                opt-out), on-demand Windows UI Automation with fail-closed password redaction
-                (<code>--no-ui-automation</code> opt-out), live permission toggles, opt-in confirmed
-                Remote Power Actions (<code>--allow-power-actions</code>, off by default), opt-in
-                dynamic display/DPI resize &amp; VDD detection (<code>allow_display_resize</code>,
-                auto-restore on disconnect), fail-closed Privacy Curtain with optional local input
-                lock (<code>allow_privacy_curtain</code>), post-HMAC Knock-to-Connect approval
+                opt-out), on-demand Windows UI Automation with clickable-point refinement and
+                fail-closed password redaction (<code>--no-ui-automation</code> opt-out), live
+                permission toggles, opt-in confirmed Remote Power Actions
+                (<code>--allow-power-actions</code>, off by default), opt-in dynamic display/DPI
+                resize &amp; VDD detection (<code>allow_display_resize</code>, auto-restore on
+                disconnect), fail-closed Privacy Curtain with optional local input lock
+                (<code>allow_privacy_curtain</code>), post-HMAC Knock-to-Connect approval
                 (<code>require_approval_to_connect</code>), adaptive Windows Media Foundation H.264
                 / HW HEVC encoding with LZ4 fallback, opt-in 1-click remote self-update
                 (<code>--allow-remote-update</code>, off by default), verified local updates, and
@@ -2940,7 +2967,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.22</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.23</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -2988,7 +3015,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.22</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.23</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
