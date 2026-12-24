@@ -186,7 +186,7 @@ export const projects: Project[] = [
     kind: 'System monitoring',
     tagline: 'A lightweight Rust system monitor with live charts, alerts, Prometheus metrics and a Windows desktop HUD.',
     description:
-      'Vigil is a lightweight Rust monitor for Windows, Linux and macOS. Its embedded dashboard tracks CPU physical/logical cores, multi-GPU load, power and fan RPM, SMBIOS memory speed and slots, Linux cgroup v2 container caps, disk saturation and latency, per-adapter network traffic, grouped processes, HTTP/TCP probes with TLS expiry, sustained alerts with maintenance mute and five interactive 15-minute live charts with hover crosshair, Load/Temps toggle and CSV export. On Windows, the tray app adds a native Slint compact monitor (with an expandable Alerts banner and quick snooze, title-bar Live/Pause freeze toggle and user-configured temperature threshold parity), a 36 px always-on-top HUD strip with click-through transparency and customisable readouts, wake-from-sleep alert protection, live tray meter icon, SHA-256-verified self-updater and Settings.',
+      'Vigil is a lightweight Rust monitor for Windows, Linux and macOS. Its embedded dashboard tracks CPU physical/logical cores, multi-GPU load, power and fan RPM, SMBIOS memory speed and slots, Linux cgroup v2 container caps, disk saturation and latency, per-adapter network traffic, grouped processes, HTTP/TCP probes with TLS expiry, sustained alerts with maintenance mute and five interactive 15-minute live charts with hover crosshair, Load/Temps toggle and CSV export. On Windows, the tray app adds a native Slint compact monitor (with hover tooltips, native right-click context menus, keyboard shortcuts, a draggable scrollbar, persisted process sort with expandable PID inspection and safe read-only actions, a quiet server status dot with one-click diagnostics copy, an expandable Alerts banner with quick snooze, title-bar Live/Pause freeze toggle and user-configured temperature threshold parity), a 36 px always-on-top HUD strip with click-through transparency and customisable readouts, wake-from-sleep alert protection, live tray meter icon, SHA-256-verified self-updater and Settings.',
     purpose: 'Monitor a machine from its desktop or across a network with minimal overhead, sustained breach alerting, Prometheus scraping and zero runtime dependencies.',
     challenges: [
       'Process scans and CPU frequency reads dominated a sampler tick on Linux. Moving active scans to every fifth tick, stretching dormant scans to every thirtieth tick when no viewer or alert threshold is active, and caching Windows physical drive slots every sixtieth tick keeps idle CPU around 0.23% of a core.',
@@ -205,9 +205,9 @@ export const projects: Project[] = [
       'The six-tab native Settings window updates the listener, public API token, connections, HUD strip preferences, logs, probes, thresholds, alerts and maintenance mute, Start with Windows, tray meter icon and global hotkey live without restarting Vigil, alongside live self-footprint telemetry, Markdown diagnostics and a SHA-256-verified GitHub Releases self-updater.',
     ],
     achievements: [
-      'Measured idle CPU around 0.23% of a core on Linux (with 30-tick dormant process throttling) and ~19 MiB live RSS on Windows for the complete v1.6.0 release binary.',
-      'Single ~17.4 MiB release executable embeds the web dashboard, HTTP/WebSocket/Prometheus/healthz APIs, Linux systemd & cgroup v2 support, native Slint compact/HUD/Settings windows, GitHub Releases self-updater and zero external runtime dependencies.',
-      'Verified by 342 Rust tests (including headless Slint rendering), 170 Vitest specs, Playwright Chromium E2E tests and cross-platform CI smoke tests on Windows, Linux and macOS.',
+      'Measured idle CPU around 0.23% of a core on Linux (with 30-tick dormant process throttling) and ~19 MiB live RSS on Windows for the complete v1.7.0 release binary.',
+      'Single ~17.5 MiB release executable embeds the web dashboard, HTTP/WebSocket/Prometheus/healthz APIs, Linux systemd & cgroup v2 support, native Slint compact/HUD/Settings windows, GitHub Releases self-updater and zero external runtime dependencies.',
+      'Verified by 358 Rust tests (including headless Slint rendering), 170 Vitest specs, Playwright Chromium E2E tests and cross-platform CI smoke tests on Windows, Linux and macOS.',
     ],
     facts: [
       { label: 'Backend', value: 'Rust · Tokio · Axum' },
@@ -221,11 +221,11 @@ export const projects: Project[] = [
     services: ['webapps', 'apis'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/vigil/', kind: 'live' },
-      { label: 'Download for Windows · v1.6.0', href: 'https://github.com/versyxdigital/vigil/releases/download/v1.6.0/vigil.exe', kind: 'live' },
+      { label: 'Download for Windows · v1.7.0', href: 'https://github.com/versyxdigital/vigil/releases/download/v1.7.0/vigil.exe', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/vigil', kind: 'source' },
     ],
     images: [
-      { src: vigilShot('01'), thumb: vigilShot('01-thumb'), alt: 'The v1.6.0 graphite dashboard showing CPU physical/logical cores, multi-GPU power and fan RPM, SMBIOS memory speed with swap, amber disk usage, TLS and TCP service probes, active alerts pill and five interactive live timeframe charts.', width: 1440, height: 980, caption: 'Live dashboard with interactive 30s–15m charts, Load/Temps toggle and CSV export.' },
+      { src: vigilShot('01'), thumb: vigilShot('01-thumb'), alt: 'The v1.7.0 graphite dashboard showing CPU physical/logical cores, multi-GPU power and fan RPM, SMBIOS memory speed with swap, amber disk usage, TLS and TCP service probes, active alerts pill and five interactive live timeframe charts.', width: 1440, height: 980, caption: 'Live dashboard with interactive 30s–15m charts, Load/Temps toggle and CSV export.' },
       { src: vigilShot('05'), thumb: vigilShot('05-thumb'), alt: 'Expanded Recent Incidents timeline with an active critical CPU breach capturing top processes at onset, a TLS expiry warning and per-adapter network speeds.', width: 1440, height: 960, caption: 'Sustained incident timeline with onset processes and network adapters.' },
       { src: vigilShot('04'), thumb: vigilShot('04-thumb'), alt: 'The native compact Windows monitor with pin and HUD strip controls, expandable 16-core CPU bar grid, GPU power draw, SMBIOS RAM speed, drive temperatures, swap usage, per-adapter network list, violet sparklines, service status and grouped process counts.', width: 840, height: 1544, caption: 'The native compact monitor on Windows.' },
       { src: vigilShot('06'), thumb: vigilShot('06-thumb'), alt: 'Vigil’s 36-pixel horizontal HUD strip in dark and light themes, pinned always on top with live CPU, GPU, memory, network and disk I/O readouts and click-through border indicator.', width: 1440, height: 600, caption: 'Always-on-top 36 px HUD strip with click-through mode and disk I/O.' },
