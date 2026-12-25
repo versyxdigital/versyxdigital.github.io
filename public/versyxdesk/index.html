@@ -6,7 +6,7 @@
   <title>VersyxDesk — Fast, Encrypted Remote Desktop &amp; AI Workbench</title>
   <meta
     name="description"
-    content="VersyxDesk is a fast, encrypted Windows remote desktop app with 60 FPS adaptive H.264 / HW HEVC streaming (and lossless LZ4 text polish), a Windows DPAPI Security Vault with optional Windows Hello or Master Passphrase unlock, multi-token scoped host access &amp; expiring guest links, passphrase-encrypted .vxdbackup migration, pure-Rust in-process SSH jump-host tunneling, dynamic resolution/DPI matching with Windows Virtual Display Driver support, Privacy Curtain blanking with optional local input lock, attended Knock-to-Connect approval, Direct RDP RDPSND audio, a built-in AI co-pilot supporting up to 8 collaborative co-agents on one desktop (FIFO input lease, fresh-frame epoch verification, Shared Coordination Board, 8-color live reticles, and Local CLI Harness desktop_spawn_agents delegation via ephemeral per-run MCP grants), live Ghost Action Previews, Record-to-Playbook workflow recording &amp; 24-step reusable Playbooks, a Unified Cross-Session Approvals Queue &amp; Multi-Host Fleet Playbook Dispatch, Google Gemini, OpenAI-Compatible &amp; Antigravity CLI providers, 25-tool Cooperative Multi-Host MCP (including atomic semantic UI actions, window control, and shared board) with live SSE Resources, Visual Region Watchers &amp; Smart Alerts with native Windows Action Center notifications, bidirectional chunked file transfers up to 2 GiB, Wake-on-LAN &amp; opt-in confirmed remote power actions, an interactive Help, MCP Quick-Setup &amp; Diagnostics drawer, a 3-tab Host Card (Overview, Access, Activity), native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, and a zero-config host tray companion. By Versyx Digital."
+    content="VersyxDesk is a fast, encrypted Windows remote desktop app with 60 FPS zero-copy D3D11 GPU H.264 / HW HEVC streaming across primary and secondary displays (with lossless LZ4 text polish and GPU HDR-to-SDR ACES/Reinhard tone mapping), raw relative mouse lock for 3D/CAD apps, Windows Ink pen/stylus pressure and tilt plus precision trackpad pinch/pan gestures, a Windows DPAPI Security Vault with optional Windows Hello or Master Passphrase unlock, multi-token scoped host access &amp; expiring guest links, passphrase-encrypted .vxdbackup migration, pure-Rust in-process SSH jump-host tunneling, dynamic resolution/DPI matching with Windows Virtual Display Driver support, Privacy Curtain blanking with optional local input lock, attended Knock-to-Connect approval, Direct RDP RDPSND audio, a built-in AI co-pilot supporting up to 8 collaborative co-agents on one desktop (FIFO input lease, fresh-frame epoch verification, Shared Coordination Board, 8-color live reticles, and Local CLI Harness desktop_spawn_agents delegation via ephemeral per-run MCP grants), live Ghost Action Previews, Record-to-Playbook workflow recording &amp; 24-step reusable Playbooks, a Unified Cross-Session Approvals Queue &amp; Multi-Host Fleet Playbook Dispatch, Google Gemini, OpenAI-Compatible &amp; Antigravity CLI providers, 25-tool Cooperative Multi-Host MCP (including atomic semantic UI actions, window control, and shared board) with live SSE Resources, Visual Region Watchers &amp; Smart Alerts with native Windows Action Center notifications, bidirectional chunked file transfers up to 2 GiB, Wake-on-LAN &amp; opt-in confirmed remote power actions, an interactive Help, MCP Quick-Setup &amp; Diagnostics drawer, a 3-tab Host Card (Overview, Access, Activity), native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, and a zero-config host tray companion. By Versyx Digital."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.25",
+      "softwareVersion": "0.1.26",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.25-1" />
-  <script src="./app.js?v=0.1.25-1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.26-1" />
+  <script src="./app.js?v=0.1.26-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -160,15 +160,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.25"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.26"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.25 release notes on GitHub"
+          title="View v0.1.26 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.25</span>
+          <span data-release-tag>v0.1.26</span>
         </a>
         <a
           class="icon-link"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.25</span></span>
+            <span>Download <span data-release-tag>v0.1.26</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -243,7 +243,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.25</span></span>
+          <span>BUILD <span data-release-tag>v0.1.26</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -271,7 +271,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.25</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.26</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -429,13 +429,13 @@
             <dt class="mono">STREAMING</dt>
             <dd>
               <strong class="mono tabular">60 FPS</strong>
-              <span>Adaptive H.264 / HW HEVC &amp; lossless LZ4 tiles</span>
+              <span>Zero-copy GPU H.264/HEVC, HDR→SDR &amp; LZ4 tiles</span>
             </dd>
           </div>
           <div class="proof-cell">
             <dt class="mono">STARTUP</dt>
             <dd>
-              <strong class="mono tabular">0.35 s</strong>
+              <strong class="mono tabular">0.25 s</strong>
               <span>Cold launch directly to Mission Control</span>
             </dd>
           </div>
@@ -480,14 +480,15 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-monitor" /></svg>
             </div>
-            <h3>Direct 60 FPS Video, Multi-Monitor &amp; Audio</h3>
+            <h3>Direct 60 FPS Zero-Copy GPU Video, HDR &amp; Audio</h3>
             <p>
-              Stream Windows desktops at 60 FPS with adaptive Media Foundation H.264 / HW HEVC and
-              lossless LZ4 text polish (or automatic dirty-region tiles), native remote cursor shape
-              sync, simultaneous multi-monitor viewing (Side-by-Side or pop-out GPUI windows over
-              one TLS 1.3 tunnel), low-latency 48 kHz Opus and Direct RDP <code>RDPSND</code> audio,
-              dynamic resolution/DPI matching with Virtual Display Driver integration, and live RTT,
-              FPS, bitrate, and host CPU/RAM telemetry.
+              Stream Windows desktops at 60 FPS with zero-copy D3D11 GPU Media Foundation H.264 /
+              HW HEVC across primary and subscribed secondary displays, GPU HDR-to-SDR ACES/Reinhard
+              tone mapping for Windows 11 HDR monitors, lossless LZ4 text polish (or automatic
+              dirty-region tiles), native remote cursor shape sync, simultaneous multi-monitor
+              Side-by-Side or pop-out GPUI windows over one TLS 1.3 tunnel, low-latency 48 kHz Opus
+              and Direct RDP <code>RDPSND</code> audio, dynamic resolution/DPI matching with Virtual
+              Display Driver integration, and live RTT, FPS, bitrate, and host CPU/RAM telemetry.
             </p>
           </article>
 
@@ -536,12 +537,14 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-grid" /></svg>
             </div>
-            <h3>Grab All Keys, Session Tabs &amp; Rich Clipboard</h3>
+            <h3>Precision Input, Grab All Keys &amp; Rich Clipboard</h3>
             <p>
               Switch active PCs via the compact Session Tab Bar (<kbd>Ctrl+Tab</kbd>) and live
-              Mission Control thumbnails, forward <kbd>Alt+Tab</kbd> and <kbd>Win</kbd> chords in
-              Grab-All-Keys fullscreen with an auto-hiding pill, toggle the customisable coordinate
-              grid, and auto-sync text and <kbd>Win+Shift+S</kbd> screenshots across clipboards.
+              Mission Control thumbnails, lock raw relative mouse deltas for 3D/CAD apps, forward
+              Windows Ink pen/stylus pressure and tilt plus precision trackpad pinch and pan
+              gestures, send <kbd>Alt+Tab</kbd> and <kbd>Win</kbd> chords in Grab-All-Keys
+              fullscreen with an auto-hiding pill, toggle the customisable coordinate grid, and
+              auto-sync text and <kbd>Win+Shift+S</kbd> screenshots across clipboards.
             </p>
           </article>
 
@@ -676,11 +679,11 @@
                   data-lightbox-trigger
                   data-img="./assets/screenshots/providers-setup.png"
                   data-title="AI Providers — Cloud, CLI &amp; Local Offline"
-                  data-caption="Switch between Anthropic API, ChatGPT / OpenAI, Local CLI tools, and offline Ollama vision models with automatic capability detection."
+                  data-caption="Switch between Anthropic API, ChatGPT / OpenAI, Google Gemini, OpenAI-Compatible endpoints, Local CLI harnesses, and offline Ollama vision models, plus tune the 1–8 Multi-Agent Collaboration slider."
                 >
                   <img
                     src="./assets/screenshots/providers-setup.png"
-                    alt="VersyxDesk Providers sidebar showing Anthropic API, OpenAI Sub, Local Harness, and Local Ollama options."
+                    alt="VersyxDesk Providers sidebar showing all six providers (Anthropic API, OpenAI Sub, Google Gemini, OpenAI-Compat, Local Harness, Local Ollama), live Ollama capability badges, and the Multi-Agent Collaboration slider."
                     loading="lazy"
                     width="1540"
                     height="940"
@@ -692,7 +695,7 @@
                 </button>
                 <figcaption>
                   <strong>Flexible AI providers</strong>
-                  <span>Anthropic, OpenAI / ChatGPT, CLI agents, or offline Ollama.</span>
+                  <span>Anthropic, OpenAI, Gemini, OpenAI-Compat, CLIs, or offline Ollama.</span>
                 </figcaption>
               </figure>
 
@@ -824,11 +827,11 @@
                 data-lightbox-trigger
                 data-img="./assets/screenshots/host-card.png"
                 data-title="VersyxDesk Host Companion Card"
-                data-caption="Compact flat Windows host card (v0.1.17) with Overview and Activity tabs, one-click address and versyxdesk:// pairing link copy, masked rotating access token, six live permission toggle rows (Input, Clipboard, File Transfer, System Audio, UI Inspection, Screen Capture), inline SYSTEM service install for UAC &amp; Lock Screen control, TLS SHA-256 fingerprint, and footer Settings (display resize, Privacy Curtain, Knock to Connect, remote updates &amp; LAN discovery) &amp; Help menus."
+                data-caption="Compact flat Windows host card (v0.1.26) with Overview, Access, and Activity tabs, one-click address and versyxdesk:// pairing link copy, masked rotating access token, six live permission toggle rows (Input, Clipboard, File Transfer, System Audio, UI Inspection, Screen Capture), inline SYSTEM service install for UAC &amp; Lock Screen control, TLS SHA-256 fingerprint, and footer Settings (display resize, Privacy Curtain, Knock to Connect, remote updates &amp; LAN discovery) &amp; Help menus."
               >
                 <img
                   src="./assets/screenshots/host-card.png"
-                  alt="VersyxDesk Host v0.1.17 GUI card with Overview and Activity tabs, Ready status, Copy pairing link button, masked access token, six live permission toggle rows including System audio and UI inspection, inline Install service link, TLS SHA-256 fingerprint, and footer Settings and Help menus."
+                  alt="VersyxDesk Host v0.1.26 GUI card with Overview, Access, and Activity tabs, Ready status, Copy pairing link button, masked access token, six live permission toggle rows including System audio and UI inspection, inline Install service link, TLS SHA-256 fingerprint, and footer Settings and Help menus."
                   loading="lazy"
                   width="408"
                   height="712"
@@ -884,7 +887,7 @@
               Full Spec Table
             </button>
           </div>
-          <span class="bench-env mono">1920×1080 · Local LAN · Build v0.1.17</span>
+          <span class="bench-env mono">1920×1080 · Local LAN · Build v0.1.26</span>
         </div>
 
         <!-- Visual Comparison Bars -->
@@ -895,16 +898,16 @@
                 <h3>Cold App Startup</h3>
                 <p>Double-click to interactive Mission Control</p>
               </div>
-              <span class="bench-delta mono">7.4× faster</span>
+              <span class="bench-delta mono">10.3× faster</span>
             </div>
             <div class="bench-bars">
               <div class="bar-row is-primary">
                 <div class="bar-meta">
                   <span>VersyxDesk</span>
-                  <strong class="mono tabular">0.35 s</strong>
+                  <strong class="mono tabular">0.25 s</strong>
                 </div>
                 <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 13.5%;"></div>
+                  <div class="bar-fill" style="--pct: 9.7%;"></div>
                 </div>
               </div>
               <div class="bar-row">
@@ -926,16 +929,16 @@
                 <h3>Host Memory at Idle</h3>
                 <p>Background tray companion waiting for connections</p>
               </div>
-              <span class="bench-delta mono">14.4× lighter</span>
+              <span class="bench-delta mono">15.7× lighter</span>
             </div>
             <div class="bench-bars">
               <div class="bar-row is-primary">
                 <div class="bar-meta">
                   <span>VersyxDesk Host</span>
-                  <strong class="mono tabular">19.4 MB</strong>
+                  <strong class="mono tabular">17.8 MB</strong>
                 </div>
                 <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 6.9%;"></div>
+                  <div class="bar-fill" style="--pct: 6.4%;"></div>
                 </div>
               </div>
               <div class="bar-row">
@@ -948,14 +951,14 @@
                 </div>
               </div>
             </div>
-            <p class="bench-note">Lower is better. Tray private working set (2.6 MB headless).</p>
+            <p class="bench-note">Lower is better. Tray private working set (2.8 MB headless).</p>
           </article>
 
           <article class="bench-card">
             <div class="bench-card-head">
               <div>
                 <h3>Interactive Streaming Rate</h3>
-                <p>Desktop capture &amp; partial-screen region updates</p>
+                <p>Zero-copy GPU capture &amp; partial-screen region updates</p>
               </div>
               <span class="bench-delta mono">Up to 60 FPS</span>
             </div>
@@ -979,7 +982,7 @@
                 </div>
               </div>
             </div>
-            <p class="bench-note">Higher is better. Static screens send zero unnecessary frames.</p>
+            <p class="bench-note">Higher is better. Zero-copy GPU H.264/HEVC or tiles; static screens send zero unnecessary frames.</p>
           </article>
 
           <article class="bench-card">
@@ -1021,7 +1024,7 @@
             <thead>
               <tr>
                 <th scope="col">Metric</th>
-                <th scope="col">VersyxDesk v0.1.17</th>
+                <th scope="col">VersyxDesk v0.1.26</th>
                 <th scope="col">Browser / Web-Gateway Tools</th>
                 <th scope="col">Legacy VNC Setups</th>
               </tr>
@@ -1029,13 +1032,13 @@
             <tbody>
               <tr>
                 <td>Cold launch time</td>
-                <td class="mono tabular is-good">~0.35 s</td>
+                <td class="mono tabular is-good">~0.25 s</td>
                 <td class="mono tabular">2.4 – 4.5 s</td>
                 <td class="mono tabular">0.6 – 1.2 s</td>
               </tr>
               <tr>
                 <td>Idle host RAM footprint</td>
-                <td class="mono tabular is-good">19.4 MB (2.6 MB headless)</td>
+                <td class="mono tabular is-good">17.8 MB (2.8 MB headless)</td>
                 <td class="mono tabular">180 – 420 MB</td>
                 <td class="mono tabular">35 – 90 MB</td>
               </tr>
@@ -1047,7 +1050,7 @@
               </tr>
               <tr>
                 <td>Streaming frame rate (1080p)</td>
-                <td class="mono tabular is-good">60 FPS H.264/HEVC or tiles</td>
+                <td class="mono tabular is-good">60 FPS zero-copy GPU H.264/HEVC or tiles</td>
                 <td class="mono tabular">15 – 30 FPS</td>
                 <td class="mono tabular">15 – 30 FPS</td>
               </tr>
@@ -1075,8 +1078,8 @@
 
         <p class="section-footnote">
           Measured on Windows 11 (1920×1080 primary display, gigabit local network) using VersyxDesk
-          v0.1.17 release binaries (353.7 ms median cold launch over 7 runs to interactive Mission
-          Control; idle host private working set 19.4 MB tray / 2.6 MB headless, 0.0% CPU over 6s
+          v0.1.26 release binaries (251.5 ms median cold launch over 7 runs to interactive Mission
+          Control; idle host private working set 17.8 MB tray / 2.8 MB headless, 0.0% CPU over 6s
           samples). Results vary by display resolution, hardware, and network conditions.
         </p>
       </div>
@@ -1355,11 +1358,11 @@
               data-lightbox-trigger
               data-img="./assets/screenshots/providers-setup.png"
               data-title="Bring-Your-Own-AI Providers"
-              data-caption="Connect Anthropic Claude, ChatGPT Subscription / OpenAI, Local CLI agents, or local offline Ollama vision models."
+              data-caption="Connect Anthropic Claude, ChatGPT Subscription / OpenAI, Google Gemini, OpenAI-Compatible endpoints, Local CLI harnesses, or local offline Ollama vision models — plus configure up to 8 collaborative co-agents."
             >
               <img
                 src="./assets/screenshots/providers-setup.png"
-                alt="VersyxDesk Providers tab showing Anthropic, OpenAI Sub, Local Harness, and Local Ollama."
+                alt="VersyxDesk Providers tab showing all six providers (Anthropic API, OpenAI Sub, Google Gemini, OpenAI-Compat, Local Harness, Local Ollama) and the Multi-Agent Collaboration slider."
                 loading="lazy"
                 width="1540"
                 height="940"
@@ -1371,7 +1374,7 @@
             </button>
             <figcaption>
               <strong>AI Provider Setup</strong>
-              <span>Cloud APIs, ChatGPT sign-in, local CLIs, or offline Ollama.</span>
+              <span>Six providers — cloud APIs, ChatGPT sign-in, CLIs, or offline Ollama.</span>
             </figcaption>
           </figure>
         </div>
@@ -1385,7 +1388,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">12 OF 18 MILESTONES SHIPPED</span>
+          <span class="rule-meta">13 OF 18 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
@@ -1402,25 +1405,25 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">12 / 18</strong>
+              <strong class="mono tabular">13 / 18</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 66.7%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 72.2%;"></span>
               </div>
-              <span>M1–M12 shipped · M13–M16 planned · M17–M18 backlog</span>
+              <span>M1–M13 shipped · M14–M16 planned · M17–M18 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">36 <span class="rm-metric-dim">/ 52</span></strong>
-              <span>36 shipped · 4 next · 8 planned · 4 backlog</span>
+              <strong class="mono tabular">40 <span class="rm-metric-dim">/ 52</span></strong>
+              <span>40 shipped · 4 next · 4 planned · 4 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">NEXT UP</dt>
             <dd>
-              <strong>Milestone 13</strong>
-              <span>HDR Capture, Zero-Copy GPU Video &amp; Precision Input (4)</span>
+              <strong>Milestone 14</strong>
+              <span>Mission Control Scale, Command Palette &amp; Live Recording (4)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1465,27 +1468,27 @@
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
-              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (36)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (40)</span>
               <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (4)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (8)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (4)</span>
               <span class="rm-legend-item"><span class="rm-dot is-backlog" aria-hidden="true"></span>Backlog (4)</span>
             </div>
           </div>
 
-          <!-- Interactive Tri-Phase Schematic Flightpath Rail (M1-M12 Shipped + M13-M16 Horizon + M17-M18 Backlog) -->
+          <!-- Interactive Tri-Phase Schematic Flightpath Rail (M1-M13 Shipped + M14-M16 Horizon + M17-M18 Backlog) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.25)</span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.26)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 12;">
+              <div class="roadmap-rail-row" style="--rail-cols: 13;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
                   <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%; opacity: 1;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M12)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M13)">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1739,10 +1742,10 @@
                   </button>
 
                   <button
-                    class="rm-node is-shipped is-active"
+                    class="rm-node is-shipped"
                     type="button"
                     role="tab"
-                    aria-selected="true"
+                    aria-selected="false"
                     data-rm-node="m12"
                     data-rm-index="11"
                     data-rm-short="M12 · Multi-Agent Desktop"
@@ -1758,7 +1761,30 @@
                     </span>
                     <span class="rm-node-tag mono">M12 · v0.1.25</span>
                     <span class="rm-node-name">Multi-Agent Desktop</span>
-                    <span class="rm-node-sub mono">5 shipped · Latest</span>
+                    <span class="rm-node-sub mono">5 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped is-active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    data-rm-node="m13"
+                    data-rm-index="12"
+                    data-rm-short="M13 · HDR &amp; Zero-Copy"
+                    data-rm-title="HDR Capture, Zero-Copy GPU Video &amp; Precision Input"
+                    data-rm-eyebrow="MILESTONE 13 · SHIPPED IN v0.1.26"
+                    data-rm-summary="Capture Windows 11 HDR monitors cleanly with IDXGIOutput5 scRGB/PQ10 GPU ACES/Reinhard tone mapping and DisplayConfig SDR white level scaling; pass DXGI frames directly into Media Foundation MFTs via zero-copy D3D11 surfaces across primary and subscribed secondary displays; and add raw relative mouse lock (WM_INPUT + ClipCursor) plus Windows Ink stylus pressure/tilt and precision trackpad pinch/pan gestures."
+                    data-rm-crates="core,host,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.26"
+                    data-rm-release-label="Release v0.1.26"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M13 · v0.1.26</span>
+                    <span class="rm-node-name">HDR &amp; Zero-Copy</span>
+                    <span class="rm-node-sub mono">4 shipped · Latest</span>
                   </button>
                 </div>
               </div>
@@ -1767,37 +1793,16 @@
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-next" aria-hidden="true"></span>
-                <span>PHASE 02 · PRIORITISED HORIZON (M13 → M16)</span>
+                <span>PHASE 02 · PRIORITISED HORIZON (M14 → M16)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 4;">
+              <div class="roadmap-rail-row" style="--rail-cols: 3;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M13 to M16)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M14 to M16)">
                   <button
                     class="rm-node is-next"
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    data-rm-node="m13"
-                    data-rm-index="12"
-                    data-rm-short="M13 · HDR &amp; Zero-Copy"
-                    data-rm-title="HDR Capture, Zero-Copy GPU Video &amp; Precision Input"
-                    data-rm-eyebrow="MILESTONE 13 · NEXT UP"
-                    data-rm-summary="Capture Windows 11 HDR monitors cleanly with scRGB-to-SDR tone mapping, move DXGI-to-Media Foundation encoding to zero-copy D3D11 surfaces across primary and secondary displays, and add raw relative mouse lock plus stylus pressure and trackpad gestures."
-                    data-rm-crates="core,host,app"
-                    data-rm-release=""
-                    data-rm-release-label=""
-                  >
-                    <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M13 · NEXT UP</span>
-                    <span class="rm-node-name">HDR &amp; Zero-Copy</span>
-                    <span class="rm-node-sub mono">4 planned</span>
-                  </button>
-
-                  <button
-                    class="rm-node is-planned"
                     type="button"
                     role="tab"
                     aria-selected="false"
@@ -1805,14 +1810,14 @@
                     data-rm-index="13"
                     data-rm-short="M14 · Command &amp; Recording"
                     data-rm-title="Mission Control Scale, Command Palette &amp; Live Recording"
-                    data-rm-eyebrow="MILESTONE 14 · PLANNED"
+                    data-rm-eyebrow="MILESTONE 14 · NEXT UP"
                     data-rm-summary="Scale Mission Control with tag groups, instant search, live reachability dots, and a global Ctrl+K Command Palette; mux live H.264/HEVC + Opus streams straight to MP4/MKV at zero re-encode cost; add attended laser annotations &amp; chat; and customise the Windows Key Deck."
                     data-rm-crates="core,host,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M14 · PLANNED</span>
+                    <span class="rm-node-tag mono">M14 · NEXT UP</span>
                     <span class="rm-node-name">Command &amp; Recording</span>
                     <span class="rm-node-sub mono">4 planned</span>
                   </button>
@@ -1924,9 +1929,9 @@
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
               <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (52)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (36)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (40)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (4)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (8)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (4)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="backlog">Backlog (4)</button>
             </div>
 
@@ -1946,26 +1951,26 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 12 · SHIPPED v0.1.24 – v0.1.25</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 13 · SHIPPED IN v0.1.26</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.25"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.26"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.25</span>
+                    <span data-rm-release-text>Release v0.1.26</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
-                <h3 data-rm-stage-title>Multi-Agent Cooperative Desktop Collaboration</h3>
+                <h3 data-rm-stage-title>HDR Capture, Zero-Copy GPU Video &amp; Precision Input</h3>
                 <p data-rm-stage-summary>
-                  Run up to 8 collaborative AI agents (configurable 1–8 slider) on the same Windows
-                  desktop with a fair FIFO Cooperative Input Lease, fresh-frame turn barrier and
-                  optimistic frame-epoch screenshot freshness, depth-1 lead-agent delegation (for
-                  both built-in models and Local CLI Harnesses via <code>desktop_spawn_agents</code>
-                  over ephemeral per-run MCP grants), atomic Win32 window and region scoping, a
-                  Shared Coordination Board, 25 MCP tools total, and 8-color live viewport reticles.
+                  Capture Windows 11 HDR monitors cleanly with <code>IDXGIOutput5</code> scRGB/PQ10
+                  GPU ACES/Reinhard tone mapping and <code>DisplayConfig</code> SDR white level
+                  scaling; pass DXGI frames directly into Media Foundation MFTs via zero-copy D3D11
+                  surfaces across primary and subscribed secondary displays; and add raw relative
+                  mouse lock (<code>WM_INPUT</code> + <code>ClipCursor</code>) plus Windows Ink
+                  stylus pressure/tilt and precision trackpad pinch/pan gestures.
                 </p>
               </div>
 
@@ -2017,14 +2022,14 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 5 capabilities in Milestone 12</span>
+              <span class="rm-count mono" data-rm-count>Showing 4 capabilities in Milestone 13</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M11 · Semantic AI</span>
+                  <span data-rm-prev-label>M12 · Multi-Agent Desktop</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M13 · HDR &amp; Zero-Copy</span>
+                  <span data-rm-next-label>M14 · Command &amp; Recording</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
@@ -2668,68 +2673,75 @@
                 </div>
               </article>
 
-              <!-- M13 (Next Up): HDR Capture, Zero-Copy GPU Video & Precision Input (4) -->
-              <article class="rm-card" data-rm-milestone="m13" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host" tabindex="0">
+              <!-- M13 (v0.1.26): HDR Capture, Zero-Copy GPU Video & Precision Input (4) -->
+              <article class="rm-card" data-rm-milestone="m13" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M13</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.26</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>HDR-to-SDR Tone Mapping in DXGI Capture</h4>
                 <p>
-                  Upgrade DXGI capture to <code>IDXGIOutput5::DuplicateOutput1</code> supporting
-                  <code>R16G16B16A16_FLOAT</code> scRGB surfaces with fast ACES/Reinhard tone
-                  mapping so Windows 11 HDR monitors stream naturally without clipped highlights or
-                  disabling HDR on the host.
+                  Upgraded DXGI capture to <code>IDXGIOutput5::DuplicateOutput1</code> supporting
+                  <code>R16G16B16A16_FLOAT</code> scRGB and <code>R10G10B10A2_UNORM</code> PQ10
+                  surfaces with D3D11 <code>vs_5_0</code>/<code>ps_5_0</code> ACES &amp; Reinhard
+                  GPU tone mapping (reading per-monitor <code>DisplayConfig</code> SDR white level)
+                  plus pure-Rust CPU fallback so Windows 11 HDR monitors stream naturally without
+                  clipped highlights or disabling HDR on the host.
                 </p>
                 <div class="rm-card-crates mono">
-                  <span>versyxdesk-core</span><span>versyxdesk-host</span>
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m13" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m13" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M13</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.26</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Zero-Copy D3D11 Video Pipeline &amp; Multi-Monitor Hardware Video Codec</h4>
                 <p>
                   Pass DXGI frames directly into hardware Media Foundation MFTs via
-                  <code>IMFDXGIDeviceManager</code> and D3D11 Video Processor GPU colour conversion
-                  to eliminate CPU staging readbacks at 4K60/120Hz, and extend hardware H.264/HEVC
-                  streaming to subscribed secondary displays.
+                  <code>IMFDXGIDeviceManager</code> and <code>ID3D11VideoProcessor</code> GPU
+                  BGRA→NV12 colour conversion to eliminate CPU staging readbacks (with automatic
+                  staging and LZ4/JPEG fallback), and extend hardware H.264/HEVC encoding &amp;
+                  per-monitor decoding to subscribed secondary displays in Side-by-Side and pop-out
+                  windows.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m13" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m13" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M13</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.26</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Relative Mouse Lock Mode (3D / CAD / Creative Apps)</h4>
                 <p>
-                  Toggleable raw relative-mouse lock (<code>WM_INPUT</code> deltas → Win32 relative
-                  <code>SendInput</code>) paired with Grab All Keys and the <kbd>Ctrl+Alt+G</kbd>
-                  escape chord so camera orbiting and viewport navigation work seamlessly in
-                  Blender, CAD tools, game engines, and 3D apps.
+                  Toggleable raw relative-mouse lock (<code>WM_INPUT</code> deltas +
+                  <code>ClipCursor</code> → Win32 relative <code>SendInput</code>, strictly
+                  human-only) paired with Grab All Keys, the <kbd>Ctrl+Alt+G</kbd> escape chord,
+                  and a live Controls/TopBar Precision Input pill so camera orbiting and viewport
+                  navigation work seamlessly in Blender, CAD tools, game engines, and 3D apps.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m13" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m13" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M13</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.26</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Pen / Stylus Pressure &amp; High-Precision Trackpad Gestures</h4>
                 <p>
-                  Forward Windows stylus pressure and tilt
-                  (<code>InjectSyntheticPointerInput</code>) alongside smooth high-precision
-                  trackpad scrolling and pinch-to-zoom gestures for Surface, Wacom, and precision
+                  Forward Windows Ink stylus pressure, tilt, twist, barrel &amp; eraser flags
+                  (<code>WM_POINTER</code> <code>PT_PEN</code> →
+                  <code>InjectSyntheticPointerInput</code> with transparent absolute-mouse fallback)
+                  alongside smooth high-precision trackpad scrolling and configurable pinch-to-zoom
+                  (Remote Ctrl+Wheel or Local Viewport Zoom) for Surface, Wacom, and precision
                   touchpad workflows.
                 </p>
                 <div class="rm-card-crates mono">
@@ -2737,10 +2749,10 @@
                 </div>
               </article>
 
-              <!-- M14 (Planned): Mission Control Scale, Command Palette & Live Recording (4) -->
-              <article class="rm-card" data-rm-milestone="m14" data-rm-status="planned" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
+              <!-- M14 (Next Up): Mission Control Scale, Command Palette & Live Recording (4) -->
+              <article class="rm-card" data-rm-milestone="m14" data-rm-status="next" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M14</span>
+                  <span class="rm-badge is-next">NEXT · M14</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Mission Control Search, Tag Groups, Reachability &amp; <kbd>Ctrl+K</kbd> Command Palette</h4>
@@ -2755,9 +2767,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m14" data-rm-status="planned" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m14" data-rm-status="next" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M14</span>
+                  <span class="rm-badge is-next">NEXT · M14</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Zero-Re-Encode Session Video Recording (MP4 / MKV)</h4>
@@ -2771,9 +2783,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m14" data-rm-status="planned" data-rm-track="ux" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m14" data-rm-status="next" data-rm-track="ux" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M14</span>
+                  <span class="rm-badge is-next">NEXT · M14</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Attended Support Tools (On-Screen Laser Pointer, Annotations &amp; Chat)</h4>
@@ -2787,9 +2799,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m14" data-rm-status="planned" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m14" data-rm-status="next" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-planned">PLANNED · M14</span>
+                  <span class="rm-badge is-next">NEXT · M14</span>
                   <span class="rm-track-tag">WORKBENCH UX</span>
                 </div>
                 <h4>Customisable Windows Key Deck</h4>
@@ -2960,7 +2972,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.25</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.26</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -2968,7 +2980,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.25</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.26</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -2984,7 +2996,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.25</span></span>
+                <span>Download Release <span data-release-tag>v0.1.26</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -3017,9 +3029,12 @@
                 session thumbnails and Wake-on-LAN, Session Tab Bar (<kbd>Ctrl+Tab</kbd>), TopBar
                 scoped-token pill &amp; Watch-mode gating, LAN mDNS &amp; Tailscale host discovery,
                 one-click <code>versyxdesk://</code> Quick Pair with pre-auth TLS pinning, 60 FPS
-                adaptive H.264 / HW HEVC &amp; tile streaming with lossless LZ4 text polish, native
-                remote cursor shape sync, Grab-All-Keys fullscreen + auto-hiding pill, simultaneous
-                multi-monitor Side-by-Side &amp; pop-out GPUI windows, dynamic resolution/DPI
+                zero-copy D3D11 GPU H.264 / HW HEVC across primary and secondary displays (with
+                HDR-to-SDR ACES/Reinhard tone-map controls and lossless LZ4 text polish), native
+                remote cursor shape sync, Grab-All-Keys fullscreen + auto-hiding pill, raw relative
+                mouse lock for 3D/CAD apps, Windows Ink pen/stylus pressure &amp; tilt plus
+                precision trackpad pinch/pan gestures, simultaneous multi-monitor Side-by-Side
+                &amp; pop-out GPUI windows, dynamic resolution/DPI
                 matching, Privacy Curtain &amp; Knock-to-Connect controls, bidirectional chunked
                 file transfers up to 2 GiB (with progress, cancel &amp; host-to-client pull), opt-in
                 confirmed Lock/Sleep/Restart power actions, system audio &amp; Direct RDP
@@ -3047,7 +3062,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.25</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.26</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -3080,8 +3095,13 @@
                 resize &amp; VDD detection (<code>allow_display_resize</code>, auto-restore on
                 disconnect), fail-closed Privacy Curtain with optional local input lock
                 (<code>allow_privacy_curtain</code>), post-HMAC Knock-to-Connect approval
-                (<code>require_approval_to_connect</code>), adaptive Windows Media Foundation H.264
-                / HW HEVC encoding with LZ4 fallback, opt-in 1-click remote self-update
+                (<code>require_approval_to_connect</code>), <code>IDXGIOutput5</code> HDR-to-SDR
+                GPU ACES/Reinhard tone mapping with per-monitor <code>DisplayConfig</code> SDR white
+                level scaling, zero-copy <code>IMFDXGIDeviceManager</code> +
+                <code>ID3D11VideoProcessor</code> hardware Media Foundation H.264 / HW HEVC encoding
+                across primary and subscribed secondary displays (with LZ4 fallback), raw relative
+                <code>SendInput</code> and Windows Ink <code>InjectSyntheticPointerInput</code>
+                stylus forwarding, opt-in 1-click remote self-update
                 (<code>--allow-remote-update</code>, off by default), verified local updates, and
                 optional one-click Windows Service mode for UAC prompts and Lock Screen control.
               </p>
@@ -3091,7 +3111,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.25</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.26</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -3139,7 +3159,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.25</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.26</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
