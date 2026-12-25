@@ -102,7 +102,7 @@ if (roadmapRoot) {
 
   const state = {
     mode: 'timeline',
-    milestone: 'm11',
+    milestone: 'm12',
     status: 'all',
     track: 'all',
     layer: null,
@@ -312,7 +312,7 @@ if (roadmapRoot) {
 
   nodes.forEach(btn => {
     btn.addEventListener('click', () => {
-      state.milestone = btn.dataset.rmNode || 'm11';
+      state.milestone = btn.dataset.rmNode || 'm12';
       state.track = 'all';
       state.layer = null;
       state.hoverLayers = null;
@@ -339,7 +339,7 @@ if (roadmapRoot) {
       else if (event.key === 'End') target = nodes[nodes.length - 1];
       if (target) {
         event.preventDefault();
-        state.milestone = target.dataset.rmNode || 'm11';
+        state.milestone = target.dataset.rmNode || 'm12';
         state.track = 'all';
         state.layer = null;
         updateRoadmap();
