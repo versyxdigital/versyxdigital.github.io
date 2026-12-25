@@ -1079,12 +1079,17 @@ kbd {
   height: 14px;
 }
 
-.host-points strong {
+.host-points li > div > strong {
   display: block;
   font-size: 0.98rem;
   font-weight: 500;
   color: var(--text);
   margin-bottom: 3px;
+}
+
+.host-points p strong {
+  font-weight: 500;
+  color: var(--text);
 }
 
 .host-points p {
@@ -1348,12 +1353,17 @@ kbd {
   margin-bottom: 10px;
 }
 
-.security-flow strong {
+.security-flow > li > strong {
   display: block;
   font-size: 1rem;
   font-weight: 500;
   color: var(--text);
   margin-bottom: 6px;
+}
+
+.security-flow p strong {
+  font-weight: 500;
+  color: var(--text);
 }
 
 .security-flow p {
@@ -2337,12 +2347,17 @@ kbd {
   margin-bottom: 8px;
 }
 
-.quickstart-steps strong {
+.quickstart-steps > li > strong {
   display: block;
   font-size: 0.98rem;
   font-weight: 500;
   color: var(--text);
   margin-bottom: 6px;
+}
+
+.quickstart-steps p strong {
+  font-weight: 500;
+  color: var(--text);
 }
 
 .quickstart-steps p {
