@@ -67,9 +67,9 @@
           <h1 id="hero-title">System monitoring,<br /><span>at a glance.</span></h1>
           <p class="hero-lede">Vigil is a free, lightweight Rust monitor for CPU, multi-GPU, memory, disks, network, processes, service probes and sustained alerts. Watch live readings from the desktop tray, a floating HUD strip, or any browser on your network.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.9.0/vigil.exe">
+            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.10.0/vigil.exe">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12" /></svg>
-              Download for Windows · v1.9.0
+              Download for Windows · v1.10.0
             </a>
             <a class="button" href="https://github.com/versyxdigital/vigil#readme" target="_blank" rel="noopener">Read the docs</a>
           </div>
@@ -83,7 +83,7 @@
 
         <figure class="hero-shot">
           <img src="./hero-windows.png" width="1328" height="2170" alt="Vigil’s compact Windows monitor with expandable per-core CPU bars, GPU power, SMBIOS memory speed, per-adapter network traffic, drive temperatures and grouped process counts behind the six-tab Settings window." fetchpriority="high" />
-          <figcaption>Vigil v1.9.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
+          <figcaption>Vigil v1.10.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
         </figure>
       </section>
 
@@ -129,7 +129,7 @@
             <div class="gallery-panel narrow-shot" id="gallery-compact">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./compact.webp" width="840" height="1320" alt="The native v1.9.0 compact Windows monitor with green server status dot, Live/Pause toggle, pin and HUD strip controls, HISTORY Load/Temps and 1m/5m/15m sparkline controls, expandable Disk I/O, Services Recheck button and top processes." loading="lazy" />
+                  <img src="./compact.webp" width="840" height="1320" alt="The native v1.10.0 compact Windows monitor with green server status dot, Live/Pause toggle, pin and HUD strip controls, Dark/Light/Auto theme toggle, HISTORY Load/Temps and 1m/5m/15m sparkline controls, customisable cards, expandable Disk I/O, Services Recheck button and top processes." loading="lazy" />
                 </div>
                 <figcaption><span>Native compact monitor with interactive 1m–15m Load/Temps sparklines and live controls</span><a href="./compact.webp" target="_blank" rel="noopener">Open compact monitor image</a></figcaption>
               </figure>
@@ -153,7 +153,7 @@
             <div class="gallery-panel" id="gallery-light">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.9.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and five interactive live charts." loading="lazy" />
+                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.10.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and five interactive live charts." loading="lazy" />
                 </div>
                 <figcaption><span>Dashboard in the light theme</span><a href="./dashboard-light.webp" target="_blank" rel="noopener">Open light theme image</a></figcaption>
               </figure>
@@ -223,7 +223,7 @@ cargo run --release</code></pre>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8m-4-4v4" /></svg></div>
               <h3>Windows tray, compact &amp; HUD strip</h3>
-              <p>Drive the software-rendered Slint monitor with multi-GPU switching, expandable CPU, Disk I/O and Network drawers, interactive 1m–15m sparklines, hover tooltips, native right-click menus, keyboard shortcuts and magnetic edge snapping, or collapse into a 36 px floating HUD strip with taskbar/Alt+Tab hiding, 60%–100% opacity, <kbd>Ctrl+Shift</kbd> click-through override, 2 px micro-bars, GPU VRAM, Battery %, an auto-hiding alert dot and global hotkeys.</p>
+              <p>Drive the software-rendered Slint monitor with customisable card visibility, secondary-drive grouping, optional auto-fit height, multi-GPU switching, expandable CPU, Disk I/O and Network drawers, interactive 1m–15m sparklines, hover tooltips, native right-click menus, keyboard shortcuts, magnetic edge snapping, single-click tray toggle, an anchored taskbar-flyout mode with focus-loss auto-hide and Auto Windows Dark/Light theme—or collapse into a 36 px floating HUD strip with taskbar/Alt+Tab hiding, 60%–100% opacity, <kbd>Ctrl+Shift</kbd> click-through override, 2 px micro-bars, GPU VRAM, Battery %, an auto-hiding alert dot and global hotkeys.</p>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h6" /></svg></div>
@@ -244,7 +244,7 @@ cargo run --release</code></pre>
           <div class="rm-section-rule mono">
             <span class="rm-rule-index"><span class="rm-rule-node" aria-hidden="true"></span>ROADMAP</span>
             <span class="rm-rule-ticks" aria-hidden="true"></span>
-            <span class="rm-rule-meta">8 OF 9 MILESTONES SHIPPED</span>
+            <span class="rm-rule-meta">9 OF 9 MILESTONES SHIPPED</span>
           </div>
 
           <div class="rm-section-head">
@@ -252,8 +252,8 @@ cargo run --release</code></pre>
             <p class="rm-section-lead">
               Every milestone lands end-to-end across Vigil’s single Rust binary—from the zero-idle
               sampler to the software-rendered Slint monitor, HUD strip and embedded web dashboard.
-              Inspect what shipped, see what is up next for the compact desktop app, or filter all
-              26 tracked capabilities.
+              Inspect every shipped release from v1.2.0 through v1.10.0, or filter all 26 tracked
+              capabilities by track and architecture layer.
             </p>
           </div>
 
@@ -262,25 +262,25 @@ cargo run --release</code></pre>
             <div class="rm-metric">
               <dt class="mono">ROADMAP MILESTONES</dt>
               <dd>
-                <strong class="mono tabular">8 / 9</strong>
+                <strong class="mono tabular">9 / 9</strong>
                 <div class="rm-mini-bar" aria-hidden="true">
-                  <span class="rm-mini-fill" style="--rm-pct: 88.9%;"></span>
+                  <span class="rm-mini-fill" style="--rm-pct: 100%;"></span>
                 </div>
-                <span>M1–M8 shipped · M9 next</span>
+                <span>M1–M9 shipped</span>
               </dd>
             </div>
             <div class="rm-metric">
               <dt class="mono">TRACKED CAPABILITIES</dt>
               <dd>
-                <strong class="mono tabular">23 <span class="rm-metric-dim">/ 26</span></strong>
-                <span>23 shipped · 3 next</span>
+                <strong class="mono tabular">26 <span class="rm-metric-dim">/ 26</span></strong>
+                <span>All 26 shipped</span>
               </dd>
             </div>
             <div class="rm-metric">
-              <dt class="mono">NEXT UP</dt>
+              <dt class="mono">LATEST RELEASE</dt>
               <dd>
                 <strong>Milestone 09</strong>
-                <span>Flyout &amp; Auto Theme (3)</span>
+                <span>v1.10.0 · Flyout &amp; Auto Theme</span>
               </dd>
             </div>
             <div class="rm-metric">
@@ -325,25 +325,24 @@ cargo run --release</code></pre>
               </div>
 
               <div class="roadmap-legend mono" aria-label="Status legend">
-                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (23)</span>
-                <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (26)</span>
               </div>
             </div>
 
-            <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1–M8 Shipped + M9 Compact Horizon) -->
+            <!-- Interactive Schematic Flightpath Rail (M1–M9 Shipped) -->
             <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="Vigil release milestones">
               <div class="roadmap-rail-phase">
                 <div class="roadmap-phase-label mono">
                   <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                  <span>PHASE 01 · SHIPPED RELEASES (v1.2.0 – v1.9.0)</span>
+                  <span>SHIPPED RELEASES (v1.2.0 – v1.10.0)</span>
                 </div>
-                <div class="roadmap-rail-row" style="--rail-cols: 8;">
+                <div class="roadmap-rail-row" style="--rail-cols: 9;">
                   <div class="roadmap-track" aria-hidden="true">
                     <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
-                    <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
+                    <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%; opacity: 1;"></div>
                   </div>
 
-                  <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M8)">
+                  <div class="roadmap-rail" role="tablist" aria-label="Shipped releases (M1 to M9)">
                     <button
                       class="rm-node is-shipped"
                       type="button"
@@ -533,25 +532,11 @@ cargo run --release</code></pre>
                       </span>
                       <span class="rm-node-tag mono">M8 · v1.9.0</span>
                       <span class="rm-node-name">Telemetry &amp; Sparklines</span>
-                      <span class="rm-node-sub mono">4 shipped · Latest</span>
+                      <span class="rm-node-sub mono">4 shipped</span>
                     </button>
-                  </div>
-                </div>
-              </div>
 
-              <div class="roadmap-rail-phase">
-                <div class="roadmap-phase-label mono">
-                  <span class="rm-dot is-next" aria-hidden="true"></span>
-                  <span>PHASE 02 · PRIORITISED COMPACT &amp; DESKTOP HORIZON (M9)</span>
-                </div>
-                <div class="roadmap-rail-row" style="--rail-cols: 1;">
-                  <div class="roadmap-track" aria-hidden="true">
-                    <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 1;"></div>
-                  </div>
-
-                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised compact and desktop horizon (M9)">
                     <button
-                      class="rm-node is-next is-active"
+                      class="rm-node is-shipped is-active"
                       type="button"
                       role="tab"
                       aria-selected="true"
@@ -560,16 +545,18 @@ cargo run --release</code></pre>
                       data-rm-index="8"
                       data-rm-short="M9 · Flyout &amp; Auto Theme"
                       data-rm-title="Personalisation, Tray Flyout &amp; System Theme"
-                      data-rm-eyebrow="MILESTONE 09 · NEXT UP"
-                      data-rm-summary="Make Vigil adapt to your desktop layout: hideable compact cards with optional auto-fit height, single-click tray toggle with anchored taskbar-flyout mode, and Auto light/dark theme syncing live with Windows."
+                      data-rm-eyebrow="MILESTONE 09 · SHIPPED IN v1.10.0"
+                      data-rm-summary="Adapts Vigil cleanly to any desktop layout: per-card compact visibility toggles, secondary-drive grouping into an expandable OTHER DRIVES card, dormant process-scan throttling and optional auto-fit height; opt-in single-click tray toggle with anchored taskbar-flyout mode and focus-loss dismissal; plus Auto Light/Dark system theme syncing live with Windows across Compact, Settings, WebView2 and standalone browsers."
                       data-rm-layers="core,native,web"
-                      data-rm-release=""
-                      data-rm-release-label=""
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.10.0"
+                      data-rm-release-label="Release v1.10.0"
                     >
-                      <span class="rm-node-pin" aria-hidden="true"></span>
-                      <span class="rm-node-tag mono">M9 · NEXT UP</span>
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M9 · v1.10.0</span>
                       <span class="rm-node-name">Flyout &amp; Auto Theme</span>
-                      <span class="rm-node-sub mono">3 next</span>
+                      <span class="rm-node-sub mono">3 shipped · Latest</span>
                     </button>
                   </div>
                 </div>
@@ -581,8 +568,7 @@ cargo run --release</code></pre>
               <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
                 <span class="rm-filter-label mono">STATUS</span>
                 <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (26)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (23)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (26)</button>
               </div>
 
               <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -601,24 +587,26 @@ cargo run --release</code></pre>
               <div class="rm-stage-head">
                 <div class="rm-stage-copy" aria-live="polite">
                   <div class="rm-stage-meta">
-                    <span class="rm-stage-eyebrow mono is-next" data-rm-stage-eyebrow>MILESTONE 09 · NEXT UP</span>
+                    <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 09 · SHIPPED IN v1.10.0</span>
                     <a
                       class="rm-stage-release mono"
-                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.9.0"
+                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.10.0"
                       target="_blank"
                       rel="noopener"
                       data-rm-release-link
-                      hidden
                     >
-                      <span data-rm-release-text>Release v1.9.0</span>
+                      <span data-rm-release-text>Release v1.10.0</span>
                       <svg class="rm-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                     </a>
                   </div>
                   <h3 data-rm-stage-title>Personalisation, Tray Flyout &amp; System Theme</h3>
                   <p data-rm-stage-summary>
-                    Make Vigil adapt to your desktop layout: hideable compact cards with optional
-                    auto-fit height, single-click tray toggle with anchored taskbar-flyout mode, and
-                    Auto light/dark theme syncing live with Windows.
+                    Adapts Vigil cleanly to any desktop layout: per-card compact visibility toggles,
+                    secondary-drive grouping into an expandable OTHER DRIVES card, dormant
+                    process-scan throttling and optional auto-fit height; opt-in single-click tray
+                    toggle with anchored taskbar-flyout mode and focus-loss dismissal; plus Auto
+                    Light/Dark system theme syncing live with Windows across Compact, Settings,
+                    WebView2 and standalone browsers.
                   </p>
                 </div>
 
@@ -1086,50 +1074,57 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <!-- M9 (Next Up — 3) -->
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="next" data-rm-track="ux" data-rm-layers="core,native" tabindex="0">
+                <!-- M9 (v1.10.0 — 3 shipped) -->
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M9</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.10.0</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
                   </div>
                   <h4>Customisable Card Visibility &amp; Auto-Fit Window Height</h4>
                   <p>
-                    Hide compact cards you don’t need in <code>window.json</code> (such as the
-                    static Platform card or secondary drives) and optionally auto-fit window height
-                    when expandable drawers open or close.
+                    Per-card compact visibility toggles persisted via <code>hide_*</code> in
+                    <code>window.json</code> (plus secondary-drive grouping into an expandable
+                    <strong>OTHER DRIVES</strong> card, dormant process-scan throttling when
+                    Processes is hidden, and an all-cards-hidden recovery banner), paired with
+                    optional <strong>Auto-fit window height</strong> across Settings and the
+                    <strong>Cards ▸</strong> context menu.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="next" data-rm-track="ux" data-rm-layers="core,native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M9</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.10.0</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
                   </div>
                   <h4>Single-Click Tray Toggle &amp; Anchored Flyout Mode</h4>
                   <p>
-                    Add an opt-in single-left-click tray toggle alongside double-click, plus an
-                    anchored tray-flyout mode docked cleanly above the Windows notification area
-                    with optional auto-hide on focus loss when unpinned.
+                    Opt-in single-left-click tray toggle (<code>tray_single_click</code> with
+                    reopen-race suppression) alongside double-click, plus an
+                    <strong>Anchored tray flyout</strong> mode supporting bottom, top, left, right
+                    and auto-hide taskbars via <code>Shell_NotifyIconGetRect</code> with default-on
+                    focus-loss dismissal when unpinned and preserved floating placement.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="next" data-rm-track="ux" data-rm-layers="core,native,web" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native,web" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M9</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.10.0</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
                   </div>
                   <h4>Follow Windows System Theme (Auto Light / Dark)</h4>
                   <p>
-                    Support an <strong>Auto</strong> theme alongside Dark and Light that reads
-                    <code>AppsUseLightTheme</code> and reacts live to
-                    <code>WM_SETTINGCHANGE</code> across Compact, Settings and the WebView2
-                    dashboard.
+                    Adds <strong>Auto</strong> theme mode alongside Dark and Light
+                    (<code>ThemeMode</code> in <code>window.json</code>), reading Windows’
+                    <code>AppsUseLightTheme</code> and reacting live to
+                    <code>WM_SETTINGCHANGE</code> (<code>ImmersiveColorSet</code>) across
+                    Compact, Settings, the WebView2 dashboard and standalone browsers via
+                    <code>prefers-color-scheme</code>.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>

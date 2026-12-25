@@ -228,10 +228,10 @@ if (roadmapRoot) {
         eyebrowEl.textContent = `FULL ENGINEERING MATRIX · ${cards.length} CAPABILITIES`;
         eyebrowEl.classList.remove('is-next', 'is-planned');
       }
-      if (titleEl) titleEl.textContent = 'All Shipped & Planned Vigil Capabilities';
+      if (titleEl) titleEl.textContent = 'All Shipped Vigil Capabilities';
       if (summaryEl) {
         summaryEl.textContent =
-          'Filter every shipped and planned milestone capability by release status, functional track, or architecture layer across collector-core, native-desktop and web-dashboard.';
+          'Filter every shipped milestone capability by functional track or architecture layer across collector-core, native-desktop and web-dashboard.';
       }
       if (releaseLinkEl) releaseLinkEl.hidden = true;
     }
