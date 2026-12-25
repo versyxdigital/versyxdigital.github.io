@@ -102,7 +102,7 @@ if (roadmapRoot) {
 
   const state = {
     mode: 'timeline',
-    milestone: 'm9',
+    milestone: 'm10',
     status: 'all',
     track: 'all',
     layer: null,
@@ -228,10 +228,10 @@ if (roadmapRoot) {
         eyebrowEl.textContent = `FULL ENGINEERING MATRIX · ${cards.length} CAPABILITIES`;
         eyebrowEl.classList.remove('is-next', 'is-planned');
       }
-      if (titleEl) titleEl.textContent = 'All Shipped Vigil Capabilities';
+      if (titleEl) titleEl.textContent = 'All Shipped & Planned Vigil Capabilities';
       if (summaryEl) {
         summaryEl.textContent =
-          'Filter every shipped milestone capability by functional track or architecture layer across collector-core, native-desktop and web-dashboard.';
+          'Filter every shipped and planned milestone capability by release status, functional track, or architecture layer across collector-core, native-desktop and web-dashboard.';
       }
       if (releaseLinkEl) releaseLinkEl.hidden = true;
     }
@@ -312,7 +312,7 @@ if (roadmapRoot) {
 
   nodes.forEach(btn => {
     btn.addEventListener('click', () => {
-      state.milestone = btn.dataset.rmNode || 'm9';
+      state.milestone = btn.dataset.rmNode || 'm10';
       state.track = 'all';
       state.layer = null;
       state.hoverLayers = null;
@@ -339,7 +339,7 @@ if (roadmapRoot) {
       else if (event.key === 'End') target = nodes[nodes.length - 1];
       if (target) {
         event.preventDefault();
-        state.milestone = target.dataset.rmNode || 'm9';
+        state.milestone = target.dataset.rmNode || 'm10';
         state.track = 'all';
         state.layer = null;
         updateRoadmap();
@@ -363,7 +363,7 @@ if (roadmapRoot) {
     nextBtn.addEventListener('click', () => {
       const idx = Number(activeNode()?.dataset.rmIndex || 0);
       if (idx < nodes.length - 1) {
-        state.milestone = nodes[idx + 1].dataset.rmNode || 'm9';
+        state.milestone = nodes[idx + 1].dataset.rmNode || 'm13';
         state.track = 'all';
         state.layer = null;
         updateRoadmap();

@@ -244,7 +244,7 @@ cargo run --release</code></pre>
           <div class="rm-section-rule mono">
             <span class="rm-rule-index"><span class="rm-rule-node" aria-hidden="true"></span>ROADMAP</span>
             <span class="rm-rule-ticks" aria-hidden="true"></span>
-            <span class="rm-rule-meta">9 OF 9 MILESTONES SHIPPED</span>
+            <span class="rm-rule-meta">9 OF 13 MILESTONES SHIPPED</span>
           </div>
 
           <div class="rm-section-head">
@@ -252,8 +252,9 @@ cargo run --release</code></pre>
             <p class="rm-section-lead">
               Every milestone lands end-to-end across Vigil’s single Rust binary—from the zero-idle
               sampler to the software-rendered Slint monitor, HUD strip and embedded web dashboard.
-              Inspect every shipped release from v1.2.0 through v1.10.0, or filter all 26 tracked
-              capabilities by track and architecture layer.
+              Inspect what shipped through v1.10.0, see the final four milestones toward
+              feature-complete, or filter all 37 tracked capabilities by status, track and
+              architecture layer.
             </p>
           </div>
 
@@ -262,25 +263,25 @@ cargo run --release</code></pre>
             <div class="rm-metric">
               <dt class="mono">ROADMAP MILESTONES</dt>
               <dd>
-                <strong class="mono tabular">9 / 9</strong>
+                <strong class="mono tabular">9 / 13</strong>
                 <div class="rm-mini-bar" aria-hidden="true">
-                  <span class="rm-mini-fill" style="--rm-pct: 100%;"></span>
+                  <span class="rm-mini-fill" style="--rm-pct: 69.2%;"></span>
                 </div>
-                <span>M1–M9 shipped</span>
+                <span>M1–M9 shipped · M10–M13 final</span>
               </dd>
             </div>
             <div class="rm-metric">
               <dt class="mono">TRACKED CAPABILITIES</dt>
               <dd>
-                <strong class="mono tabular">26 <span class="rm-metric-dim">/ 26</span></strong>
-                <span>All 26 shipped</span>
+                <strong class="mono tabular">26 <span class="rm-metric-dim">/ 37</span></strong>
+                <span>26 shipped · 3 next · 8 planned</span>
               </dd>
             </div>
             <div class="rm-metric">
-              <dt class="mono">LATEST RELEASE</dt>
+              <dt class="mono">NEXT UP</dt>
               <dd>
-                <strong>Milestone 09</strong>
-                <span>v1.10.0 · Flyout &amp; Auto Theme</span>
+                <strong>Milestone 10</strong>
+                <span>Hygiene &amp; Verification (3)</span>
               </dd>
             </div>
             <div class="rm-metric">
@@ -320,29 +321,31 @@ cargo run --release</code></pre>
                   aria-selected="false"
                   data-rm-mode="matrix"
                 >
-                  All Capabilities (26)
+                  All Capabilities (37)
                 </button>
               </div>
 
               <div class="roadmap-legend mono" aria-label="Status legend">
                 <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (26)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (8)</span>
               </div>
             </div>
 
-            <!-- Interactive Schematic Flightpath Rail (M1–M9 Shipped) -->
+            <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1–M9 Shipped + M10–M13 Feature-Complete Horizon) -->
             <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="Vigil release milestones">
               <div class="roadmap-rail-phase">
                 <div class="roadmap-phase-label mono">
                   <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                  <span>SHIPPED RELEASES (v1.2.0 – v1.10.0)</span>
+                  <span>PHASE 01 · SHIPPED RELEASES (v1.2.0 – v1.10.0)</span>
                 </div>
                 <div class="roadmap-rail-row" style="--rail-cols: 9;">
                   <div class="roadmap-track" aria-hidden="true">
                     <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
-                    <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%; opacity: 1;"></div>
+                    <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
                   </div>
 
-                  <div class="roadmap-rail" role="tablist" aria-label="Shipped releases (M1 to M9)">
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M9)">
                     <button
                       class="rm-node is-shipped"
                       type="button"
@@ -536,11 +539,11 @@ cargo run --release</code></pre>
                     </button>
 
                     <button
-                      class="rm-node is-shipped is-active"
+                      class="rm-node is-shipped"
                       type="button"
                       role="tab"
-                      aria-selected="true"
-                      tabindex="0"
+                      aria-selected="false"
+                      tabindex="-1"
                       data-rm-node="m9"
                       data-rm-index="8"
                       data-rm-short="M9 · Flyout &amp; Auto Theme"
@@ -561,14 +564,118 @@ cargo run --release</code></pre>
                   </div>
                 </div>
               </div>
+
+              <div class="roadmap-rail-phase">
+                <div class="roadmap-phase-label mono">
+                  <span class="rm-dot is-next" aria-hidden="true"></span>
+                  <span>PHASE 02 · FINAL MILESTONES TO FEATURE-COMPLETE (M10 → M13)</span>
+                </div>
+                <div class="roadmap-rail-row" style="--rail-cols: 4;">
+                  <div class="roadmap-track" aria-hidden="true">
+                    <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 1;"></div>
+                  </div>
+
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Final milestones to feature-complete (M10 to M13)">
+                    <button
+                      class="rm-node is-next is-active"
+                      type="button"
+                      role="tab"
+                      aria-selected="true"
+                      tabindex="0"
+                      data-rm-node="m10"
+                      data-rm-index="9"
+                      data-rm-short="M10 · Hygiene &amp; Verification"
+                      data-rm-title="Codebase Hygiene &amp; Verification Hardening"
+                      data-rm-eyebrow="MILESTONE 10 · NEXT UP"
+                      data-rm-summary="Tighten Vigil’s engineering baseline before the final feature push: audit the web dashboard for dead code and sync stale docs, close the remaining backend unit-test gaps (WebSocket, worker IDs, control middleware and process collectors), and wire the Playwright Chromium E2E smoke suite into CI."
+                      data-rm-layers="core,web"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M10 · NEXT UP</span>
+                      <span class="rm-node-name">Hygiene &amp; Verification</span>
+                      <span class="rm-node-sub mono">3 next</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-planned"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m11"
+                      data-rm-index="10"
+                      data-rm-short="M11 · Alerting, Probes &amp; Defaults"
+                      data-rm-title="Flexible Alerting, Probes &amp; Turnkey Defaults"
+                      data-rm-eyebrow="MILESTONE 11 · PLANNED"
+                      data-rm-summary="Make fresh installs turnkey with an empty default probe list and clean empty states, add per-rule alert toggles and optional custom webhook Authorization headers, and allow per-probe expected HTTP status codes across Compact, Settings and the web dashboard."
+                      data-rm-layers="core,native,web"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M11 · PLANNED</span>
+                      <span class="rm-node-name">Alerting, Probes &amp; Defaults</span>
+                      <span class="rm-node-sub mono">3 planned</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-planned"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m12"
+                      data-rm-index="11"
+                      data-rm-short="M12 · Telemetry Parity &amp; °C/°F"
+                      data-rm-title="Cross-Platform Telemetry Parity &amp; Temperature Units"
+                      data-rm-eyebrow="MILESTONE 12 · PLANNED"
+                      data-rm-summary="Close the remaining Linux and macOS collector gaps—Intel GPU and per-process GPU utilisation on Linux, disk I/O, network counters and Apple Silicon GPU telemetry on macOS—and add a persisted °C / °F display toggle across every Vigil surface."
+                      data-rm-layers="core,native,web"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M12 · PLANNED</span>
+                      <span class="rm-node-name">Telemetry Parity &amp; °C/°F</span>
+                      <span class="rm-node-sub mono">3 planned</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-planned"
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      tabindex="-1"
+                      data-rm-node="m13"
+                      data-rm-index="12"
+                      data-rm-short="M13 · Multi-Platform &amp; Packages"
+                      data-rm-title="Multi-Platform Releases &amp; Package Managers"
+                      data-rm-eyebrow="MILESTONE 13 · PLANNED · FEATURE-COMPLETE"
+                      data-rm-summary="Ship prebuilt Linux (x86_64/aarch64) and macOS (arm64/x86_64) release binaries alongside Windows vigil.exe with unified SHA256SUMS.txt verification, plus WinGet, Scoop, Homebrew and .deb distribution to mark Vigil feature-complete."
+                      data-rm-layers="core,native,web"
+                      data-rm-release=""
+                      data-rm-release-label=""
+                    >
+                      <span class="rm-node-pin" aria-hidden="true"></span>
+                      <span class="rm-node-tag mono">M13 · FINAL</span>
+                      <span class="rm-node-name">Multi-Platform &amp; Packages</span>
+                      <span class="rm-node-sub mono">2 planned</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Filter Controls (shown in Matrix Mode) -->
             <div class="roadmap-filters" data-rm-filters hidden>
               <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
                 <span class="rm-filter-label mono">STATUS</span>
-                <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (26)</button>
+                <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (37)</button>
                 <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (26)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (8)</button>
               </div>
 
               <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -587,26 +694,25 @@ cargo run --release</code></pre>
               <div class="rm-stage-head">
                 <div class="rm-stage-copy" aria-live="polite">
                   <div class="rm-stage-meta">
-                    <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 09 · SHIPPED IN v1.10.0</span>
+                    <span class="rm-stage-eyebrow mono is-next" data-rm-stage-eyebrow>MILESTONE 10 · NEXT UP</span>
                     <a
                       class="rm-stage-release mono"
                       href="https://github.com/versyxdigital/vigil/releases/tag/v1.10.0"
                       target="_blank"
                       rel="noopener"
                       data-rm-release-link
+                      hidden
                     >
                       <span data-rm-release-text>Release v1.10.0</span>
                       <svg class="rm-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                     </a>
                   </div>
-                  <h3 data-rm-stage-title>Personalisation, Tray Flyout &amp; System Theme</h3>
+                  <h3 data-rm-stage-title>Codebase Hygiene &amp; Verification Hardening</h3>
                   <p data-rm-stage-summary>
-                    Adapts Vigil cleanly to any desktop layout: per-card compact visibility toggles,
-                    secondary-drive grouping into an expandable OTHER DRIVES card, dormant
-                    process-scan throttling and optional auto-fit height; opt-in single-click tray
-                    toggle with anchored taskbar-flyout mode and focus-loss dismissal; plus Auto
-                    Light/Dark system theme syncing live with Windows across Compact, Settings,
-                    WebView2 and standalone browsers.
+                    Tighten Vigil’s engineering baseline before the final feature push: audit the
+                    web dashboard for dead code and sync stale docs, close the remaining backend
+                    unit-test gaps (WebSocket, worker IDs, control middleware and process
+                    collectors), and wire the Playwright Chromium E2E smoke suite into CI.
                   </p>
                 </div>
 
@@ -630,7 +736,7 @@ cargo run --release</code></pre>
                     </button>
                     <span class="rm-layer-wire is-lit" aria-hidden="true" data-rm-wire="core-native"></span>
                     <button
-                      class="rm-layer-box is-lit"
+                      class="rm-layer-box"
                       type="button"
                       aria-pressed="false"
                       data-rm-layer="native"
@@ -658,20 +764,20 @@ cargo run --release</code></pre>
 
               <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
               <div class="rm-stage-bar">
-                <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 09</span>
+                <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 10</span>
                 <div class="rm-stepper" data-rm-stepper>
                   <button class="rm-step-btn mono" type="button" data-rm-prev>
                     <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                    <span data-rm-prev-label>M8 · Telemetry &amp; Sparklines</span>
+                    <span data-rm-prev-label>M9 · Flyout &amp; Auto Theme</span>
                   </button>
-                  <button class="rm-step-btn mono" type="button" data-rm-next disabled>
-                    <span data-rm-next-label>End</span>
+                  <button class="rm-step-btn mono" type="button" data-rm-next>
+                    <span data-rm-next-label>M11 · Alerting, Probes &amp; Defaults</span>
                     <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                   </button>
                 </div>
               </div>
 
-              <!-- All 26 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
+              <!-- All 37 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
               <div class="rm-items-grid" data-rm-grid>
                 <!-- M1 (v1.2.0 — 3 shipped) -->
                 <article class="rm-card" data-rm-milestone="m1" data-rm-status="shipped" data-rm-track="alerts" data-rm-layers="core,native,web" tabindex="0" hidden>
@@ -1075,7 +1181,7 @@ cargo run --release</code></pre>
                 </article>
 
                 <!-- M9 (v1.10.0 — 3 shipped) -->
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
                     <span class="rm-badge is-shipped">SHIPPED · v1.10.0</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
@@ -1094,7 +1200,7 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native" tabindex="0" hidden>
                   <div class="rm-card-top mono">
                     <span class="rm-badge is-shipped">SHIPPED · v1.10.0</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
@@ -1112,7 +1218,7 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native,web" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m9" data-rm-status="shipped" data-rm-track="ux" data-rm-layers="core,native,web" tabindex="0" hidden>
                   <div class="rm-card-top mono">
                     <span class="rm-badge is-shipped">SHIPPED · v1.10.0</span>
                     <span class="rm-track-tag">DESKTOP UX</span>
@@ -1125,6 +1231,195 @@ cargo run --release</code></pre>
                     <code>WM_SETTINGCHANGE</code> (<code>ImmersiveColorSet</code>) across
                     Compact, Settings, the WebView2 dashboard and standalone browsers via
                     <code>prefers-color-scheme</code>.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <!-- M10 (Next Up — 3 next) -->
+                <article class="rm-card" data-rm-milestone="m10" data-rm-status="next" data-rm-track="platform" data-rm-layers="web" tabindex="0">
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-next">NEXT · M10</span>
+                    <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
+                  </div>
+                  <h4>Dead-Code Sweep &amp; Dashboard Documentation Sync</h4>
+                  <p>
+                    Audit <code>web/src/</code> for any remaining unused components, exports,
+                    helpers or styles, and remove stale references in
+                    <code>docs/the-dashboard.md</code> to already-removed legacy files.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m10" data-rm-status="next" data-rm-track="platform" data-rm-layers="core" tabindex="0">
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-next">NEXT · M10</span>
+                    <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
+                  </div>
+                  <h4>Backend Unit-Test Coverage Gaps</h4>
+                  <p>
+                    Add focused unit tests covering WebSocket upgrade, connection-cap and close
+                    paths (<code>ws.rs</code>), single-use worker ID issuance and expiry
+                    (<code>worker.rs</code>), <code>control::guard</code> as full axum middleware,
+                    and direct process-collector coverage (<code>process.rs</code>).
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m10" data-rm-status="next" data-rm-track="platform" data-rm-layers="web" tabindex="0">
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-next">NEXT · M10</span>
+                    <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
+                  </div>
+                  <h4>Playwright E2E Smoke Suite in CI</h4>
+                  <p>
+                    Wire <code>npm run test:e2e</code> into GitHub Actions CI with cached Chromium
+                    setup so full-layout, compact-layout, live/static switching and quiet-feed
+                    reconnect flows are verified automatically on every pull request and push.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <!-- M11 (Planned — 3 planned) -->
+                <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="alerts" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M11</span>
+                    <span class="rm-track-tag">COMPACT &amp; ALERTS</span>
+                  </div>
+                  <h4>Turnkey First-Run Polish with Empty Default Probes</h4>
+                  <p>
+                    Ship fresh installations with an empty default probe list (preserving any
+                    existing user probes in <code>settings.json</code>) and clean, helpful empty
+                    states across Compact, Settings and the web dashboard with zero idle probe
+                    polling when unconfigured.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="alerts" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M11</span>
+                    <span class="rm-track-tag">COMPACT &amp; ALERTS</span>
+                  </div>
+                  <h4>Per-Rule Alert Toggles &amp; Webhook Authorisation Header</h4>
+                  <p>
+                    Enable or disable individual alert rules (utilisation, temperatures, swap,
+                    battery, PSI, network drops, fast-filling disks, probes and TLS expiry) without
+                    muting all alerts, plus an optional redacted custom <code>Authorization</code>
+                    header for authenticated webhook endpoints.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m11" data-rm-status="planned" data-rm-track="alerts" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M11</span>
+                    <span class="rm-track-tag">COMPACT &amp; ALERTS</span>
+                  </div>
+                  <h4>Configurable Expected HTTP Status Codes on Service Probes</h4>
+                  <p>
+                    Allow each HTTP/HTTPS probe in <code>settings.json</code> and Settings to
+                    declare optional expected status codes or ranges (defaulting to standard
+                    <code>2xx</code>/<code>3xx</code>), validated in <code>Settings::validate</code>
+                    and surfaced cleanly in <code>ProbeRunner</code>, Compact and the web dashboard.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <!-- M12 (Planned — 3 planned) -->
+                <article class="rm-card" data-rm-milestone="m12" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M12</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>Linux Intel GPU &amp; Per-Process GPU Telemetry</h4>
+                  <p>
+                    Read Intel GPUs (<code>i915</code> / <code>xe</code> DRM sysfs and
+                    <code>hwmon</code>, respecting runtime-PM suspend) alongside AMD and NVIDIA, and
+                    collect Linux per-process GPU utilisation via <code>fdinfo</code> and NVML to
+                    populate <code>processes_by_gpu</code> and <code>Process.gpu</code>.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m12" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M12</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>macOS Disk I/O, Network Counters &amp; Apple Silicon GPU Telemetry</h4>
+                  <p>
+                    Close remaining macOS collector gaps without elevated privileges: disk
+                    throughput and IOPS via <code>IOKit</code>, network link speed and packet
+                    drop/error counters, and Apple Silicon GPU utilisation and temperature via
+                    <code>IOKit</code> / <code>IOReport</code>.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m12" data-rm-status="planned" data-rm-track="telemetry" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M12</span>
+                    <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
+                  </div>
+                  <h4>Display Temperature Unit Toggle (<code>°C</code> / <code>°F</code>)</h4>
+                  <p>
+                    Persisted <code>°C</code> / <code>°F</code> display toggle across Compact, the
+                    36 px HUD strip, Settings and the web dashboard (including Temps-mode charts and
+                    sparkline tooltips), keeping wire JSON payloads, Prometheus metrics and
+                    <code>settings.json</code> thresholds canonical in <code>°C</code>.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <!-- M13 (Planned · Final — 2 planned) -->
+                <article class="rm-card" data-rm-milestone="m13" data-rm-status="planned" data-rm-track="platform" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M13</span>
+                    <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
+                  </div>
+                  <h4>Linux &amp; macOS Release Binaries</h4>
+                  <p>
+                    Extend the GitHub Actions release workflow to build, smoke-test and publish
+                    Linux (<code>x86_64</code> and <code>aarch64</code>) and macOS
+                    (<code>arm64</code> and <code>x86_64</code>) archives alongside Windows
+                    <code>vigil.exe</code> with unified <code>SHA256SUMS.txt</code> verification.
+                  </p>
+                  <div class="rm-card-layers mono">
+                    <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
+                  </div>
+                </article>
+
+                <article class="rm-card" data-rm-milestone="m13" data-rm-status="planned" data-rm-track="platform" data-rm-layers="core,native,web" tabindex="0" hidden>
+                  <div class="rm-card-top mono">
+                    <span class="rm-badge is-planned">PLANNED · M13</span>
+                    <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
+                  </div>
+                  <h4>Package Manager Distribution (WinGet, Scoop, Homebrew &amp; <code>.deb</code>)</h4>
+                  <p>
+                    Add reproducible packaging templates and release automation for Windows WinGet
+                    and Scoop manifests, a macOS Homebrew formula and Linux <code>.deb</code>
+                    packages bundling <code>systemd/vigil.service</code> to mark Vigil
+                    feature-complete.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
