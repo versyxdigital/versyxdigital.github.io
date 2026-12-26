@@ -67,9 +67,9 @@
           <h1 id="hero-title">System monitoring,<br /><span>at a glance.</span></h1>
           <p class="hero-lede">Vigil is a free, lightweight Rust monitor for CPU, multi-GPU, memory, disks, network, processes, service probes and sustained alerts. Watch live readings from the desktop tray, a floating HUD strip, or any browser on your network.</p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.11.0/vigil.exe">
+            <a class="button primary" href="https://github.com/versyxdigital/vigil/releases/download/v1.13.0/vigil.exe">
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12" /></svg>
-              Download for Windows · v1.11.0
+              Download for Windows · v1.13.0
             </a>
             <a class="button" href="https://github.com/versyxdigital/vigil#readme" target="_blank" rel="noopener">Read the docs</a>
           </div>
@@ -83,7 +83,7 @@
 
         <figure class="hero-shot">
           <img src="./hero-windows.png" width="1328" height="2170" alt="Vigil’s compact Windows monitor with expandable per-core CPU bars, GPU power, SMBIOS memory speed, per-adapter network traffic, drive temperatures and grouped process counts behind the six-tab Settings window." fetchpriority="high" />
-          <figcaption>Vigil v1.11.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
+          <figcaption>Vigil v1.13.0 on Windows <span aria-hidden="true">/</span> Compact monitor and Settings</figcaption>
         </figure>
       </section>
 
@@ -129,7 +129,7 @@
             <div class="gallery-panel narrow-shot" id="gallery-compact">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./compact.webp" width="840" height="1320" alt="The native v1.11.0 compact Windows monitor with green server status dot, Live/Pause toggle, pin and HUD strip controls, Dark/Light/Auto theme toggle, HISTORY Load/Temps and 1m/5m/15m sparkline controls, customisable cards, expandable Disk I/O, Services Recheck button and top processes." loading="lazy" />
+                  <img src="./compact.webp" width="840" height="1320" alt="The native v1.13.0 compact Windows monitor with green server status dot, Live/Pause toggle, pin and HUD strip controls, Dark/Light/Auto theme toggle, HISTORY Load/Temps and 1m/5m/15m sparkline controls, customisable cards, expandable Disk I/O, Services Recheck button and top processes." loading="lazy" />
                 </div>
                 <figcaption><span>Native compact monitor with interactive 1m–15m Load/Temps sparklines and live controls</span><a href="./compact.webp" target="_blank" rel="noopener">Open compact monitor image</a></figcaption>
               </figure>
@@ -153,7 +153,7 @@
             <div class="gallery-panel" id="gallery-light">
               <figure>
                 <div class="gallery-screen">
-                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.11.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and five interactive live charts." loading="lazy" />
+                  <img src="./dashboard-light.webp" width="1440" height="980" alt="The v1.13.0 dashboard in the light theme with violet, amber and red resource gauges, TLS expiry badges and five interactive live charts." loading="lazy" />
                 </div>
                 <figcaption><span>Dashboard in the light theme</span><a href="./dashboard-light.webp" target="_blank" rel="noopener">Open light theme image</a></figcaption>
               </figure>
@@ -174,8 +174,8 @@
         <div class="wrap setup">
           <div>
             <h2 id="start-title">Get started</h2>
-            <p>Download the standalone Windows executable or build Vigil from source with Rust and Node.js. The single binary embeds the dashboard, HTTP/WebSocket API and Prometheus exporter. Start Vigil and open <a href="http://127.0.0.1:4500">127.0.0.1:4500</a>, or launch it from the Windows system tray.</p>
-            <a class="text-link" href="https://github.com/versyxdigital/vigil#building">Platform-specific build instructions <span aria-hidden="true">↗</span></a>
+            <p>Download a prebuilt binary or package for Windows (<code>vigil.exe</code>, Scoop, WinGet), macOS (Homebrew, Apple Silicon &amp; Intel <code>.tar.gz</code>) or Linux (Debian/Ubuntu <code>.deb</code> with <code>systemd</code> unit, <code>x86_64</code> &amp; <code>aarch64</code> <code>.tar.gz</code>), or build from source. The single binary embeds the dashboard, HTTP/WebSocket API and Prometheus exporter. Start Vigil and open <a href="http://127.0.0.1:4500">127.0.0.1:4500</a>, or launch it from the Windows system tray.</p>
+            <a class="text-link" href="https://github.com/versyxdigital/vigil#installing">Installation, package managers &amp; build instructions <span aria-hidden="true">↗</span></a>
           </div>
           <figure class="terminal">
             <figcaption>Build and run from source</figcaption>
@@ -198,7 +198,7 @@ cargo run --release</code></pre>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="9" y="9" width="6" height="6" /><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3M20 9h3m-3 6h3" /></svg></div>
               <h3>Deep hardware telemetry</h3>
-              <p>Track physical and logical CPU cores, multi-GPU load, power draw and fan RPM, SMBIOS memory speed and slots, Linux cgroup v2 caps, disk busy saturation and latency, PSI stalls, battery state and drive temperatures.</p>
+              <p>Track physical and logical CPU cores, multi-GPU load, power draw and fan RPM (Windows WDDM, Linux AMD/Intel <code>i915</code>/<code>xe</code>/NVML with per-process GPU, and macOS Apple Silicon/Intel <code>IOAccelerator</code>), SMBIOS memory speed and slots, Linux cgroup v2 caps, cross-platform disk latency and saturation, PSI stalls, battery state, drive temperatures and live <code>°C</code>/<code>°F</code> display units.</p>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg></div>
@@ -232,8 +232,8 @@ cargo run --release</code></pre>
             </article>
             <article class="feature">
               <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z" /><path d="m2 17 10 5 10-5M2 12l10 5 10-5" /></svg></div>
-              <h3>Single binary, self-updating</h3>
-              <p>One self-contained Rust executable ships the entire Vue 3 + D3 dashboard across Windows, Linux and macOS with zero per-second disk writes and a SHA-256-verified in-app updater from GitHub Releases.</p>
+              <h3>Multi-platform binaries &amp; packages</h3>
+              <p>One self-contained Rust executable embeds the entire Vue 3 + D3 dashboard with zero per-second disk writes. Ships prebuilt for Windows (<code>vigil.exe</code> with SHA-256 in-app self-updater, Scoop and WinGet), macOS (Homebrew and <code>arm64</code>/<code>x86_64</code> archives) and Linux (Debian/Ubuntu <code>.deb</code> with <code>systemd</code> unit and <code>x86_64</code>/<code>aarch64</code> archives), all verified against unified <code>SHA256SUMS.txt</code>.</p>
             </article>
           </div>
         </div>
@@ -244,17 +244,16 @@ cargo run --release</code></pre>
           <div class="rm-section-rule mono">
             <span class="rm-rule-index"><span class="rm-rule-node" aria-hidden="true"></span>ROADMAP</span>
             <span class="rm-rule-ticks" aria-hidden="true"></span>
-            <span class="rm-rule-meta">11 OF 13 MILESTONES SHIPPED</span>
+            <span class="rm-rule-meta">13 OF 13 MILESTONES SHIPPED · FEATURE-COMPLETE</span>
           </div>
 
           <div class="rm-section-head">
             <h2 id="roadmap-title">Shipped in the open. <span>Built in milestones.</span></h2>
             <p class="rm-section-lead">
-              Every milestone lands end-to-end across Vigil’s single Rust binary—from the zero-idle
+              Every milestone landed end-to-end across Vigil’s single Rust binary—from the zero-idle
               sampler to the software-rendered Slint monitor, HUD strip and embedded web dashboard.
-              Inspect what shipped through v1.11.0, see the final two milestones toward
-              feature-complete, or filter all 37 tracked capabilities by status, track and
-              architecture layer.
+              Inspect all 13 shipped milestones through feature-complete v1.13.0, or filter all 37
+              shipped capabilities by track and architecture layer.
             </p>
           </div>
 
@@ -263,25 +262,25 @@ cargo run --release</code></pre>
             <div class="rm-metric">
               <dt class="mono">ROADMAP MILESTONES</dt>
               <dd>
-                <strong class="mono tabular">11 / 13</strong>
+                <strong class="mono tabular">13 / 13</strong>
                 <div class="rm-mini-bar" aria-hidden="true">
-                  <span class="rm-mini-fill" style="--rm-pct: 84.6%;"></span>
+                  <span class="rm-mini-fill" style="--rm-pct: 100%;"></span>
                 </div>
-                <span>M1–M11 shipped · M12–M13 final</span>
+                <span>M1–M13 shipped · Feature-complete</span>
               </dd>
             </div>
             <div class="rm-metric">
               <dt class="mono">TRACKED CAPABILITIES</dt>
               <dd>
-                <strong class="mono tabular">32 <span class="rm-metric-dim">/ 37</span></strong>
-                <span>32 shipped · 3 next · 2 planned</span>
+                <strong class="mono tabular">37 <span class="rm-metric-dim">/ 37</span></strong>
+                <span>All 37 capabilities shipped</span>
               </dd>
             </div>
             <div class="rm-metric">
-              <dt class="mono">NEXT UP</dt>
+              <dt class="mono">LATEST RELEASE</dt>
               <dd>
-                <strong>Milestone 12</strong>
-                <span>Telemetry Parity &amp; °C/°F (3)</span>
+                <strong>v1.13.0</strong>
+                <span>Multi-Platform &amp; Packages</span>
               </dd>
             </div>
             <div class="rm-metric">
@@ -326,9 +325,9 @@ cargo run --release</code></pre>
               </div>
 
               <div class="roadmap-legend mono" aria-label="Status legend">
-                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (32)</span>
-                <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (3)</span>
-                <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (2)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (37)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (0)</span>
+                <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (0)</span>
               </div>
             </div>
 
@@ -607,7 +606,7 @@ cargo run --release</code></pre>
                       </span>
                       <span class="rm-node-tag mono">M11 · v1.11.0</span>
                       <span class="rm-node-name">Alerting, Probes &amp; Defaults</span>
-                      <span class="rm-node-sub mono">3 shipped · Latest</span>
+                      <span class="rm-node-sub mono">3 shipped</span>
                     </button>
                   </div>
                 </div>
@@ -615,57 +614,62 @@ cargo run --release</code></pre>
 
               <div class="roadmap-rail-phase">
                 <div class="roadmap-phase-label mono">
-                  <span class="rm-dot is-next" aria-hidden="true"></span>
-                  <span>PHASE 02 · FINAL MILESTONES TO FEATURE-COMPLETE (M12 → M13)</span>
+                  <span class="rm-dot is-shipped" aria-hidden="true"></span>
+                  <span>PHASE 02 · CROSS-PLATFORM PARITY &amp; FEATURE-COMPLETE RELEASES (v1.12.0 – v1.13.0)</span>
                 </div>
                 <div class="roadmap-rail-row" style="--rail-cols: 2;">
                   <div class="roadmap-track" aria-hidden="true">
-                    <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 1;"></div>
+                    <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
+                    <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 100%; opacity: 1;"></div>
                   </div>
 
-                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Final milestones to feature-complete (M12 to M13)">
+                  <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Cross-platform parity and feature-complete releases (M12 to M13)">
                     <button
-                      class="rm-node is-next is-active"
-                      type="button"
-                      role="tab"
-                      aria-selected="true"
-                      tabindex="0"
-                      data-rm-node="m12"
-                      data-rm-index="11"
-                      data-rm-short="M12 · Telemetry Parity &amp; °C/°F"
-                      data-rm-title="Cross-Platform Telemetry Parity &amp; Temperature Units"
-                      data-rm-eyebrow="MILESTONE 12 · NEXT UP"
-                      data-rm-summary="Close the remaining Linux and macOS collector gaps—Intel GPU and per-process GPU utilisation on Linux, disk I/O, network counters and Apple Silicon GPU telemetry on macOS—and add a persisted °C / °F display toggle across every Vigil surface."
-                      data-rm-layers="core,native,web"
-                      data-rm-release=""
-                      data-rm-release-label=""
-                    >
-                      <span class="rm-node-pin" aria-hidden="true"></span>
-                      <span class="rm-node-tag mono">M12 · NEXT UP</span>
-                      <span class="rm-node-name">Telemetry Parity &amp; °C/°F</span>
-                      <span class="rm-node-sub mono">3 next</span>
-                    </button>
-
-                    <button
-                      class="rm-node is-planned"
+                      class="rm-node is-shipped"
                       type="button"
                       role="tab"
                       aria-selected="false"
                       tabindex="-1"
+                      data-rm-node="m12"
+                      data-rm-index="11"
+                      data-rm-short="M12 · Telemetry Parity &amp; °C/°F"
+                      data-rm-title="Cross-Platform Telemetry Parity &amp; Temperature Units"
+                      data-rm-eyebrow="MILESTONE 12 · SHIPPED IN v1.12.0"
+                      data-rm-summary="Closed the remaining Linux and macOS collector gaps—Intel i915/xe GPU and DRM fdinfo/NVML per-process GPU utilisation on Linux, unprivileged IOKit disk I/O, sysctl NET_RT_IFLIST2 network counters and Apple Silicon/Intel IOAccelerator GPU telemetry on macOS—and added a live-synced °C / °F display unit toggle across every Vigil surface."
+                      data-rm-layers="core,native,web"
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.12.0"
+                      data-rm-release-label="Release v1.12.0"
+                    >
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M12 · v1.12.0</span>
+                      <span class="rm-node-name">Telemetry Parity &amp; °C/°F</span>
+                      <span class="rm-node-sub mono">3 shipped</span>
+                    </button>
+
+                    <button
+                      class="rm-node is-shipped is-active"
+                      type="button"
+                      role="tab"
+                      aria-selected="true"
+                      tabindex="0"
                       data-rm-node="m13"
                       data-rm-index="12"
                       data-rm-short="M13 · Multi-Platform &amp; Packages"
                       data-rm-title="Multi-Platform Releases &amp; Package Managers"
-                      data-rm-eyebrow="MILESTONE 13 · PLANNED · FEATURE-COMPLETE"
-                      data-rm-summary="Ship prebuilt Linux (x86_64/aarch64) and macOS (arm64/x86_64) release binaries alongside Windows vigil.exe with unified SHA256SUMS.txt verification, plus WinGet, Scoop, Homebrew and .deb distribution to mark Vigil feature-complete."
+                      data-rm-eyebrow="MILESTONE 13 · SHIPPED IN v1.13.0 · FEATURE-COMPLETE"
+                      data-rm-summary="Shipped prebuilt Linux (x86_64/aarch64) and macOS (arm64/x86_64) release archives alongside Windows vigil.exe with unified SHA256SUMS.txt verification, plus reproducible WinGet, Scoop, Homebrew and xz-compressed Debian/Ubuntu .deb packages (bundling systemd/vigil.service) to mark Vigil feature-complete."
                       data-rm-layers="core,native,web"
-                      data-rm-release=""
-                      data-rm-release-label=""
+                      data-rm-release="https://github.com/versyxdigital/vigil/releases/tag/v1.13.0"
+                      data-rm-release-label="Release v1.13.0"
                     >
-                      <span class="rm-node-pin" aria-hidden="true"></span>
-                      <span class="rm-node-tag mono">M13 · FINAL</span>
+                      <span class="rm-node-pin" aria-hidden="true">
+                        <svg class="rm-icon"><use href="#ic-check" /></svg>
+                      </span>
+                      <span class="rm-node-tag mono">M13 · v1.13.0</span>
                       <span class="rm-node-name">Multi-Platform &amp; Packages</span>
-                      <span class="rm-node-sub mono">2 planned</span>
+                      <span class="rm-node-sub mono">2 shipped · Latest</span>
                     </button>
                   </div>
                 </div>
@@ -677,9 +681,9 @@ cargo run --release</code></pre>
               <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
                 <span class="rm-filter-label mono">STATUS</span>
                 <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (37)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (32)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (3)</button>
-                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (2)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (37)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (0)</button>
+                <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (0)</button>
               </div>
 
               <div class="rm-filter-group" data-rm-track-group role="group" aria-label="Filter by track">
@@ -698,25 +702,24 @@ cargo run --release</code></pre>
               <div class="rm-stage-head">
                 <div class="rm-stage-copy" aria-live="polite">
                   <div class="rm-stage-meta">
-                    <span class="rm-stage-eyebrow mono is-next" data-rm-stage-eyebrow>MILESTONE 12 · NEXT UP</span>
+                    <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 13 · SHIPPED IN v1.13.0 · FEATURE-COMPLETE</span>
                     <a
                       class="rm-stage-release mono"
-                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.11.0"
+                      href="https://github.com/versyxdigital/vigil/releases/tag/v1.13.0"
                       target="_blank"
                       rel="noopener"
                       data-rm-release-link
-                      hidden
                     >
-                      <span data-rm-release-text>Release v1.11.0</span>
+                      <span data-rm-release-text>Release v1.13.0</span>
                       <svg class="rm-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                     </a>
                   </div>
-                  <h3 data-rm-stage-title>Cross-Platform Telemetry Parity &amp; Temperature Units</h3>
+                  <h3 data-rm-stage-title>Multi-Platform Releases &amp; Package Managers</h3>
                   <p data-rm-stage-summary>
-                    Close the remaining Linux and macOS collector gaps—Intel GPU and per-process
-                    GPU utilisation on Linux, disk I/O, network counters and Apple Silicon GPU
-                    telemetry on macOS—and add a persisted °C / °F display toggle across every
-                    Vigil surface.
+                    Shipped prebuilt Linux (x86_64/aarch64) and macOS (arm64/x86_64) release
+                    archives alongside Windows vigil.exe with unified SHA256SUMS.txt verification,
+                    plus reproducible WinGet, Scoop, Homebrew and xz-compressed Debian/Ubuntu .deb
+                    packages (bundling systemd/vigil.service) to mark Vigil feature-complete.
                   </p>
                 </div>
 
@@ -768,14 +771,14 @@ cargo run --release</code></pre>
 
               <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
               <div class="rm-stage-bar">
-                <span class="rm-count mono" data-rm-count>Showing 3 capabilities in Milestone 12</span>
+                <span class="rm-count mono" data-rm-count>Showing 2 capabilities in Milestone 13</span>
                 <div class="rm-stepper" data-rm-stepper>
                   <button class="rm-step-btn mono" type="button" data-rm-prev>
                     <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                    <span data-rm-prev-label>M11 · Alerting, Probes &amp; Defaults</span>
+                    <span data-rm-prev-label>M12 · Telemetry Parity &amp; °C/°F</span>
                   </button>
-                  <button class="rm-step-btn mono" type="button" data-rm-next>
-                    <span data-rm-next-label>M13 · Multi-Platform &amp; Packages</span>
+                  <button class="rm-step-btn mono" type="button" data-rm-next disabled>
+                    <span data-rm-next-label>End</span>
                     <svg class="rm-icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                   </button>
                 </div>
@@ -1347,51 +1350,55 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <!-- M12 (Next Up — 3 next) -->
-                <article class="rm-card" data-rm-milestone="m12" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core" tabindex="0">
+                <!-- M12 (v1.12.0 — 3 shipped) -->
+                <article class="rm-card" data-rm-milestone="m12" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M12</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.12.0</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Linux Intel GPU &amp; Per-Process GPU Telemetry</h4>
                   <p>
-                    Read Intel GPUs (<code>i915</code> / <code>xe</code> DRM sysfs and
-                    <code>hwmon</code>, respecting runtime-PM suspend) alongside AMD and NVIDIA, and
-                    collect Linux per-process GPU utilisation via <code>fdinfo</code> and NVML to
-                    populate <code>processes_by_gpu</code> and <code>Process.gpu</code>.
+                    Reads Intel GPUs (<code>i915</code> RC6 and <code>xe</code> <code>gtidle</code>
+                    idle-residency, <code>tile*</code> VRAM and <code>hwmon</code> telemetry while
+                    respecting runtime-PM suspend) alongside AMD and NVIDIA, and merges Linux DRM
+                    <code>fdinfo</code> with NVML to populate <code>processes_by_gpu</code> and
+                    <code>Process.gpu</code>.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m12" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m12" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M12</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.12.0</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>macOS Disk I/O, Network Counters &amp; Apple Silicon GPU Telemetry</h4>
                   <p>
-                    Close remaining macOS collector gaps without elevated privileges: disk
-                    throughput and IOPS via <code>IOKit</code>, network link speed and packet
-                    drop/error counters, and Apple Silicon GPU utilisation and temperature via
-                    <code>IOKit</code> / <code>IOReport</code>.
+                    Closed remaining macOS collector gaps without elevated privileges:
+                    <code>IOKit</code> <code>IOBlockStorageDriver</code> disk throughput, IOPS and
+                    <code>avg_await_ms</code> (resolving APFS containers), <code>sysctl</code>
+                    <code>NET_RT_IFLIST2</code> 64-bit link speeds and drop counters, and
+                    <code>IOAccelerator</code> GPU utilisation, unified/discrete VRAM,
+                    <code>libIOReport</code> power and <code>IOHID</code> GPU die temperature.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m12" data-rm-status="next" data-rm-track="telemetry" data-rm-layers="core,native,web" tabindex="0">
+                <article class="rm-card" data-rm-milestone="m12" data-rm-status="shipped" data-rm-track="telemetry" data-rm-layers="core,native,web" tabindex="0" hidden>
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-next">NEXT · M12</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.12.0</span>
                     <span class="rm-track-tag">TELEMETRY &amp; CHARTS</span>
                   </div>
                   <h4>Display Temperature Unit Toggle (<code>°C</code> / <code>°F</code>)</h4>
                   <p>
-                    Persisted <code>°C</code> / <code>°F</code> display toggle across Compact, the
-                    36 px HUD strip, Settings and the web dashboard (including Temps-mode charts and
-                    sparkline tooltips), keeping wire JSON payloads, Prometheus metrics and
+                    Added a persisted <code>°C</code> / <code>°F</code> display toggle synced live
+                    across Compact, the 36 px HUD strip (with automatic three-digit width sizing),
+                    Settings, tray hover tooltips and the web dashboard (including Temps-mode charts
+                    and sparklines), keeping wire JSON, Prometheus metrics and
                     <code>settings.json</code> thresholds canonical in <code>°C</code>.
                   </p>
                   <div class="rm-card-layers mono">
@@ -1399,35 +1406,38 @@ cargo run --release</code></pre>
                   </div>
                 </article>
 
-                <!-- M13 (Planned · Final — 2 planned) -->
-                <article class="rm-card" data-rm-milestone="m13" data-rm-status="planned" data-rm-track="platform" data-rm-layers="core,native,web" tabindex="0" hidden>
+                <!-- M13 (v1.13.0 · Feature-Complete — 2 shipped) -->
+                <article class="rm-card" data-rm-milestone="m13" data-rm-status="shipped" data-rm-track="platform" data-rm-layers="core,native,web" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M13</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.13.0</span>
                     <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
                   </div>
                   <h4>Linux &amp; macOS Release Binaries</h4>
                   <p>
-                    Extend the GitHub Actions release workflow to build, smoke-test and publish
-                    Linux (<code>x86_64</code> and <code>aarch64</code>) and macOS
+                    Extended the GitHub Actions release pipeline to build, smoke-test and publish
+                    reproducible Linux (<code>x86_64</code> and <code>aarch64</code>) and macOS
                     (<code>arm64</code> and <code>x86_64</code>) archives alongside Windows
-                    <code>vigil.exe</code> with unified <code>SHA256SUMS.txt</code> verification.
+                    <code>vigil.exe</code> with unified <code>SHA256SUMS.txt</code> verification
+                    while keeping the Windows self-updater intact.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>
                   </div>
                 </article>
 
-                <article class="rm-card" data-rm-milestone="m13" data-rm-status="planned" data-rm-track="platform" data-rm-layers="core,native,web" tabindex="0" hidden>
+                <article class="rm-card" data-rm-milestone="m13" data-rm-status="shipped" data-rm-track="platform" data-rm-layers="core,native,web" tabindex="0">
                   <div class="rm-card-top mono">
-                    <span class="rm-badge is-planned">PLANNED · M13</span>
+                    <span class="rm-badge is-shipped">SHIPPED · v1.13.0</span>
                     <span class="rm-track-tag">PLATFORM &amp; DELIVERY</span>
                   </div>
                   <h4>Package Manager Distribution (WinGet, Scoop, Homebrew &amp; <code>.deb</code>)</h4>
                   <p>
-                    Add reproducible packaging templates and release automation for Windows WinGet
-                    and Scoop manifests, a macOS Homebrew formula and Linux <code>.deb</code>
-                    packages bundling <code>systemd/vigil.service</code> to mark Vigil
-                    feature-complete.
+                    Shipped reproducible packaging templates and release automation for Windows
+                    WinGet (schema <code>1.9.0</code>) and Scoop manifests, a macOS/Linux Homebrew
+                    formula and <code>xz</code>-compressed Debian/Ubuntu <code>.deb</code> packages
+                    (<code>amd64</code> / <code>arm64</code>, adapting
+                    <code>systemd/vigil.service</code> with <code>Type=notify</code> and
+                    <code>WatchdogSec=30s</code>) to mark Vigil feature-complete.
                   </p>
                   <div class="rm-card-layers mono">
                     <span>collector-core</span><span>native-desktop</span><span>web-dashboard</span>

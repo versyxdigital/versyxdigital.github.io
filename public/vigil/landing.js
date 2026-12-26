@@ -102,7 +102,7 @@ if (roadmapRoot) {
 
   const state = {
     mode: 'timeline',
-    milestone: 'm12',
+    milestone: 'm13',
     status: 'all',
     track: 'all',
     layer: null,
@@ -228,10 +228,10 @@ if (roadmapRoot) {
         eyebrowEl.textContent = `FULL ENGINEERING MATRIX · ${cards.length} CAPABILITIES`;
         eyebrowEl.classList.remove('is-next', 'is-planned');
       }
-      if (titleEl) titleEl.textContent = 'All Shipped & Planned Vigil Capabilities';
+      if (titleEl) titleEl.textContent = 'All Shipped Vigil Capabilities';
       if (summaryEl) {
         summaryEl.textContent =
-          'Filter every shipped and planned milestone capability by release status, functional track, or architecture layer across collector-core, native-desktop and web-dashboard.';
+          'Filter all 37 shipped milestone capabilities by release status, functional track, or architecture layer across collector-core, native-desktop and web-dashboard.';
       }
       if (releaseLinkEl) releaseLinkEl.hidden = true;
     }
@@ -312,7 +312,7 @@ if (roadmapRoot) {
 
   nodes.forEach(btn => {
     btn.addEventListener('click', () => {
-      state.milestone = btn.dataset.rmNode || 'm12';
+      state.milestone = btn.dataset.rmNode || 'm13';
       state.track = 'all';
       state.layer = null;
       state.hoverLayers = null;
@@ -339,7 +339,7 @@ if (roadmapRoot) {
       else if (event.key === 'End') target = nodes[nodes.length - 1];
       if (target) {
         event.preventDefault();
-        state.milestone = target.dataset.rmNode || 'm12';
+        state.milestone = target.dataset.rmNode || 'm13';
         state.track = 'all';
         state.layer = null;
         updateRoadmap();
