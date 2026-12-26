@@ -24,11 +24,23 @@ const lost = () => clock.lost + (clock.paused ? realNow() - clock.since : 0);
 
 performance.now = () => realNow() - lost();
 Date.now = () => Math.round(realDate() - lost());
-self.setTimeout = (fn, ms, ...rest) =>
-  realTimeout(() => {
+
+// A program that is late only lets the page in and wants to go on at once.
+// Timers make it wait 4 ms for that, and messages do not.
+const at = new MessageChannel();
+const soon = [];
+at.port1.onmessage = () => soon.shift()();
+
+self.setTimeout = (fn, ms, ...rest) => {
+  const go = () => {
     if (clock.paused) clock.waiting.push(() => fn(...rest));
     else fn(...rest);
-  }, ms);
+  };
+  if (ms > 0) return realTimeout(go, ms);
+  soon.push(go);
+  at.port2.postMessage(0);
+  return 0;
+};
 
 function pause(on) {
   if (on === clock.paused) return;
@@ -44,8 +56,13 @@ function pause(on) {
 
 // ───────────── The program ─────────────
 
+// The two files of a program belong together. Change this with every new build,
+// so that no browser pairs a new one with one that it kept.
+const BUILD = '2026-12-26b';
+const fileOf = (name) => new URL('apps/' + name + '?v=' + BUILD, self.location.href);
+
 async function load(app) {
-  const response = await fetch(new URL('apps/' + app + '.wasm.gz', self.location.href));
+  const response = await fetch(fileOf(app + '.wasm.gz'));
   if (!response.ok) throw new Error('The program could not be fetched (HTTP ' + response.status + ').');
   const bytes = new Uint8Array(await response.arrayBuffer());
   // Some servers unpack a .gz file on the way.
@@ -57,7 +74,7 @@ async function load(app) {
 async function start(m) {
   self.postMessage({ type: 'loading' });
   const wasmBinary = await load(m.app);
-  importScripts(new URL('apps/' + m.app + '.js', self.location.href));
+  importScripts(fileOf(m.app + '.js'));
   self.postMessage({ type: 'starting' });
   await self.OmgApp({
     wasmBinary,

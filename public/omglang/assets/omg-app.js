@@ -216,6 +216,11 @@
       canvas.addEventListener('keydown', (e) => {
         const name = nameOf(e);
         // Tab leaves the game, and the browser keeps its own shortcuts.
+        // In full screen Escape only leaves that, and the program goes on.
+        if (name === 'escape' && document.fullscreenElement) {
+          document.exitFullscreen();
+          return;
+        }
         if (!name || name === 'tab' || e.metaKey || e.ctrlKey || /^f\d/.test(name)) return;
         e.preventDefault();
         me.down.add(name);

@@ -253,8 +253,9 @@ emit make_adder(5)(10)   # 15</pre>
                 <p>With inheritance, <code>super</code>, static members, <code>is</code>, and objects you can call.</p>
               </div>
               <pre data-omg>class Dog extends Animal {
-    proc init(name) { super.init(name) }
-    proc speak() { return f"{self.name} barks" }
+    proc speak() {
+        return f"{self.name} barks"
+    }
 }
 emit Dog("Rex") is Animal # true</pre>
             </a>
