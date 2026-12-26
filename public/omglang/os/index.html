@@ -350,7 +350,7 @@
           <div class="grid-3">
             <article class="card"><div class="card-body">
               <h3>Runs Linux programs, unchanged</h3>
-              <p>It answers Linux's system calls: threads, signals, shared libraries, files in memory. GNU bash and BusyBox are part of the tests; the Python, git, Perl and bash that Ubuntu ships ran the same scripts here and on Linux and printed the same.</p>
+              <p>It answers Linux's system calls: threads, signals, shared libraries, files in memory. GNU bash and BusyBox are part of the tests. Python, git, Node.js, Java, Redis, nginx and PostgreSQL were tried by hand and compared with Linux.</p>
             </div></article>
             <article class="card"><div class="card-body">
               <h3>Builds itself</h3>
@@ -358,15 +358,15 @@
             </div></article>
             <article class="card"><div class="card-body">
               <h3>Looks after files</h3>
-              <p>Its file system never writes over a block in use and has a checksum for each. Its code was tested with more than 10,000 power cuts, one at each write, and with 1,400 disks made to do harm. It reads and writes FAT disks too.</p>
+              <p>Its file system never writes over a block in use and has a checksum for each. Its code was tested with more than 10,000 power cuts, one at each write, and with 1,400 disks made to do harm. It reads and writes FAT and exFAT too, and reads the disks of Windows and Linux.</p>
             </div></article>
             <article class="card"><div class="card-body">
               <h3>Talks to the network</h3>
-              <p>TCP and UDP over IPv4 and IPv6, names, automatic addresses, and a firewall that lets nobody in until you open a port. The answers of its sockets are compared with Linux's.</p>
+              <p>TCP and UDP over IPv4 and IPv6, names, automatic addresses, and a firewall that lets nobody in until you open a port. With 10,500 connections open it answers in 1.7 ms, where Linux in the same QEMU takes 1.4.</p>
             </div></article>
             <article class="card"><div class="card-body">
               <h3>Can be installed, and updated</h3>
-              <p>An installer, disks encrypted with LUKS2 as on Linux, and signed updates: a new system that does not start gives way to the old one by itself.</p>
+              <p>On a whole disk, encrypted if you like, or in the free space beside Windows or Linux. Updates are signed, and a new system that does not start gives way to the old one by itself. Backups go to a USB stick.</p>
             </div></article>
             <article class="card"><div class="card-body">
               <h3>Has a desktop of programs</h3>

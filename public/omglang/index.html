@@ -109,14 +109,14 @@
         <div class="wrap">
           <dl class="figures-grid">
             <div><dt>to compile hello world and run it</dt><dd>3 ms</dd></div>
-            <div><dt>for the compiler to rebuild itself, 34,325 lines, to the same bytes every time</dt><dd>1.4 s</dd></div>
+            <div><dt>for the compiler to rebuild itself, 41,479 lines, to the same bytes every time</dt><dd>1.4 s</dd></div>
             <div><dt>for a finished program: one file, with nothing to install beside it</dt><dd>34 KB</dd></div>
-            <div><dt>C compilers, assemblers or linkers needed on Linux and Windows (x86-64)</dt><dd>0</dd></div>
+            <div><dt>C compilers, assemblers or linkers needed on Linux, Windows and newer Macs</dt><dd>0</dd></div>
           </dl>
           <p class="figures-note">
             Measured on 26 December 2026 with
             <a href="https://github.com/sentrychris/omglang/tree/main/benchmarks"><code>benchmarks/run.sh</code></a> at
-            commit <code>ee959fc</code>, on a Linux server with four 2.8 GHz Xeon cores.
+            commit <code>b674fd6</code>, on a Linux server with four 2.1 GHz Xeon cores.
           </p>
         </div>
       </section>
@@ -325,7 +325,7 @@ emit str.to_upper(d.lang) # OMG</pre>
           </div>
 
           <ul class="ticks">
-            <li><strong>It runs programs made for Linux, unchanged.</strong> bash, BusyBox, and the Python, git and Perl of Ubuntu have run on it.</li>
+            <li><strong>It runs programs made for Linux, unchanged.</strong> bash, BusyBox, Python, git, Node.js, Redis and PostgreSQL have run on it.</li>
             <li><strong>It builds itself.</strong> On OMG OS, <code>omg</code> compiles its own source and the kernel to the same bytes as on Linux.</li>
             <li><strong>It keeps your files.</strong> Its file system has a checksum for every block, and was tested with more than 10,000 power cuts.</li>
             <li><strong>It is on the network.</strong> TCP over IPv4 and IPv6, a firewall that lets nobody in until you say so, and encrypted disks.</li>
@@ -391,7 +391,7 @@ Halt</code>
             <div class="stage">
               <div class="stage-n">04 back end</div>
               <h3>Machine code</h3>
-              <p>They become x86-64 machine code, C or JavaScript, or a virtual machine carries them out. The answer is the same.</p>
+              <p>They become machine code for a PC or for ARM, C or JavaScript, or a virtual machine carries them out. The answer is the same.</p>
               <code>7</code>
             </div>
           </div>
@@ -469,10 +469,10 @@ Halt</code>
             <h2>Run it locally</h2>
             <p style="color: var(--text-2)">
               There is nothing to install. The repository comes with <code>omg</code> ready to run on Linux and Windows
-              (x86-64), and it rebuilds itself from its own source in a few seconds. On macOS and ARM it is built once
-              with a C compiler; the
-              <a href="https://github.com/sentrychris/omglang/blob/main/docs/01-quickstart.md#other-systems">quickstart</a>
-              has the three commands. Run <code>omg</code> with no arguments for an interactive prompt.
+              (x86-64), and it rebuilds itself from its own source in a few seconds. One command there makes the
+              <code>omg</code> for Linux on ARM or for a Mac with an Apple processor; the
+              <a href="https://github.com/sentrychris/omglang/blob/main/docs/01-quickstart.md#linux-on-arm">quickstart</a>
+              has it, and the way through C for other systems. Run <code>omg</code> with no arguments for an interactive prompt.
             </p>
             <div class="cta">
               <a class="btn" href="https://github.com/sentrychris/omglang">View the source on GitHub</a>

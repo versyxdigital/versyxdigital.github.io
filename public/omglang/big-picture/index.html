@@ -627,8 +627,9 @@
               Linux, where there is a choice.
             </li>
             <li>
-              The OMG row is true for Linux and Windows on x86-64 processors, which is all its own backend
-              covers. On macOS and on ARM, OMG writes C and borrows a C compiler like nearly everyone else.
+              The OMG row is true for Linux on x86-64 and 64-bit ARM processors, for Windows on x86-64 and for Macs
+              with Apple's processors, which is all its own backend covers. Anywhere else, OMG writes C and borrows a C
+              compiler like nearly everyone else.
             </li>
             <li>
               Go is not alone at the bottom of the table either. OCaml, Free Pascal and D also make their own
@@ -764,7 +765,7 @@
                   <li class="bx is-file"><b>hello.omg</b></li>
                   <li class="bx is-own"><b>OMG compiler</b><small>OMG</small></li>
                   <li class="bx is-file"><b>bytecode</b></li>
-                  <li class="bx is-own"><b>x86-64 backend</b><small>OMG; no linker needed</small></li>
+                  <li class="bx is-own"><b>machine-code backend</b><small>OMG; no linker needed</small></li>
                   <li class="bx is-file"><b>executable</b><small>its runtime inside</small></li>
                 </ol>
                 <ol class="lane-steps">
@@ -792,9 +793,9 @@
           </p>
 
           <div class="stats">
-            <div class="stat"><b>58,600</b><span>lines of OMG make up the whole toolchain</span></div>
-            <div class="stat"><b>0</b><span>lines of C or C++ between your program and its executable, on Linux and Windows</span></div>
-            <div class="stat"><b>2 s</b><span>for the native backend to rebuild the toolchain from source</span></div>
+            <div class="stat"><b>63,400</b><span>lines of OMG make up the whole toolchain</span></div>
+            <div class="stat"><b>0</b><span>lines of C or C++ between your program and its executable, on Linux, Windows and newer Macs</span></div>
+            <div class="stat"><b>1.4 s</b><span>for the native backend to rebuild the toolchain from source</span></div>
             <div class="stat"><b>25 KB</b><span>for a hello world that needs nothing else installed</span></div>
           </div>
 
@@ -804,9 +805,9 @@
               <tbody>
                 <tr><td><strong>Front end</strong></td><td>The compiler: about 10,600 lines. Turns OMG text into bytecode, folds constants, tidies the instructions, and compiles itself. Another 2,000 lines find wrong types and explain syntax errors.</td></tr>
                 <tr><td><strong>Virtual machine</strong></td><td>About 1,800 lines. Runs bytecode for the prompt, for <code>--vm</code>, and on systems without a machine-code backend.</td></tr>
-                <tr><td><strong>Backends</strong></td><td>Three of them: x86-64 machine code (about 11,800 lines, which can also write the kernel of an operating system), C (about 4,300 lines) and JavaScript (about 1,500 lines). Another 2,700 lines work out what each variable can hold, to keep plain numbers plain.</td></tr>
-                <tr><td><strong>Linker</strong></td><td>None. The x86-64 backend lays out the finished ELF, PE (<code>.exe</code>) or flat kernel image itself.</td></tr>
-                <tr><td><strong>Runtime</strong></td><td>About 20,500 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
+                <tr><td><strong>Backends</strong></td><td>Three of them: machine code (about 14,800 lines, for x86-64 and 64-bit ARM, which can also write the kernel of an operating system), C (about 4,300 lines) and JavaScript (about 1,800 lines). Another 3,400 lines work out what a program needs and what each variable can hold, to keep plain numbers plain.</td></tr>
+                <tr><td><strong>Linker</strong></td><td>None. The machine-code backend lays out the finished ELF, PE (<code>.exe</code>), Mach-O or flat kernel image itself.</td></tr>
+                <tr><td><strong>Runtime</strong></td><td>About 21,900 lines, the same for both processors. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows and macOS through their system libraries. No C library on Linux.</td></tr>
                 <tr><td><strong>Standard library</strong></td><td>20 modules under <code>std/</code>, all in OMG: text, lists, dicts, math, paths, files, processes, workers, JSON, CSV, TOML, URLs, regular expressions, SHA-256, heaps, sets, command lines, testing and C libraries.</td></tr>
                 <tr><td><strong>Bootstrapping</strong></td><td>Done. The first compiler was written in Rust and has been retired. Each <code>omg</code> is now built by the one before it.</td></tr>
               </tbody>
@@ -816,7 +817,7 @@
           <h3>What going without C changed</h3>
           <p>
             OMG did not start out this way. Originally, building a program meant writing out C and handing it to a C
-            compiler, the old shortcut from section 03. Its own x86-64 backend now rebuilds the whole toolchain in two
+            compiler, the old shortcut from section 03. Its own backend now rebuilds the whole toolchain in 1.4
             seconds, on one core of a 2.1 GHz server. By the old route, on the same machine, it takes more than thirteen
             minutes.
           </p>
@@ -825,8 +826,8 @@
             That gap is not because OMG's backend is clever. It makes one quick pass and stops, while a C compiler spends
             its minutes optimising. For everyday programs the quick pass has caught up: of the benchmarks in the
             repository, some are faster through machine code and some through C, and most are within a factor of two. OMG
-            keeps both routes because they do different jobs: builds without a C compiler on x86-64, and a way onto macOS and
-            ARM, where a C compiler does the last step.
+            keeps both routes because they do different jobs: builds without a C compiler on the systems that most people
+            have, and a way onto all others, where a C compiler does the last step.
           </p>
 
           <h3>What a hello world needs</h3>
@@ -864,14 +865,14 @@
 
           <figure class="chart">
             <figcaption>Seconds to compute fib(35). Shorter is better.</figcaption>
-            <div class="bars" style="--max: 1.39">
+            <div class="bars" style="--max: 0.86">
               <div class="bar-row"><span class="bar-label">C</span><span class="bar-track"><span class="bar" style="--v: 0.02"></span><span class="bar-val">0.02</span></span></div>
-              <div class="bar-row"><span class="bar-label">Rust</span><span class="bar-track"><span class="bar" style="--v: 0.04"></span><span class="bar-val">0.04</span></span></div>
-              <div class="bar-row"><span class="bar-label">Go</span><span class="bar-track"><span class="bar" style="--v: 0.06"></span><span class="bar-val">0.06</span></span></div>
-              <div class="bar-row"><span class="bar-label">OMG, built</span><span class="bar-track"><span class="bar is-omg" style="--v: 0.10"></span><span class="bar-val">0.10</span></span></div>
-              <div class="bar-row"><span class="bar-label">Java</span><span class="bar-track"><span class="bar" style="--v: 0.10"></span><span class="bar-val">0.10</span></span></div>
-              <div class="bar-row"><span class="bar-label">JavaScript</span><span class="bar-track"><span class="bar" style="--v: 0.15"></span><span class="bar-val">0.15</span></span></div>
-              <div class="bar-row"><span class="bar-label">Python</span><span class="bar-track"><span class="bar" style="--v: 1.39"></span><span class="bar-val">1.39</span></span></div>
+              <div class="bar-row"><span class="bar-label">Rust</span><span class="bar-track"><span class="bar" style="--v: 0.02"></span><span class="bar-val">0.02</span></span></div>
+              <div class="bar-row"><span class="bar-label">Go</span><span class="bar-track"><span class="bar" style="--v: 0.04"></span><span class="bar-val">0.04</span></span></div>
+              <div class="bar-row"><span class="bar-label">OMG, built</span><span class="bar-track"><span class="bar is-omg" style="--v: 0.07"></span><span class="bar-val">0.07</span></span></div>
+              <div class="bar-row"><span class="bar-label">Java</span><span class="bar-track"><span class="bar" style="--v: 0.07"></span><span class="bar-val">0.07</span></span></div>
+              <div class="bar-row"><span class="bar-label">JavaScript</span><span class="bar-track"><span class="bar" style="--v: 0.09"></span><span class="bar-val">0.09</span></span></div>
+              <div class="bar-row"><span class="bar-label">Python</span><span class="bar-track"><span class="bar" style="--v: 0.86"></span><span class="bar-val">0.86</span></span></div>
             </div>
           </figure>
 
@@ -879,7 +880,7 @@
             Do not read much into this. It is one tiny program that measures one thing, calling functions and
             adding small numbers, and that happens to be what OMG's backend handles best. The Java and JavaScript
             times include starting their virtual machines. On OMG's own VM the same
-            program takes about 50 seconds: the VM is there for convenience, not speed. And the next section shows a
+            program takes about 25 seconds: the VM is there for convenience, not speed. And the next section shows a
             job where OMG is far behind.
           </p>
         </section>
@@ -908,7 +909,7 @@
 
           <h3>Is it fast?</h3>
           <p>
-            On OMG's direct x86-64 backend, not by modern standards. To play smoothly at 30 pictures a second, a
+            On OMG's own machine-code backend, not by modern standards. To play smoothly at 30 pictures a second, a
             player has 33 thousandths of a second for each one. Here is how long OMG takes on one processor core:
           </p>
 
@@ -973,11 +974,11 @@
               <strong>It is not the first to do this, or the best at it.</strong> Go has always had its own
               compiler, backend, linker and runtime, all of them written in Go since 2015. It covers a dozen
               kinds of processor, and a good part of the internet's plumbing runs on it. OMG's own machine-code
-              backend covers one family of processor on two systems (plus bare metal).
+              backend covers two families on three systems (plus bare metal).
             </li>
             <li>
-              <strong>It is not free of C everywhere.</strong> On macOS and ARM — including the RG35XXSP handheld
-              build — OMG emits optimized C and hands it to GCC or Clang.
+              <strong>It is not free of C everywhere.</strong> On Macs with Intel processors, for programs with
+              windows on any Mac, and for the RG35XXSP handheld, OMG writes C and hands it to GCC or Clang.
             </li>
             <li>
               <strong>Regular programs do not escape the system.</strong> On Windows an OMG desktop program calls
@@ -998,7 +999,7 @@
             </li>
           </ul>
           <p>
-            What it is: the whole journey from section 01 to section 04 in around 59,000 lines that one person can
+            What it is: the whole journey from section 01 to section 04 in around 63,000 lines that one person can
             read from end to end. The well-known toolchains are too large for that. LLVM alone is millions of
             lines. If you want to see how a compiler, a backend, an executable file and a runtime actually fit
             together, small is the feature.

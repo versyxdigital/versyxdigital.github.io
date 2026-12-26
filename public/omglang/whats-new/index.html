@@ -76,7 +76,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 26 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/7b9a87de25fd04edb0beb39c49b4dab8767b51a3"><code>7b9a87d</code></a>.</p>
+          <p class="as-of">State of the main version on 26 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/b674fd6a7335b488b158f25f0d8b34624d21b103"><code>b674fd6</code></a>.</p>
         </div>
       </section>
 
@@ -86,6 +86,31 @@
             <div class="kicker"># you can have it now</div>
           <h2 class="news-day">26 December 2026</h2>
           <ol class="news">
+            <li>
+              <h3>OMG OS beside Windows or Linux</h3>
+              <p>The installer can use the free space of a disk that already has a system, and a menu at the start has both. Disks of the other one can be read: NTFS, ext4 and btrfs, and with their key also BitLocker and LUKS. No disk of a real Windows computer was tried.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/177">#177</a></span>
+            </li>
+            <li>
+              <h3>USB sticks and backups</h3>
+              <p>Sticks open by themselves and can be ejected, erased and encrypted, and a system whose stick is pulled out in the middle of writing goes on. Backups go to a stick, by hand or by themselves, and keep older versions of files.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/177">#177</a></span>
+            </li>
+            <li>
+              <h3>More programs of Linux run on OMG OS</h3>
+              <p>Node.js, Java, Redis, nginx, PostgreSQL and gdb, unchanged; that was tried by hand and compared with Linux. With 10,500 connections open an answer takes 1.7 ms. Linux needs 1.4 ms in the same QEMU.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/177">#177</a></span>
+            </li>
+            <li>
+              <h3>A sharper screen, and a smaller kernel</h3>
+              <p>OMG OS asks the screen for its size when UEFI starts it, up to 3840 × 2160, and chooses a scale that suits it. The desktop that once lived inside the kernel, about 11,000 lines, is gone: all of it is ordinary programs now.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/176">#176</a></span>
+            </li>
+            <li>
+              <h3>Machine code for ARM and for newer Macs</h3>
+              <p><code>omg</code> writes programs for Linux on 64-bit ARM, such as a Raspberry Pi with a 64-bit system, and for Macs with Apple’s processors. It does so from any of its systems, with no C compiler. The tests ran on a real ARM machine and a real Mac. Windows and sound are not there on the Mac yet.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/174">#174</a></span>
+            </li>
             <li>
               <h3>Game Boy emulators you can check</h3>
               <p>They pass 5,639 of 6,130 public test programs for the Game Boy and Game Boy Color, and 932 of 940 free games look the same as in SameBoy. <a href="https://github.com/sentrychris/omglang/blob/main/tools/gb/ACCURACY.md">The whole list</a> says what fails, too. The two games on the <a href="../demos/#gameboy">demos page</a> run on them.</p>
@@ -113,8 +138,8 @@
             </li>
             <li>
               <h3>Faster programs, and a much faster playground</h3>
-              <p>The compiler works out what each variable can hold and leaves out the questions it has the answer to. A program that does nothing but call functions takes a quarter less time than before, and a quarter of the time in this site’s <a href="../playground/">playground</a>, which has less than a seventh of its former size to fetch.</p>
-              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/167">#167</a></span>
+              <p>The compiler works out what each variable can hold and leaves out the questions it has the answer to. A program that does nothing but call functions takes a quarter less time than before. In this site’s <a href="../playground/">playground</a> it takes less than a tenth, and the playground has less than an eighth of its former size to fetch.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/167">#167</a> <a href="https://github.com/sentrychris/omglang/pull/174">#174</a></span>
             </li>
           </ol>
           <h2 class="news-day">25 December 2026</h2>
@@ -181,9 +206,9 @@
             <h2 class="news-day">Not in the main version yet</h2>
             <ul class="news news-coming">
             <li>
-              <h3>Machine code for ARM and for the Mac</h3>
-              <p>Until now only PCs get machine code straight from OMG, and everything else goes through a C compiler.</p>
-              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/174">#174</a></span>
+              <h3>Faster objects, and shorter pauses</h3>
+              <p>Calling a method takes a fifth of the time, and a program with much in memory no longer stands still while unused values are looked for. Everybody will be able to check that the <code>omg</code> in the repository is what its source makes.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/178">#178</a></span>
             </li>
             <li>
               <h3>Text from right to left, and a screen reader</h3>

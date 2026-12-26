@@ -262,7 +262,7 @@ emit n + 2 * n
             <code>|&gt;</code>, <code>**</code>, list and dict comprehensions, spreads, step slices, destructuring,
             <code>match</code>/<code>case</code>, <code>try</code>/<code>finally</code>, and first-class classes
             (<code>class</code>, <code>extends</code>, <code>super</code>, <code>self</code>, <code>static</code>,
-            <code>is</code>) — becomes those same few instructions. Classes and callable objects plug into all four runtimes (VM, x86-64, C and JS)
+            <code>is</code>) — becomes those same few instructions. Classes and callable objects plug into all four runtimes (VM, machine code, C and JS)
             through a single shared <code>"__call__"</code> protocol on <code>CALL_VALUE</code>.
           </p>
 
@@ -413,7 +413,7 @@ try {
           <div class="layers">
             <div class="layer"><b>1</b><span>The OMG compiler reads <code>hello.omg</code> and writes bytecode.</span></div>
             <div class="layers-arrow">▼</div>
-            <div class="layer"><b>2</b><span>The machine-code backend turns it into x86-64 instructions in memory.</span></div>
+            <div class="layer"><b>2</b><span>The machine-code backend turns it into instructions of your processor, in memory.</span></div>
             <div class="layers-arrow">▼</div>
             <div class="layer"><b>3</b><span>The processor runs them. This is your program.</span></div>
           </div>
@@ -480,10 +480,10 @@ try {
           </p>
           <ul>
             <li>
-              <strong>The machine-code backend</strong> turns bytecode into x86-64 instructions, the ones the
-              processor itself runs, and writes the finished executable: an ELF file for Linux or a
-              <code>.exe</code> for Windows. No C compiler, assembler or linker takes part. Either system can build
-              for the other. Whole numbers and floats are worked out in the processor's registers, and each
+              <strong>The machine-code backend</strong> turns bytecode into the instructions that the
+              processor itself runs, for x86-64 and for 64-bit ARM, and writes the finished executable: an ELF file for Linux,
+              a <code>.exe</code> for Windows or a Mach-O file for newer Macs. No C compiler, assembler or linker takes part,
+              and each system can build for the others. Whole numbers and floats are worked out in the processor's registers, and each
               <code>proc</code> gets a fast version for the kinds of values it usually sees. A
               <strong>raw mode</strong> leaves the runtime out and gives a program the bare machine, which is how the kernel
               of <a href="../os/">OMG OS</a> is built.
@@ -491,7 +491,7 @@ try {
             <li>
               <strong>The C backend</strong> (<code>native-c.omg</code>) looks at the whole program first and works out which
               variables only ever hold whole numbers, floats, or lists of one kind. Those become plain C variables, and
-              calls become plain C calls, so GCC or Clang can do their best. It is how OMG reaches macOS and ARM, and how the
+              calls become plain C calls, so GCC or Clang can do their best. It is how OMG reaches every other system, and how the
               games on the <a href="../demos/">demos page</a> got into the browser.
             </li>
             <li>
@@ -544,11 +544,11 @@ emit add(1, 2 * 3)
           </div>
 
           <p>
-            The machine-code backend is not shown here, because a browser cannot run x86-64. It is also a little
+            The machine-code backend is not shown here, because a browser does not run a program's machine code. It is also a little
             smarter. Instead of pushing and popping at run time, it keeps track of where each value already is, a
             constant, a variable or a processor register, and only writes an instruction when a value really has to
-            exist. Arithmetic on integers runs inline with x86-64 ALU instructions, and floating-point arithmetic runs
-            inline with SSE2 scalar <code>xmm</code> instructions. Anything bigger, such as joining two strings, is a
+            exist. Arithmetic on integers runs in place with the processor's own instructions, and so does arithmetic on
+            floats. Anything bigger, such as joining two strings, is a
             call into the runtime.
           </p>
           <p>
@@ -611,11 +611,12 @@ emit add(1, 2 * 3)
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/diagnostics.omg"><code>diagnostics.omg</code></a></td><td>Shows a syntax error with its line, a marker and a hint.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/vm.omg"><code>vm.omg</code></a></td><td>The virtual machine.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg"><code>native-x64.omg</code></a></td><td>The machine-code backend: x86-64 instructions, and the files that Linux and Windows start.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/arm64.omg"><code>arm64.omg</code></a>, <a href="https://github.com/sentrychris/omglang/blob/main/src/backends/macho.omg"><code>macho.omg</code></a></td><td>The same instructions for 64-bit ARM, and the files that Macs start.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg"><code>native-c.omg</code></a></td><td>The C backend.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-js.omg"><code>native-js.omg</code></a></td><td>The JavaScript backend.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/backend.omg"><code>backend.omg</code></a></td><td>What the three backends share: working out where each name in a program lives.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/kinds.omg"><code>kinds.omg</code></a></td><td>Works out what each variable and list can hold, for certain, so that machine code and C need not ask while the program runs.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/runtime/x64"><code>runtime/x64/</code></a></td><td>The runtime for machine code: values, memory, strings, numbers, files, sockets, windows, sound and native C FFI, with one file each for Linux and Windows.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/runtime/x64"><code>runtime/x64/</code></a></td><td>The runtime for machine code: values, memory, strings, numbers, files, sockets, windows, sound and native C FFI, with one file each for Linux, Windows and macOS.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/browser"><code>src/browser/</code></a></td><td>Entry points for the browser bundles: <code>omg-web.omg</code>, <code>omg-explorer.omg</code> and <code>omg-os.omg</code>.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/std"><code>std/</code></a></td><td>The standard library: 20 modules, from text and JSON to processes and C libraries.</td></tr>
 

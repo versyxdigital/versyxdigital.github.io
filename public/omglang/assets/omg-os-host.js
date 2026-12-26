@@ -233,7 +233,7 @@
         if (window.OMG_OS_DEBUG) console.log('[OMG-OS]', s);
       },
       windowOpen(_title, _w, _h) {
-        return 1n;
+        return 1;
       },
       windowDraw(_win, pixels, width) {
         const w = Number(width) || FB_W;
@@ -286,7 +286,7 @@
       audioOpen(rate, channels) {
         audioRate = Number(rate) || 44100;
         audioChannels = Number(channels) || 2;
-        return 1n;
+        return 1;
       },
       audioWrite(_aud, samples, from) {
         const start = Number(from) || 0;
@@ -294,7 +294,7 @@
           const byteLen = Math.max(0, samples.n - start);
           const bytesPerFrame = audioChannels * 2;
           const frames = Math.floor(byteLen / bytesPerFrame);
-          if (frames <= 0) return 0n;
+          if (frames <= 0) return 0;
           audioPlayedFrames += frames;
           if (!audioMuted && audioCtx && audioCtx.state === 'running' && masterGain) {
             const now = audioCtx.currentTime;
@@ -324,12 +324,12 @@
               audioNextTime += frames / audioRate;
             }
           }
-          return BigInt(byteLen);
+          return byteLen;
         }
-        return 0n;
+        return 0;
       },
       audioPlayed(_aud) {
-        return BigInt(audioPlayedFrames);
+        return audioPlayedFrames;
       },
       audioPause(_aud, on) {
         if (audioCtx) {
@@ -348,7 +348,7 @@
       const rect = canvas.getBoundingClientRect();
       const x = Math.max(0, Math.min(FB_W - 1, Math.floor(((e.clientX - rect.left) * FB_W) / rect.width)));
       const y = Math.max(0, Math.min(FB_H - 1, Math.floor(((e.clientY - rect.top) * FB_H) / rect.height)));
-      return [BigInt(x), BigInt(y)];
+      return [x, y];
     }
 
     function pushEvent(ev) {
@@ -360,7 +360,7 @@
       canvas.focus({ preventScroll: true });
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       const [x, y] = toCanvasXY(e);
-      const btn = e.button === 2 ? 3n : e.button === 1 ? 2n : 1n;
+      const btn = e.button === 2 ? 3 : e.button === 1 ? 2 : 1;
       pushEvent(['down', x, y, btn]);
       e.preventDefault();
     });
@@ -378,7 +378,7 @@
 
     function onPointerUp(e) {
       const [x, y] = toCanvasXY(e);
-      const btn = e.button === 2 ? 3n : e.button === 1 ? 2n : 1n;
+      const btn = e.button === 2 ? 3 : e.button === 1 ? 2 : 1;
       pushEvent(['up', x, y, btn]);
     }
     canvas.addEventListener('pointerup', onPointerUp);
@@ -387,7 +387,7 @@
 
     canvas.addEventListener('wheel', (e) => {
       const [x, y] = toCanvasXY(e);
-      const dir = e.deltaY < 0 ? 1n : -1n;
+      const dir = e.deltaY < 0 ? 1 : -1;
       pushEvent(['wheel', x, y, dir]);
       e.preventDefault();
     }, { passive: false });
@@ -404,14 +404,14 @@
       }
       const name = mapKeyName(e);
       if (!name) return;
-      const held = BigInt((e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.altKey ? 4 : 0));
+      const held = (e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.altKey ? 4 : 0);
       pushEvent(['key', name, held]);
     });
 
     canvas.addEventListener('keyup', (e) => {
       const name = mapKeyName(e);
       if (!name) return;
-      const held = BigInt((e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.altKey ? 4 : 0));
+      const held = (e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.altKey ? 4 : 0);
       pushEvent(['keyup', name, held]);
     });
 
@@ -467,9 +467,9 @@
       lastFrameAt = now;
 
       const t0 = performance.now();
-      let fps = 60n;
+      let fps = 60;
       try {
-        fps = os.tick(BigInt(dt));
+        fps = os.tick(dt);
       } catch (err) {
         const msg = err && err.omgMessage ? err.kind + ': ' + err.omgMessage : (err && err.message ? err.message : String(err));
         setError('OMG-OS halted with a runtime error', msg);

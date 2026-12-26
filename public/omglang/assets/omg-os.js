@@ -12,9 +12,11 @@
 // or run in a browser.
 //
 // Value representation:
-//   ints    → JS BigInt  (so OMG's i64 semantics survive bitwise ops
-//                         past 2^53; arithmetic stays exact)
-//   floats  → JS Number  (OMG floats are IEEE-754 f64; same as JS)
+//   ints    → JS Number, as long as they are from -(2^53 - 1) to
+//             2^53 - 1, where every whole number is exact, and JS BigInt
+//             beyond that. An Int is never in the other form, and never
+//             the Number -0.
+//   floats  → OmgFloat   (OMG floats are IEEE-754 f64; `v` is the Number)
 //   strings → JS string
 //   bools   → JS boolean
 //   lists   → JS Array
@@ -22,23 +24,34 @@
 //   none    → null
 //   procs   → OmgProc
 //
-// We tag the few cases JS can't distinguish on its own (Number vs
-// BigInt is the only one that needs care; everything else falls out
-// of `typeof`). Most ops accept either int (BigInt) or float
-// (Number) and dispatch off `typeof`.
+// Ints are what programs work with most, so they are the ones without an
+// object around them: an engine keeps such a Number in a register, and
+// needs memory for every BigInt.
 
 'use strict';
 
 // === Type discrimination ===================================================
 
-function omg_is_int(v)    { return typeof v === 'bigint'; }
-function omg_is_float(v)  { return typeof v === 'number'; }
+class OmgFloat {
+    constructor(v) { this.v = v; }
+}
+
+function omg_is_int(v)    { return typeof v === 'number' || typeof v === 'bigint'; }
+function omg_is_float(v)  { return v instanceof OmgFloat; }
 function omg_is_str(v)    { return typeof v === 'string'; }
 function omg_is_bool(v)   { return typeof v === 'boolean'; }
 function omg_is_list(v)   { return Array.isArray(v); }
 function omg_is_dict(v)   { return v instanceof Map; }
 function omg_is_none(v)   { return v === null; }
 function omg_is_closure(v){ return v instanceof OmgProc; }
+
+const _OMG_SAFE = 9007199254740991;
+
+// A BigInt as an Int.
+function omg_int_of(b) {
+    const n = Number(b);
+    return n <= _OMG_SAFE && n >= -_OMG_SAFE ? n : b;
+}
 
 // === Byte lists ============================================================
 //
@@ -48,27 +61,25 @@ function omg_is_closure(v){ return v instanceof OmgProc; }
 // storing is stricter.
 
 class OmgBytes {
-    constructor(a, n) { this.a = a; this.n = n; }
+    constructor(a, n) { this.a = a; this.n = n; this.fixed = false; }
 }
-
-// The BigInt of every byte value, so that reading an item makes none.
-const _omg_byte_ints = [];
-for (let i = 0; i < 256; i++) _omg_byte_ints.push(BigInt(i));
 
 function omg_bytes_from(u8) { return new OmgBytes(Uint8Array.from(u8), u8.length); }
 
 // The value as something a byte list can hold, or an error.
 function omg_byte_check(v) {
-    if (typeof v !== 'bigint') {
-        omg_panic('TypeError', 'a byte list holds whole numbers from 0 to 255, not ' + omg_to_string(v));
-    }
-    if (v < 0n || v > 255n) {
-        omg_panic('ValueError', 'a byte list holds whole numbers from 0 to 255, not ' + v);
-    }
-    return Number(v);
+    if (v >= 0 && v <= 255 && typeof v === 'number') return v;
+    omg_panic(omg_is_int(v) ? 'ValueError' : 'TypeError',
+        'a byte list holds whole numbers from 0 to 255, not ' + omg_to_string(v));
+}
+
+// The length of what bytes_shared() gives cannot change.
+function omg_bytes_fixed(b) {
+    if (b.fixed) omg_panic('ValueError', 'the length of shared bytes cannot change');
 }
 
 function omg_bytes_push(b, c) {
+    omg_bytes_fixed(b);
     if (b.n === b.a.length) {
         const na = new Uint8Array(b.n < 16 ? 16 : b.n * 2);
         na.set(b.a);
@@ -79,14 +90,12 @@ function omg_bytes_push(b, c) {
 
 // A byte list's items as a plain list.
 function omg_bytes_to_list(b) {
-    const out = new Array(b.n);
-    for (let i = 0; i < b.n; i++) out[i] = _omg_byte_ints[b.a[i]];
-    return out;
+    return Array.from(b.a.subarray(0, b.n));
 }
 
 function omg_bytes_repeat(item, count) {
-    if (typeof count !== 'bigint') omg_panic('TypeError', 'bytes_repeat() expects (int, int)');
-    if (count < 0n) omg_panic('ValueError', 'bytes_repeat() count must be non-negative, got ' + count);
+    if (!omg_is_int(count)) omg_panic('TypeError', 'bytes_repeat() expects (int, int)');
+    if (count < 0) omg_panic('ValueError', 'bytes_repeat() count must be non-negative, got ' + count);
     const c = omg_byte_check(item);
     const n = Number(count);
     const a = new Uint8Array(n);
@@ -94,16 +103,26 @@ function omg_bytes_repeat(item, count) {
     return new OmgBytes(a, n);
 }
 
+// `count` zeros that copies of the program have together. No program can copy
+// itself in JavaScript, so there is only one that sees them.
+function omg_bytes_shared(count) {
+    if (!omg_is_int(count)) omg_panic('TypeError', 'bytes_shared() expects an int');
+    if (count < 0) omg_panic('ValueError', 'bytes_shared() count must be non-negative, got ' + count);
+    const b = omg_bytes_repeat(0, count);
+    b.fixed = true;
+    return b;
+}
+
 function omg_bytes_copy(src, from, dst, to, count) {
     if (!(src instanceof OmgBytes) || !(dst instanceof OmgBytes) ||
-        typeof from !== 'bigint' || typeof to !== 'bigint' || typeof count !== 'bigint') {
+        !omg_is_int(from) || !omg_is_int(to) || !omg_is_int(count)) {
         omg_panic('TypeError', 'bytes_copy() expects (byte list, int, byte list, int, int)');
     }
-    if (count < 0n) omg_panic('ValueError', 'bytes_copy() count must be non-negative, got ' + count);
-    if (from < 0n || from > BigInt(src.n) || count > BigInt(src.n) - from) {
+    if (count < 0) omg_panic('ValueError', 'bytes_copy() count must be non-negative, got ' + count);
+    if (from < 0 || from > src.n || count > src.n - Number(from)) {
         omg_panic('IndexError', 'bytes_copy(): ' + count + ' bytes from index ' + from + ' do not fit in a byte list of ' + src.n);
     }
-    if (to < 0n || to > BigInt(dst.n) || count > BigInt(dst.n) - to) {
+    if (to < 0 || to > dst.n || count > dst.n - Number(to)) {
         omg_panic('IndexError', 'bytes_copy(): ' + count + ' bytes to index ' + to + ' do not fit in a byte list of ' + dst.n);
     }
     const f = Number(from), t = Number(to), n = Number(count);
@@ -160,11 +179,19 @@ function omg_value_to_bytes(value, classes) {
     function put(v, depth) {
         if (v === null || v === undefined) return byte(0);
         if (typeof v === 'boolean') return byte(v ? 2 : 1);
-        if (typeof v === 'bigint') { byte(3); return num(v < 0n ? (-1n - v) * 2n + 1n : v * 2n); }
-        if (typeof v === 'number') {
+        if (typeof v === 'number' && Math.abs(v) < 2251799813685248) {
+            byte(3);
+            return num(v < 0 ? (-1 - v) * 2 + 1 : v * 2);
+        }
+        if (omg_is_int(v)) {
+            v = BigInt(v);
+            byte(3);
+            return num(v < 0n ? (-1n - v) * 2n + 1n : v * 2n);
+        }
+        if (v instanceof OmgFloat) {
             byte(4);
             room(8);
-            new DataView(a.buffer).setFloat64(n, v, true);
+            new DataView(a.buffer).setFloat64(n, v.v, true);
             n += 8;
             return;
         }
@@ -225,15 +252,15 @@ function omg_bytes_to_value(v, classes) {
         const what = at < end ? a[at++] : 255;
         if (what === 3) {
             const u = num();
-            if (typeof u === 'number') return BigInt(u % 2 ? -1 - (u - 1) / 2 : u / 2);
-            return u & 1n ? -1n - (u >> 1n) : u >> 1n;
+            if (typeof u === 'number') return u % 2 ? -1 - (u - 1) / 2 : u / 2;
+            return omg_int_of(u & 1n ? -1n - (u >> 1n) : u >> 1n);
         }
         if (what === 5) return str();
         if (what === 0) return null;
         if (what === 1 || what === 2) return what === 2;
         if (what === 4 && end - at >= 8) {
             at += 8;
-            return new DataView(a.buffer, a.byteOffset).getFloat64(at - 8, true);
+            return new OmgFloat(new DataView(a.buffer, a.byteOffset).getFloat64(at - 8, true));
         }
         if (what === 7) { const n = len(); at += n; return new OmgBytes(a.slice(at - n, at), n); }
         if (what === 10) {
@@ -262,11 +289,10 @@ function omg_bytes_to_value(v, classes) {
 const OMG_I64_MIN = -9223372036854775808n;
 const OMG_I64_MAX =  9223372036854775807n;
 
+// The BigInt that came out of `what` as an Int, if it has 64 bits.
 function omg_check_i64(v, what) {
-    if (v < OMG_I64_MIN || v > OMG_I64_MAX) {
-        omg_overflow(what);
-    }
-    return v;
+    if (v < OMG_I64_MIN || v > OMG_I64_MAX) omg_overflow(what);
+    return omg_int_of(v);
 }
 function omg_overflow(what) { omg_panic('ValueError', 'integer overflow in ' + what); }
 
@@ -311,23 +337,25 @@ function _omg_str_cmp(a, b) {
 // An Int as it is; anything else is a TypeError with this message. For
 // what does not convert its arguments.
 function omg_want_int(v, message) {
-    if (typeof v !== 'bigint') omg_panic('TypeError', message);
+    if (!omg_is_int(v)) omg_panic('TypeError', message);
     return v;
 }
 
+// A Number without a fraction as an Int. `what` begins the message if there
+// is no such Int.
+function _omg_whole(r, what) {
+    if (r <= _OMG_SAFE && r >= -_OMG_SAFE) return r + 0;       // -0 is 0
+    if (!(r >= -9223372036854775808 && r < 9223372036854775808)) {
+        omg_panic('ValueError', what + ' ' + r + ' is outside the i64 range');
+    }
+    return BigInt(r);
+}
+
 function omg_as_int(v) {
-    if (typeof v === 'bigint') return v;
-    if (typeof v === 'boolean') return v ? 1n : 0n;
-    if (typeof v === 'number') {
-        if (!Number.isFinite(v)) {
-            throw new OmgError('ValueError',
-                'cannot convert non-finite float to int: ' + v);
-        }
-        if (v < -9223372036854775808 || v >= 9223372036854775808) {
-            throw new OmgError('ValueError',
-                'float ' + v + ' is outside the i64 range');
-        }
-        return BigInt(Math.trunc(v));
+    if (typeof v === 'number' || typeof v === 'bigint') return v;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    if (v instanceof OmgFloat) {
+        return omg_raw_int(v.v);
     }
     if (typeof v === 'string') {
         // Match Rust's Value::as_int and omg_rt.h's omg_as_int:
@@ -336,12 +364,13 @@ function omg_as_int(v) {
             throw new OmgError('TypeError',
                 "Invalid literal for int(): '" + v + "'");
         }
+        if (v.length < 16) return Number(v) + 0;
         const n = BigInt(v);
         if (n < OMG_I64_MIN || n > OMG_I64_MAX) {
             throw new OmgError('TypeError',
                 "Invalid literal for int(): '" + v + "'");
         }
-        return n;
+        return omg_int_of(n);
     }
     if (Array.isArray(v) || v instanceof OmgBytes) {
         throw new OmgError('TypeError',
@@ -369,7 +398,9 @@ function omg_parse_float(s) {
     return word[1] === '-' ? -Infinity : Infinity;
 }
 
+// The Number that a value is as a Float.
 function omg_as_float(v) {
+    if (v instanceof OmgFloat) return v.v;
     if (typeof v === 'number') return v;
     if (typeof v === 'bigint') return Number(v);
     if (typeof v === 'boolean') return v ? 1 : 0;
@@ -390,8 +421,8 @@ function omg_as_float(v) {
 function omg_truthy(v) {
     if (v === null) return false;
     if (typeof v === 'boolean') return v;
-    if (typeof v === 'bigint') return v !== 0n;
     if (typeof v === 'number') return v !== 0;
+    if (v instanceof OmgFloat) return v.v !== 0;
     if (typeof v === 'string') return v.length > 0;
     if (Array.isArray(v)) return v.length > 0;
     if (v instanceof Map) return v.size > 0;
@@ -569,10 +600,8 @@ function omg_to_string(v, seen) {
     if (v === null) return '';
     if (typeof v === 'boolean') return v ? 'true' : 'false';
     if (typeof v === 'string') return v;
-    if (typeof v === 'bigint') return v.toString();
-    if (typeof v === 'number') {
-        return omg_float_text(v);
-    }
+    if (typeof v === 'number' || typeof v === 'bigint') return v.toString();
+    if (v instanceof OmgFloat) return omg_float_text(v.v);
     if (Array.isArray(v)) {
         // `seen` holds the containers on the current path, so a list
         // that contains itself prints as [...] instead of recursing
@@ -640,15 +669,16 @@ if (typeof process !== 'undefined') {
 
 //
 // The first lines of these are for two Ints, which is nearly always what
-// they get; an engine puts so little into the code that calls it.
+// they get; an engine puts so little into the code that calls it. Where the
+// Number that comes out is within _OMG_SAFE, it is exact.
 
 function omg_add(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint') {
+    if (typeof a === 'number' && typeof b === 'number') {
         const r = a + b;
-        if (r >= OMG_I64_MIN && r <= OMG_I64_MAX) return r;
-        omg_overflow('addition');
+        if (r <= _OMG_SAFE && r >= -_OMG_SAFE) return r;
+    } else if (a instanceof OmgFloat && b instanceof OmgFloat) {
+        return new OmgFloat(a.v + b.v);
     }
-    if (typeof a === 'number' && typeof b === 'number') return a + b;
     return _omg_add_others(a, b);
 }
 
@@ -671,44 +701,54 @@ function _omg_add_others(a, b) {
     } else if (b instanceof OmgBytes && Array.isArray(a)) {
         return a.concat(omg_bytes_to_list(b));
     }
-    if (typeof a === 'number' || typeof b === 'number') {
-        return omg_as_float(a) + omg_as_float(b);
+    if (a instanceof OmgFloat || b instanceof OmgFloat) {
+        return new OmgFloat(omg_as_float(a) + omg_as_float(b));
     }
-    return omg_check_i64(omg_as_int(a) + omg_as_int(b), 'addition');
+    return omg_check_i64(BigInt(omg_as_int(a)) + BigInt(omg_as_int(b)), 'addition');
 }
 
 function omg_sub(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint') {
+    if (typeof a === 'number' && typeof b === 'number') {
         const r = a - b;
-        if (r >= OMG_I64_MIN && r <= OMG_I64_MAX) return r;
-        omg_overflow('subtraction');
+        if (r <= _OMG_SAFE && r >= -_OMG_SAFE) return r;
+    } else if (a instanceof OmgFloat && b instanceof OmgFloat) {
+        return new OmgFloat(a.v - b.v);
     }
-    if (typeof a === 'number' || typeof b === 'number') {
-        return omg_as_float(a) - omg_as_float(b);
+    return _omg_sub_others(a, b);
+}
+
+function _omg_sub_others(a, b) {
+    if (a instanceof OmgFloat || b instanceof OmgFloat) {
+        return new OmgFloat(omg_as_float(a) - omg_as_float(b));
     }
-    return omg_check_i64(omg_as_int(a) - omg_as_int(b), 'subtraction');
+    return omg_check_i64(BigInt(omg_as_int(a)) - BigInt(omg_as_int(b)), 'subtraction');
 }
 
 function omg_mul(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint') {
+    if (typeof a === 'number' && typeof b === 'number') {
         const r = a * b;
-        if (r >= OMG_I64_MIN && r <= OMG_I64_MAX) return r;
-        omg_overflow('multiplication');
+        if (r <= _OMG_SAFE && r >= -_OMG_SAFE) return r + 0;       // -0 is 0
+    } else if (a instanceof OmgFloat && b instanceof OmgFloat) {
+        return new OmgFloat(a.v * b.v);
     }
-    if (typeof a === 'number' || typeof b === 'number') {
-        return omg_as_float(a) * omg_as_float(b);
-    }
-    return omg_check_i64(omg_as_int(a) * omg_as_int(b), 'multiplication');
+    return _omg_mul_others(a, b);
 }
 
-// `/`: true division. Always returns a Number (float), matching Python 3
-// and the Rust VM. BigInt operands are widened. Use `//` (omg_floor_div)
-// for integer division.
+function _omg_mul_others(a, b) {
+    if (a instanceof OmgFloat || b instanceof OmgFloat) {
+        return new OmgFloat(omg_as_float(a) * omg_as_float(b));
+    }
+    return omg_check_i64(BigInt(omg_as_int(a)) * BigInt(omg_as_int(b)), 'multiplication');
+}
+
+function _omg_by_zero() { omg_panic('ZeroDivisionError', 'integer division or modulo by zero'); }
+
+// `/`: true division, always a Float. `//` (omg_floor_div) is the one for
+// whole numbers.
 function omg_div(a, b) {
     // Both operands have to be numbers before a zero counts.
     const ad = omg_as_float(a), bd = omg_as_float(b);
-    if (bd === 0) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
-    return ad / bd;
+    return new OmgFloat(omg_raw_div(ad, bd));
 }
 
 // The largest whole Float not above the true quotient. The rounded one
@@ -728,47 +768,63 @@ function _omg_f64_floor_div(a, b) {
 }
 
 function omg_floor_div(a, b) {
-    if (typeof a === 'number' || typeof b === 'number') {
-        const ad = omg_as_float(a), bd = omg_as_float(b);
-        if (bd === 0) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
-        return _omg_f64_floor_div(ad, bd);
+    // Below 2^51 the rounded quotient is not above a whole number that the
+    // true one is below.
+    if (typeof a === 'number' && typeof b === 'number' && b !== 0 && a < 2251799813685248 && a > -2251799813685248) {
+        return Math.floor(a / b) + 0;                              // -0 is 0
     }
-    const x = omg_as_int(a), y = omg_as_int(b);
-    if (y === 0n) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
+    return _omg_floor_div_others(a, b);
+}
+
+function _omg_floor_div_others(a, b) {
+    if (a instanceof OmgFloat || b instanceof OmgFloat) {
+        const ad = omg_as_float(a), bd = omg_as_float(b);
+        if (bd === 0) _omg_by_zero();
+        return new OmgFloat(_omg_f64_floor_div(ad, bd));
+    }
+    const x = BigInt(omg_as_int(a)), y = BigInt(omg_as_int(b));
+    if (y === 0n) _omg_by_zero();
     let q = x / y;
     if ((x % y !== 0n) && ((x < 0n) !== (y < 0n))) q -= 1n;
     return omg_check_i64(q, 'division');
 }
 
 function omg_mod(a, b) {
-    if (typeof a === 'number' || typeof b === 'number') {
+    if (typeof a === 'number' && typeof b === 'number' && b !== 0) {
+        const r = a % b;
+        return r === 0 ? 0 : (r < 0) !== (b < 0) ? r + b : r;
+    }
+    return _omg_mod_others(a, b);
+}
+
+function _omg_mod_others(a, b) {
+    if (a instanceof OmgFloat || b instanceof OmgFloat) {
         const ad = omg_as_float(a), bd = omg_as_float(b);
-        if (bd === 0) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
+        if (bd === 0) _omg_by_zero();
         // The remainder with the sign of the divisor. A zero is 0.0.
         const r = ad % bd;
-        if (r === 0) return 0;
-        return (r < 0) !== (bd < 0) ? r + bd : r;
+        return new OmgFloat(r === 0 ? 0 : (r < 0) !== (bd < 0) ? r + bd : r);
     }
-    const x = omg_as_int(a), y = omg_as_int(b);
-    if (y === 0n) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
+    const x = BigInt(omg_as_int(a)), y = BigInt(omg_as_int(b));
+    if (y === 0n) _omg_by_zero();
     let r = x % y;
     if (r !== 0n && ((r < 0n) !== (y < 0n))) r += y;
-    return r;
+    return omg_int_of(r);
 }
 
 function omg_neg(a) {
-    if (typeof a === 'number') return -a;
-    return omg_check_i64(-omg_as_int(a), 'negation');
+    if (typeof a === 'number') return 0 - a;
+    if (a instanceof OmgFloat) return new OmgFloat(-a.v);
+    return omg_check_i64(-BigInt(omg_as_int(a)), 'negation');
 }
 
 // === Comparisons ===========================================================
 
 function omg_values_equal(a, b) {
-    // Cross-type numeric: int↔float compare by exact mathematical value.
-    if ((typeof a === 'bigint' && typeof b === 'number') ||
-        (typeof a === 'number' && typeof b === 'bigint')) {
-        return a == b;
-    }
+    // Numbers are equal by their exact value, an Int and a Float as well.
+    if (a instanceof OmgFloat) a = a.v;
+    if (b instanceof OmgFloat) b = b.v;
+    if (omg_is_int(a) && omg_is_int(b)) return a == b;
     if (a instanceof OmgBytes || b instanceof OmgBytes) {
         // A byte list equals a byte list, or a list, that holds the
         // same numbers.
@@ -783,7 +839,7 @@ function omg_values_equal(a, b) {
         const l = (a instanceof OmgBytes) ? b : a;
         if (!Array.isArray(l) || l.length !== y.n) return false;
         for (let i = 0; i < y.n; i++) {
-            if (!omg_values_equal(_omg_byte_ints[y.a[i]], l[i])) return false;
+            if (!omg_values_equal(y.a[i], l[i])) return false;
         }
         return true;
     }
@@ -812,108 +868,194 @@ function omg_values_equal(a, b) {
 }
 
 function omg_eq(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint') return a === b;
+    if (typeof a === 'number' && typeof b === 'number') return a === b;
     if (typeof a === 'string' && typeof b === 'string') return a === b;
     return omg_values_equal(a, b);
 }
 function omg_ne(a, b) { return !omg_eq(a, b); }
 
 function omg_compare(a, b) {
-    const ta = typeof a, tb = typeof b;
-    if (ta === 'string' && tb === 'string') {
-        return _omg_str_cmp(a, b);
-    }
-    if ((ta === 'bigint' || ta === 'number') &&
-        (tb === 'bigint' || tb === 'number')) {
-        if ((ta === 'number' && Number.isNaN(a)) ||
-            (tb === 'number' && Number.isNaN(b))) {
-            return NaN;
-        }
-        if (a < b) return -1;
-        if (a > b) return 1;
-        return 0;
-    }
+    if (typeof a === 'string' && typeof b === 'string') return _omg_str_cmp(a, b);
+    if (a instanceof OmgFloat) a = a.v;
+    if (b instanceof OmgFloat) b = b.v;
+    if (omg_is_int(a) && omg_is_int(b)) return a < b ? -1 : a > b ? 1 : a == b ? 0 : NaN;
     omg_panic('TypeError', 'cannot order-compare these values');
 }
 
 function omg_lt(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint') return a < b;
+    if (typeof a === 'number' && typeof b === 'number') return a < b;
+    if (a instanceof OmgFloat && b instanceof OmgFloat) return a.v < b.v;
     return omg_compare(a, b) < 0;
 }
 function omg_le(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint') return a <= b;
+    if (typeof a === 'number' && typeof b === 'number') return a <= b;
+    if (a instanceof OmgFloat && b instanceof OmgFloat) return a.v <= b.v;
     return omg_compare(a, b) <= 0;
 }
 function omg_gt(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint') return a > b;
+    if (typeof a === 'number' && typeof b === 'number') return a > b;
+    if (a instanceof OmgFloat && b instanceof OmgFloat) return a.v > b.v;
     return omg_compare(a, b) > 0;
 }
 function omg_ge(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint') return a >= b;
+    if (typeof a === 'number' && typeof b === 'number') return a >= b;
+    if (a instanceof OmgFloat && b instanceof OmgFloat) return a.v >= b.v;
     return omg_compare(a, b) >= 0;
 }
 
+// === Floats as Numbers ======================================================
+//
+// Generated code keeps a Float that it knows to be one as a Number. These take
+// and give such.
+
+function omg_raw_div(a, b) {
+    if (b === 0) _omg_by_zero();
+    return a / b;
+}
+function omg_raw_sqrt(x) {
+    if (x < 0) omg_panic('ValueError', 'sqrt() of a negative number');
+    return Math.sqrt(x);
+}
+function omg_raw_log(x) {
+    if (x <= 0) omg_panic('ValueError', 'log() requires a positive number');
+    return Math.log(x);
+}
+function omg_raw_pow(x, y) {
+    /* C's pow() gives 1 here, JavaScript's gives NaN. */
+    return x === 1 || (x === -1 && Math.abs(y) === Infinity) ? 1 : Math.pow(x, y);
+}
+function omg_raw_int(x) {
+    if (!Number.isFinite(x)) omg_panic('ValueError', 'cannot convert non-finite float to int: ' + x);
+    return _omg_whole(Math.trunc(x), 'float');
+}
+function omg_raw_floor(x) { return _omg_whole(Math.floor(x), 'floor() result'); }
+function omg_raw_ceil(x) { return _omg_whole(Math.ceil(x), 'ceil() result'); }
+function omg_raw_round(x) {
+    // Ties go to the even neighbour. A tie is a fractional part of exactly one
+    // half; Math.round sends each of them towards +infinity.
+    if (!Number.isFinite(x)) omg_panic('ValueError', 'round() of a non-finite float: ' + x);
+    const t = Math.trunc(x);
+    return _omg_whole(Math.abs(x - t) !== 0.5 ? Math.round(x) : t % 2 === 0 ? t : t + Math.sign(x), 'round() result');
+}
+
+// What a `switch` among whole numbers works with: a Float is equal to an Int of
+// the same value.
+function omg_case(v) {
+    if (typeof v === 'number' || !(v instanceof OmgFloat)) return v;
+    return Number.isInteger(v.v) ? omg_int_of(BigInt(v.v)) : v;
+}
+
 // === Bitwise ===============================================================
+//
+// The operators of JavaScript take the low 32 bits of a Number. An Int up to
+// _OMG_SAFE is two of those: what is above is Math.floor(v / 2^32), with the
+// sign, and v itself is cut to what is below.
 
-function _reject_float(v, op) {
-    if (typeof v === 'number') {
-        omg_panic('TypeError', "operator '" + op + "' is not defined for floats");
+const _OMG_2_32 = 4294967296;
+
+// The operands of `op` as BigInts.
+function _omg_big_operand(v, op) {
+    if (v instanceof OmgFloat) omg_panic('TypeError', "operator '" + op + "' is not defined for floats");
+    return BigInt(omg_as_int(v));
+}
+
+function _omg_joined(high, low) {
+    const r = high * _OMG_2_32 + (low >>> 0);
+    return r >= -_OMG_SAFE ? r : BigInt(r);                        // it can be -(2^53)
+}
+
+function omg_band(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') {
+        if ((a | 0) === a && (b | 0) === b) return a & b;
+        return _omg_joined(Math.floor(a / _OMG_2_32) & Math.floor(b / _OMG_2_32), a & b);
     }
+    return omg_int_of(_omg_big_operand(a, '&') & _omg_big_operand(b, '&'));
+}
+function omg_bor(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') {
+        if ((a | 0) === a && (b | 0) === b) return a | b;
+        return _omg_joined(Math.floor(a / _OMG_2_32) | Math.floor(b / _OMG_2_32), a | b);
+    }
+    return omg_int_of(_omg_big_operand(a, '|') | _omg_big_operand(b, '|'));
+}
+function omg_bxor(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') {
+        if ((a | 0) === a && (b | 0) === b) return a ^ b;
+        return _omg_joined(Math.floor(a / _OMG_2_32) ^ Math.floor(b / _OMG_2_32), a ^ b);
+    }
+    return omg_int_of(_omg_big_operand(a, '^') ^ _omg_big_operand(b, '^'));
+}
+function omg_bnot(a) {
+    if (typeof a === 'number' && a !== _OMG_SAFE) return -1 - a;
+    return omg_int_of(~_omg_big_operand(a, '~'));
 }
 
-function omg_band(a, b) { _reject_float(a, '&'); _reject_float(b, '&');
-                          return omg_as_int(a) & omg_as_int(b); }
-function omg_bor (a, b) { _reject_float(a, '|'); _reject_float(b, '|');
-                          return omg_as_int(a) | omg_as_int(b); }
-function omg_bxor(a, b) { _reject_float(a, '^'); _reject_float(b, '^');
-                          return omg_as_int(a) ^ omg_as_int(b); }
-function omg_shl (a, b) {
-    _reject_float(a, '<<'); _reject_float(b, '<<');
-    const ai = omg_as_int(a), bi = omg_as_int(b);
-    if (bi < 0n || bi >= 64n) omg_panic('ValueError', 'shift count out of range: ' + bi);
-    return BigInt.asIntN(64, ai << bi);
+function _omg_shift_count(b, op) {
+    if (b instanceof OmgFloat) omg_panic('TypeError', "operator '" + op + "' is not defined for floats");
+    const n = omg_as_int(b);
+    if (n < 0 || n >= 64) omg_panic('ValueError', 'shift count out of range: ' + n);
+    return n;
 }
-function omg_shr (a, b) {
-    _reject_float(a, '>>'); _reject_float(b, '>>');
-    const ai = omg_as_int(a), bi = omg_as_int(b);
-    if (bi < 0n || bi >= 64n) omg_panic('ValueError', 'shift count out of range: ' + bi);
-    return ai >> bi;
+
+// 2^n for the shifts that can stay Numbers.
+const _omg_powers = [];
+for (let i = 0; i < 53; i++) _omg_powers.push(2 ** i);
+
+function omg_shl(a, b) {
+    if (typeof a === 'number' && b >= 0 && b < 53 && typeof b === 'number') {
+        const r = a * _omg_powers[b];
+        if (r <= _OMG_SAFE && r >= -_OMG_SAFE) return r;
+    }
+    const big = _omg_big_operand(a, '<<'), n = _omg_shift_count(b, '<<');
+    return omg_int_of(BigInt.asIntN(64, big << BigInt(n)));
 }
-function omg_bnot(a) { _reject_float(a, '~'); return ~omg_as_int(a); }
+function omg_shr(a, b) {
+    if (typeof a === 'number' && b >= 0 && b < 64 && typeof b === 'number') {
+        if (b < 32 && (a | 0) === a) return a >> b;
+        return b < 53 ? Math.floor(a / _omg_powers[b]) : a < 0 ? -1 : 0;
+    }
+    const big = _omg_big_operand(a, '>>'), n = _omg_shift_count(b, '>>');
+    return omg_int_of(big >> BigInt(n));
+}
 
 // === Indexing / slicing ====================================================
 
 function _norm_idx(i, n, what) {
-    let r = (i < 0n) ? i + BigInt(n) : i;
-    if (r < 0n || r >= BigInt(n)) {
+    let r = Number(i);
+    if (r < 0) r += n;
+    if (r < 0 || r >= n) {
         omg_panic('IndexError', 'index ' + i + ' out of range for length ' + n);
     }
-    return Number(r);
+    return r;
 }
 
 function omg_index(base, idx) {
-    if (typeof idx === 'bigint' && Array.isArray(base)) {
-        let i = Number(idx);
-        if (i < 0) i += base.length;
-        if (i >= 0 && i < base.length) return base[i];
+    if (typeof idx === 'number') {
+        if (Array.isArray(base)) {
+            const i = idx < 0 ? idx + base.length : idx;
+            if (i >= 0 && i < base.length) return base[i];
+        } else if (base instanceof OmgBytes) {
+            const i = idx < 0 ? idx + base.n : idx;
+            if (i >= 0 && i < base.n) return base.a[i];
+        }
     }
     return _omg_index_others(base, idx);
 }
 
 function _omg_index_others(base, idx) {
     if (typeof base === 'string') {
-        if (typeof idx !== 'bigint') omg_panic('TypeError', 'string index must be int');
+        if (!omg_is_int(idx)) omg_panic('TypeError', 'string index must be int');
         const letters = _omg_letters(base) || base;
         return letters[_norm_idx(idx, letters.length, 'string')];
     }
     if (Array.isArray(base)) {
-        if (typeof idx !== 'bigint') omg_panic('TypeError', 'list index must be int');
+        if (!omg_is_int(idx)) omg_panic('TypeError', 'list index must be int');
         const r = _norm_idx(idx, base.length, 'list');
         return base[r];
     }
     if (base instanceof OmgBytes) {
-        if (typeof idx !== 'bigint') omg_panic('TypeError', 'list index must be int');
-        return _omg_byte_ints[base.a[_norm_idx(idx, base.n, 'list')]];
+        if (!omg_is_int(idx)) omg_panic('TypeError', 'list index must be int');
+        return base.a[_norm_idx(idx, base.n, 'list')];
     }
     if (base instanceof Map) {
         const key = (typeof idx === 'string') ? idx : omg_to_string(idx);
@@ -924,9 +1066,8 @@ function _omg_index_others(base, idx) {
 }
 
 function omg_index_set(base, idx, val) {
-    if (typeof idx === 'bigint' && Array.isArray(base)) {
-        let i = Number(idx);
-        if (i < 0) i += base.length;
+    if (typeof idx === 'number' && Array.isArray(base)) {
+        const i = idx < 0 ? idx + base.length : idx;
         if (i >= 0 && i < base.length) {
             base[i] = val;
             return;
@@ -937,13 +1078,13 @@ function omg_index_set(base, idx, val) {
 
 function _omg_index_set_others(base, idx, val) {
     if (Array.isArray(base)) {
-        if (typeof idx !== 'bigint') omg_panic('TypeError', 'list index must be int');
+        if (!omg_is_int(idx)) omg_panic('TypeError', 'list index must be int');
         const r = _norm_idx(idx, base.length, 'list');
         base[r] = val;
         return;
     }
     if (base instanceof OmgBytes) {
-        if (typeof idx !== 'bigint') omg_panic('TypeError', 'list index must be int');
+        if (!omg_is_int(idx)) omg_panic('TypeError', 'list index must be int');
         const r = _norm_idx(idx, base.n, 'list');
         base.a[r] = omg_byte_check(val);
         return;
@@ -955,6 +1096,41 @@ function _omg_index_set_others(base, idx, val) {
         return;
     }
     omg_panic('TypeError', 'cannot assign to index of value');
+}
+
+// `many` bytes from b[at + first] on as one Int, and an Int into them; `high`:
+// the highest byte comes first. That is what a row of reads or stores of single
+// bytes becomes. b is a byte list and `at` an Int for certain.
+function omg_join(b, at, first, many, high) {
+    if (typeof at !== 'number' || at < 0 || at + first + many > b.n) {
+        let r = 0;
+        for (let k = 0; k < many; k++) {
+            r = omg_bor(r, omg_shl(omg_index(b, omg_add(at, first + k)), 8 * (high ? many - 1 - k : k)));
+        }
+        return r;
+    }
+    const a = b.a, i = at + first;
+    if (many === 2) return high ? a[i] << 8 | a[i + 1] : a[i] | a[i + 1] << 8;
+    if (many === 4) return _omg_4_bytes(a, i, high) >>> 0;
+    const upper = _omg_4_bytes(a, high ? i : i + 4, high), lower = _omg_4_bytes(a, high ? i + 4 : i, high) >>> 0;
+    if (upper >= -2097152 && upper < 2097152) return _omg_joined(upper, lower);
+    return BigInt(upper) << 32n | BigInt(lower);
+}
+function _omg_4_bytes(a, i, high) {
+    return high ? a[i] << 24 | a[i + 1] << 16 | a[i + 2] << 8 | a[i + 3]
+        : a[i] | a[i + 1] << 8 | a[i + 2] << 16 | a[i + 3] << 24;
+}
+// `lines` has the line of each store when they are not on the same one.
+function omg_split(b, at, v, first, many, high, lines) {
+    const inside = typeof at === 'number' && at >= 0 && at + first + many <= b.n;
+    if (many === 8 || typeof v !== 'number' || !inside) {
+        for (let k = 0; k < many; k++) {
+            if (lines !== null) omg_line = lines[k];
+            omg_index_set(b, omg_add(at, first + k), omg_band(omg_shr(v, 8 * (high ? many - 1 - k : k)), 255));
+        }
+        return;
+    }
+    for (let k = 0, i = at + first; k < many; k++) b.a[i + k] = v >> 8 * (high ? many - 1 - k : k);
 }
 
 function omg_slice(base, start_v, end_v) {
@@ -1049,22 +1225,22 @@ function omg_attr_set(base, name, val) {
 
 function omg_length(v) {
     if (typeof v === 'string') {
-        return BigInt((_omg_letters(v) || v).length);
+        return (_omg_letters(v) || v).length;
     }
-    if (Array.isArray(v)) return BigInt(v.length);
-    if (v instanceof Map)  return BigInt(v.size);
-    if (v instanceof OmgBytes) return BigInt(v.n);
+    if (Array.isArray(v)) return v.length;
+    if (v instanceof Map)  return v.size;
+    if (v instanceof OmgBytes) return v.n;
     omg_panic('TypeError', 'length() expects list, string or dict (type mismatch)');
 }
 
 function omg_chr(n) {
-    if (typeof n !== 'bigint') {
+    if (!omg_is_int(n)) {
         omg_panic('TypeError', 'chr() expects an integer');
     }
-    if (n < 0n || n > 0x10FFFFn || (n >= 0xD800n && n <= 0xDFFFn)) {
+    if (n < 0 || n > 0x10FFFF || (n >= 0xD800 && n <= 0xDFFF)) {
         omg_panic('ValueError', 'chr() code point out of range: ' + n);
     }
-    return String.fromCodePoint(Number(n));
+    return String.fromCodePoint(n);
 }
 function omg_ascii(s) {
     if (typeof s !== 'string' || s.length === 0) {
@@ -1075,101 +1251,68 @@ function omg_ascii(s) {
     if (s.length !== cpLen) {
         omg_panic('TypeError', 'ascii() expects a one-character string');
     }
-    return BigInt(cp);
+    return cp;
 }
-function omg_int(v)   { return v === null ? 0n : omg_as_int(v); }
-function omg_float(v) { return v === null ? 0  : omg_as_float(v); }
+function omg_int(v)   { return v === null ? 0 : omg_as_int(v); }
+function omg_float(v) { return v instanceof OmgFloat ? v : new OmgFloat(v === null ? 0 : omg_as_float(v)); }
 function omg_floor(v) {
-    if (typeof v === 'bigint') return v;
-    if (typeof v !== 'number') omg_panic('TypeError', 'floor() expects one number');
-    const r = Math.floor(v);
-    if (!Number.isFinite(r) || r < -9223372036854775808 || r >= 9223372036854775808) {
-        omg_panic('ValueError', 'floor() result ' + r + ' is outside the i64 range');
-    }
-    return BigInt(r);
+    if (omg_is_int(v)) return v;
+    if (!(v instanceof OmgFloat)) omg_panic('TypeError', 'floor() expects one number');
+    return omg_raw_floor(v.v);
 }
 function omg_ceil(v) {
-    if (typeof v === 'bigint') return v;
-    if (typeof v !== 'number') omg_panic('TypeError', 'ceil() expects one number');
-    const r = Math.ceil(v);
-    if (!Number.isFinite(r) || r < -9223372036854775808 || r >= 9223372036854775808) {
-        omg_panic('ValueError', 'ceil() result ' + r + ' is outside the i64 range');
-    }
-    return BigInt(r);
+    if (omg_is_int(v)) return v;
+    if (!(v instanceof OmgFloat)) omg_panic('TypeError', 'ceil() expects one number');
+    return omg_raw_ceil(v.v);
 }
 function omg_round(v) {
-    // Banker's rounding (ties to even), matching the Rust VM. A tie is
-    // a fractional part of exactly one half. Math.round on its own
-    // sends every tie towards +infinity (2.5 -> 3, -3.5 -> -3), which
-    // is the even neighbour only half the time.
-    if (typeof v === 'bigint') return v;
-    if (typeof v !== 'number') omg_panic('TypeError', 'round() expects one number');
-    if (!Number.isFinite(v)) {
-        omg_panic('ValueError', 'round() of a non-finite float: ' + v);
-    }
-    const t = Math.trunc(v);
-    let r;
-    if (Math.abs(v - t) === 0.5) {
-        r = (t % 2 === 0 ? t : t + Math.sign(v));
-    } else {
-        r = Math.round(v);
-    }
-    if (r < -9223372036854775808 || r >= 9223372036854775808) {
-        omg_panic('ValueError', 'round() result ' + r + ' is outside the i64 range');
-    }
-    return BigInt(r);
+    if (omg_is_int(v)) return v;
+    if (!(v instanceof OmgFloat)) omg_panic('TypeError', 'round() expects one number');
+    return omg_raw_round(v.v);
 }
 function omg_abs(v) {
-    if (typeof v === 'bigint') return omg_check_i64(v < 0n ? -v : v, 'abs');
     if (typeof v === 'number') return Math.abs(v);
+    if (typeof v === 'bigint') return omg_check_i64(v < 0 ? -v : v, 'abs');
+    if (v instanceof OmgFloat) return new OmgFloat(Math.abs(v.v));
     omg_panic('TypeError', 'abs() expects a number');
 }
 function omg_sqrt(v) {
-    const x = omg_as_float(v);
-    if (x < 0) omg_panic('ValueError', 'sqrt() of a negative number');
-    return Math.sqrt(x);
+    return new OmgFloat(omg_raw_sqrt(omg_as_float(v)));
+}
+function _omg_pow_step(x, y) {
+    const r = Number(x) * Number(y);
+    return r <= _OMG_SAFE && r >= -_OMG_SAFE ? r : omg_check_i64(BigInt(x) * BigInt(y), 'pow');
 }
 function omg_pow(a, b) {
-    if (typeof a === 'bigint' && typeof b === 'bigint' && b >= 0n) {
-        if (b === 0n || a === 1n) return 1n;
-        if (a === 0n) return 0n;
-        if (a === -1n) return (b & 1n) === 0n ? 1n : -1n;
-        if (b >= 64n) omg_panic('ValueError', 'integer overflow in pow');
-        let res = 1n, base = a, exp = b;
-        while (exp > 0n) {
-            if ((exp & 1n) !== 0n) {
-                res = omg_check_i64(res * base, 'pow');
-            }
-            exp >>= 1n;
-            if (exp > 0n) {
-                base = omg_check_i64(base * base, 'pow');
-            }
+    if (omg_is_int(a) && omg_is_int(b) && b >= 0) {
+        if (b === 0 || a === 1) return 1;
+        if (a === 0) return 0;
+        if (a === -1) return omg_band(b, 1) === 0 ? 1 : -1;
+        if (b >= 64) omg_overflow('pow');
+        let res = 1, base = a;
+        for (let exp = b; ;) {
+            if (exp & 1) res = _omg_pow_step(res, base);
+            exp >>= 1;
+            if (exp === 0) return res;
+            base = _omg_pow_step(base, base);
         }
-        return res;
     }
-    const x = omg_as_float(a), y = omg_as_float(b);
-    /* C's pow() gives 1 here, JavaScript's gives NaN. */
-    if (x === 1 || (x === -1 && Math.abs(y) === Infinity)) return 1;
-    return Math.pow(x, y);
+    return new OmgFloat(omg_raw_pow(omg_as_float(a), omg_as_float(b)));
 }
 function omg_log(v) {
-    const x = omg_as_float(v);
-    if (x <= 0) omg_panic('ValueError', 'log() requires a positive number');
-    return Math.log(x);
+    return new OmgFloat(omg_raw_log(omg_as_float(v)));
 }
-function omg_sin(v) { return Math.sin(omg_as_float(v)); }
-function omg_cos(v) { return Math.cos(omg_as_float(v)); }
-function omg_tan(v) { return Math.tan(omg_as_float(v)); }
+function omg_sin(v) { return new OmgFloat(Math.sin(omg_as_float(v))); }
+function omg_cos(v) { return new OmgFloat(Math.cos(omg_as_float(v))); }
+function omg_tan(v) { return new OmgFloat(Math.tan(omg_as_float(v))); }
 
 function omg_hex(n) {
-    const i = omg_want_int(n, 'hex() expects one integer');
-    if (i < 0n) return '-' + (-i).toString(16);
-    return i.toString(16);
+    return omg_want_int(n, 'hex() expects one integer').toString(16);
 }
 function omg_binary(n, w) {
     const i = omg_want_int(n, 'binary() expects one or two integers');
     if (w === undefined) {
-        return i < 0n ? '-' + (-i).toString(2) : i.toString(2);
+        return i.toString(2);
     }
     // With a width: the two's-complement bits of `n`, truncated to
     // `width` and zero-padded — binary(-1, 8) is "11111111" and
@@ -1178,7 +1321,7 @@ function omg_binary(n, w) {
     const width = Number(omg_want_int(w, 'binary() expects one or two integers'));
     if (width <= 0) omg_panic('ValueError', 'binary() width must be positive');
     if (width > 4096) omg_panic('ValueError', 'binary() width ' + width + ' is too large (max 4096)');
-    return BigInt.asUintN(Math.min(width, 64), i).toString(2).padStart(width, '0');
+    return BigInt.asUintN(Math.min(width, 64), BigInt(i)).toString(2).padStart(width, '0');
 }
 
 // freeze(d): a copy of the dict that cannot be changed.
@@ -1226,8 +1369,8 @@ function omg_dict_delete(d, k) {
 // vector one byte at a time is O(n²); pre-allocating with
 // list_repeat + slot-write makes it O(n)).
 function omg_list_repeat(item, count) {
-    if (typeof count !== 'bigint') omg_panic('TypeError', 'list_repeat() count must be an int');
-    if (count < 0n) omg_panic('ValueError', 'list_repeat() count must be non-negative, got ' + count);
+    if (!omg_is_int(count)) omg_panic('TypeError', 'list_repeat() count must be an int');
+    if (count < 0) omg_panic('ValueError', 'list_repeat() count must be non-negative, got ' + count);
     const n = Number(count);
     const out = new Array(n);
     for (let i = 0; i < n; i++) out[i] = item;
@@ -1257,17 +1400,19 @@ function omg_list_pop(xs, idx) {
     if (arguments.length === 1) {
         if (len === 0) omg_panic('IndexError', 'pop from empty list');
         if (isBytes) {
+            omg_bytes_fixed(xs);
             xs.n--;
-            return _omg_byte_ints[xs.a[xs.n]];
+            return xs.a[xs.n];
         }
         return xs.pop();
     }
-    if (typeof idx !== 'bigint') {
+    if (!omg_is_int(idx)) {
         omg_panic('TypeError', 'list_pop() index must be int');
     }
     const i = _norm_idx(idx, len, 'list');
     if (isBytes) {
-        const val = _omg_byte_ints[xs.a[i]];
+        omg_bytes_fixed(xs);
+        const val = xs.a[i];
         if (i < xs.n - 1) xs.a.copyWithin(i, i + 1, xs.n);
         xs.n--;
         return val;
@@ -1284,16 +1429,20 @@ function omg_list_truncate(xs, n) {
     if (!Array.isArray(xs) && !isBytes) {
         omg_panic('TypeError', 'list_truncate() expects a list');
     }
-    if (typeof n !== 'bigint') {
+    if (!omg_is_int(n)) {
         omg_panic('TypeError', 'list_truncate() length must be int');
     }
-    if (n < 0n) {
+    if (n < 0) {
         omg_panic('ValueError', 'list_truncate() length must be non-negative, got ' + n);
     }
     const len = isBytes ? xs.n : xs.length;
-    if (n < BigInt(len)) {
-        if (isBytes) xs.n = Number(n);
-        else xs.length = Number(n);
+    if (n < len) {
+        if (isBytes) {
+            omg_bytes_fixed(xs);
+            xs.n = Number(n);
+        } else {
+            xs.length = Number(n);
+        }
     }
     return null;
 }
@@ -1305,23 +1454,18 @@ function omg_str_find(s, sub, start) {
     if (typeof s !== 'string' || typeof sub !== 'string') {
         omg_panic('TypeError', 'str_find() expects strings');
     }
-    let st = 0n;
+    let st = 0;
     if (arguments.length === 3) {
-        if (typeof start !== 'bigint') {
+        if (!omg_is_int(start)) {
             omg_panic('TypeError', 'str_find() start index must be int');
         }
-        st = start;
+        st = Number(start);
     }
     if (_omg_letters(s) === null && _omg_letters(sub) === null) {
-        const n = BigInt(s.length);
-        if (st < 0n) {
-            st = n + st;
-            if (st < 0n) st = 0n;
-        }
-        if (st > n) return -1n;
-        if (sub.length === 0) return st;
-        const idx = s.indexOf(sub, Number(st));
-        return idx === -1 ? -1n : BigInt(idx);
+        const n = s.length;
+        if (st < 0) st = Math.max(n + st, 0);
+        if (st > n) return -1;
+        return sub.length === 0 ? st : s.indexOf(sub, st);
     }
     let cpLen = 0;
     for (let i = 0; i < s.length; i++) {
@@ -1332,14 +1476,11 @@ function omg_str_find(s, sub, start) {
         }
         cpLen++;
     }
-    const n = BigInt(cpLen);
-    if (st < 0n) {
-        st = n + st;
-        if (st < 0n) st = 0n;
-    }
-    if (st > n) return -1n;
+    const n = cpLen;
+    if (st < 0) st = Math.max(n + st, 0);
+    if (st > n) return -1;
     if (sub.length === 0) return st;
-    const target = Number(st);
+    const target = st;
     let utf16Start = 0;
     let cp = 0;
     while (cp < target && utf16Start < s.length) {
@@ -1352,7 +1493,7 @@ function omg_str_find(s, sub, start) {
         cp++;
     }
     const found = s.indexOf(sub, utf16Start);
-    if (found === -1) return -1n;
+    if (found === -1) return -1;
     let delta = 0;
     for (let i = utf16Start; i < found; i++) {
         const cu = s.charCodeAt(i);
@@ -1362,7 +1503,7 @@ function omg_str_find(s, sub, start) {
         }
         delta++;
     }
-    return BigInt(target + delta);
+    return target + delta;
 }
 
 function omg_list_join(parts, sep) {
@@ -1398,13 +1539,13 @@ function omg_float_bits(s) {
     if (f === null) omg_panic('ValueError', "float_bits(): invalid literal '" + s + "'");
     const buf = new ArrayBuffer(8);
     new DataView(buf).setFloat64(0, f, true);
-    return new DataView(buf).getBigInt64(0, true);
+    return omg_int_of(new DataView(buf).getBigInt64(0, true));
 }
 function omg_bits_to_float(i) {
     const bi = omg_want_int(i, 'bits_to_float() expects one integer');
     const buf = new ArrayBuffer(8);
-    new DataView(buf).setBigInt64(0, bi, true);
-    return new DataView(buf).getFloat64(0, true);
+    new DataView(buf).setBigInt64(0, BigInt(bi), true);
+    return new OmgFloat(new DataView(buf).getFloat64(0, true));
 }
 
 // === Exit / process control ================================================
@@ -1449,7 +1590,7 @@ const _omg_separator = _omg_on_windows ? '\\' : '/';
 // `held` whether it is such a name, of which a link is not followed.
 function _omg_path_arg(path, expects) {
     if (typeof path === 'string') return { at: path, held: false };
-    if (!Array.isArray(path) || path.length !== 2 || typeof path[0] !== 'bigint' || typeof path[1] !== 'string') {
+    if (!Array.isArray(path) || path.length !== 2 || !omg_is_int(path[0]) || typeof path[1] !== 'string') {
         omg_panic('TypeError', expects);
     }
     const h = _omg_handles.get(Number(path[0])), name = path[1];
@@ -1492,7 +1633,7 @@ function omg_open_dir(path) {
     } catch (e) { omg_panic('ValueError', "cannot open the folder '" + p.at + "': " + ((e && e.message) || 'error')); }
     const fd = _omg_next_fd++;
     _omg_handles.set(fd, h);
-    return BigInt(fd);
+    return fd;
 }
 
 // An empty path names nothing, and neither does one with a zero byte.
@@ -1561,7 +1702,7 @@ function omg_make_dir(path) {
 // chmod(path, mode): set a file's permission bits.
 function omg_chmod(path, mode) {
     _need_fs('chmod');
-    if (typeof mode !== 'bigint') omg_panic('TypeError', 'chmod() expects (path, int)');
+    if (!omg_is_int(mode)) omg_panic('TypeError', 'chmod() expects (path, int)');
     const p = _omg_path_arg(path, 'chmod() expects (path, int)');
     try { _omg_fs.chmodSync(_omg_no_link(p), Number(mode)); }
     catch (e) { omg_panic('ValueError', "cannot chmod '" + p.at + "': " + e.message); }
@@ -1619,13 +1760,13 @@ let _omg_next_fd = 1;
 // the file if this makes one, less what umask holds back.
 function omg_file_open(path, mode, allowed) {
     _need_fs('file_open');
-    if (allowed === undefined) allowed = 0o666n;
-    if (typeof mode !== 'string' || typeof allowed !== 'bigint') {
+    if (allowed === undefined) allowed = 0o666;
+    if (typeof mode !== 'string' || !omg_is_int(allowed)) {
         omg_panic('TypeError', 'file_open() expects (path: str, mode: str, permissions: int)');
     }
     const p = _omg_path_arg(path, 'file_open() expects (path: str, mode: str, permissions: int)');
     path = p.at;
-    if (allowed < 0n || allowed > 0o7777n) omg_panic('ValueError', 'file_open: permissions are 0 to 0o7777');
+    if (allowed < 0 || allowed > 0o7777) omg_panic('ValueError', 'file_open: permissions are 0 to 0o7777');
     const perms = Number(allowed);
     const binary = mode.includes('b');
     const given = /^\/dev\/fd\/([0-9]{1,6})$/.exec(path);
@@ -1695,7 +1836,7 @@ function omg_file_open(path, mode, allowed) {
         omg_panic('ValueError', 'invalid file mode');
     }
     _omg_handles.set(fd, { path, mode, binary, buf, made, pos: (mode === 'a' || mode === 'ab') ? buf.length : 0 });
-    return BigInt(fd);
+    return fd;
 }
 
 function _omg_is_open(fd) {
@@ -1717,12 +1858,12 @@ function _omg_own_stream(own, path, mode, binary) {
     }
     const fd = _omg_next_fd++;
     _omg_handles.set(fd, h);
-    return BigInt(fd);
+    return fd;
 }
 
 // The open file of a handle.
 function _omg_file_of(handle, name) {
-    if (typeof handle !== 'bigint') omg_panic('TypeError', name + '() expects a file handle');
+    if (!omg_is_int(handle)) omg_panic('TypeError', name + '() expects a file handle');
     const h = _omg_handles.get(Number(handle));
     if (!h || (h.folder !== undefined && name !== 'file_close')) omg_panic('ValueError', 'invalid file handle');
     return h;
@@ -1735,9 +1876,9 @@ function omg_file_read(handle, max) {
     if (!h.mode.startsWith('r') && !h.mode.endsWith('+')) omg_panic('ValueError', 'file_read: the file was not opened to read');
     let end = h.buf.length;
     if (max !== undefined) {
-        if (typeof max !== 'bigint') omg_panic('TypeError', 'file_read() expects (handle: int, max_bytes: int)');
-        if (max < 0n) omg_panic('ValueError', 'file_read: max_bytes must be non-negative');
-        if (BigInt(h.pos) + max < BigInt(end)) end = h.pos + Number(max);
+        if (!omg_is_int(max)) omg_panic('TypeError', 'file_read() expects (handle: int, max_bytes: int)');
+        if (max < 0) omg_panic('ValueError', 'file_read: max_bytes must be non-negative');
+        end = Math.min(end, h.pos + Number(max));
     }
     const slice = h.buf.subarray(h.pos, end);
     h.pos = Math.max(h.pos, end);
@@ -1755,11 +1896,11 @@ function _omg_stat(path, what) {
 }
 
 function omg_file_size(path) {
-    return BigInt(_omg_stat(path, 'file_size').size);
+    return _omg_stat(path, 'file_size').size;
 }
 
 function omg_file_mtime(path) {
-    return BigInt(Math.floor(_omg_stat(path, 'file_mtime').mtimeMs));
+    return Math.floor(_omg_stat(path, 'file_mtime').mtimeMs);
 }
 
 // file_info(path): what is at a path, or null when there is nothing. A
@@ -1779,21 +1920,21 @@ function omg_file_info(path, follow) {
     }
     const out = new Map();
     out.set('kind', st.isFile() ? 'file' : st.isDirectory() ? 'dir' : st.isSymbolicLink() ? 'link' : 'other');
-    out.set('size', st.size);
-    out.set('mtime', st.mtimeMs);
-    out.set('mode', st.mode & 0o7777n);
-    out.set('uid', st.uid);
-    out.set('gid', st.gid);
-    out.set('links', st.nlink);
-    out.set('dev', st.dev);
-    out.set('inode', BigInt.asIntN(64, st.ino));
-    out.set('blocks', st.blocks);
-    out.set('atime', st.atimeMs);
-    out.set('ctime', st.ctimeMs);
+    out.set('size', omg_int_of(st.size));
+    out.set('mtime', omg_int_of(st.mtimeMs));
+    out.set('mode', Number(st.mode) & 0o7777);
+    out.set('uid', omg_int_of(st.uid));
+    out.set('gid', omg_int_of(st.gid));
+    out.set('links', omg_int_of(st.nlink));
+    out.set('dev', omg_int_of(st.dev));
+    out.set('inode', omg_int_of(BigInt.asIntN(64, st.ino)));
+    out.set('blocks', omg_int_of(st.blocks));
+    out.set('atime', omg_int_of(st.atimeMs));
+    out.set('ctime', omg_int_of(st.ctimeMs));
     out.set('special', st.isCharacterDevice() ? 'char' : st.isBlockDevice() ? 'block'
         : st.isFIFO() ? 'pipe' : st.isSocket() ? 'socket' : '');
-    out.set('rdev', st.rdev);
-    out.set('block_size', st.blksize);
+    out.set('rdev', omg_int_of(st.rdev));
+    out.set('block_size', omg_int_of(st.blksize));
     return out;
 }
 
@@ -1821,10 +1962,10 @@ function omg_make_link(target, path) {
 // 1970, as file_mtime gives it.
 function omg_file_set_mtime(path, ms) {
     _need_fs('file_set_mtime');
-    if (typeof ms !== 'bigint') omg_panic('TypeError', 'file_set_mtime() expects (path: str, ms: int)');
+    if (!omg_is_int(ms)) omg_panic('TypeError', 'file_set_mtime() expects (path: str, ms: int)');
     const p = _omg_path_arg(path, 'file_set_mtime() expects (path: str, ms: int)');
     // From 1601, where Windows begins to count, to the end of 9999.
-    if (ms < -11644473600000n || ms > 253402300799999n) {
+    if (ms < -11644473600000 || ms > 253402300799999) {
         omg_panic('ValueError', 'file_set_mtime: that is no time for a file');
     }
     try { _omg_set_times(p.at, p.held, null, ms); }
@@ -1838,7 +1979,7 @@ function omg_file_set_mtime(path, ms) {
 // but not a Date.
 function _omg_set_times(at, itself, read, written) {
     const st = (itself ? _omg_fs.lstatSync : _omg_fs.statSync)(at, { bigint: true });
-    const seconds = (ms, ns) => (ms === null ? ns < 0n : ms < 0n) ? new Date(Number(ms === null ? ns / 1000000n : ms))
+    const seconds = (ms, ns) => (ms === null ? ns < 0 : ms < 0) ? new Date(Number(ms === null ? ns / 1000000n : ms))
         : ms === null ? Number(ns) / 1e9 : (Number(ms) + 0.0005) / 1000;
     (itself ? _omg_fs.lutimesSync : _omg_fs.utimesSync)(at, seconds(read, st.atimeNs), seconds(written, st.mtimeNs));
 }
@@ -1852,8 +1993,8 @@ function omg_file_set_times(path, read, written, follow) {
     if (typeof follow !== 'boolean') omg_panic('TypeError', expects);
     for (const ms of [read, written]) {
         if (ms === null) continue;
-        if (typeof ms !== 'bigint') omg_panic('TypeError', expects);
-        if (ms < -11644473600000n || ms > 253402300799999n) {
+        if (!omg_is_int(ms)) omg_panic('TypeError', expects);
+        if (ms < -11644473600000 || ms > 253402300799999) {
             omg_panic('ValueError', 'file_set_times: that is no time for a file');
         }
     }
@@ -1877,7 +2018,7 @@ function omg_make_hard_link(old, path) {
 // Node cannot make a pipe with a name.
 function omg_make_fifo(path, allowed) {
     _need_fs('make_fifo');
-    if (typeof allowed !== 'bigint') omg_panic('TypeError', 'make_fifo() expects (path: str, permissions: int)');
+    if (!omg_is_int(allowed)) omg_panic('TypeError', 'make_fifo() expects (path: str, permissions: int)');
     _omg_path_arg(path, 'make_fifo() expects (path: str, permissions: int)');
     omg_panic('RuntimeError', 'make_fifo is not supported in the JS runtime');
 }
@@ -1886,18 +2027,18 @@ function omg_make_fifo(path, allowed) {
 // program is (0 its input, 1 its output, 2 its errors), or null when it
 // is something else. Node has no other terminals.
 function omg_terminal_size(n) {
-    if (typeof n === 'string' || Array.isArray(n) || (typeof n === 'bigint' && n > 65536n)) {
+    if (typeof n === 'string' || Array.isArray(n) || (omg_is_int(n) && n > 65536)) {
         omg_panic('RuntimeError', 'terminal_size of another terminal is not supported in the JS runtime');
     }
-    if (typeof n !== 'bigint') omg_panic('TypeError', 'terminal_size() expects 0, 1 or 2');
-    if (n < 0n || n > 2n) omg_panic('ValueError', 'terminal_size() expects 0, 1 or 2');
+    if (!omg_is_int(n)) omg_panic('TypeError', 'terminal_size() expects 0, 1 or 2');
+    if (n < 0 || n > 2) omg_panic('ValueError', 'terminal_size() expects 0, 1 or 2');
     if (typeof process === 'undefined' || !process.stdout) return null;
     try {
         const tty = require('tty');
         if (!tty.isatty(Number(n))) return null;
-        const s = n === 1n ? process.stdout : n === 2n ? process.stderr : new tty.WriteStream(0);
+        const s = n === 1 ? process.stdout : n === 2 ? process.stderr : new tty.WriteStream(0);
         const [cols, rows] = s.getWindowSize();
-        return [BigInt(rows), BigInt(cols)];
+        return [rows, cols];
     } catch (_e) { return null; }
 }
 
@@ -1913,12 +2054,12 @@ function omg_disk_space(path) {
     catch (e) { omg_panic('ValueError', "cannot tell the space at '" + p.at + "': " + ((e && e.message) || 'error')); }
     const unit = at.frsize || at.bsize;
     const out = new Map();
-    out.set('total', at.blocks * unit);
-    out.set('used', (at.blocks - at.bfree) * unit);
-    out.set('free', at.bavail * unit);
-    out.set('files', at.files);
-    out.set('files_free', at.ffree);
-    out.set('block_size', unit);
+    out.set('total', omg_int_of(at.blocks * unit));
+    out.set('used', omg_int_of((at.blocks - at.bfree) * unit));
+    out.set('free', omg_int_of(at.bavail * unit));
+    out.set('files', omg_int_of(at.files));
+    out.set('files_free', omg_int_of(at.ffree));
+    out.set('block_size', omg_int_of(unit));
     return out;
 }
 
@@ -1929,9 +2070,9 @@ function omg_user_ids() {
         omg_panic('ValueError', 'user_ids: users have no numbers here');
     }
     const out = new Map();
-    out.set('uid', BigInt(process.geteuid()));
-    out.set('gid', BigInt(process.getegid()));
-    out.set('groups', process.getgroups().map(BigInt));
+    out.set('uid', process.geteuid());
+    out.set('gid', process.getegid());
+    out.set('groups', process.getgroups());
     return out;
 }
 
@@ -1940,11 +2081,11 @@ function omg_user_ids() {
 // points to.
 function omg_file_set_owner(path, uid, gid) {
     _need_fs('file_set_owner');
-    if (typeof uid !== 'bigint' || typeof gid !== 'bigint') {
+    if (!omg_is_int(uid) || !omg_is_int(gid)) {
         omg_panic('TypeError', 'file_set_owner() expects (path: str, uid: int, gid: int)');
     }
     path = _omg_path_arg(path, 'file_set_owner() expects (path: str, uid: int, gid: int)').at;
-    if (uid < -1n || gid < -1n || uid >= 0xFFFFFFFFn || gid >= 0xFFFFFFFFn) {
+    if (uid < -1 || gid < -1 || uid >= 0xFFFFFFFF || gid >= 0xFFFFFFFF) {
         omg_panic('ValueError', 'file_set_owner: there is no such user or group');
     }
     if (_omg_on_windows) omg_panic('ValueError', 'file_set_owner: not on Windows');
@@ -1957,14 +2098,14 @@ function omg_file_set_owner(path, uid, gid) {
 // umask(mask), which sets them and returns the ones before.
 function omg_umask(mask) {
     if (mask !== undefined) {
-        if (typeof mask !== 'bigint') omg_panic('TypeError', 'umask() expects an integer');
-        if (mask < 0n || mask > 0o777n) omg_panic('ValueError', 'umask: the mask is a number from 0 to 0o777');
+        if (!omg_is_int(mask)) omg_panic('TypeError', 'umask() expects an integer');
+        if (mask < 0 || mask > 0o777) omg_panic('ValueError', 'umask: the mask is a number from 0 to 0o777');
     }
-    if (typeof process === 'undefined' || !process.umask) return 0n;
-    if (mask !== undefined) return BigInt(process.umask(Number(mask)));
+    if (typeof process === 'undefined' || !process.umask) return 0;
+    if (mask !== undefined) return process.umask(mask);
     const now = process.umask(0);
     process.umask(now);
-    return BigInt(now);
+    return now;
 }
 
 function omg_file_write(handle, data) {
@@ -1977,10 +2118,10 @@ function omg_file_write(handle, data) {
         } else {
             if (!Array.isArray(data)) omg_panic('TypeError', 'file_write() binary handle expects list');
             chunk = Buffer.from(data.map(v => {
-                if (typeof v !== 'bigint' || v < 0n || v > 255n) {
+                if (typeof v !== 'number' || v < 0 || v > 255) {
                     omg_panic('TypeError', 'file_write() expects bytes 0-255');
                 }
-                return Number(v);
+                return v;
             }));
         }
     } else {
@@ -2004,7 +2145,7 @@ function omg_file_write(handle, data) {
         h.buf = Buffer.concat([h.buf, Buffer.alloc(h.pos - h.buf.length), chunk]);
     }
     h.pos += chunk.length;
-    return BigInt(chunk.length);
+    return chunk.length;
 }
 
 // Put `buf` into an open file, in place of what is there.
@@ -2028,7 +2169,7 @@ function _omg_file_flush(h) {
 // file_sync(handle): wait until the disk has what was written to a file, or
 // the names in a folder.
 function omg_file_sync(handle) {
-    if (typeof handle !== 'bigint') omg_panic('TypeError', 'file_sync() expects a handle');
+    if (!omg_is_int(handle)) omg_panic('TypeError', 'file_sync() expects a handle');
     const h = _omg_handles.get(Number(handle));
     if (!h) omg_panic('ValueError', 'invalid file handle');
     _omg_file_flush(h);
@@ -2054,18 +2195,18 @@ function omg_disk_sync() {
 // file_truncate(handle, size): cut a file to that length, or make it that
 // long with zeros. Where the handle stands stays the same.
 function omg_file_truncate(handle, size) {
-    if (typeof handle !== 'bigint' || typeof size !== 'bigint') {
+    if (!omg_is_int(handle) || !omg_is_int(size)) {
         omg_panic('TypeError', 'file_truncate() expects (handle: int, size: int)');
     }
     const h = _omg_file_of(handle, 'file_truncate');
-    if (size < 0n) omg_panic('ValueError', 'file_truncate: a file has no negative length');
+    if (size < 0) omg_panic('ValueError', 'file_truncate: a file has no negative length');
     if (h.mode === 'r' || h.mode === 'rb') omg_panic('ValueError', 'file_truncate: the file was not opened to write');
     if (h.own !== undefined) {
         try { _omg_fs.ftruncateSync(h.own, Number(size)); }
         catch (e) { omg_panic('ValueError', 'file_truncate: ' + ((e && e.code) || 'error')); }
         return null;
     }
-    if (size > 0x7fffffffn) omg_panic('ValueError', 'file_truncate: too long for the JS runtime');
+    if (size > 0x7fffffff) omg_panic('ValueError', 'file_truncate: too long for the JS runtime');
     const n = Number(size);
     h.buf = n <= h.buf.length ? h.buf.subarray(0, n) : Buffer.concat([h.buf, Buffer.alloc(n - h.buf.length)]);
     return null;
@@ -2081,16 +2222,16 @@ function omg_file_close(handle) {
 
 function omg_file_seek(handle, offset) {
     const h = _omg_file_of(handle, 'file_seek');
-    if (typeof offset !== 'bigint') omg_panic('TypeError', 'file_seek() expects (handle: int, offset: int)');
+    if (!omg_is_int(offset)) omg_panic('TypeError', 'file_seek() expects (handle: int, offset: int)');
     const off = Number(offset);
     if (off < 0) omg_panic('ValueError', 'file_seek() expects a non-negative offset');
     h.pos = off;
-    return BigInt(off);
+    return off;
 }
 
 function omg_file_tell(handle) {
     const h = _omg_file_of(handle, 'file_tell');
-    return BigInt(h.pos);
+    return h.pos;
 }
 
 // === Stdin / process control (node-only) =================================
@@ -2147,11 +2288,11 @@ function omg_subprocess(argv) {
     const args = argv.slice(1);
     const r = spawnSync(cmd, args, { stdio: 'inherit' });
     if (r.error) omg_panic('ValueError', 'subprocess: ' + r.error.message);
-    return BigInt(r.status === null ? 128 + (r.signal === 'SIGINT' ? 2 : 1) : r.status);
+    return r.status === null ? 128 + (r.signal === 'SIGINT' ? 2 : 1) : r.status;
 }
 
 function omg_getpid() {
-    return BigInt(typeof process !== 'undefined' ? process.pid : 0);
+    return typeof process !== 'undefined' ? process.pid : 0;
 }
 
 function omg_executable_path() {
@@ -2204,6 +2345,7 @@ const _omg_builtins = {
     dict_delete: omg_dict_delete,
     list_repeat: omg_list_repeat,
     bytes_repeat: omg_bytes_repeat,
+    bytes_shared: omg_bytes_shared,
     to_bytes: omg_to_bytes,
     bytes_copy: omg_bytes_copy,
     append: omg_append,
@@ -2346,29 +2488,29 @@ const _omg_builtins = {
 // needing Atomics + SharedArrayBuffer.
 
 function omg_time_ms() {
-    return BigInt(Date.now());
+    return Date.now();
 }
 
 // time_set(ms): JavaScript has no way to set the clock.
 function omg_time_set(ms) {
-    if (typeof ms !== 'bigint') omg_panic('TypeError', 'time_set() expects milliseconds since 1970');
-    if (ms < 0n || ms > 253402300799999n) omg_panic('ValueError', 'time_set: the time is from 1970 to the end of 9999');
+    if (!omg_is_int(ms)) omg_panic('TypeError', 'time_set() expects milliseconds since 1970');
+    if (ms < 0 || ms > 253402300799999) omg_panic('ValueError', 'time_set: the time is from 1970 to the end of 9999');
     omg_panic('RuntimeError', 'time_set is not supported in the JS runtime');
 }
 
 // clock_ms(): milliseconds on a clock that nobody sets, from a moment that
 // means nothing.
 function omg_clock_ms() {
-    return BigInt(Math.floor(performance.now()));
+    return Math.floor(performance.now());
 }
 
 // time_us() and clock_us(): the same two in microseconds. The time of day
 // moves in steps of a millisecond here.
 function omg_time_us() {
-    return BigInt(Date.now()) * 1000n;
+    return Date.now() * 1000;
 }
 function omg_clock_us() {
-    return BigInt(Math.floor(performance.now() * 1000));
+    return Math.floor(performance.now() * 1000);
 }
 
 function omg_clock_adjust(_changes) {
@@ -2376,7 +2518,7 @@ function omg_clock_adjust(_changes) {
 }
 
 function omg_sleep_ms(n) {
-    if (typeof n !== 'bigint') omg_panic('TypeError', 'sleep_ms() expects an int');
+    if (!omg_is_int(n)) omg_panic('TypeError', 'sleep_ms() expects an int');
     const ms = Number(n);
     if (ms <= 0) return null;
     const end = Date.now() + ms;
@@ -2428,17 +2570,17 @@ function omg_process_exec(_argv, _options) {
 // process_nice(pid): how much a process gives way to others. Node knows
 // nothing of process groups.
 function omg_process_nice(pid, nice) {
-    if (typeof pid !== 'bigint' || (nice !== undefined && typeof nice !== 'bigint')) {
+    if (!omg_is_int(pid) || (nice !== undefined && !omg_is_int(nice))) {
         omg_panic('TypeError', 'process_nice() expects (pid: int, nice: int)');
     }
     if (typeof require === 'undefined') omg_panic('RuntimeError', 'process_nice is only available under Node');
-    if (pid > 2147483647n || pid < -2147483647n || pid === -1n) omg_panic('ValueError', 'process_nice: there is no such process');
-    if (pid < 0n) omg_panic('RuntimeError', 'process_nice of a process group is not supported in the JS runtime');
+    if (pid > 2147483647 || pid < -2147483647 || pid === -1) omg_panic('ValueError', 'process_nice: there is no such process');
+    if (pid < 0) omg_panic('RuntimeError', 'process_nice of a process group is not supported in the JS runtime');
     try {
         const os = require('os');
         const before = os.getPriority(Number(pid));
-        if (nice !== undefined) os.setPriority(Number(pid), Number(nice > 19n ? 19n : nice < -20n ? -20n : nice));
-        return BigInt(before);
+        if (nice !== undefined) os.setPriority(Number(pid), nice > 19 ? 19 : nice < -20 ? -20 : nice);
+        return before;
     } catch (e) { omg_panic('ValueError', 'process_nice: ' + ((e && e.info && e.info.code) || (e && e.code) || 'error')); }
 }
 function omg_process_limit(_name, _now, _most) {
@@ -2451,7 +2593,7 @@ function omg_process_stop(_p, _force) {
     omg_panic('RuntimeError', 'process_stop is not supported in the JS runtime');
 }
 function omg_process_event(p, timeout) {
-    if (typeof p !== 'bigint' || typeof timeout !== 'bigint') {
+    if (!omg_is_int(p) || !omg_is_int(timeout)) {
         omg_panic('TypeError', 'process_event() expects (process: int, timeout_ms: int)');
     }
     omg_panic('RuntimeError', 'process_event is not supported in the JS runtime');
@@ -2467,8 +2609,8 @@ function _omg_signal_number(name, what) {
 }
 
 function _omg_send_signal(pid, sig, what) {
-    if (pid === 0n || pid === -1n) omg_panic('ValueError', what + ': 0 and -1 are no processes');
-    if (pid > 0x7fffffffn || pid < -0x7fffffffn) return false;
+    if (pid === 0 || pid === -1) omg_panic('ValueError', what + ': 0 and -1 are no processes');
+    if (pid > 0x7fffffff || pid < -0x7fffffff) return false;
     try { process.kill(Number(pid), sig); }
     catch (e) {
         if (e && e.code === 'ESRCH') return false;
@@ -2480,14 +2622,14 @@ function _omg_send_signal(pid, sig, what) {
 // process_kill(pid, force): ask any process to end, or with a true
 // `force` end it. Returns whether there was one.
 function omg_process_kill(pid, force) {
-    if (typeof pid !== 'bigint') omg_panic('TypeError', 'process_kill() expects (pid: int, force: bool)');
+    if (!omg_is_int(pid)) omg_panic('TypeError', 'process_kill() expects (pid: int, force: bool)');
     if (typeof process === 'undefined' || !process.kill) omg_panic('RuntimeError', 'process_kill is not supported here');
     return _omg_send_signal(pid, omg_truthy(force) ? 9 : 15, 'process_kill');
 }
 
 // process_signal(pid, name): send any signal to any process.
 function omg_process_signal(pid, name) {
-    if (typeof pid !== 'bigint' || typeof name !== 'string') {
+    if (!omg_is_int(pid) || typeof name !== 'string') {
         omg_panic('TypeError', 'process_signal() expects (pid: int, signal: str)');
     }
     if (typeof process === 'undefined' || !process.kill) omg_panic('RuntimeError', 'process_signal is not supported here');
@@ -2520,8 +2662,8 @@ function omg_signals_seen() {
 // terminal_group(): none, as for a program without a terminal.
 function omg_terminal_group(group) {
     if (group === undefined) return null;
-    if (typeof group !== 'bigint') omg_panic('TypeError', 'terminal_group() expects a process group');
-    if (group < 0n || group > 0x7fffffffn) omg_panic('ValueError', 'terminal_group: there is no such process group');
+    if (!omg_is_int(group)) omg_panic('TypeError', 'terminal_group() expects a process group');
+    if (group < 0 || group > 0x7fffffff) omg_panic('ValueError', 'terminal_group: there is no such process group');
     return null;
 }
 function omg_tcp_listen(_host, _port) {
@@ -2573,7 +2715,7 @@ function omg_udp_error(_h) {
     omg_panic('RuntimeError', 'udp_error is not supported in the JS runtime');
 }
 function omg_terminal_settings(which, changes) {
-    if (typeof which !== 'bigint') _omg_path_arg(which, 'terminal_settings() expects 0, 1, 2, a terminal or the path of one');
+    if (!omg_is_int(which)) _omg_path_arg(which, 'terminal_settings() expects 0, 1, 2, a terminal or the path of one');
     if (changes !== undefined && !omg_is_dict(changes)) {
         omg_panic('TypeError', 'terminal_settings() expects (which, changes: dict)');
     }
@@ -2593,7 +2735,7 @@ function omg_tcp_poll(_reads, _writes, _timeout) {
 // (the signal would be delivered between turns, and there are none),
 // so the count stays 0 and Ctrl-C ends the program as it always did.
 function omg_interrupted() {
-    return 0n;
+    return 0;
 }
 
 // A window is opened by OMG's own native runtime; a program run as
@@ -2626,23 +2768,23 @@ function omg_clipboard_set(_win, _text) {
 // type_of(v): what kind of value v is: 0 none, 1 bool, 2 int,
 // 3 float, 4 string, 5 list (a byte list too), 6 dict, 7 proc.
 function omg_type_of(v) {
-    if (v === null || v === undefined) return 0n;
+    if (v === null || v === undefined) return 0;
     switch (typeof v) {
-        case 'boolean': return 1n;
-        case 'bigint': return 2n;
-        case 'number': return 3n;
-        case 'string': return 4n;
+        case 'boolean': return 1;
+        case 'number': case 'bigint': return 2;
+        case 'string': return 4;
     }
-    if (Array.isArray(v) || v instanceof OmgBytes) return 5n;
-    if (v instanceof Map) return 6n;
-    return 7n;
+    if (v instanceof OmgFloat) return 3;
+    if (Array.isArray(v) || v instanceof OmgBytes) return 5;
+    if (v instanceof Map) return 6;
+    return 7;
 }
 
 // A type that is written in the program: v has to be of one of the kinds,
 // which are bits with the numbers of type_of.
 const _omg_kinds = ['None', 'Bool', 'Int', 'Float', 'String', 'List', 'Dict', 'Proc'];
 function omg_expect(v, kinds, what) {
-    const kind = Number(omg_type_of(v));
+    const kind = omg_type_of(v);
     if (((kinds >> kind) & 1) === 0) omg_panic('TypeError', what + ', not ' + _omg_kinds[kind]);
     return v;
 }
@@ -2651,8 +2793,8 @@ function omg_expect(v, kinds, what) {
 // source (crypto.getRandomValues, which browsers and node both have),
 // as a byte list.
 function omg_random_bytes(n) {
-    if (typeof n !== 'bigint') omg_panic('TypeError', 'random_bytes() expects (count: int)');
-    if (n < 0n || n > 1048576n) omg_panic('ValueError', 'random_bytes: the count must be between 0 and 1048576');
+    if (!omg_is_int(n)) omg_panic('TypeError', 'random_bytes() expects (count: int)');
+    if (n < 0 || n > 1048576) omg_panic('ValueError', 'random_bytes: the count must be between 0 and 1048576');
     const buf = new Uint8Array(Number(n));
     const c = globalThis.crypto;
     if (!c || typeof c.getRandomValues !== 'function') {
@@ -2739,9 +2881,8 @@ function omg_call_builtin(name, args) {
     }
     const fn = Object.prototype.hasOwnProperty.call(_omg_builtins, name) ? _omg_builtins[name] : null;
     if (!fn) omg_panic('TypeError', 'unknown builtin: ' + name);
-    // The functions say how many arguments they take; these take one
-    // more when it is given.
-    const spare = _omg_builtins_spare.has(name) ? 1 : 0;
+    // The functions say how many arguments they take, when they get all.
+    const spare = _omg_builtins_spare.get(name) || 0;
     const most = fn.length;
     if (args.length > most || args.length < most - spare) {
         omg_panic('TypeError', name + '() does not take ' + args.length + ' argument(s)');
@@ -2749,7 +2890,13 @@ function omg_call_builtin(name, args) {
     return fn(...args);
 }
 _omg_builtins.call_builtin = omg_call_builtin;
-const _omg_builtins_spare = new Set(['binary', 'bytes_to_value', 'file_info', 'file_open', 'file_read', 'list_pop', 'str_find', 'tcp_connect', 'tcp_write', 'umask', 'value_to_bytes']);
+// How many of them may be left out, where that is any.
+const _omg_builtins_spare = new Map([
+    ['binary', 1], ['bytes_to_value', 1], ['file_info', 1], ['file_open', 1], ['file_read', 1],
+    ['file_set_times', 1], ['list_pop', 1], ['process_limit', 2], ['process_nice', 1],
+    ['signal_action', 1], ['str_find', 1], ['tcp_connect', 1], ['tcp_write', 1],
+    ['terminal_group', 1], ['terminal_settings', 1], ['umask', 1], ['value_to_bytes', 1]
+]);
 
 // === Procs and calls ======================================================
 
@@ -3053,7 +3200,7 @@ let v_snake_accum = OMG_UNSET;
 let v_snake_rng = OMG_UNSET;
 let v_calc_disp = OMG_UNSET;
 let v_calc_expr = OMG_UNSET;
-let v_calc_acc = OMG_UNSET;
+let v_calc_acc = 0;
 let v_calc_op = OMG_UNSET;
 let v_calc_fresh = OMG_UNSET;
 let v_sysmon_hist = OMG_UNSET;
@@ -3191,172 +3338,170 @@ function omg_p0(v_dt) {
     let v_next_q, v_qi, v_item, v_delay, v_notes, v_f, v_active_list, v_i, v___aug_o_1, v___aug_i_1, v___aug_v_1, v___aug_o_2, v___aug_i_2, v___aug_v_2, v_n_act, v_oi, v_s_idx, v_osc_i, v_p, v_mix, v_ai, v_vi, v_ph, v_wt, v_u, v_lo, v_hi, v__e;
     let _0;
     omg_line = 1190;
-    if (omg_gt(omg_length(omg_known(v_chime_queue, "chime_queue", 1190)), 0n)) {
+    if (omg_length(v_chime_queue) > 0) {
         v_next_q = [];
-        v_qi = 0n;
-        while (omg_line = 1193, omg_lt(v_qi, omg_length(v_chime_queue))) {
+        v_qi = 0;
+        while (omg_line = 1193, v_qi < omg_length(v_chime_queue)) {
             omg_line = 1194;
             v_item = omg_index(v_chime_queue, v_qi);
             omg_line = 1195;
-            v_delay = omg_sub(omg_index(v_item, 0n), v_dt);
+            v_delay = omg_sub(omg_index(v_item, 0), v_dt);
             omg_line = 1196;
-            if (omg_le(v_delay, 0n)) {
+            if (omg_le(v_delay, 0)) {
                 omg_line = 1197;
-                omg_p108(omg_index(v_item, 1n), omg_index(v_item, 2n), omg_index(v_item, 3n), omg_index(v_item, 4n));
+                omg_p108(omg_index(v_item, 1), omg_index(v_item, 2), omg_index(v_item, 3), omg_index(v_item, 4));
             } else {
                 omg_line = 1199;
-                omg_append(v_next_q, [v_delay, omg_index(v_item, 1n), omg_index(v_item, 2n), omg_index(v_item, 3n), omg_index(v_item, 4n)]);
+                omg_append(v_next_q, [v_delay, omg_index(v_item, 1), omg_index(v_item, 2), omg_index(v_item, 3), omg_index(v_item, 4)]);
             }
             omg_line = 1201;
-            v_qi = omg_add(v_qi, 1n);
+            v_qi = omg_add(v_qi, 1);
         }
         v_chime_queue = v_next_q;
     }
-    L1: if (omg_truthy(omg_known(v_synth_playing, "synth_playing", 1207))) {
+    L1: if (v_synth_playing) {
         omg_line = 1208;
-        v_synth_step_ms = omg_sub(omg_known(v_synth_step_ms, "synth_step_ms", 1208), v_dt);
+        v_synth_step_ms = omg_sub(v_synth_step_ms, v_dt);
         omg_line = 1209;
-        if (!omg_le(v_synth_step_ms, 0n)) break L1;
+        if (!omg_le(v_synth_step_ms, 0)) break L1;
         omg_line = 1210;
-        v_notes = omg_p28(omg_known(v_synth_song, "synth_song", 1210));
+        v_notes = omg_p28(v_synth_song);
         omg_line = 1211;
-        v_f = omg_index(v_notes, omg_mod(omg_known(v_synth_step_idx, "synth_step_idx", 1211), omg_length(v_notes)));
-        omg_line = 1212;
-        if (omg_gt(v_f, 0n)) {
+        v_f = omg_index(v_notes, omg_mod(v_synth_step_idx, omg_length(v_notes)));
+        if (v_f > 0) {
             omg_line = 1213;
-            omg_p108(v_f, 175n, omg_known(v_synth_wave, "synth_wave", 1213), 760n);
+            omg_p108(v_f, 175, v_synth_wave, 760);
         }
         omg_line = 1215;
-        v_synth_step_idx = omg_mod(omg_add(v_synth_step_idx, 1n), omg_length(v_notes));
-        if (omg_eq(v_synth_song, 2n)) {
-            v_synth_step_ms = 125n;
+        v_synth_step_idx = omg_mod(omg_add(v_synth_step_idx, 1), omg_length(v_notes));
+        if (v_synth_song === 2) {
+            v_synth_step_ms = 125;
         } else {
-            v_synth_step_ms = 190n;
+            v_synth_step_ms = 190;
         }
     }
     omg_line = 1224;
-    L2: if (omg_gt(omg_known(v_synth_lit_ms, "synth_lit_ms", 1224), 0n)) {
+    L2: if (omg_gt(v_synth_lit_ms, 0)) {
         omg_line = 1225;
         v_synth_lit_ms = omg_sub(v_synth_lit_ms, v_dt);
         omg_line = 1226;
-        if (!omg_le(v_synth_lit_ms, 0n)) break L2;
-        if (v_synth_lit_key === OMG_UNSET) omg_undefined("synth_lit_key");
-        v_synth_lit_key = -1n;
+        if (!omg_le(v_synth_lit_ms, 0)) break L2;
+        v_synth_lit_key = -1;
     }
     v_active_list = [];
-    v_i = 0n;
-    while (omg_line = 1232, omg_lt(v_i, 4n)) {
+    v_i = 0;
+    while (v_i < 4) {
         omg_line = 1233;
-        L4: if (omg_truthy(omg_index(omg_known(v_v_active, "v_active", 1233), v_i))) {
-            v___aug_o_1 = omg_known(v_v_rem, "v_rem", 1234);
+        L4: if (omg_index(v_v_active, v_i)) {
+            v___aug_o_1 = v_v_rem;
             v___aug_i_1 = v_i;
             omg_line = 1234;
             v___aug_v_1 = omg_sub(omg_index(v___aug_o_1, v___aug_i_1), v_dt);
             omg_index_set(v___aug_o_1, v___aug_i_1, v___aug_v_1);
             omg_line = 1235;
-            L3: if (omg_le(omg_index(v_v_rem, v_i), 0n)) {
-                v___aug_o_2 = omg_known(v_v_env, "v_env", 1236);
+            L3: if (omg_le(omg_index(v_v_rem, v_i), 0)) {
+                v___aug_o_2 = v_v_env;
                 v___aug_i_2 = v_i;
                 omg_line = 1236;
-                v___aug_v_2 = omg_sub(omg_index(v___aug_o_2, v___aug_i_2), omg_mul(v_dt, 8n));
+                v___aug_v_2 = omg_sub(omg_index(v___aug_o_2, v___aug_i_2), omg_mul(v_dt, 8));
                 omg_index_set(v___aug_o_2, v___aug_i_2, v___aug_v_2);
                 omg_line = 1237;
-                if (!omg_le(omg_index(v_v_env, v_i), 0n)) break L3;
+                if (!omg_le(omg_index(v_v_env, v_i), 0)) break L3;
                 omg_line = 1238;
                 omg_index_set(v_v_active, v_i, false);
                 omg_line = 1239;
-                omg_index_set(v_v_env, v_i, 0n);
+                omg_index_set(v_v_env, v_i, 0);
             }
             omg_line = 1242;
-            if (!omg_truthy(omg_index(v_v_active, v_i))) break L4;
+            if (!omg_index(v_v_active, v_i)) break L4;
             omg_line = 1243;
             omg_append(v_active_list, v_i);
         }
         omg_line = 1246;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 1249;
     v_n_act = omg_length(v_active_list);
-    if (omg_eq(v_n_act, 0n)) {
+    if (v_n_act === 0) {
         omg_line = 1252;
-        if (omg_ne(omg_index(omg_known(v_synth_osc, "synth_osc", 1252), 0n), 0n) || omg_ne(omg_index(v_synth_osc, 20n), 0n)) {
-            v_oi = 0n;
-            while (omg_line = 1254, omg_lt(v_oi, 84n)) {
+        if (omg_ne(omg_index(v_synth_osc, 0), 0) || omg_ne(omg_index(v_synth_osc, 20), 0)) {
+            v_oi = 0;
+            while (v_oi < 84) {
                 omg_line = 1255;
-                omg_index_set(v_synth_osc, v_oi, omg_floor_div(omg_index(v_synth_osc, v_oi), 2n));
+                omg_index_set(v_synth_osc, v_oi, omg_floor_div(omg_index(v_synth_osc, v_oi), 2));
                 omg_line = 1256;
-                v_oi = omg_add(v_oi, 1n);
+                v_oi = omg_add(v_oi, 1);
             }
         }
         return omg_leave(null);
     }
-    v_s_idx = 0n;
-    v_osc_i = 0n;
-    v_p = 0n;
-    while (omg_line = 1266, omg_lt(v_s_idx, omg_known(v_AUDIO_HALF, "AUDIO_HALF", 1266))) {
-        v_mix = 0n;
-        v_ai = 0n;
-        while (omg_line = 1269, omg_lt(v_ai, v_n_act)) {
+    v_s_idx = 0;
+    v_osc_i = 0;
+    v_p = 0;
+    while (v_s_idx < 368) {
+        v_mix = 0;
+        v_ai = 0;
+        while (v_ai < v_n_act) {
             omg_line = 1270;
             v_vi = omg_index(v_active_list, v_ai);
             omg_line = 1271;
-            v_ph = omg_index(omg_known(v_v_phase, "v_phase", 1271), v_vi);
+            v_ph = omg_index(v_v_phase, v_vi);
             omg_line = 1272;
-            v_wt = omg_index(omg_known(v_wave_tables, "wave_tables", 1272), omg_index(omg_known(v_v_wave, "v_wave", 1272), v_vi));
+            v_wt = omg_index(v_wave_tables, omg_index(v_v_wave, v_vi));
             omg_line = 1273;
-            v_mix = omg_add(v_mix, omg_floor_div(omg_mul(omg_index(v_wt, omg_band(omg_shr(v_ph, 8n), 255n)), omg_index(omg_known(v_v_env, "v_env", 1273), v_vi)), 1000n));
+            v_mix = omg_add(v_mix, omg_floor_div(omg_mul(omg_index(v_wt, omg_band(omg_shr(v_ph, 8), 255)), omg_index(v_v_env, v_vi)), 1000));
             omg_line = 1274;
-            omg_index_set(v_v_phase, v_vi, omg_band(omg_add(v_ph, omg_mul(omg_index(omg_known(v_v_step, "v_step", 1274), v_vi), 2n)), 65535n));
+            omg_index_set(v_v_phase, v_vi, omg_band(omg_add(v_ph, omg_mul(omg_index(v_v_step, v_vi), 2)), 65535));
             omg_line = 1275;
-            v_ai = omg_add(v_ai, 1n);
+            v_ai = omg_add(v_ai, 1);
         }
         omg_line = 1277;
-        v_mix = omg_p35(v_mix, -28000n, 28000n);
+        v_mix = omg_p35(v_mix, -28000, 28000);
         omg_line = 1278;
-        if (omg_eq(omg_band(v_s_idx, 3n), 0n) && omg_lt(v_osc_i, 84n)) {
+        if ((omg_band(v_s_idx, 3) === 0) && (v_osc_i < 84)) {
             omg_line = 1279;
-            omg_index_set(omg_known(v_synth_osc, "synth_osc", 1279), v_osc_i, omg_floor_div(v_mix, 900n));
+            omg_index_set(v_synth_osc, v_osc_i, omg_floor_div(v_mix, 900));
             omg_line = 1280;
-            v_osc_i = omg_add(v_osc_i, 1n);
+            v_osc_i = omg_add(v_osc_i, 1);
         }
         omg_line = 1282;
-        if (omg_truthy(omg_known(v_audio_enabled, "audio_enabled", 1282)) && omg_ge(omg_known(v_aud_handle, "aud_handle", 1282), 0n)) {
+        if (v_audio_enabled && omg_ge(v_aud_handle, 0)) {
             v_u = v_mix;
             omg_line = 1284;
-            if (omg_lt(v_u, 0n)) {
-                v_u = omg_add(v_u, 65536n);
+            if (omg_lt(v_u, 0)) {
+                v_u = omg_add(v_u, 65536);
             }
             omg_line = 1285;
-            v_lo = omg_band(v_u, 255n);
+            v_lo = omg_band(v_u, 255);
             omg_line = 1286;
-            v_hi = omg_band(omg_shr(v_u, 8n), 255n);
+            v_hi = omg_band(omg_shr(v_u, 8), 255);
             omg_line = 1288;
-            omg_index_set(omg_known(v_audio_pcm, "audio_pcm", 1288), v_p, v_lo);
+            omg_index_set(v_audio_pcm, v_p, v_lo);
             omg_line = 1289;
-            omg_index_set(v_audio_pcm, omg_add(v_p, 1n), v_hi);
+            omg_index_set(v_audio_pcm, omg_add(v_p, 1), v_hi);
             omg_line = 1290;
-            omg_index_set(v_audio_pcm, omg_add(v_p, 2n), v_lo);
+            omg_index_set(v_audio_pcm, omg_add(v_p, 2), v_lo);
             omg_line = 1291;
-            omg_index_set(v_audio_pcm, omg_add(v_p, 3n), v_hi);
+            omg_index_set(v_audio_pcm, omg_add(v_p, 3), v_hi);
             omg_line = 1292;
-            omg_index_set(v_audio_pcm, omg_add(v_p, 4n), v_lo);
+            omg_index_set(v_audio_pcm, omg_add(v_p, 4), v_lo);
             omg_line = 1293;
-            omg_index_set(v_audio_pcm, omg_add(v_p, 5n), v_hi);
+            omg_index_set(v_audio_pcm, omg_add(v_p, 5), v_hi);
             omg_line = 1294;
-            omg_index_set(v_audio_pcm, omg_add(v_p, 6n), v_lo);
+            omg_index_set(v_audio_pcm, omg_add(v_p, 6), v_lo);
             omg_line = 1295;
-            omg_index_set(v_audio_pcm, omg_add(v_p, 7n), v_hi);
+            omg_index_set(v_audio_pcm, omg_add(v_p, 7), v_hi);
             omg_line = 1296;
-            v_p = omg_add(v_p, 8n);
+            v_p = omg_add(v_p, 8);
         }
         omg_line = 1298;
-        v_s_idx = omg_add(v_s_idx, 1n);
+        v_s_idx = omg_add(v_s_idx, 1);
     }
     omg_line = 1301;
-    if (omg_truthy(omg_known(v_audio_enabled, "audio_enabled", 1301)) && omg_ge(omg_known(v_aud_handle, "aud_handle", 1301), 0n)) {
+    if (v_audio_enabled && omg_ge(v_aud_handle, 0)) {
         try {
             omg_line = 1303;
-            omg_audio_write(omg_known(v_aud_handle, "aud_handle", 1303), omg_known(v_audio_pcm, "audio_pcm", 1303), 0n);
+            omg_audio_write(v_aud_handle, v_audio_pcm, 0);
         } catch (_e) {
             _0 = omg_caught(_e, _depth, 0);
             v__e = _0;
@@ -3371,88 +3516,122 @@ function omg_p1(v_line) {
     v_spans = [];
     omg_line = 3418;
     v_n = omg_length(v_line);
-    if (omg_eq(v_n, 0n)) {
+    if (v_n === 0) {
         return omg_leave(v_spans);
     }
     omg_line = 3420;
     v_trim = omg_p106(v_line);
     omg_line = 3421;
-    if (omg_gt(omg_length(v_trim), 0n) && ((omg_slice(v_trim, 0n, 1n) === "#") || (omg_ge(omg_length(v_trim), 3n) && (omg_slice(v_trim, 0n, 3n) === ";;;")))) {
+    if ((omg_length(v_trim) > 0) && ((omg_slice(v_trim, 0, 1) === "#") || ((omg_length(v_trim) >= 3) && (omg_slice(v_trim, 0, 3) === ";;;")))) {
         omg_line = 3422;
-        omg_append(v_spans, [0n, v_line, omg_known(v_COL_DIM, "COL_DIM", 3422)]);
+        omg_append(v_spans, [0, v_line, 5923970]);
         return omg_leave(v_spans);
     }
     omg_line = 3425;
     v_bs = omg_string_bytes(v_line);
-    v_i = 0n;
-    while (omg_line = 3427, omg_lt(v_i, v_n)) {
+    v_i = 0;
+    while (v_i < v_n) {
         omg_line = 3428;
         v_c = omg_index(v_bs, v_i);
-        if (omg_eq(v_c, 35n)) {
+        if (v_c === 35) {
             omg_line = 3430;
-            omg_append(v_spans, [omg_mul(v_i, 8n), omg_slice(v_line, v_i, null), omg_known(v_COL_DIM, "COL_DIM", 3430)]);
+            omg_append(v_spans, [omg_mul(v_i, 8), omg_slice(v_line, v_i, null), 5923970]);
             return omg_leave(v_spans);
         }
-        if (omg_eq(v_c, 34n)) {
+        if (v_c === 34) {
             v_st = v_i;
             omg_line = 3435;
-            v_i = omg_add(v_i, 1n);
-            while (omg_line = 3436, omg_lt(v_i, v_n) && omg_ne(omg_index(v_bs, v_i), 34n)) {
+            v_i = omg_add(v_i, 1);
+            while (omg_line = 3436, (v_i < v_n) && (omg_index(v_bs, v_i) !== 34)) {
                 omg_line = 3437;
-                if (omg_eq(omg_index(v_bs, v_i), 92n)) {
-                    v_i = omg_add(v_i, 1n);
+                if (omg_index(v_bs, v_i) === 92) {
+                    v_i = omg_add(v_i, 1);
                 }
                 omg_line = 3438;
-                v_i = omg_add(v_i, 1n);
+                v_i = omg_add(v_i, 1);
             }
-            omg_line = 3440;
-            if (omg_lt(v_i, v_n)) {
-                v_i = omg_add(v_i, 1n);
+            if (v_i < v_n) {
+                omg_line = 3440;
+                v_i = omg_add(v_i, 1);
             }
             omg_line = 3441;
-            omg_append(v_spans, [omg_mul(v_st, 8n), omg_slice(v_line, v_st, v_i), omg_known(v_COL_GREEN, "COL_GREEN", 3441)]);
+            omg_append(v_spans, [omg_mul(v_st, 8), omg_slice(v_line, v_st, v_i), 3462041]);
             continue;
         }
         omg_line = 3444;
-        if (omg_truthy(omg_p64(v_c))) {
+        if (omg_p64(v_c)) {
             v_st = v_i;
-            while (omg_line = 3446, omg_lt(v_i, v_n) && (omg_truthy(omg_p64(omg_index(v_bs, v_i))) || omg_eq(omg_index(v_bs, v_i), 46n))) {
-                v_i = omg_add(v_i, 1n);
+            while (omg_line = 3446, (v_i < v_n) && (omg_p64(omg_index(v_bs, v_i)) || (omg_index(v_bs, v_i) === 46))) {
+                v_i = omg_add(v_i, 1);
             }
             omg_line = 3447;
-            omg_append(v_spans, [omg_mul(v_st, 8n), omg_slice(v_line, v_st, v_i), omg_known(v_COL_AMBER, "COL_AMBER", 3447)]);
+            omg_append(v_spans, [omg_mul(v_st, 8), omg_slice(v_line, v_st, v_i), 16096779]);
             continue;
         }
         omg_line = 3450;
-        if (omg_truthy(omg_p63(v_c))) {
+        if (omg_p63(v_c)) {
             v_st = v_i;
-            while (omg_line = 3452, omg_lt(v_i, v_n) && (omg_truthy(omg_p63(omg_index(v_bs, v_i))) || omg_truthy(omg_p64(omg_index(v_bs, v_i))))) {
-                v_i = omg_add(v_i, 1n);
+            while (omg_line = 3452, (v_i < v_n) && (omg_p63(omg_index(v_bs, v_i)) || omg_p64(omg_index(v_bs, v_i)))) {
+                v_i = omg_add(v_i, 1);
             }
             omg_line = 3453;
             v_word = omg_slice(v_line, v_st, v_i);
-            v_col = omg_known(v_COL_TEXT, "COL_TEXT", 3454);
-            if (((((((((((((((v_word === "alloc") || (v_word === "proc")) || (v_word === "loop")) || (v_word === "if")) || (v_word === "elif")) || (v_word === "else")) || (v_word === "emit")) || (v_word === "return")) || (v_word === "for")) || (v_word === "in")) || (v_word === "and")) || (v_word === "or")) || (v_word === "not")) || (v_word === "break")) || (v_word === "continue")) {
-                v_col = omg_known(v_COL_VIOLET, "COL_VIOLET", 3456);
-            } else {
-                L1: if (((v_word === "true") || (v_word === "false")) || (v_word === "none")) {
-                    v_col = omg_known(v_COL_AMBER, "COL_AMBER", 3458);
-                } else {
-                    if (!((((((v_word === "abs") || (v_word === "length")) || (v_word === "sqrt")) || (v_word === "pow")) || (v_word === "int")) || (v_word === "chr"))) break L1;
-                    v_col = omg_known(v_COL_CYAN, "COL_CYAN", 3460);
-                }
+            v_col = 15133944;
+            L1: {
+            L4: {
+            L3: {
+            L2: {
+            switch (v_word) {
+                case "alloc":
+                case "proc":
+                case "loop":
+                case "if":
+                case "elif":
+                case "else":
+                case "emit":
+                case "return":
+                case "for":
+                case "in":
+                case "and":
+                case "or":
+                case "not":
+                case "break":
+                case "continue":
+                    break L2;
+                case "true":
+                case "false":
+                case "none":
+                    break L3;
+                case "abs":
+                case "length":
+                case "sqrt":
+                case "pow":
+                case "int":
+                case "chr":
+                    break L4;
+                default:
+                    break L1;
+            }
+            }
+            v_col = 10980346;
+            break L1;
+            }
+            v_col = 16096779;
+            break L1;
+            }
+            v_col = 2942664;
             }
             omg_line = 3462;
-            omg_append(v_spans, [omg_mul(v_st, 8n), v_word, v_col]);
+            omg_append(v_spans, [omg_mul(v_st, 8), v_word, v_col]);
             continue;
         }
         v_st = v_i;
-        while (omg_line = 3466, (((omg_lt(v_i, v_n) && omg_ne(omg_index(v_bs, v_i), 35n)) && omg_ne(omg_index(v_bs, v_i), 34n)) && !omg_truthy(omg_p63(omg_index(v_bs, v_i)))) && !omg_truthy(omg_p64(omg_index(v_bs, v_i)))) {
+        while (omg_line = 3466, ((((v_i < v_n) && (omg_index(v_bs, v_i) !== 35)) && (omg_index(v_bs, v_i) !== 34)) && (omg_p63(omg_index(v_bs, v_i)) === false)) && (omg_p64(omg_index(v_bs, v_i)) === false)) {
             omg_line = 3467;
-            v_i = omg_add(v_i, 1n);
+            v_i = omg_add(v_i, 1);
         }
         omg_line = 3469;
-        omg_append(v_spans, [omg_mul(v_st, 8n), omg_slice(v_line, v_st, v_i), omg_known(v_COL_MUTED, "COL_MUTED", 3469)]);
+        omg_append(v_spans, [omg_mul(v_st, 8), omg_slice(v_line, v_st, v_i), 9214136]);
     }
     return omg_leave(v_spans);
 }
@@ -3460,243 +3639,239 @@ function omg_p1(v_line) {
 function omg_p2() {
     omg_enter("build_wallpaper", 0);
     let v_c_top, v_c_mid, v_c_bot, v_y, v_col, v_sun_cy, v_sun_r, v_dy, v_yy, v_cut, v_dx, v_scol, v_gy, v_gstep, v_ray, v_gx, v_gy2, v_col_i, v_cx, v_len, v_top, v_mx0, v_h1, v_h2, v_st_seed, v_si, v_star_max_y, v_sx, v_sy, v_ii, v_iy, v_lbl, v_lx;
-    v_c_top = 460308n;
-    v_c_mid = 1445684n;
-    v_c_bot = 726315n;
-    if (omg_eq(omg_known(v_wp_theme, "wp_theme", 929), 1n)) {
-        v_c_top = 853279n;
-        v_c_mid = 4526670n;
-        v_c_bot = 10036315n;
+    v_c_top = 460308;
+    v_c_mid = 1445684;
+    v_c_bot = 726315;
+    if (v_wp_theme === 1) {
+        v_c_top = 853279;
+        v_c_mid = 4526670;
+        v_c_bot = 10036315;
     } else {
-        L1: if (omg_eq(v_wp_theme, 2n)) {
-            v_c_top = 199175n;
-            v_c_mid = 466196n;
-            v_c_bot = 199945n;
+        L1: if (v_wp_theme === 2) {
+            v_c_top = 199175;
+            v_c_mid = 466196;
+            v_c_bot = 199945;
         } else {
-            if (!omg_eq(v_wp_theme, 3n)) break L1;
-            v_c_top = 1054756n;
-            v_c_mid = 1780546n;
-            v_c_bot = 1121322n;
+            if (!(v_wp_theme === 3)) break L1;
+            v_c_top = 1054756;
+            v_c_mid = 1780546;
+            v_c_bot = 1121322;
         }
     }
-    v_y = 0n;
-    while (omg_line = 944, omg_lt(v_y, omg_known(v_FB_H, "FB_H", 944))) {
+    v_y = 0;
+    while (v_y < 400) {
         v_col = v_c_top;
-        L2: if (omg_eq(v_wp_theme, 1n)) {
-            omg_line = 947;
-            if (omg_lt(v_y, 236n)) {
-                omg_line = 948;
-                if (omg_lt(v_y, 120n)) {
+        L2: if (v_wp_theme === 1) {
+            if (v_y < 236) {
+                if (v_y < 120) {
                     omg_line = 949;
-                    v_col = omg_p95(v_c_top, v_c_mid, v_y, 120n);
+                    v_col = omg_p95(v_c_top, v_c_mid, v_y, 120);
                     break L2;
                 }
                 omg_line = 951;
-                v_col = omg_p95(v_c_mid, v_c_bot, omg_sub(v_y, 120n), 116n);
+                v_col = omg_p95(v_c_mid, v_c_bot, omg_sub(v_y, 120), 116);
                 break L2;
             }
             omg_line = 954;
-            v_col = omg_p95(1771570n, 590870n, omg_sub(v_y, 236n), omg_sub(v_FB_H, 236n));
-        } else if (omg_line = 957, omg_lt(v_y, 200n)) {
+            v_col = omg_p95(1771570, 590870, omg_sub(v_y, 236), omg_sub(400, 236));
+        } else if (v_y < 200) {
             omg_line = 958;
-            v_col = omg_p95(v_c_top, v_c_mid, v_y, 200n);
+            v_col = omg_p95(v_c_top, v_c_mid, v_y, 200);
         } else {
             omg_line = 960;
-            v_col = omg_p95(v_c_mid, v_c_bot, omg_sub(v_y, 200n), omg_sub(v_FB_H, 200n));
+            v_col = omg_p95(v_c_mid, v_c_bot, omg_sub(v_y, 200), omg_sub(400, 200));
         }
         omg_line = 963;
-        omg_p24(omg_known(v_wp_buf, "wp_buf", 963), 0n, v_y, omg_known(v_FB_W, "FB_W", 963), 1n, v_col);
+        omg_p24(v_wp_buf, 0, v_y, 640, 1, v_col);
         omg_line = 964;
-        v_y = omg_add(v_y, 1n);
+        v_y = omg_add(v_y, 1);
     }
-    L4: if (omg_eq(v_wp_theme, 0n)) {
+    L4: if (v_wp_theme === 0) {
         omg_line = 970;
-        omg_p7(180n, 120n, 170n, 95n, 1314352n, 5057162n, 10n);
+        omg_p7(180, 120, 170, 95, 1314352, 5057162, 10);
         omg_line = 971;
-        omg_p7(470n, 165n, 165n, 92n, 1184560n, 1466236n, 10n);
+        omg_p7(470, 165, 165, 92, 1184560, 1466236, 10);
         omg_line = 972;
-        omg_p7(330n, 270n, 190n, 80n, 857131n, 5643880n, 9n);
+        omg_p7(330, 270, 190, 80, 857131, 5643880, 9);
         omg_line = 973;
-        omg_p7(485n, 145n, 70n, 42n, 1466236n, 2942664n, 5n);
+        omg_p7(485, 145, 70, 42, 1466236, 2942664, 5);
     } else {
-        if (omg_eq(v_wp_theme, 1n)) {
-            v_sun_cy = 196n;
-            v_sun_r = 74n;
+        if (v_wp_theme === 1) {
+            v_sun_cy = 196;
+            v_sun_r = 74;
             omg_line = 978;
             v_dy = omg_neg(v_sun_r);
-            while (omg_line = 979, omg_le(v_dy, v_sun_r)) {
+            while (v_dy <= v_sun_r) {
                 omg_line = 980;
                 v_yy = omg_add(v_sun_cy, v_dy);
-                omg_line = 981;
-                L3: if (omg_ge(v_yy, 0n) && omg_lt(v_yy, 236n)) {
+                L3: if ((v_yy >= 0) && (v_yy < 236)) {
                     omg_line = 982;
-                    v_cut = omg_gt(v_dy, 6n) && omg_lt(omg_mod(v_dy, 11n), 3n);
-                    if (!!omg_truthy(v_cut)) break L3;
+                    v_cut = (v_dy > 6) && (omg_mod(v_dy, 11) < 3);
+                    if (!(v_cut === false)) break L3;
                     omg_line = 984;
-                    v_dx = omg_floor(omg_sqrt(omg_sub(omg_mul(v_sun_r, v_sun_r), omg_mul(v_dy, v_dy))));
+                    v_dx = omg_raw_floor(omg_raw_sqrt(Number(omg_sub(omg_mul(v_sun_r, v_sun_r), omg_mul(v_dy, v_dy)))));
                     omg_line = 985;
-                    v_scol = omg_p95(16638023n, 15485081n, omg_add(v_dy, v_sun_r), omg_mul(v_sun_r, 2n));
+                    v_scol = omg_p95(16638023, 15485081, omg_add(v_dy, v_sun_r), omg_mul(v_sun_r, 2));
                     omg_line = 986;
-                    omg_p24(omg_known(v_wp_buf, "wp_buf", 986), omg_sub(320n, v_dx), v_yy, omg_mul(v_dx, 2n), 1n, v_scol);
+                    omg_p24(v_wp_buf, omg_sub(320, v_dx), v_yy, omg_mul(v_dx, 2), 1, v_scol);
                 }
                 omg_line = 989;
-                v_dy = omg_add(v_dy, 1n);
+                v_dy = omg_add(v_dy, 1);
             }
             omg_line = 992;
-            omg_p24(omg_known(v_wp_buf, "wp_buf", 992), 0n, 236n, omg_known(v_FB_W, "FB_W", 992), 2n, 15485081n);
+            omg_p24(v_wp_buf, 0, 236, 640, 2, 15485081);
             omg_line = 993;
-            omg_p24(v_wp_buf, 0n, 238n, v_FB_W, 1n, 2942664n);
-            v_gy = 244n;
-            v_gstep = 6n;
-            while (omg_line = 997, omg_lt(v_gy, omg_known(v_DESK_H, "DESK_H", 997))) {
+            omg_p24(v_wp_buf, 0, 238, 640, 1, 2942664);
+            v_gy = 244;
+            v_gstep = 6;
+            while (v_gy < 372) {
                 omg_line = 998;
-                omg_p24(v_wp_buf, 0n, v_gy, v_FB_W, 1n, 4988309n);
+                omg_p24(v_wp_buf, 0, v_gy, 640, 1, 4988309);
                 omg_line = 999;
                 v_gy = omg_add(v_gy, v_gstep);
                 omg_line = 1000;
-                v_gstep = omg_add(v_gstep, 3n);
+                v_gstep = omg_add(v_gstep, 3);
             }
-            v_ray = -7n;
+            v_ray = -7;
             while (true) {
-                omg_line = 1004;
-                if (!omg_le(v_ray, 7n)) break L4;
+                if (!(v_ray <= 7)) break L4;
                 omg_line = 1005;
-                omg_p10(v_wp_buf, omg_add(320n, omg_mul(v_ray, 26n)), 238n, omg_add(320n, omg_mul(v_ray, 96n)), v_DESK_H, 7153881n);
+                omg_p10(v_wp_buf, omg_add(320, omg_mul(v_ray, 26)), 238, omg_add(320, omg_mul(v_ray, 96)), 372, 7153881);
                 omg_line = 1006;
-                v_ray = omg_add(v_ray, 1n);
+                v_ray = omg_add(v_ray, 1);
             }
         }
-        if (omg_eq(v_wp_theme, 2n)) {
+        if (v_wp_theme === 2) {
             omg_line = 1010;
-            omg_p7(320n, 185n, 220n, 125n, 399633n, 1067828n, 10n);
-            v_gx = 0n;
-            while (omg_line = 1012, omg_lt(v_gx, omg_known(v_FB_W, "FB_W", 1012))) {
+            omg_p7(320, 185, 220, 125, 399633, 1067828, 10);
+            v_gx = 0;
+            while (v_gx < 640) {
                 omg_line = 1013;
-                omg_p24(omg_known(v_wp_buf, "wp_buf", 1013), v_gx, 0n, 1n, omg_known(v_DESK_H, "DESK_H", 1013), 599065n);
+                omg_p24(v_wp_buf, v_gx, 0, 1, 372, 599065);
                 omg_line = 1014;
-                v_gx = omg_add(v_gx, 32n);
+                v_gx = omg_add(v_gx, 32);
             }
-            v_gy2 = 0n;
-            while (omg_line = 1017, omg_lt(v_gy2, omg_known(v_DESK_H, "DESK_H", 1017))) {
+            v_gy2 = 0;
+            while (v_gy2 < 372) {
                 omg_line = 1018;
-                omg_p24(omg_known(v_wp_buf, "wp_buf", 1018), 0n, v_gy2, v_FB_W, 1n, 599065n);
+                omg_p24(v_wp_buf, 0, v_gy2, 640, 1, 599065);
                 omg_line = 1019;
-                v_gy2 = omg_add(v_gy2, 32n);
+                v_gy2 = omg_add(v_gy2, 32);
             }
-            v_col_i = 0n;
+            v_col_i = 0;
             while (true) {
-                omg_line = 1022;
-                if (!omg_lt(v_col_i, 22n)) break L4;
+                if (!(v_col_i < 22)) break L4;
                 omg_line = 1023;
-                v_cx = omg_mod(omg_add(omg_mul(v_col_i, 29n), 14n), v_FB_W);
+                v_cx = omg_mod(omg_add(omg_mul(v_col_i, 29), 14), 640);
                 omg_line = 1024;
-                v_len = omg_add(40n, omg_mod(omg_mul(v_col_i, 37n), 130n));
+                v_len = omg_add(40, omg_mod(omg_mul(v_col_i, 37), 130));
                 omg_line = 1025;
-                v_top = omg_mod(omg_mul(v_col_i, 53n), 160n);
+                v_top = omg_mod(omg_mul(v_col_i, 53), 160);
                 omg_line = 1026;
-                omg_p24(omg_known(v_wp_buf, "wp_buf", 1026), v_cx, v_top, 2n, v_len, 1265206n);
+                omg_p24(v_wp_buf, v_cx, v_top, 2, v_len, 1265206);
                 omg_line = 1027;
-                omg_p24(v_wp_buf, v_cx, omg_sub(omg_add(v_top, v_len), 6n), 2n, 6n, 3462041n);
+                omg_p24(v_wp_buf, v_cx, omg_sub(omg_add(v_top, v_len), 6), 2, 6, 3462041);
                 omg_line = 1028;
-                v_col_i = omg_add(v_col_i, 1n);
+                v_col_i = omg_add(v_col_i, 1);
             }
         }
         omg_line = 1032;
-        omg_p7(210n, 96n, 220n, 44n, 1516857n, 2254968n, 8n);
+        omg_p7(210, 96, 220, 44, 1516857, 2254968, 8);
         omg_line = 1033;
-        omg_p7(430n, 122n, 210n, 48n, 1582907n, 3886216n, 8n);
+        omg_p7(430, 122, 210, 48, 1582907, 3886216, 8);
         omg_line = 1034;
-        omg_p7(320n, 88n, 170n, 32n, 2254968n, 3713181n, 6n);
-        v_mx0 = 0n;
-        while (omg_line = 1037, omg_lt(v_mx0, omg_known(v_FB_W, "FB_W", 1037))) {
+        omg_p7(320, 88, 170, 32, 2254968, 3713181, 6);
+        v_mx0 = 0;
+        while (v_mx0 < 640) {
             omg_line = 1038;
-            v_h1 = omg_add(48n, omg_floor_div(omg_abs(omg_sub(omg_mod(omg_add(omg_mul(v_mx0, 3n), 40n), 160n), 80n)), 2n));
+            v_h1 = omg_add(48, omg_floor_div(omg_abs(omg_sub(omg_mod(omg_add(omg_mul(v_mx0, 3), 40), 160), 80)), 2));
             omg_line = 1039;
-            v_h2 = omg_add(26n, omg_floor_div(omg_abs(omg_sub(omg_mod(omg_add(omg_mul(v_mx0, 5n), 110n), 120n), 60n)), 2n));
+            v_h2 = omg_add(26, omg_floor_div(omg_abs(omg_sub(omg_mod(omg_add(omg_mul(v_mx0, 5), 110), 120), 60)), 2));
             omg_line = 1040;
-            omg_p24(omg_known(v_wp_buf, "wp_buf", 1040), v_mx0, omg_sub(omg_known(v_DESK_H, "DESK_H", 1040), v_h1), 2n, v_h1, 1253426n);
+            omg_p24(v_wp_buf, v_mx0, omg_sub(372, v_h1), 2, v_h1, 1253426);
             omg_line = 1041;
-            omg_p24(v_wp_buf, v_mx0, omg_sub(v_DESK_H, v_h2), 2n, v_h2, 857636n);
+            omg_p24(v_wp_buf, v_mx0, omg_sub(372, v_h2), 2, v_h2, 857636);
             omg_line = 1042;
-            v_mx0 = omg_add(v_mx0, 2n);
+            v_mx0 = omg_add(v_mx0, 2);
         }
     }
     omg_line = 1047;
-    v_st_seed = omg_add(44192837n, omg_mul(v_wp_theme, 7919n));
-    v_si = 0n;
+    v_st_seed = omg_add(44192837, omg_mul(v_wp_theme, 7919));
+    v_si = 0;
     omg_line = 1049;
-    v_star_max_y = omg_sub(omg_known(v_DESK_H, "DESK_H", 1049), 16n);
-    if (omg_eq(v_wp_theme, 1n)) {
-        v_star_max_y = 228n;
+    v_star_max_y = omg_sub(372, 16);
+    if (v_wp_theme === 1) {
+        v_star_max_y = 228;
     }
-    while (omg_line = 1051, omg_lt(v_si, 85n)) {
+    while (v_si < 85) {
         omg_line = 1052;
-        v_st_seed = omg_band(omg_add(omg_mul(v_st_seed, 1103515245n), 12345n), 2147483647n);
+        v_st_seed = omg_band(omg_add(omg_mul(v_st_seed, 1103515245), 12345), 2147483647);
         omg_line = 1053;
-        v_sx = omg_mod(omg_shr(v_st_seed, 7n), omg_known(v_FB_W, "FB_W", 1053));
+        v_sx = omg_mod(omg_shr(v_st_seed, 7), 640);
         omg_line = 1054;
-        v_st_seed = omg_band(omg_add(omg_mul(v_st_seed, 1103515245n), 12345n), 2147483647n);
+        v_st_seed = omg_band(omg_add(omg_mul(v_st_seed, 1103515245), 12345), 2147483647);
         omg_line = 1055;
-        v_sy = omg_mod(omg_shr(v_st_seed, 7n), v_star_max_y);
-        v_scol = 9741240n;
+        v_sy = omg_mod(omg_shr(v_st_seed, 7), v_star_max_y);
+        v_scol = 9741240;
         omg_line = 1057;
-        if (omg_eq(omg_mod(v_si, 5n), 0n)) {
-            v_scol = 14870768n;
+        if (omg_mod(v_si, 5) === 0) {
+            v_scol = 14870768;
         } else {
             omg_line = 1058;
-            L5: if (omg_eq(omg_mod(v_si, 7n), 0n)) {
-                v_scol = 10980346n;
+            L5: if (omg_mod(v_si, 7) === 0) {
+                v_scol = 10980346;
             } else {
                 omg_line = 1059;
-                if (!omg_eq(omg_mod(v_si, 9n), 0n)) break L5;
-                v_scol = 6809849n;
+                if (!(omg_mod(v_si, 9) === 0)) break L5;
+                v_scol = 6809849;
             }
         }
         omg_line = 1060;
-        omg_p79(omg_known(v_wp_buf, "wp_buf", 1060), v_sx, v_sy, v_scol);
+        omg_p79(v_wp_buf, v_sx, v_sy, v_scol);
         omg_line = 1061;
-        if (omg_eq(omg_mod(v_si, 11n), 0n)) {
+        if (omg_mod(v_si, 11) === 0) {
             omg_line = 1062;
-            omg_p79(v_wp_buf, omg_add(v_sx, 1n), v_sy, 6583435n);
+            omg_p79(v_wp_buf, omg_add(v_sx, 1), v_sy, 6583435);
             omg_line = 1063;
-            omg_p79(v_wp_buf, v_sx, omg_add(v_sy, 1n), 6583435n);
+            omg_p79(v_wp_buf, v_sx, omg_add(v_sy, 1), 6583435);
         }
         omg_line = 1065;
-        v_si = omg_add(v_si, 1n);
+        v_si = omg_add(v_si, 1);
     }
-    v_ii = 0n;
-    while (omg_line = 1070, omg_lt(v_ii, omg_known(v_WIN_COUNT, "WIN_COUNT", 1070))) {
+    v_ii = 0;
+    while (v_ii < 9) {
         omg_line = 1071;
-        v_iy = omg_add(6n, omg_mul(v_ii, 40n));
+        v_iy = omg_add(6, omg_mul(v_ii, 40));
         omg_line = 1072;
-        omg_p5(omg_known(v_wp_buf, "wp_buf", 1072), v_ii, 33n, omg_add(v_iy, 3n));
+        omg_p5(v_wp_buf, v_ii, 33, omg_add(v_iy, 3));
         omg_line = 1073;
-        v_lbl = omg_index(omg_known(v_icon_labels, "icon_labels", 1073), v_ii);
+        v_lbl = omg_index(v_icon_labels, v_ii);
         omg_line = 1074;
-        v_lx = omg_add(8n, omg_floor_div(omg_sub(70n, omg_mul(omg_length(v_lbl), 8n)), 2n));
+        v_lx = omg_add(8, omg_floor_div(omg_sub(70, omg_mul(omg_length(v_lbl), 8)), 2));
         omg_line = 1075;
-        omg_p16(v_wp_buf, omg_add(v_lx, 1n), omg_add(v_iy, 23n), v_lbl, omg_known(v_COL_SHADOW, "COL_SHADOW", 1075));
+        omg_p16(v_wp_buf, omg_add(v_lx, 1), omg_add(v_iy, 23), v_lbl, 395022);
         omg_line = 1076;
-        omg_p16(v_wp_buf, v_lx, omg_add(v_iy, 22n), v_lbl, omg_known(v_COL_TEXT, "COL_TEXT", 1076));
+        omg_p16(v_wp_buf, v_lx, omg_add(v_iy, 22), v_lbl, 15133944);
         omg_line = 1077;
-        v_ii = omg_add(v_ii, 1n);
+        v_ii = omg_add(v_ii, 1);
     }
     return omg_leave(null);
 }
 
 function omg_p3(v_v) {
     omg_enter("calc_fmt", 0);
+    v_v = v_v.v;
     let v_s;
     omg_line = 2522;
-    if (omg_eq(v_v, omg_floor(v_v)) && omg_lt(omg_abs(v_v), 1000000000000.0)) {
+    if ((v_v == omg_raw_floor(v_v)) && (Math.abs(v_v) < 1000000000000.0)) {
         omg_line = 2523;
-        return omg_leave(omg_add("", omg_int(v_v)));
+        return omg_leave(omg_add("", omg_raw_int(v_v)));
     }
     omg_line = 2525;
-    v_s = omg_add("", v_v);
+    v_s = omg_add("", new OmgFloat(v_v));
     omg_line = 2526;
-    if (omg_gt(omg_length(v_s), 14n)) {
-        return omg_leave(omg_slice(v_s, 0n, 14n));
+    if (omg_length(v_s) > 14) {
+        return omg_leave(omg_slice(v_s, 0, 14));
     }
     return omg_leave(v_s);
 }
@@ -3706,175 +3881,187 @@ function omg_p4(v_btn) {
     const _depth = omg_depth;
     let v__e, v_cur, v_res;
     let _0;
-    if (v_btn === "C") {
-        omg_line = 2532;
-        if (v_calc_disp === OMG_UNSET) omg_undefined("calc_disp");
-        v_calc_disp = "0";
-        omg_line = 2533;
-        if (v_calc_expr === OMG_UNSET) omg_undefined("calc_expr");
-        v_calc_expr = "";
-        omg_line = 2534;
-        if (v_calc_acc === OMG_UNSET) omg_undefined("calc_acc");
-        v_calc_acc = 0.0;
-        omg_line = 2535;
-        if (v_calc_op === OMG_UNSET) omg_undefined("calc_op");
-        v_calc_op = "";
-        omg_line = 2536;
-        if (v_calc_fresh === OMG_UNSET) omg_undefined("calc_fresh");
+    L1: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (v_btn) {
+        case "C":
+            break L2;
+        case "+/-":
+            break L3;
+        case "%":
+            break L4;
+        case "+":
+        case "-":
+        case "*":
+        case "/":
+            break L5;
+        case "=":
+            break L6;
+        default:
+            break L1;
+    }
+    }
+    v_calc_disp = "0";
+    v_calc_expr = "";
+    v_calc_acc = 0.0;
+    v_calc_op = "";
+    v_calc_fresh = true;
+    return omg_leave(null);
+    }
+    if ((v_calc_disp !== "0") && (v_calc_disp !== "ERR")) {
+        omg_line = 2541;
+        if (omg_slice(v_calc_disp, 0, 1) === "-") {
+            omg_line = 2542;
+            v_calc_disp = omg_slice(v_calc_disp, 1, null);
+        } else {
+            omg_line = 2544;
+            v_calc_disp = omg_add("-", v_calc_disp);
+        }
+    }
+    return omg_leave(null);
+    }
+    try {
+        omg_line = 2551;
+        v_calc_disp = omg_p3(new OmgFloat(omg_raw_div(omg_float(v_calc_disp).v, 100.0)));
         v_calc_fresh = true;
-        return omg_leave(null);
+    } catch (_e) {
+        _0 = omg_caught(_e, _depth, 0);
+        v__e = _0;
+        v_calc_disp = "ERR";
     }
-    if (v_btn === "+/-") {
-        if ((omg_known(v_calc_disp, "calc_disp", 2540) !== "0") && (v_calc_disp !== "ERR")) {
-            omg_line = 2541;
-            if (omg_slice(v_calc_disp, 0n, 1n) === "-") {
-                omg_line = 2542;
-                v_calc_disp = omg_slice(v_calc_disp, 1n, null);
-            } else {
-                omg_line = 2544;
-                v_calc_disp = omg_add("-", v_calc_disp);
+    return omg_leave(null);
+    }
+    try {
+        omg_line = 2560;
+        v_cur = omg_float(v_calc_disp).v;
+        if ((v_calc_op !== "") && (v_calc_fresh === false)) {
+            L7: {
+            L11: {
+            L10: {
+            L9: {
+            L8: {
+            switch (v_calc_op) {
+                case "+":
+                    break L8;
+                case "-":
+                    break L9;
+                case "*":
+                    break L10;
+                case "/":
+                    break L11;
+                default:
+                    break L7;
             }
-        }
-        return omg_leave(null);
-    }
-    if (v_btn === "%") {
-        try {
-            omg_line = 2551;
-            v_calc_disp = omg_p3(omg_div(omg_float(omg_known(v_calc_disp, "calc_disp", 2551)), 100.0));
-            omg_line = 2552;
-            if (v_calc_fresh === OMG_UNSET) omg_undefined("calc_fresh");
-            v_calc_fresh = true;
-        } catch (_e) {
-            _0 = omg_caught(_e, _depth, 0);
-            v__e = _0;
-            omg_line = 2554;
-            if (v_calc_disp === OMG_UNSET) omg_undefined("calc_disp");
-            v_calc_disp = "ERR";
-        }
-        return omg_leave(null);
-    }
-    if ((((v_btn === "+") || (v_btn === "-")) || (v_btn === "*")) || (v_btn === "/")) {
-        try {
-            omg_line = 2560;
-            v_cur = omg_float(omg_known(v_calc_disp, "calc_disp", 2560));
-            if ((omg_known(v_calc_op, "calc_op", 2561) !== "") && !omg_truthy(omg_known(v_calc_fresh, "calc_fresh", 2561))) {
-                if (v_calc_op === "+") {
-                    omg_line = 2562;
-                    v_calc_acc = omg_add(omg_known(v_calc_acc, "calc_acc", 2562), v_cur);
-                } else if (v_calc_op === "-") {
-                    omg_line = 2563;
-                    v_calc_acc = omg_sub(omg_known(v_calc_acc, "calc_acc", 2563), v_cur);
-                } else {
-                    L1: if (v_calc_op === "*") {
-                        omg_line = 2564;
-                        v_calc_acc = omg_mul(omg_known(v_calc_acc, "calc_acc", 2564), v_cur);
-                    } else {
-                        if (!(v_calc_op === "/")) break L1;
-                        if (omg_eq(v_cur, 0.0)) {
-                            v_calc_disp = "ERR";
-                            v_calc_op = "";
-                            return omg_leave(null);
-                        }
-                        omg_line = 2567;
-                        v_calc_acc = omg_div(omg_known(v_calc_acc, "calc_acc", 2567), v_cur);
-                    }
-                }
-                omg_line = 2569;
-                v_calc_disp = omg_p3(omg_known(v_calc_acc, "calc_acc", 2569));
-            } else {
-                _0 = v_cur;
-                omg_line = 2571;
-                if (v_calc_acc === OMG_UNSET) omg_undefined("calc_acc");
-                v_calc_acc = _0;
             }
-            v_calc_op = v_btn;
-            omg_line = 2574;
-            _0 = omg_add(omg_add(omg_p3(v_calc_acc), " "), v_btn);
-            if (v_calc_expr === OMG_UNSET) omg_undefined("calc_expr");
-            v_calc_expr = _0;
-            omg_line = 2575;
-            if (v_calc_fresh === OMG_UNSET) omg_undefined("calc_fresh");
-            v_calc_fresh = true;
-        } catch (_e) {
-            _0 = omg_caught(_e, _depth, 0);
-            v__e = _0;
-            omg_line = 2577;
-            if (v_calc_disp === OMG_UNSET) omg_undefined("calc_disp");
-            v_calc_disp = "ERR";
+            v_calc_acc = v_calc_acc + v_cur;
+            break L7;
+            }
+            v_calc_acc = v_calc_acc - v_cur;
+            break L7;
+            }
+            v_calc_acc = v_calc_acc * v_cur;
+            break L7;
+            }
+            if (v_cur == 0.0) {
+                v_calc_disp = "ERR";
+                v_calc_op = "";
+                return omg_leave(null);
+            }
+            omg_line = 2567;
+            v_calc_acc = omg_raw_div(v_calc_acc, v_cur);
+            }
+            omg_line = 2569;
+            v_calc_disp = omg_p3(new OmgFloat(v_calc_acc));
+        } else {
+            v_calc_acc = v_cur;
         }
+        v_calc_op = v_btn;
+        omg_line = 2574;
+        v_calc_expr = omg_add(omg_add(omg_p3(new OmgFloat(v_calc_acc)), " "), v_btn);
+        v_calc_fresh = true;
+    } catch (_e) {
+        _0 = omg_caught(_e, _depth, 0);
+        v__e = _0;
+        v_calc_disp = "ERR";
+    }
+    return omg_leave(null);
+    }
+    if (v_calc_op === "") {
         return omg_leave(null);
     }
-    if (v_btn === "=") {
-        if (omg_known(v_calc_op, "calc_op", 2582) === "") {
+    try {
+        omg_line = 2584;
+        v_cur = omg_float(v_calc_disp).v;
+        v_res = v_calc_acc;
+        L12: {
+        L16: {
+        L15: {
+        L14: {
+        L13: {
+        switch (v_calc_op) {
+            case "+":
+                break L13;
+            case "-":
+                break L14;
+            case "*":
+                break L15;
+            case "/":
+                break L16;
+            default:
+                break L12;
+        }
+        }
+        v_res = v_calc_acc + v_cur;
+        break L12;
+        }
+        v_res = v_calc_acc - v_cur;
+        break L12;
+        }
+        v_res = v_calc_acc * v_cur;
+        break L12;
+        }
+        if (v_cur == 0.0) {
+            v_calc_disp = "ERR";
+            v_calc_expr = "";
+            v_calc_op = "";
+            v_calc_fresh = true;
             return omg_leave(null);
         }
-        try {
-            omg_line = 2584;
-            v_cur = omg_float(omg_known(v_calc_disp, "calc_disp", 2584));
-            v_res = omg_known(v_calc_acc, "calc_acc", 2585);
-            if (v_calc_op === "+") {
-                omg_line = 2586;
-                v_res = omg_add(v_calc_acc, v_cur);
-            } else if (v_calc_op === "-") {
-                omg_line = 2587;
-                v_res = omg_sub(v_calc_acc, v_cur);
-            } else {
-                L2: if (v_calc_op === "*") {
-                    omg_line = 2588;
-                    v_res = omg_mul(v_calc_acc, v_cur);
-                } else {
-                    if (!(v_calc_op === "/")) break L2;
-                    if (omg_eq(v_cur, 0.0)) {
-                        v_calc_disp = "ERR";
-                        omg_line = 2592;
-                        if (v_calc_expr === OMG_UNSET) omg_undefined("calc_expr");
-                        v_calc_expr = "";
-                        v_calc_op = "";
-                        omg_line = 2594;
-                        if (v_calc_fresh === OMG_UNSET) omg_undefined("calc_fresh");
-                        v_calc_fresh = true;
-                        return omg_leave(null);
-                    }
-                    omg_line = 2597;
-                    v_res = omg_div(v_calc_acc, v_cur);
-                }
-            }
-            omg_line = 2599;
-            _0 = omg_add(omg_add(omg_add(omg_add(omg_add(omg_p3(v_calc_acc), " "), v_calc_op), " "), omg_p3(v_cur)), " =");
-            if (v_calc_expr === OMG_UNSET) omg_undefined("calc_expr");
-            v_calc_expr = _0;
-            omg_line = 2600;
-            v_calc_disp = omg_p3(v_res);
-            v_calc_acc = v_res;
-            v_calc_op = "";
-            omg_line = 2603;
-            if (v_calc_fresh === OMG_UNSET) omg_undefined("calc_fresh");
-            v_calc_fresh = true;
-        } catch (_e) {
-            _0 = omg_caught(_e, _depth, 0);
-            v__e = _0;
-            omg_line = 2605;
-            if (v_calc_disp === OMG_UNSET) omg_undefined("calc_disp");
-            v_calc_disp = "ERR";
+        omg_line = 2597;
+        v_res = omg_raw_div(v_calc_acc, v_cur);
         }
-        return omg_leave(null);
+        omg_line = 2599;
+        v_calc_expr = omg_add(omg_add(omg_add(omg_add(omg_add(omg_p3(new OmgFloat(v_calc_acc)), " "), v_calc_op), " "), omg_p3(new OmgFloat(v_cur))), " =");
+        omg_line = 2600;
+        v_calc_disp = omg_p3(new OmgFloat(v_res));
+        v_calc_acc = v_res;
+        v_calc_op = "";
+        v_calc_fresh = true;
+    } catch (_e) {
+        _0 = omg_caught(_e, _depth, 0);
+        v__e = _0;
+        v_calc_disp = "ERR";
     }
-    L3: if ((omg_known(v_calc_disp, "calc_disp", 2610) === "ERR") || omg_truthy(omg_known(v_calc_fresh, "calc_fresh", 2610))) {
+    return omg_leave(null);
+    }
+    L17: if ((v_calc_disp === "ERR") || v_calc_fresh) {
         if (v_btn === ".") {
             v_calc_disp = "0.";
         } else {
             v_calc_disp = v_btn;
         }
-        omg_line = 2616;
-        if (v_calc_fresh === OMG_UNSET) omg_undefined("calc_fresh");
         v_calc_fresh = false;
     } else {
         omg_line = 2618;
-        if ((v_btn === ".") && omg_ge(omg_str_find(v_calc_disp, "."), 0n)) {
+        if ((v_btn === ".") && (omg_str_find(v_calc_disp, ".") >= 0)) {
             return omg_leave(null);
         }
         omg_line = 2619;
-        if (!omg_lt(omg_length(v_calc_disp), 14n)) break L3;
+        if (!(omg_length(v_calc_disp) < 14)) break L17;
         if ((v_calc_disp === "0") && (v_btn !== ".")) {
             v_calc_disp = v_btn;
         } else {
@@ -3889,88 +4076,126 @@ function omg_p5(v_buf, v_id, v_ix, v_iy) {
     omg_enter("draw_app_icon_buf", 0);
     let v_c;
     omg_line = 3213;
-    v_c = omg_index(omg_known(v_icon_colors, "icon_colors", 3213), v_id);
+    v_c = omg_index(v_icon_colors, v_id);
     omg_line = 3214;
-    omg_p24(v_buf, v_ix, v_iy, 20n, 16n, 1185318n);
+    omg_p24(v_buf, v_ix, v_iy, 20, 16, 1185318);
     omg_line = 3215;
-    omg_p12(v_buf, v_ix, v_iy, 20n, 16n, v_c);
-    if (omg_eq(v_id, omg_known(v_WIN_TERM, "WIN_TERM", 3216))) {
-        omg_line = 3217;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 5n), 3n, 2n, v_c);
-        omg_line = 3218;
-        omg_p24(v_buf, omg_add(v_ix, 6n), omg_add(v_iy, 7n), 3n, 2n, v_c);
-        omg_line = 3219;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 9n), 3n, 2n, v_c);
-        omg_line = 3220;
-        omg_p24(v_buf, omg_add(v_ix, 11n), omg_add(v_iy, 10n), 5n, 2n, omg_known(v_COL_WHITE, "COL_WHITE", 3220));
-    } else if (omg_eq(v_id, omg_known(v_WIN_EDIT, "WIN_EDIT", 3221))) {
-        omg_line = 3222;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 4n), 8n, 2n, v_c);
-        omg_line = 3223;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 7n), 12n, 2n, omg_known(v_COL_GREEN, "COL_GREEN", 3223));
-        omg_line = 3224;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 10n), 10n, 2n, omg_known(v_COL_AMBER, "COL_AMBER", 3224));
-    } else if (omg_eq(v_id, omg_known(v_WIN_FILES, "WIN_FILES", 3225))) {
-        omg_line = 3226;
-        omg_p24(v_buf, omg_add(v_ix, 3n), omg_add(v_iy, 3n), 7n, 3n, v_c);
-        omg_line = 3227;
-        omg_p24(v_buf, omg_add(v_ix, 3n), omg_add(v_iy, 6n), 14n, 7n, v_c);
-        omg_line = 3228;
-        omg_p24(v_buf, omg_add(v_ix, 5n), omg_add(v_iy, 8n), 10n, 3n, 1185318n);
-    } else if (omg_eq(v_id, omg_known(v_WIN_SYNTH, "WIN_SYNTH", 3229))) {
-        omg_line = 3230;
-        omg_p24(v_buf, omg_add(v_ix, 3n), omg_add(v_iy, 5n), 3n, 8n, omg_known(v_COL_WHITE, "COL_WHITE", 3230));
-        omg_line = 3231;
-        omg_p24(v_buf, omg_add(v_ix, 7n), omg_add(v_iy, 5n), 3n, 8n, v_COL_WHITE);
-        omg_line = 3232;
-        omg_p24(v_buf, omg_add(v_ix, 11n), omg_add(v_iy, 5n), 3n, 8n, v_COL_WHITE);
-        omg_line = 3233;
-        omg_p24(v_buf, omg_add(v_ix, 15n), omg_add(v_iy, 5n), 2n, 8n, v_COL_WHITE);
-        omg_line = 3234;
-        omg_p24(v_buf, omg_add(v_ix, 5n), omg_add(v_iy, 5n), 2n, 5n, v_c);
-        omg_line = 3235;
-        omg_p24(v_buf, omg_add(v_ix, 10n), omg_add(v_iy, 5n), 2n, 5n, v_c);
-    } else if (omg_eq(v_id, omg_known(v_WIN_3D, "WIN_3D", 3236))) {
-        omg_line = 3237;
-        omg_p12(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 6n), 9n, 7n, v_c);
-        omg_line = 3238;
-        omg_p12(v_buf, omg_add(v_ix, 7n), omg_add(v_iy, 3n), 9n, 7n, omg_known(v_COL_CYAN, "COL_CYAN", 3238));
-    } else if (omg_eq(v_id, omg_known(v_WIN_PAINT, "WIN_PAINT", 3239))) {
-        omg_line = 3240;
-        omg_p24(v_buf, omg_add(v_ix, 3n), omg_add(v_iy, 4n), 4n, 4n, omg_known(v_COL_PINK, "COL_PINK", 3240));
-        omg_line = 3241;
-        omg_p24(v_buf, omg_add(v_ix, 8n), omg_add(v_iy, 4n), 4n, 4n, omg_known(v_COL_AMBER, "COL_AMBER", 3241));
-        omg_line = 3242;
-        omg_p24(v_buf, omg_add(v_ix, 13n), omg_add(v_iy, 4n), 4n, 4n, omg_known(v_COL_CYAN, "COL_CYAN", 3242));
-        omg_line = 3243;
-        omg_p24(v_buf, omg_add(v_ix, 5n), omg_add(v_iy, 9n), 10n, 4n, omg_known(v_COL_VIOLET, "COL_VIOLET", 3243));
-    } else if (omg_eq(v_id, omg_known(v_WIN_SNAKE, "WIN_SNAKE", 3244))) {
-        omg_line = 3245;
-        omg_p24(v_buf, omg_add(v_ix, 3n), omg_add(v_iy, 9n), 10n, 3n, v_c);
-        omg_line = 3246;
-        omg_p24(v_buf, omg_add(v_ix, 10n), omg_add(v_iy, 5n), 3n, 4n, v_c);
-        omg_line = 3247;
-        omg_p24(v_buf, omg_add(v_ix, 14n), omg_add(v_iy, 5n), 3n, 3n, omg_known(v_COL_RED, "COL_RED", 3247));
-    } else if (omg_eq(v_id, omg_known(v_WIN_CALC, "WIN_CALC", 3248))) {
-        omg_line = 3249;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 3n), 12n, 3n, omg_known(v_COL_CYAN, "COL_CYAN", 3249));
-        omg_line = 3250;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 8n), 3n, 2n, omg_known(v_COL_TEXT, "COL_TEXT", 3250));
-        omg_line = 3251;
-        omg_p24(v_buf, omg_add(v_ix, 9n), omg_add(v_iy, 8n), 3n, 2n, v_COL_TEXT);
-        omg_line = 3252;
-        omg_p24(v_buf, omg_add(v_ix, 14n), omg_add(v_iy, 8n), 2n, 5n, omg_known(v_COL_AMBER, "COL_AMBER", 3252));
-        omg_line = 3253;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 11n), 3n, 2n, v_COL_TEXT);
-        omg_line = 3254;
-        omg_p24(v_buf, omg_add(v_ix, 9n), omg_add(v_iy, 11n), 3n, 2n, v_COL_TEXT);
-    } else {
-        omg_line = 3256;
-        omg_p24(v_buf, omg_add(v_ix, 4n), omg_add(v_iy, 9n), 3n, 4n, omg_known(v_COL_GREEN, "COL_GREEN", 3256));
-        omg_line = 3257;
-        omg_p24(v_buf, omg_add(v_ix, 8n), omg_add(v_iy, 6n), 3n, 7n, v_c);
-        omg_line = 3258;
-        omg_p24(v_buf, omg_add(v_ix, 12n), omg_add(v_iy, 4n), 3n, 9n, omg_known(v_COL_VIOLET, "COL_VIOLET", 3258));
+    omg_p12(v_buf, v_ix, v_iy, 20, 16, v_c);
+    L10: {
+    L1: {
+    L9: {
+    L8: {
+    L7: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (omg_case(v_id)) {
+        case 0:
+            break L2;
+        case 1:
+            break L3;
+        case 2:
+            break L4;
+        case 3:
+            break L5;
+        case 4:
+            break L6;
+        case 5:
+            break L7;
+        case 6:
+            break L8;
+        case 7:
+            break L9;
+        default:
+            break L1;
+    }
+    }
+    omg_line = 3217;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 5), 3, 2, v_c);
+    omg_line = 3218;
+    omg_p24(v_buf, omg_add(v_ix, 6), omg_add(v_iy, 7), 3, 2, v_c);
+    omg_line = 3219;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 9), 3, 2, v_c);
+    omg_line = 3220;
+    omg_p24(v_buf, omg_add(v_ix, 11), omg_add(v_iy, 10), 5, 2, 16777215);
+    break L10;
+    }
+    omg_line = 3222;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 4), 8, 2, v_c);
+    omg_line = 3223;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 7), 12, 2, 3462041);
+    omg_line = 3224;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 10), 10, 2, 16096779);
+    break L10;
+    }
+    omg_line = 3226;
+    omg_p24(v_buf, omg_add(v_ix, 3), omg_add(v_iy, 3), 7, 3, v_c);
+    omg_line = 3227;
+    omg_p24(v_buf, omg_add(v_ix, 3), omg_add(v_iy, 6), 14, 7, v_c);
+    omg_line = 3228;
+    omg_p24(v_buf, omg_add(v_ix, 5), omg_add(v_iy, 8), 10, 3, 1185318);
+    break L10;
+    }
+    omg_line = 3230;
+    omg_p24(v_buf, omg_add(v_ix, 3), omg_add(v_iy, 5), 3, 8, 16777215);
+    omg_line = 3231;
+    omg_p24(v_buf, omg_add(v_ix, 7), omg_add(v_iy, 5), 3, 8, 16777215);
+    omg_line = 3232;
+    omg_p24(v_buf, omg_add(v_ix, 11), omg_add(v_iy, 5), 3, 8, 16777215);
+    omg_line = 3233;
+    omg_p24(v_buf, omg_add(v_ix, 15), omg_add(v_iy, 5), 2, 8, 16777215);
+    omg_line = 3234;
+    omg_p24(v_buf, omg_add(v_ix, 5), omg_add(v_iy, 5), 2, 5, v_c);
+    omg_line = 3235;
+    omg_p24(v_buf, omg_add(v_ix, 10), omg_add(v_iy, 5), 2, 5, v_c);
+    break L10;
+    }
+    omg_line = 3237;
+    omg_p12(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 6), 9, 7, v_c);
+    omg_line = 3238;
+    omg_p12(v_buf, omg_add(v_ix, 7), omg_add(v_iy, 3), 9, 7, 2942664);
+    break L10;
+    }
+    omg_line = 3240;
+    omg_p24(v_buf, omg_add(v_ix, 3), omg_add(v_iy, 4), 4, 4, 15485081);
+    omg_line = 3241;
+    omg_p24(v_buf, omg_add(v_ix, 8), omg_add(v_iy, 4), 4, 4, 16096779);
+    omg_line = 3242;
+    omg_p24(v_buf, omg_add(v_ix, 13), omg_add(v_iy, 4), 4, 4, 2942664);
+    omg_line = 3243;
+    omg_p24(v_buf, omg_add(v_ix, 5), omg_add(v_iy, 9), 10, 4, 10980346);
+    break L10;
+    }
+    omg_line = 3245;
+    omg_p24(v_buf, omg_add(v_ix, 3), omg_add(v_iy, 9), 10, 3, v_c);
+    omg_line = 3246;
+    omg_p24(v_buf, omg_add(v_ix, 10), omg_add(v_iy, 5), 3, 4, v_c);
+    omg_line = 3247;
+    omg_p24(v_buf, omg_add(v_ix, 14), omg_add(v_iy, 5), 3, 3, 15680580);
+    break L10;
+    }
+    omg_line = 3249;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 3), 12, 3, 2942664);
+    omg_line = 3250;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 8), 3, 2, 15133944);
+    omg_line = 3251;
+    omg_p24(v_buf, omg_add(v_ix, 9), omg_add(v_iy, 8), 3, 2, 15133944);
+    omg_line = 3252;
+    omg_p24(v_buf, omg_add(v_ix, 14), omg_add(v_iy, 8), 2, 5, 16096779);
+    omg_line = 3253;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 11), 3, 2, 15133944);
+    omg_line = 3254;
+    omg_p24(v_buf, omg_add(v_ix, 9), omg_add(v_iy, 11), 3, 2, 15133944);
+    break L10;
+    }
+    omg_line = 3256;
+    omg_p24(v_buf, omg_add(v_ix, 4), omg_add(v_iy, 9), 3, 4, 3462041);
+    omg_line = 3257;
+    omg_p24(v_buf, omg_add(v_ix, 8), omg_add(v_iy, 6), 3, 7, v_c);
+    omg_line = 3258;
+    omg_p24(v_buf, omg_add(v_ix, 12), omg_add(v_iy, 4), 3, 9, 10980346);
     }
     return omg_leave(null);
 }
@@ -3983,9 +4208,9 @@ function omg_p6(v_x, v_y, v_w, v_h, v_label, v_bg, v_fg, v_border) {
     omg_line = 3387;
     omg_p11(v_x, v_y, v_w, v_h, v_border);
     omg_line = 3388;
-    v_tx = omg_add(v_x, omg_floor_div(omg_sub(v_w, omg_mul(omg_length(v_label), 8n)), 2n));
+    v_tx = omg_add(v_x, omg_floor_div(omg_sub(v_w, omg_mul(omg_length(v_label), 8)), 2));
     omg_line = 3389;
-    v_ty = omg_add(omg_add(v_y, omg_floor_div(omg_sub(v_h, 12n), 2n)), 1n);
+    v_ty = omg_add(omg_add(v_y, omg_floor_div(omg_sub(v_h, 12), 2)), 1);
     omg_line = 3390;
     omg_p14(v_tx, v_ty, v_label, v_fg);
     return omg_leave(null);
@@ -3994,18 +4219,18 @@ function omg_p6(v_x, v_y, v_w, v_h, v_label, v_bg, v_fg, v_border) {
 function omg_p7(v_cx, v_cy, v_rx, v_ry, v_base_col, v_glow_col, v_steps) {
     omg_enter("draw_glow_orb_buf", 0);
     let v_s, v_crx, v_cry, v_col;
-    v_s = 1n;
-    while (omg_line = 914, omg_le(v_s, v_steps)) {
+    v_s = 1;
+    while (v_s <= v_steps) {
         omg_line = 915;
-        v_crx = omg_floor_div(omg_mul(v_rx, omg_add(omg_sub(v_steps, v_s), 1n)), v_steps);
+        v_crx = omg_floor_div(omg_mul(v_rx, omg_add(omg_sub(v_steps, v_s), 1)), v_steps);
         omg_line = 916;
-        v_cry = omg_floor_div(omg_mul(v_ry, omg_add(omg_sub(v_steps, v_s), 1n)), v_steps);
+        v_cry = omg_floor_div(omg_mul(v_ry, omg_add(omg_sub(v_steps, v_s), 1)), v_steps);
         omg_line = 917;
         v_col = omg_p95(v_base_col, v_glow_col, v_s, v_steps);
         omg_line = 918;
-        omg_p22(omg_known(v_wp_buf, "wp_buf", 918), v_cx, v_cy, v_crx, v_cry, v_col);
+        omg_p22(v_wp_buf, v_cx, v_cy, v_crx, v_cry, v_col);
         omg_line = 919;
-        v_s = omg_add(v_s, 1n);
+        v_s = omg_add(v_s, 1);
     }
     return omg_leave(null);
 }
@@ -4014,43 +4239,43 @@ function omg_p8(v_x, v_y, v_g, v_col) {
     omg_enter("draw_glyph_clipped", 0);
     let v_r, v_gr, v_b, v_ry, v_yy, v_row, v_rx, v_xx, v_off;
     omg_line = 688;
-    v_r = omg_band(omg_shr(v_col, 16n), 255n);
+    v_r = omg_band(omg_shr(v_col, 16), 255);
     omg_line = 689;
-    v_gr = omg_band(omg_shr(v_col, 8n), 255n);
+    v_gr = omg_band(omg_shr(v_col, 8), 255);
     omg_line = 690;
-    v_b = omg_band(v_col, 255n);
-    v_ry = 0n;
-    while (omg_line = 692, omg_lt(v_ry, 12n)) {
+    v_b = omg_band(v_col, 255);
+    v_ry = 0;
+    while (v_ry < 12) {
         omg_line = 693;
         v_yy = omg_add(v_y, v_ry);
         omg_line = 694;
-        L1: if (omg_ge(v_yy, omg_known(v_clip_y0, "clip_y0", 694)) && omg_lt(v_yy, omg_known(v_clip_y1, "clip_y1", 694))) {
+        L1: if (omg_ge(v_yy, v_clip_y0) && omg_lt(v_yy, v_clip_y1)) {
             omg_line = 695;
-            v_row = omg_index(omg_known(v_font_rows, "font_rows", 695), omg_add(omg_mul(v_g, 12n), v_ry));
-            if (!omg_ne(v_row, 0n)) break L1;
-            v_rx = 0n;
-            while (omg_line = 698, omg_lt(v_rx, 8n)) {
+            v_row = omg_index(v_font_rows, omg_add(omg_mul(v_g, 12), v_ry));
+            if (!(v_row !== 0)) break L1;
+            v_rx = 0;
+            while (v_rx < 8) {
                 omg_line = 699;
-                L2: if (omg_ne(omg_band(omg_shr(v_row, omg_sub(7n, v_rx)), 1n), 0n)) {
+                L2: if (omg_band(omg_shr(v_row, omg_sub(7, v_rx)), 1) !== 0) {
                     omg_line = 700;
                     v_xx = omg_add(v_x, v_rx);
                     omg_line = 701;
-                    if (!(omg_ge(v_xx, omg_known(v_clip_x0, "clip_x0", 701)) && omg_lt(v_xx, omg_known(v_clip_x1, "clip_x1", 701)))) break L2;
+                    if (!(omg_ge(v_xx, v_clip_x0) && omg_lt(v_xx, v_clip_x1))) break L2;
                     omg_line = 702;
-                    v_off = omg_mul(omg_add(omg_mul(v_yy, omg_known(v_FB_W, "FB_W", 702)), v_xx), 3n);
+                    v_off = omg_mul(omg_add(omg_mul(v_yy, 640), v_xx), 3);
                     omg_line = 703;
-                    omg_index_set(omg_known(v_fb, "fb", 703), v_off, v_r);
+                    omg_index_set(v_fb, v_off, v_r);
                     omg_line = 704;
-                    omg_index_set(v_fb, omg_add(v_off, 1n), v_gr);
+                    omg_index_set(v_fb, omg_add(v_off, 1), v_gr);
                     omg_line = 705;
-                    omg_index_set(v_fb, omg_add(v_off, 2n), v_b);
+                    omg_index_set(v_fb, omg_add(v_off, 2), v_b);
                 }
                 omg_line = 708;
-                v_rx = omg_add(v_rx, 1n);
+                v_rx = omg_add(v_rx, 1);
             }
         }
         omg_line = 712;
-        v_ry = omg_add(v_ry, 1n);
+        v_ry = omg_add(v_ry, 1);
     }
     return omg_leave(null);
 }
@@ -4062,58 +4287,58 @@ function omg_p9(v_x0, v_y0, v_x1, v_y1, v_col) {
         omg_line = 495;
         v_lx = omg_p37(v_x0, v_x1);
         omg_line = 496;
-        omg_p23(v_lx, v_y0, omg_add(omg_abs(omg_sub(v_x1, v_x0)), 1n), 1n, v_col);
+        omg_p23(v_lx, v_y0, omg_add(omg_abs(omg_sub(v_x1, v_x0)), 1), 1, v_col);
         return omg_leave(null);
     }
     if (omg_eq(v_x0, v_x1)) {
         omg_line = 500;
         v_ly = omg_p37(v_y0, v_y1);
         omg_line = 501;
-        omg_p23(v_x0, v_ly, 1n, omg_add(omg_abs(omg_sub(v_y1, v_y0)), 1n), v_col);
+        omg_p23(v_x0, v_ly, 1, omg_add(omg_abs(omg_sub(v_y1, v_y0)), 1), v_col);
         return omg_leave(null);
     }
     omg_line = 504;
-    v_r = omg_band(omg_shr(v_col, 16n), 255n);
+    v_r = omg_band(omg_shr(v_col, 16), 255);
     omg_line = 505;
-    v_g = omg_band(omg_shr(v_col, 8n), 255n);
+    v_g = omg_band(omg_shr(v_col, 8), 255);
     omg_line = 506;
-    v_b = omg_band(v_col, 255n);
+    v_b = omg_band(v_col, 255);
     omg_line = 507;
     v_dx = omg_abs(omg_sub(v_x1, v_x0));
     omg_line = 508;
     v_dy = omg_neg(omg_abs(omg_sub(v_y1, v_y0)));
-    v_sx = 1n;
+    v_sx = 1;
     omg_line = 510;
     if (omg_gt(v_x0, v_x1)) {
-        v_sx = -1n;
+        v_sx = -1;
     }
-    v_sy = 1n;
+    v_sy = 1;
     omg_line = 512;
     if (omg_gt(v_y0, v_y1)) {
-        v_sy = -1n;
+        v_sy = -1;
     }
     omg_line = 513;
     v_err = omg_add(v_dx, v_dy);
     v_cx = v_x0;
     v_cy = v_y0;
-    v_guard = 0n;
-    while (omg_line = 517, omg_lt(v_guard, 1200n)) {
+    v_guard = 0;
+    while (v_guard < 1200) {
         omg_line = 518;
-        if (((omg_ge(v_cx, omg_known(v_clip_x0, "clip_x0", 518)) && omg_lt(v_cx, omg_known(v_clip_x1, "clip_x1", 518))) && omg_ge(v_cy, omg_known(v_clip_y0, "clip_y0", 518))) && omg_lt(v_cy, omg_known(v_clip_y1, "clip_y1", 518))) {
+        if (((omg_ge(v_cx, v_clip_x0) && omg_lt(v_cx, v_clip_x1)) && omg_ge(v_cy, v_clip_y0)) && omg_lt(v_cy, v_clip_y1)) {
             omg_line = 519;
-            v_off = omg_mul(omg_add(omg_mul(v_cy, omg_known(v_FB_W, "FB_W", 519)), v_cx), 3n);
+            v_off = omg_mul(omg_add(omg_mul(v_cy, 640), v_cx), 3);
             omg_line = 520;
-            omg_index_set(omg_known(v_fb, "fb", 520), v_off, v_r);
+            omg_index_set(v_fb, v_off, v_r);
             omg_line = 521;
-            omg_index_set(v_fb, omg_add(v_off, 1n), v_g);
+            omg_index_set(v_fb, omg_add(v_off, 1), v_g);
             omg_line = 522;
-            omg_index_set(v_fb, omg_add(v_off, 2n), v_b);
+            omg_index_set(v_fb, omg_add(v_off, 2), v_b);
         }
         if (omg_eq(v_cx, v_x1) && omg_eq(v_cy, v_y1)) {
             break;
         }
         omg_line = 525;
-        v_e2 = omg_mul(v_err, 2n);
+        v_e2 = omg_mul(v_err, 2);
         omg_line = 526;
         if (omg_ge(v_e2, v_dy)) {
             omg_line = 527;
@@ -4129,7 +4354,7 @@ function omg_p9(v_x0, v_y0, v_x1, v_y1, v_col) {
             v_cy = omg_add(v_cy, v_sy);
         }
         omg_line = 534;
-        v_guard = omg_add(v_guard, 1n);
+        v_guard = omg_add(v_guard, 1);
     }
     return omg_leave(null);
 }
@@ -4138,47 +4363,44 @@ function omg_p10(v_buf, v_x0, v_y0, v_x1, v_y1, v_col) {
     omg_enter("draw_line_buf", 0);
     let v_r, v_g, v_b, v_dx, v_dy, v_sx, v_sy, v_err, v_cx, v_cy, v_guard, v_off, v_e2;
     omg_line = 540;
-    v_r = omg_band(omg_shr(v_col, 16n), 255n);
+    v_r = omg_band(omg_shr(v_col, 16), 255);
     omg_line = 541;
-    v_g = omg_band(omg_shr(v_col, 8n), 255n);
+    v_g = omg_band(omg_shr(v_col, 8), 255);
     omg_line = 542;
-    v_b = omg_band(v_col, 255n);
+    v_b = omg_band(v_col, 255);
     omg_line = 543;
     v_dx = omg_abs(omg_sub(v_x1, v_x0));
     omg_line = 544;
     v_dy = omg_neg(omg_abs(omg_sub(v_y1, v_y0)));
-    v_sx = 1n;
-    omg_line = 546;
-    if (omg_gt(v_x0, v_x1)) {
-        v_sx = -1n;
+    v_sx = 1;
+    if (v_x0 > v_x1) {
+        v_sx = -1;
     }
-    v_sy = 1n;
-    omg_line = 548;
-    if (omg_gt(v_y0, v_y1)) {
-        v_sy = -1n;
+    v_sy = 1;
+    if (v_y0 > v_y1) {
+        v_sy = -1;
     }
     omg_line = 549;
     v_err = omg_add(v_dx, v_dy);
     v_cx = v_x0;
     v_cy = v_y0;
-    v_guard = 0n;
-    while (omg_line = 553, omg_lt(v_guard, 1200n)) {
-        omg_line = 554;
-        if (((omg_ge(v_cx, 0n) && omg_lt(v_cx, omg_known(v_FB_W, "FB_W", 554))) && omg_ge(v_cy, 0n)) && omg_lt(v_cy, omg_known(v_FB_H, "FB_H", 554))) {
+    v_guard = 0;
+    while (v_guard < 1200) {
+        if ((((v_cx >= 0) && (v_cx < 640)) && (v_cy >= 0)) && (v_cy < 400)) {
             omg_line = 555;
-            v_off = omg_mul(omg_add(omg_mul(v_cy, omg_known(v_FB_W, "FB_W", 555)), v_cx), 3n);
+            v_off = omg_mul(omg_add(omg_mul(v_cy, 640), v_cx), 3);
             omg_line = 556;
             omg_index_set(v_buf, v_off, v_r);
             omg_line = 557;
-            omg_index_set(v_buf, omg_add(v_off, 1n), v_g);
+            omg_index_set(v_buf, omg_add(v_off, 1), v_g);
             omg_line = 558;
-            omg_index_set(v_buf, omg_add(v_off, 2n), v_b);
+            omg_index_set(v_buf, omg_add(v_off, 2), v_b);
         }
-        if (omg_eq(v_cx, v_x1) && omg_eq(v_cy, v_y1)) {
+        if ((v_cx === v_x1) && (v_cy === v_y1)) {
             break;
         }
         omg_line = 561;
-        v_e2 = omg_mul(v_err, 2n);
+        v_e2 = omg_mul(v_err, 2);
         omg_line = 562;
         if (omg_ge(v_e2, v_dy)) {
             omg_line = 563;
@@ -4194,7 +4416,7 @@ function omg_p10(v_buf, v_x0, v_y0, v_x1, v_y1, v_col) {
             v_cy = omg_add(v_cy, v_sy);
         }
         omg_line = 570;
-        v_guard = omg_add(v_guard, 1n);
+        v_guard = omg_add(v_guard, 1);
     }
     return omg_leave(null);
 }
@@ -4202,30 +4424,30 @@ function omg_p10(v_buf, v_x0, v_y0, v_x1, v_y1, v_col) {
 function omg_p11(v_x, v_y, v_w, v_h, v_col) {
     omg_enter("draw_outline", 0);
     omg_line = 467;
-    if (omg_le(v_w, 0n) || omg_le(v_h, 0n)) {
+    if (omg_le(v_w, 0) || omg_le(v_h, 0)) {
         return omg_leave(null);
     }
     omg_line = 468;
-    omg_p23(v_x, v_y, v_w, 1n, v_col);
+    omg_p23(v_x, v_y, v_w, 1, v_col);
     omg_line = 469;
-    omg_p23(v_x, omg_sub(omg_add(v_y, v_h), 1n), v_w, 1n, v_col);
+    omg_p23(v_x, omg_sub(omg_add(v_y, v_h), 1), v_w, 1, v_col);
     omg_line = 470;
-    omg_p23(v_x, v_y, 1n, v_h, v_col);
+    omg_p23(v_x, v_y, 1, v_h, v_col);
     omg_line = 471;
-    omg_p23(omg_sub(omg_add(v_x, v_w), 1n), v_y, 1n, v_h, v_col);
+    omg_p23(omg_sub(omg_add(v_x, v_w), 1), v_y, 1, v_h, v_col);
     return omg_leave(null);
 }
 
 function omg_p12(v_buf, v_x, v_y, v_w, v_h, v_col) {
     omg_enter("draw_outline_buf", 0);
     omg_line = 3205;
-    omg_p24(v_buf, v_x, v_y, v_w, 1n, v_col);
+    omg_p24(v_buf, v_x, v_y, v_w, 1, v_col);
     omg_line = 3206;
-    omg_p24(v_buf, v_x, omg_sub(omg_add(v_y, v_h), 1n), v_w, 1n, v_col);
+    omg_p24(v_buf, v_x, omg_sub(omg_add(v_y, v_h), 1), v_w, 1, v_col);
     omg_line = 3207;
-    omg_p24(v_buf, v_x, v_y, 1n, v_h, v_col);
+    omg_p24(v_buf, v_x, v_y, 1, v_h, v_col);
     omg_line = 3208;
-    omg_p24(v_buf, omg_sub(omg_add(v_x, v_w), 1n), v_y, 1n, v_h, v_col);
+    omg_p24(v_buf, omg_sub(omg_add(v_x, v_w), 1), v_y, 1, v_h, v_col);
     return omg_leave(null);
 }
 
@@ -4233,17 +4455,17 @@ function omg_p13(v_x, v_y, v_line) {
     omg_enter("draw_syntax_line", 0);
     let v_spans, v_si, v_sp;
     omg_line = 3475;
-    if (omg_eq(omg_length(v_line), 0n)) {
+    if (omg_length(v_line) === 0) {
         return omg_leave(null);
     }
     v_spans = [];
     omg_line = 3477;
-    if (omg_has_key(omg_known(v_edit_hl_cache, "edit_hl_cache", 3477), v_line)) {
+    if (omg_has_key(v_edit_hl_cache, v_line)) {
         omg_line = 3478;
         v_spans = omg_index(v_edit_hl_cache, v_line);
     } else {
         omg_line = 3480;
-        if (omg_gt(omg_length(omg_dict_keys(v_edit_hl_cache)), 160n)) {
+        if (omg_length(omg_dict_keys(v_edit_hl_cache)) > 160) {
             v_edit_hl_cache = new Map();
         }
         omg_line = 3481;
@@ -4251,14 +4473,14 @@ function omg_p13(v_x, v_y, v_line) {
         omg_line = 3482;
         omg_index_set(v_edit_hl_cache, v_line, v_spans);
     }
-    v_si = 0n;
-    while (omg_line = 3485, omg_lt(v_si, omg_length(v_spans))) {
+    v_si = 0;
+    while (omg_line = 3485, v_si < omg_length(v_spans)) {
         omg_line = 3486;
         v_sp = omg_index(v_spans, v_si);
         omg_line = 3487;
-        omg_p14(omg_add(v_x, omg_index(v_sp, 0n)), v_y, omg_index(v_sp, 1n), omg_index(v_sp, 2n));
+        omg_p14(omg_add(v_x, omg_index(v_sp, 0)), v_y, omg_index(v_sp, 1), omg_index(v_sp, 2));
         omg_line = 3488;
-        v_si = omg_add(v_si, 1n);
+        v_si = omg_add(v_si, 1);
     }
     return omg_leave(null);
 }
@@ -4268,55 +4490,54 @@ function omg_p14(v_x, v_y, v_s, v_col) {
     let v_n, v_strip, v_full_y, v_cx, v_i, v_ch, v_base, v_ops, v_oi, v_on;
     omg_line = 743;
     v_n = omg_length(v_s);
-    if (omg_eq(v_n, 0n)) {
+    if (v_n === 0) {
         return omg_leave(null);
     }
     omg_line = 745;
-    if (omg_le(omg_add(v_y, 12n), omg_known(v_clip_y0, "clip_y0", 745)) || omg_ge(v_y, omg_known(v_clip_y1, "clip_y1", 745))) {
+    if (omg_le(omg_add(v_y, 12), v_clip_y0) || omg_ge(v_y, v_clip_y1)) {
         return omg_leave(null);
     }
     omg_line = 746;
     v_strip = omg_p26(v_col);
     omg_line = 747;
-    v_full_y = omg_ge(v_y, v_clip_y0) && omg_le(omg_add(v_y, 12n), omg_known(v_clip_y1, "clip_y1", 747));
+    v_full_y = omg_ge(v_y, v_clip_y0) && omg_le(omg_add(v_y, 12), v_clip_y1);
     v_cx = v_x;
-    v_i = 0n;
-    while (omg_line = 750, omg_lt(v_i, v_n)) {
+    v_i = 0;
+    while (v_i < v_n) {
         omg_line = 751;
-        if (omg_ge(v_cx, omg_known(v_clip_x1, "clip_x1", 751))) {
+        if (omg_ge(v_cx, v_clip_x1)) {
             break;
         }
         omg_line = 752;
-        L1: if (omg_gt(omg_add(v_cx, 8n), omg_known(v_clip_x0, "clip_x0", 752))) {
+        L1: if (omg_gt(omg_add(v_cx, 8), v_clip_x0)) {
             omg_line = 753;
             v_ch = omg_index(v_s, v_i);
             omg_line = 754;
-            if (!((v_ch !== " ") && omg_has_key(omg_known(v_glyph_map, "glyph_map", 754), v_ch))) break L1;
+            if (!((v_ch !== " ") && omg_has_key(v_glyph_map, v_ch))) break L1;
             omg_line = 755;
-            if ((omg_truthy(v_full_y) && omg_ge(v_cx, v_clip_x0)) && omg_le(omg_add(v_cx, 8n), v_clip_x1)) {
+            if ((v_full_y && omg_ge(v_cx, v_clip_x0)) && omg_le(omg_add(v_cx, 8), v_clip_x1)) {
                 omg_line = 756;
-                v_base = omg_mul(omg_add(omg_mul(v_y, omg_known(v_FB_W, "FB_W", 756)), v_cx), 3n);
+                v_base = omg_mul(omg_add(omg_mul(v_y, 640), v_cx), 3);
                 omg_line = 757;
-                v_ops = omg_index(omg_known(v_glyph_map, "glyph_map", 757), v_ch);
-                v_oi = 0n;
+                v_ops = omg_index(v_glyph_map, v_ch);
+                v_oi = 0;
                 omg_line = 759;
                 v_on = omg_length(v_ops);
                 while (true) {
-                    omg_line = 760;
-                    if (!omg_lt(v_oi, v_on)) break L1;
+                    if (!(v_oi < v_on)) break L1;
                     omg_line = 761;
-                    omg_bytes_copy(v_strip, 0n, omg_known(v_fb, "fb", 761), omg_add(v_base, omg_index(v_ops, v_oi)), omg_index(v_ops, omg_add(v_oi, 1n)));
+                    omg_bytes_copy(v_strip, 0, v_fb, omg_add(v_base, omg_index(v_ops, v_oi)), omg_index(v_ops, omg_add(v_oi, 1)));
                     omg_line = 762;
-                    v_oi = omg_add(v_oi, 2n);
+                    v_oi = omg_add(v_oi, 2);
                 }
             }
             omg_line = 765;
-            omg_p8(v_cx, v_y, omg_index(omg_known(v_glyph_idx, "glyph_idx", 765), v_ch), v_col);
+            omg_p8(v_cx, v_y, omg_index(v_glyph_idx, v_ch), v_col);
         }
         omg_line = 769;
-        v_cx = omg_add(v_cx, 8n);
+        v_cx = omg_add(v_cx, 8);
         omg_line = 770;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     return omg_leave(null);
 }
@@ -4329,38 +4550,37 @@ function omg_p15(v_x, v_y, v_s, v_col) {
     omg_line = 777;
     v_n = omg_length(v_bs);
     v_cx = v_x;
-    v_i = 0n;
-    while (omg_line = 780, omg_lt(v_i, v_n)) {
+    v_i = 0;
+    while (v_i < v_n) {
         omg_line = 781;
         v_code = omg_index(v_bs, v_i);
-        omg_line = 782;
-        if (omg_gt(v_code, 32n) && omg_le(v_code, 126n)) {
+        if ((v_code > 32) && (v_code <= 126)) {
             omg_line = 783;
-            v_g = omg_sub(v_code, 32n);
-            v_ry = 0n;
-            while (omg_line = 785, omg_lt(v_ry, 12n)) {
+            v_g = omg_sub(v_code, 32);
+            v_ry = 0;
+            while (v_ry < 12) {
                 omg_line = 786;
-                v_row = omg_index(omg_known(v_font_rows, "font_rows", 786), omg_add(omg_mul(v_g, 12n), v_ry));
-                if (omg_ne(v_row, 0n)) {
-                    v_rx = 0n;
-                    while (omg_line = 789, omg_lt(v_rx, 8n)) {
+                v_row = omg_index(v_font_rows, omg_add(omg_mul(v_g, 12), v_ry));
+                if (v_row !== 0) {
+                    v_rx = 0;
+                    while (v_rx < 8) {
                         omg_line = 790;
-                        if (omg_ne(omg_band(omg_shr(v_row, omg_sub(7n, v_rx)), 1n), 0n)) {
+                        if (omg_band(omg_shr(v_row, omg_sub(7, v_rx)), 1) !== 0) {
                             omg_line = 791;
-                            omg_p23(omg_add(v_cx, omg_mul(v_rx, 2n)), omg_add(v_y, omg_mul(v_ry, 2n)), 2n, 2n, v_col);
+                            omg_p23(omg_add(v_cx, omg_mul(v_rx, 2)), omg_add(v_y, omg_mul(v_ry, 2)), 2, 2, v_col);
                         }
                         omg_line = 793;
-                        v_rx = omg_add(v_rx, 1n);
+                        v_rx = omg_add(v_rx, 1);
                     }
                 }
                 omg_line = 796;
-                v_ry = omg_add(v_ry, 1n);
+                v_ry = omg_add(v_ry, 1);
             }
         }
         omg_line = 799;
-        v_cx = omg_add(v_cx, 16n);
+        v_cx = omg_add(v_cx, 16);
         omg_line = 800;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     return omg_leave(null);
 }
@@ -4370,40 +4590,39 @@ function omg_p16(v_buf, v_x, v_y, v_s, v_col) {
     let v_n, v_strip, v_cx, v_i, v_ch, v_base, v_ops, v_oi, v_on;
     omg_line = 718;
     v_n = omg_length(v_s);
-    if (omg_eq(v_n, 0n)) {
+    if (v_n === 0) {
         return omg_leave(null);
     }
     omg_line = 720;
     v_strip = omg_p26(v_col);
     v_cx = v_x;
-    v_i = 0n;
-    while (omg_line = 723, omg_lt(v_i, v_n)) {
-        omg_line = 724;
-        if (omg_ge(v_cx, omg_known(v_FB_W, "FB_W", 724))) {
+    v_i = 0;
+    while (v_i < v_n) {
+        if (v_cx >= 640) {
             break;
         }
         omg_line = 725;
         v_ch = omg_index(v_s, v_i);
         omg_line = 726;
-        if ((((((v_ch !== " ") && omg_has_key(omg_known(v_glyph_map, "glyph_map", 726), v_ch)) && omg_ge(v_cx, 0n)) && omg_le(omg_add(v_cx, 8n), v_FB_W)) && omg_ge(v_y, 0n)) && omg_le(omg_add(v_y, 12n), omg_known(v_FB_H, "FB_H", 726))) {
+        if ((((((v_ch !== " ") && omg_has_key(v_glyph_map, v_ch)) && (v_cx >= 0)) && (omg_add(v_cx, 8) <= 640)) && (v_y >= 0)) && (omg_add(v_y, 12) <= 400)) {
             omg_line = 727;
-            v_base = omg_mul(omg_add(omg_mul(v_y, v_FB_W), v_cx), 3n);
+            v_base = omg_mul(omg_add(omg_mul(v_y, 640), v_cx), 3);
             omg_line = 728;
-            v_ops = omg_index(omg_known(v_glyph_map, "glyph_map", 728), v_ch);
-            v_oi = 0n;
+            v_ops = omg_index(v_glyph_map, v_ch);
+            v_oi = 0;
             omg_line = 730;
             v_on = omg_length(v_ops);
-            while (omg_line = 731, omg_lt(v_oi, v_on)) {
+            while (v_oi < v_on) {
                 omg_line = 732;
-                omg_bytes_copy(v_strip, 0n, v_buf, omg_add(v_base, omg_index(v_ops, v_oi)), omg_index(v_ops, omg_add(v_oi, 1n)));
+                omg_bytes_copy(v_strip, 0, v_buf, omg_add(v_base, omg_index(v_ops, v_oi)), omg_index(v_ops, omg_add(v_oi, 1)));
                 omg_line = 733;
-                v_oi = omg_add(v_oi, 2n);
+                v_oi = omg_add(v_oi, 2);
             }
         }
         omg_line = 736;
-        v_cx = omg_add(v_cx, 8n);
+        v_cx = omg_add(v_cx, 8);
         omg_line = 737;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     return omg_leave(null);
 }
@@ -4412,53 +4631,49 @@ function omg_p17() {
     omg_enter("draw_twinkling_stars", 0);
     let v_t, v_max_y, v_i, v_sx, v_sy, v_v, v_col;
     omg_line = 1083;
-    v_t = omg_floor_div(omg_known(v_os_time_ms, "os_time_ms", 1083), 45n);
+    v_t = omg_floor_div(v_os_time_ms, 45);
     omg_line = 1084;
-    v_max_y = omg_sub(omg_known(v_DESK_H, "DESK_H", 1084), 10n);
-    if (omg_eq(omg_known(v_wp_theme, "wp_theme", 1085), 1n)) {
-        v_max_y = 226n;
+    v_max_y = omg_sub(372, 10);
+    if (v_wp_theme === 1) {
+        v_max_y = 226;
     }
-    v_i = 0n;
-    while (omg_line = 1087, omg_lt(v_i, omg_length(omg_known(v_tw_x, "tw_x", 1087)))) {
+    v_i = 0;
+    while (omg_line = 1087, v_i < omg_length(v_tw_x)) {
         omg_line = 1088;
         v_sx = omg_index(v_tw_x, v_i);
         omg_line = 1089;
-        v_sy = omg_index(omg_known(v_tw_y, "tw_y", 1089), v_i);
-        omg_line = 1090;
-        L1: if (omg_lt(v_sy, v_max_y) && (omg_truthy(omg_known(v_boot_active, "boot_active", 1090)) || omg_gt(v_sx, 82n))) {
+        v_sy = omg_index(v_tw_y, v_i);
+        L1: if ((v_sy < v_max_y) && (v_boot_active || (v_sx > 82))) {
             omg_line = 1091;
-            v_v = omg_index(omg_known(v_sin_tbl, "sin_tbl", 1091), omg_band(omg_add(omg_index(omg_known(v_tw_p, "tw_p", 1091), v_i), v_t), 255n));
-            omg_line = 1092;
-            if (!omg_gt(v_v, 250n)) break L1;
-            v_col = 13358561n;
-            omg_line = 1094;
-            if (omg_gt(v_v, 780n)) {
-                v_col = 16777215n;
+            v_v = omg_index(v_sin_tbl, omg_band(omg_add(omg_index(v_tw_p, v_i), v_t), 255));
+            if (!(v_v > 250)) break L1;
+            v_col = 13358561;
+            if (v_v > 780) {
+                v_col = 16777215;
             } else {
                 omg_line = 1095;
-                L2: if (omg_eq(omg_mod(v_i, 3n), 0n)) {
-                    v_col = 10980346n;
+                L2: if (omg_mod(v_i, 3) === 0) {
+                    v_col = 10980346;
                 } else {
                     omg_line = 1096;
-                    if (!omg_eq(omg_mod(v_i, 3n), 1n)) break L2;
-                    v_col = 6809849n;
+                    if (!(omg_mod(v_i, 3) === 1)) break L2;
+                    v_col = 6809849;
                 }
             }
             omg_line = 1097;
             omg_p78(v_sx, v_sy, v_col);
-            omg_line = 1098;
-            if (!omg_gt(v_v, 820n)) break L1;
+            if (!(v_v > 820)) break L1;
             omg_line = 1099;
-            omg_p78(omg_sub(v_sx, 1n), v_sy, 6583435n);
+            omg_p78(omg_sub(v_sx, 1), v_sy, 6583435);
             omg_line = 1100;
-            omg_p78(omg_add(v_sx, 1n), v_sy, 6583435n);
+            omg_p78(omg_add(v_sx, 1), v_sy, 6583435);
             omg_line = 1101;
-            omg_p78(v_sx, omg_sub(v_sy, 1n), 6583435n);
+            omg_p78(v_sx, omg_sub(v_sy, 1), 6583435);
             omg_line = 1102;
-            omg_p78(v_sx, omg_add(v_sy, 1n), 6583435n);
+            omg_p78(v_sx, omg_add(v_sy, 1), 6583435);
         }
         omg_line = 1106;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     return omg_leave(null);
 }
@@ -4466,245 +4681,238 @@ function omg_p17() {
 function omg_p18(v_key, v_held) {
     omg_enter("edit_handle_key", 0);
     let v_cur, v_left_s, v_right_s, v_nl, v_i, v_prev, v_new_col, v_c;
-    let _0;
-    if (omg_eq(v_held, 2n) && ((v_key === "s") || (v_key === "S"))) {
+    if (omg_eq(v_held, 2) && ((v_key === "s") || (v_key === "S"))) {
         omg_line = 2250;
         omg_p20();
         return omg_leave(null);
     }
     omg_line = 2253;
-    v_cur = omg_index(omg_known(v_edit_lines, "edit_lines", 2253), omg_known(v_edit_row, "edit_row", 2253));
-    L1: if (v_key === "up") {
-        omg_line = 2255;
-        if (omg_gt(v_edit_row, 0n)) {
-            v_edit_row = omg_sub(v_edit_row, 1n);
+    v_cur = omg_index(v_edit_lines, v_edit_row);
+    L13: {
+    L1: {
+    L12: {
+    L11: {
+    L10: {
+    L9: {
+    L8: {
+    L7: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (v_key) {
+        case "up":
+            break L2;
+        case "down":
+            break L3;
+        case "left":
+            break L4;
+        case "right":
+            break L5;
+        case "home":
+            break L6;
+        case "end":
+            break L7;
+        case "enter":
+            break L8;
+        case "backspace":
+            break L9;
+        case "delete":
+            break L10;
+        case "tab":
+            break L11;
+        case "space":
+            break L12;
+        default:
+            break L1;
+    }
+    }
+    omg_line = 2255;
+    if (omg_gt(v_edit_row, 0)) {
+        v_edit_row = omg_sub(v_edit_row, 1);
+    }
+    omg_line = 2256;
+    if (!omg_gt(v_edit_col, omg_length(omg_index(v_edit_lines, v_edit_row)))) break L13;
+    v_edit_col = omg_length(omg_index(v_edit_lines, v_edit_row));
+    break L13;
+    }
+    omg_line = 2258;
+    if (omg_lt(omg_add(v_edit_row, 1), omg_length(v_edit_lines))) {
+        v_edit_row = omg_add(v_edit_row, 1);
+    }
+    omg_line = 2259;
+    if (!omg_gt(v_edit_col, omg_length(omg_index(v_edit_lines, v_edit_row)))) break L13;
+    v_edit_col = omg_length(omg_index(v_edit_lines, v_edit_row));
+    break L13;
+    }
+    omg_line = 2261;
+    if (omg_gt(v_edit_col, 0)) {
+        omg_line = 2262;
+        v_edit_col = omg_sub(v_edit_col, 1);
+        break L13;
+    }
+    omg_line = 2263;
+    if (!omg_gt(v_edit_row, 0)) break L13;
+    omg_line = 2264;
+    v_edit_row = omg_sub(v_edit_row, 1);
+    omg_line = 2265;
+    v_edit_col = omg_length(omg_index(v_edit_lines, v_edit_row));
+    break L13;
+    }
+    omg_line = 2268;
+    if (omg_lt(v_edit_col, omg_length(v_cur))) {
+        omg_line = 2269;
+        v_edit_col = omg_add(v_edit_col, 1);
+        break L13;
+    }
+    omg_line = 2270;
+    if (!omg_lt(omg_add(v_edit_row, 1), omg_length(v_edit_lines))) break L13;
+    omg_line = 2271;
+    v_edit_row = omg_add(v_edit_row, 1);
+    v_edit_col = 0;
+    break L13;
+    }
+    v_edit_col = 0;
+    break L13;
+    }
+    omg_line = 2277;
+    v_edit_col = omg_length(v_cur);
+    break L13;
+    }
+    omg_line = 2279;
+    v_left_s = omg_slice(v_cur, 0, v_edit_col);
+    omg_line = 2280;
+    v_right_s = omg_slice(v_cur, v_edit_col, null);
+    omg_line = 2281;
+    omg_index_set(v_edit_lines, v_edit_row, v_left_s);
+    v_nl = [];
+    v_i = 0;
+    while (omg_line = 2284, v_i < omg_length(v_edit_lines)) {
+        omg_line = 2285;
+        omg_append(v_nl, omg_index(v_edit_lines, v_i));
+        if (omg_eq(v_i, v_edit_row)) {
+            omg_line = 2286;
+            omg_append(v_nl, v_right_s);
         }
-        omg_line = 2256;
-        if (!omg_gt(omg_known(v_edit_col, "edit_col", 2256), omg_length(omg_index(v_edit_lines, v_edit_row)))) break L1;
-        v_edit_col = omg_length(omg_index(v_edit_lines, v_edit_row));
-    } else {
-        L2: if (v_key === "down") {
-            omg_line = 2258;
-            if (omg_lt(omg_add(v_edit_row, 1n), omg_length(v_edit_lines))) {
-                v_edit_row = omg_add(v_edit_row, 1n);
-            }
-            omg_line = 2259;
-            if (!omg_gt(omg_known(v_edit_col, "edit_col", 2259), omg_length(omg_index(v_edit_lines, v_edit_row)))) break L2;
-            v_edit_col = omg_length(omg_index(v_edit_lines, v_edit_row));
-        } else {
-            L3: if (v_key === "left") {
-                omg_line = 2261;
-                if (omg_gt(omg_known(v_edit_col, "edit_col", 2261), 0n)) {
-                    omg_line = 2262;
-                    v_edit_col = omg_sub(v_edit_col, 1n);
-                    break L3;
-                }
-                omg_line = 2263;
-                if (!omg_gt(v_edit_row, 0n)) break L3;
-                omg_line = 2264;
-                v_edit_row = omg_sub(v_edit_row, 1n);
-                omg_line = 2265;
-                v_edit_col = omg_length(omg_index(v_edit_lines, v_edit_row));
-            } else {
-                L4: if (v_key === "right") {
-                    omg_line = 2268;
-                    if (omg_lt(omg_known(v_edit_col, "edit_col", 2268), omg_length(v_cur))) {
-                        omg_line = 2269;
-                        v_edit_col = omg_add(v_edit_col, 1n);
-                        break L4;
-                    }
-                    omg_line = 2270;
-                    if (!omg_lt(omg_add(v_edit_row, 1n), omg_length(v_edit_lines))) break L4;
-                    omg_line = 2271;
-                    v_edit_row = omg_add(v_edit_row, 1n);
-                    v_edit_col = 0n;
-                } else if (v_key === "home") {
-                    omg_line = 2275;
-                    if (v_edit_col === OMG_UNSET) omg_undefined("edit_col");
-                    v_edit_col = 0n;
-                } else if (v_key === "end") {
-                    omg_line = 2277;
-                    _0 = omg_length(v_cur);
-                    if (v_edit_col === OMG_UNSET) omg_undefined("edit_col");
-                    v_edit_col = _0;
-                } else if (v_key === "enter") {
-                    omg_line = 2279;
-                    v_left_s = omg_slice(v_cur, 0n, omg_known(v_edit_col, "edit_col", 2279));
-                    omg_line = 2280;
-                    v_right_s = omg_slice(v_cur, v_edit_col, null);
-                    omg_line = 2281;
-                    omg_index_set(v_edit_lines, v_edit_row, v_left_s);
-                    v_nl = [];
-                    v_i = 0n;
-                    while (omg_line = 2284, omg_lt(v_i, omg_length(v_edit_lines))) {
-                        omg_line = 2285;
-                        omg_append(v_nl, omg_index(v_edit_lines, v_i));
-                        if (omg_eq(v_i, v_edit_row)) {
-                            omg_line = 2286;
-                            omg_append(v_nl, v_right_s);
-                        }
-                        omg_line = 2287;
-                        v_i = omg_add(v_i, 1n);
-                    }
-                    v_edit_lines = v_nl;
-                    omg_line = 2290;
-                    v_edit_row = omg_add(v_edit_row, 1n);
-                    v_edit_col = 0n;
-                    omg_line = 2292;
-                    if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
-                    v_edit_dirty = true;
-                } else {
-                    L5: if (v_key === "backspace") {
-                        omg_line = 2294;
-                        if (omg_gt(omg_known(v_edit_col, "edit_col", 2294), 0n)) {
-                            omg_line = 2295;
-                            omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_slice(v_cur, 0n, omg_sub(v_edit_col, 1n)), omg_slice(v_cur, v_edit_col, null)));
-                            omg_line = 2296;
-                            v_edit_col = omg_sub(v_edit_col, 1n);
-                            omg_line = 2297;
-                            if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
-                            v_edit_dirty = true;
-                            break L5;
-                        }
-                        omg_line = 2298;
-                        if (!omg_gt(v_edit_row, 0n)) break L5;
-                        omg_line = 2299;
-                        v_prev = omg_index(v_edit_lines, omg_sub(v_edit_row, 1n));
-                        omg_line = 2300;
-                        v_new_col = omg_length(v_prev);
-                        omg_line = 2301;
-                        omg_index_set(v_edit_lines, omg_sub(v_edit_row, 1n), omg_add(v_prev, v_cur));
-                        omg_line = 2302;
-                        omg_list_pop(v_edit_lines, v_edit_row);
-                        omg_line = 2303;
-                        v_edit_row = omg_sub(v_edit_row, 1n);
-                        v_edit_col = v_new_col;
-                        omg_line = 2305;
-                        if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
-                        v_edit_dirty = true;
-                    } else {
-                        L6: if (v_key === "delete") {
-                            omg_line = 2308;
-                            if (omg_lt(omg_known(v_edit_col, "edit_col", 2308), omg_length(v_cur))) {
-                                omg_line = 2309;
-                                omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_slice(v_cur, 0n, v_edit_col), omg_slice(v_cur, omg_add(v_edit_col, 1n), null)));
-                                omg_line = 2310;
-                                if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
-                                v_edit_dirty = true;
-                                break L6;
-                            }
-                            omg_line = 2311;
-                            if (!omg_lt(omg_add(v_edit_row, 1n), omg_length(v_edit_lines))) break L6;
-                            omg_line = 2312;
-                            omg_index_set(v_edit_lines, v_edit_row, omg_add(v_cur, omg_index(v_edit_lines, omg_add(v_edit_row, 1n))));
-                            omg_line = 2313;
-                            omg_list_pop(v_edit_lines, omg_add(v_edit_row, 1n));
-                            omg_line = 2314;
-                            if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
-                            v_edit_dirty = true;
-                        } else if (v_key === "tab") {
-                            omg_line = 2317;
-                            omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_add(omg_slice(v_cur, 0n, omg_known(v_edit_col, "edit_col", 2317)), "  "), omg_slice(v_cur, v_edit_col, null)));
-                            omg_line = 2318;
-                            v_edit_col = omg_add(v_edit_col, 2n);
-                            omg_line = 2319;
-                            if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
-                            v_edit_dirty = true;
-                        } else {
-                            L7: if (v_key === "space") {
-                                omg_line = 2321;
-                                omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_add(omg_slice(v_cur, 0n, omg_known(v_edit_col, "edit_col", 2321)), " "), omg_slice(v_cur, v_edit_col, null)));
-                                omg_line = 2322;
-                                v_edit_col = omg_add(v_edit_col, 1n);
-                                omg_line = 2323;
-                                if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
-                                v_edit_dirty = true;
-                            } else {
-                                omg_line = 2324;
-                                if (!omg_eq(omg_length(v_key), 1n)) break L7;
-                                omg_line = 2325;
-                                v_c = omg_ascii(v_key);
-                                omg_line = 2326;
-                                if (!(omg_ge(v_c, 32n) && omg_le(v_c, 126n))) break L7;
-                                omg_line = 2327;
-                                omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_add(omg_slice(v_cur, 0n, omg_known(v_edit_col, "edit_col", 2327)), v_key), omg_slice(v_cur, v_edit_col, null)));
-                                omg_line = 2328;
-                                v_edit_col = omg_add(v_edit_col, 1n);
-                                omg_line = 2329;
-                                if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
-                                v_edit_dirty = true;
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        omg_line = 2287;
+        v_i = omg_add(v_i, 1);
+    }
+    v_edit_lines = v_nl;
+    omg_line = 2290;
+    v_edit_row = omg_add(v_edit_row, 1);
+    v_edit_col = 0;
+    v_edit_dirty = true;
+    break L13;
+    }
+    omg_line = 2294;
+    if (omg_gt(v_edit_col, 0)) {
+        omg_line = 2295;
+        omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_slice(v_cur, 0, omg_sub(v_edit_col, 1)), omg_slice(v_cur, v_edit_col, null)));
+        omg_line = 2296;
+        v_edit_col = omg_sub(v_edit_col, 1);
+        v_edit_dirty = true;
+        break L13;
+    }
+    omg_line = 2298;
+    if (!omg_gt(v_edit_row, 0)) break L13;
+    omg_line = 2299;
+    v_prev = omg_index(v_edit_lines, omg_sub(v_edit_row, 1));
+    omg_line = 2300;
+    v_new_col = omg_length(v_prev);
+    omg_line = 2301;
+    omg_index_set(v_edit_lines, omg_sub(v_edit_row, 1), omg_add(v_prev, v_cur));
+    omg_line = 2302;
+    omg_list_pop(v_edit_lines, v_edit_row);
+    omg_line = 2303;
+    v_edit_row = omg_sub(v_edit_row, 1);
+    v_edit_col = v_new_col;
+    v_edit_dirty = true;
+    break L13;
+    }
+    omg_line = 2308;
+    if (omg_lt(v_edit_col, omg_length(v_cur))) {
+        omg_line = 2309;
+        omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_slice(v_cur, 0, v_edit_col), omg_slice(v_cur, omg_add(v_edit_col, 1), null)));
+        v_edit_dirty = true;
+        break L13;
+    }
+    omg_line = 2311;
+    if (!omg_lt(omg_add(v_edit_row, 1), omg_length(v_edit_lines))) break L13;
+    omg_line = 2312;
+    omg_index_set(v_edit_lines, v_edit_row, omg_add(v_cur, omg_index(v_edit_lines, omg_add(v_edit_row, 1))));
+    omg_line = 2313;
+    omg_list_pop(v_edit_lines, omg_add(v_edit_row, 1));
+    v_edit_dirty = true;
+    break L13;
+    }
+    omg_line = 2317;
+    omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_add(omg_slice(v_cur, 0, v_edit_col), "  "), omg_slice(v_cur, v_edit_col, null)));
+    omg_line = 2318;
+    v_edit_col = omg_add(v_edit_col, 2);
+    v_edit_dirty = true;
+    break L13;
+    }
+    omg_line = 2321;
+    omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_add(omg_slice(v_cur, 0, v_edit_col), " "), omg_slice(v_cur, v_edit_col, null)));
+    omg_line = 2322;
+    v_edit_col = omg_add(v_edit_col, 1);
+    v_edit_dirty = true;
+    break L13;
+    }
+    omg_line = 2324;
+    if (!(omg_length(v_key) === 1)) break L13;
+    omg_line = 2325;
+    v_c = omg_ascii(v_key);
+    if (!((v_c >= 32) && (v_c <= 126))) break L13;
+    omg_line = 2327;
+    omg_index_set(v_edit_lines, v_edit_row, omg_add(omg_add(omg_slice(v_cur, 0, v_edit_col), v_key), omg_slice(v_cur, v_edit_col, null)));
+    omg_line = 2328;
+    v_edit_col = omg_add(v_edit_col, 1);
+    v_edit_dirty = true;
     }
     omg_line = 2332;
-    if (omg_lt(v_edit_row, omg_known(v_edit_scroll, "edit_scroll", 2332))) {
+    if (omg_lt(v_edit_row, v_edit_scroll)) {
         v_edit_scroll = v_edit_row;
     }
     omg_line = 2333;
-    if (omg_ge(v_edit_row, omg_add(v_edit_scroll, 16n))) {
-        v_edit_scroll = omg_sub(v_edit_row, 15n);
+    if (omg_ge(v_edit_row, omg_add(v_edit_scroll, 16))) {
+        v_edit_scroll = omg_sub(v_edit_row, 15);
     }
     return omg_leave(null);
 }
 
 function omg_p19(v_fname) {
     omg_enter("edit_load_file", 0);
-    let _0;
-    _0 = v_fname;
-    omg_line = 2226;
-    if (v_edit_fname === OMG_UNSET) omg_undefined("edit_fname");
-    v_edit_fname = _0;
+    v_edit_fname = v_fname;
     omg_line = 2227;
-    if (omg_has_key(omg_known(v_fs_files, "fs_files", 2227), v_fname)) {
+    if (omg_has_key(v_fs_files, v_fname)) {
         omg_line = 2228;
-        _0 = omg_p104(omg_index(v_fs_files, v_fname));
-        if (v_edit_lines === OMG_UNSET) omg_undefined("edit_lines");
-        v_edit_lines = _0;
+        v_edit_lines = omg_p104(omg_index(v_fs_files, v_fname));
     } else {
         omg_line = 2230;
-        _0 = [";;;omg", omg_add(omg_add("emit \"Hello from ", v_fname), "!\"")];
-        if (v_edit_lines === OMG_UNSET) omg_undefined("edit_lines");
-        v_edit_lines = _0;
+        v_edit_lines = [";;;omg", omg_add(omg_add("emit \"Hello from ", v_fname), "!\"")];
     }
     omg_line = 2232;
-    if (omg_eq(omg_length(v_edit_lines), 0n)) {
+    if (omg_length(v_edit_lines) === 0) {
         v_edit_lines = [""];
     }
-    omg_line = 2233;
-    if (v_edit_row === OMG_UNSET) omg_undefined("edit_row");
-    v_edit_row = 0n;
-    omg_line = 2234;
-    if (v_edit_col === OMG_UNSET) omg_undefined("edit_col");
-    v_edit_col = 0n;
-    omg_line = 2235;
-    if (v_edit_scroll === OMG_UNSET) omg_undefined("edit_scroll");
-    v_edit_scroll = 0n;
-    omg_line = 2236;
-    if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
+    v_edit_row = 0;
+    v_edit_col = 0;
+    v_edit_scroll = 0;
     v_edit_dirty = false;
     omg_line = 2237;
-    _0 = omg_add("Loaded ", v_fname);
-    if (v_edit_status === OMG_UNSET) omg_undefined("edit_status");
-    v_edit_status = _0;
+    v_edit_status = omg_add("Loaded ", v_fname);
     return omg_leave(null);
 }
 
 function omg_p20() {
     omg_enter("edit_save_file", 0);
-    let _0;
     omg_line = 2242;
-    omg_index_set(omg_known(v_fs_files, "fs_files", 2242), omg_known(v_edit_fname, "edit_fname", 2242), omg_add(omg_list_join(omg_known(v_edit_lines, "edit_lines", 2242), "\n"), "\n"));
-    omg_line = 2243;
-    if (v_edit_dirty === OMG_UNSET) omg_undefined("edit_dirty");
+    omg_index_set(v_fs_files, v_edit_fname, omg_add(omg_list_join(v_edit_lines, "\n"), "\n"));
     v_edit_dirty = false;
     omg_line = 2244;
-    _0 = omg_add("Saved ", v_edit_fname);
-    if (v_edit_status === OMG_UNSET) omg_undefined("edit_status");
-    v_edit_status = _0;
+    v_edit_status = omg_add("Saved ", v_edit_fname);
     return omg_leave(null);
 }
 
@@ -4712,7 +4920,7 @@ function omg_p21(v_cx, v_cy, v_rad, v_col) {
     omg_enter("fill_circle", 0);
     let v_r2, v_dy, v_rem, v_dx;
     omg_line = 576;
-    if (omg_le(v_rad, 0n)) {
+    if (omg_le(v_rad, 0)) {
         return omg_leave(null);
     }
     omg_line = 577;
@@ -4723,14 +4931,14 @@ function omg_p21(v_cx, v_cy, v_rad, v_col) {
         omg_line = 580;
         v_rem = omg_sub(v_r2, omg_mul(v_dy, v_dy));
         omg_line = 581;
-        if (omg_ge(v_rem, 0n)) {
+        if (omg_ge(v_rem, 0)) {
             omg_line = 582;
-            v_dx = omg_floor(omg_sqrt(v_rem));
+            v_dx = omg_raw_floor(omg_sqrt(v_rem).v);
             omg_line = 583;
-            omg_p23(omg_sub(v_cx, v_dx), omg_add(v_cy, v_dy), omg_add(omg_mul(v_dx, 2n), 1n), 1n, v_col);
+            omg_p23(omg_sub(v_cx, v_dx), omg_add(v_cy, v_dy), omg_add(omg_mul(v_dx, 2), 1), 1, v_col);
         }
         omg_line = 585;
-        v_dy = omg_add(v_dy, 1n);
+        v_dy = omg_add(v_dy, 1);
     }
     return omg_leave(null);
 }
@@ -4738,8 +4946,7 @@ function omg_p21(v_cx, v_cy, v_rad, v_col) {
 function omg_p22(v_buf, v_cx, v_cy, v_rx, v_ry, v_col) {
     omg_enter("fill_ellipse_buf", 0);
     let v_strip, v_ry2, v_dy, v_yy, v_frac, v_dx, v_x0, v_x1;
-    omg_line = 591;
-    if (omg_le(v_rx, 0n) || omg_le(v_ry, 0n)) {
+    if ((v_rx <= 0) || (v_ry <= 0)) {
         return omg_leave(null);
     }
     omg_line = 592;
@@ -4748,28 +4955,26 @@ function omg_p22(v_buf, v_cx, v_cy, v_rx, v_ry, v_col) {
     v_ry2 = omg_mul(v_ry, v_ry);
     omg_line = 594;
     v_dy = omg_neg(v_ry);
-    while (omg_line = 595, omg_le(v_dy, v_ry)) {
+    while (v_dy <= v_ry) {
         omg_line = 596;
         v_yy = omg_add(v_cy, v_dy);
-        omg_line = 597;
-        L1: if (omg_ge(v_yy, 0n) && omg_lt(v_yy, omg_known(v_FB_H, "FB_H", 597))) {
+        L1: if ((v_yy >= 0) && (v_yy < 400)) {
             omg_line = 598;
-            v_frac = omg_sub(1.0, omg_div(omg_mul(v_dy, v_dy), v_ry2));
-            omg_line = 599;
-            if (!omg_gt(v_frac, 0.0)) break L1;
+            v_frac = 1.0 - omg_raw_div(Number(omg_mul(v_dy, v_dy)), Number(v_ry2));
+            if (!(v_frac > 0.0)) break L1;
             omg_line = 600;
-            v_dx = omg_floor(omg_mul(v_rx, omg_sqrt(v_frac)));
+            v_dx = omg_raw_floor((Number(v_rx) * omg_raw_sqrt(v_frac)));
             omg_line = 601;
-            v_x0 = omg_p36(omg_sub(v_cx, v_dx), 0n);
+            v_x0 = omg_p36(omg_sub(v_cx, v_dx), 0);
             omg_line = 602;
-            v_x1 = omg_p37(omg_add(omg_add(v_cx, v_dx), 1n), omg_known(v_FB_W, "FB_W", 602));
+            v_x1 = omg_p37(omg_add(omg_add(v_cx, v_dx), 1), 640);
             omg_line = 603;
             if (!omg_lt(v_x0, v_x1)) break L1;
             omg_line = 604;
-            omg_bytes_copy(v_strip, 0n, v_buf, omg_mul(omg_add(omg_mul(v_yy, v_FB_W), v_x0), 3n), omg_mul(omg_sub(v_x1, v_x0), 3n));
+            omg_bytes_copy(v_strip, 0, v_buf, omg_mul(omg_add(omg_mul(v_yy, 640), v_x0), 3), omg_mul(omg_sub(v_x1, v_x0), 3));
         }
         omg_line = 608;
-        v_dy = omg_add(v_dy, 1n);
+        v_dy = omg_add(v_dy, 1);
     }
     return omg_leave(null);
 }
@@ -4778,17 +4983,17 @@ function omg_p23(v_x, v_y, v_w, v_h, v_col) {
     omg_enter("fill_rect", 0);
     let v_x0, v_y0, v_x1, v_y1, v_strip, v_span_b, v_off, v_yy;
     omg_line = 448;
-    if (omg_le(v_w, 0n) || omg_le(v_h, 0n)) {
+    if (omg_le(v_w, 0) || omg_le(v_h, 0)) {
         return omg_leave(null);
     }
     omg_line = 449;
-    v_x0 = omg_p36(v_x, omg_known(v_clip_x0, "clip_x0", 449));
+    v_x0 = omg_p36(v_x, v_clip_x0);
     omg_line = 450;
-    v_y0 = omg_p36(v_y, omg_known(v_clip_y0, "clip_y0", 450));
+    v_y0 = omg_p36(v_y, v_clip_y0);
     omg_line = 451;
-    v_x1 = omg_p37(omg_add(v_x, v_w), omg_known(v_clip_x1, "clip_x1", 451));
+    v_x1 = omg_p37(omg_add(v_x, v_w), v_clip_x1);
     omg_line = 452;
-    v_y1 = omg_p37(omg_add(v_y, v_h), omg_known(v_clip_y1, "clip_y1", 452));
+    v_y1 = omg_p37(omg_add(v_y, v_h), v_clip_y1);
     omg_line = 453;
     if (omg_ge(v_x0, v_x1) || omg_ge(v_y0, v_y1)) {
         return omg_leave(null);
@@ -4796,17 +5001,17 @@ function omg_p23(v_x, v_y, v_w, v_h, v_col) {
     omg_line = 454;
     v_strip = omg_p26(v_col);
     omg_line = 455;
-    v_span_b = omg_mul(omg_sub(v_x1, v_x0), 3n);
+    v_span_b = omg_mul(omg_sub(v_x1, v_x0), 3);
     omg_line = 456;
-    v_off = omg_mul(omg_add(omg_mul(v_y0, omg_known(v_FB_W, "FB_W", 456)), v_x0), 3n);
+    v_off = omg_mul(omg_add(omg_mul(v_y0, 640), v_x0), 3);
     v_yy = v_y0;
     while (omg_line = 458, omg_lt(v_yy, v_y1)) {
         omg_line = 459;
-        omg_bytes_copy(v_strip, 0n, omg_known(v_fb, "fb", 459), v_off, v_span_b);
+        omg_bytes_copy(v_strip, 0, v_fb, v_off, v_span_b);
         omg_line = 460;
-        v_off = omg_add(v_off, omg_known(v_FB_STRIDE, "FB_STRIDE", 460));
+        v_off = omg_add(v_off, 1920);
         omg_line = 461;
-        v_yy = omg_add(v_yy, 1n);
+        v_yy = omg_add(v_yy, 1);
     }
     return omg_leave(null);
 }
@@ -4815,17 +5020,17 @@ function omg_p24(v_buf, v_x, v_y, v_w, v_h, v_col) {
     omg_enter("fill_rect_buf", 0);
     let v_x0, v_y0, v_x1, v_y1, v_strip, v_span_b, v_off, v_yy;
     omg_line = 429;
-    if (omg_le(v_w, 0n) || omg_le(v_h, 0n)) {
+    if ((v_w <= 0) || omg_le(v_h, 0)) {
         return omg_leave(null);
     }
     omg_line = 430;
-    v_x0 = omg_p36(v_x, 0n);
+    v_x0 = omg_p36(v_x, 0);
     omg_line = 431;
-    v_y0 = omg_p36(v_y, 0n);
+    v_y0 = omg_p36(v_y, 0);
     omg_line = 432;
-    v_x1 = omg_p37(omg_add(v_x, v_w), omg_known(v_FB_W, "FB_W", 432));
+    v_x1 = omg_p37(omg_add(v_x, v_w), 640);
     omg_line = 433;
-    v_y1 = omg_p37(omg_add(v_y, v_h), omg_known(v_FB_H, "FB_H", 433));
+    v_y1 = omg_p37(omg_add(v_y, v_h), 400);
     omg_line = 434;
     if (omg_ge(v_x0, v_x1) || omg_ge(v_y0, v_y1)) {
         return omg_leave(null);
@@ -4833,17 +5038,17 @@ function omg_p24(v_buf, v_x, v_y, v_w, v_h, v_col) {
     omg_line = 435;
     v_strip = omg_p26(v_col);
     omg_line = 436;
-    v_span_b = omg_mul(omg_sub(v_x1, v_x0), 3n);
+    v_span_b = omg_mul(omg_sub(v_x1, v_x0), 3);
     omg_line = 437;
-    v_off = omg_mul(omg_add(omg_mul(v_y0, v_FB_W), v_x0), 3n);
+    v_off = omg_mul(omg_add(omg_mul(v_y0, 640), v_x0), 3);
     v_yy = v_y0;
     while (omg_line = 439, omg_lt(v_yy, v_y1)) {
         omg_line = 440;
-        omg_bytes_copy(v_strip, 0n, v_buf, v_off, v_span_b);
+        omg_bytes_copy(v_strip, 0, v_buf, v_off, v_span_b);
         omg_line = 441;
-        v_off = omg_add(v_off, omg_known(v_FB_STRIDE, "FB_STRIDE", 441));
+        v_off = omg_add(v_off, 1920);
         omg_line = 442;
-        v_yy = omg_add(v_yy, 1n);
+        v_yy = omg_add(v_yy, 1);
     }
     return omg_leave(null);
 }
@@ -4854,19 +5059,19 @@ function omg_p25(v_hex_s, v_first_g) {
     omg_line = 625;
     v_bs = omg_string_bytes(v_hex_s);
     omg_line = 626;
-    v_count = omg_floor_div(omg_length(v_bs), 2n);
+    v_count = omg_floor_div(omg_length(v_bs), 2);
     omg_line = 627;
-    v_dst = omg_mul(v_first_g, 12n);
-    v_i = 0n;
-    while (omg_line = 629, omg_lt(v_i, v_count)) {
+    v_dst = omg_mul(v_first_g, 12);
+    v_i = 0;
+    while (v_i < v_count) {
         omg_line = 630;
-        v_hi = omg_p34(omg_index(v_bs, omg_mul(v_i, 2n)));
+        v_hi = omg_p34(omg_index(v_bs, omg_mul(v_i, 2)));
         omg_line = 631;
-        v_lo = omg_p34(omg_index(v_bs, omg_add(omg_mul(v_i, 2n), 1n)));
+        v_lo = omg_p34(omg_index(v_bs, omg_add(omg_mul(v_i, 2), 1)));
         omg_line = 632;
-        omg_index_set(omg_known(v_font_rows, "font_rows", 632), omg_add(v_dst, v_i), omg_bor(omg_shl(v_hi, 4n), v_lo));
+        omg_index_set(v_font_rows, omg_add(v_dst, v_i), omg_bor(omg_shl(v_hi, 4), v_lo));
         omg_line = 633;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     return omg_leave(null);
 }
@@ -4875,27 +5080,27 @@ function omg_p26(v_col) {
     omg_enter("get_row", 0);
     let v_strip, v_span;
     omg_line = 411;
-    if (omg_has_key(omg_known(v_row_cache, "row_cache", 411), v_col)) {
+    if (omg_has_key(v_row_cache, v_col)) {
         omg_line = 412;
         return omg_leave(omg_index(v_row_cache, v_col));
     }
     omg_line = 414;
-    v_strip = omg_bytes_repeat(0n, omg_known(v_FB_STRIDE, "FB_STRIDE", 414));
+    v_strip = omg_bytes_repeat(0, 1920);
     omg_line = 415;
-    omg_index_set(v_strip, 0n, omg_band(omg_shr(v_col, 16n), 255n));
+    omg_index_set(v_strip, 0, omg_band(omg_shr(v_col, 16), 255));
     omg_line = 416;
-    omg_index_set(v_strip, 1n, omg_band(omg_shr(v_col, 8n), 255n));
+    omg_index_set(v_strip, 1, omg_band(omg_shr(v_col, 8), 255));
     omg_line = 417;
-    omg_index_set(v_strip, 2n, omg_band(v_col, 255n));
-    v_span = 3n;
-    while (omg_line = 419, omg_lt(v_span, 1536n)) {
+    omg_index_set(v_strip, 2, omg_band(v_col, 255));
+    v_span = 3;
+    while (v_span < 1536) {
         omg_line = 420;
-        omg_bytes_copy(v_strip, 0n, v_strip, v_span, v_span);
+        omg_bytes_copy(v_strip, 0, v_strip, v_span, v_span);
         omg_line = 421;
-        v_span = omg_mul(v_span, 2n);
+        v_span = omg_mul(v_span, 2);
     }
     omg_line = 423;
-    omg_bytes_copy(v_strip, 0n, v_strip, 1536n, 384n);
+    omg_bytes_copy(v_strip, 0, v_strip, 1536, 384);
     omg_line = 424;
     omg_index_set(v_row_cache, v_col, v_strip);
     return omg_leave(v_strip);
@@ -4903,13 +5108,13 @@ function omg_p26(v_col) {
 
 function omg_p27(v_idx) {
     omg_enter("get_song_name", 0);
-    if (omg_eq(v_idx, 0n)) {
+    if (v_idx === 0) {
         return omg_leave("OMG Theme");
     }
-    if (omg_eq(v_idx, 1n)) {
+    if (v_idx === 1) {
         return omg_leave("Star Boy");
     }
-    if (omg_eq(v_idx, 2n)) {
+    if (v_idx === 2) {
         return omg_leave("Neon Arp");
     }
     return omg_leave("Chime");
@@ -4917,373 +5122,335 @@ function omg_p27(v_idx) {
 
 function omg_p28(v_idx) {
     omg_enter("get_song_notes", 0);
-    if (omg_eq(v_idx, 0n)) {
-        return omg_leave([523n, 659n, 784n, 1046n, 880n, 784n, 659n, 587n, 523n, 659n, 784n, 988n, 880n, 784n, 659n, 0n]);
+    if (v_idx === 0) {
+        return omg_leave([523, 659, 784, 1046, 880, 784, 659, 587, 523, 659, 784, 988, 880, 784, 659, 0]);
     }
-    if (omg_eq(v_idx, 1n)) {
-        return omg_leave([440n, 440n, 523n, 587n, 659n, 0n, 587n, 523n, 392n, 440n, 523n, 587n, 523n, 440n, 392n, 0n]);
+    if (v_idx === 1) {
+        return omg_leave([440, 440, 523, 587, 659, 0, 587, 523, 392, 440, 523, 587, 523, 440, 392, 0]);
     }
-    if (omg_eq(v_idx, 2n)) {
-        return omg_leave([262n, 330n, 392n, 523n, 392n, 330n, 294n, 349n, 440n, 587n, 440n, 349n, 330n, 392n, 494n, 659n]);
+    if (v_idx === 2) {
+        return omg_leave([262, 330, 392, 523, 392, 330, 294, 349, 440, 587, 440, 349, 330, 392, 494, 659]);
     }
-    return omg_leave([523n, 0n, 659n, 784n, 0n, 988n, 1175n, 0n, 1046n, 0n, 784n, 659n, 587n, 0n, 523n, 0n]);
+    return omg_leave([523, 0, 659, 784, 0, 988, 1175, 0, 1046, 0, 784, 659, 587, 0, 523, 0]);
 }
 
 function omg_p29(v_wid, v_lx, v_ly) {
     omg_enter("handle_app_click", 0);
     let v_r, v_c, v_ks, v_fn, v_idx, v_wi, v_b_slots, v_bi, v_bx, v_ni, v_w_map, v_wk, v_ni2, v_pc, v_pr, v_pi, v_px, v_py, v_labels, v_col, v_row;
-    let _0;
-    if (omg_eq(v_wid, omg_known(v_WIN_EDIT, "WIN_EDIT", 2636))) {
-        omg_line = 2637;
-        if (omg_lt(v_ly, 22n)) {
-            omg_line = 2638;
-            if (omg_truthy(omg_p77(v_lx, v_ly, 168n, 3n, 44n, 16n))) {
-                omg_line = 2639;
-                omg_p19("scratch.omg");
+    L1: {
+    L9: {
+    L8: {
+    L7: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (v_wid) {
+        case 1:
+            break L2;
+        case 2:
+            break L3;
+        case 3:
+            break L4;
+        case 4:
+            break L5;
+        case 5:
+            break L6;
+        case 6:
+            break L7;
+        case 7:
+            break L8;
+        case 8:
+            break L9;
+        default:
+            break L1;
+    }
+    }
+    omg_line = 2637;
+    if (omg_lt(v_ly, 22)) {
+        omg_line = 2638;
+        if (omg_p77(v_lx, v_ly, 168, 3, 44, 16)) {
+            omg_line = 2639;
+            omg_p19("scratch.omg");
+        } else {
+            omg_line = 2640;
+            L10: if (omg_p77(v_lx, v_ly, 218, 3, 48, 16)) {
+                omg_line = 2641;
+                omg_p20();
             } else {
-                omg_line = 2640;
-                L1: if (omg_truthy(omg_p77(v_lx, v_ly, 218n, 3n, 48n, 16n))) {
-                    omg_line = 2641;
-                    omg_p20();
-                } else {
-                    omg_line = 2642;
-                    if (!omg_truthy(omg_p77(v_lx, v_ly, 272n, 3n, 46n, 16n))) break L1;
-                    omg_line = 2643;
-                    omg_p20();
-                    omg_line = 2644;
-                    omg_p112(omg_known(v_WIN_TERM, "WIN_TERM", 2644));
-                    omg_line = 2645;
-                    omg_p109(omg_add("run ", omg_known(v_edit_fname, "edit_fname", 2645)));
-                }
+                omg_line = 2642;
+                if (!omg_p77(v_lx, v_ly, 272, 3, 46, 16)) break L10;
+                omg_line = 2643;
+                omg_p20();
+                omg_line = 2644;
+                omg_p112(0);
+                omg_line = 2645;
+                omg_p109(omg_add("run ", v_edit_fname));
             }
-            return omg_leave(null);
-        }
-        omg_line = 2650;
-        v_r = omg_add(omg_known(v_edit_scroll, "edit_scroll", 2650), omg_floor_div(omg_sub(v_ly, 26n), 13n));
-        omg_line = 2651;
-        v_c = omg_floor_div(omg_sub(v_lx, 34n), 8n);
-        omg_line = 2652;
-        if (omg_ge(v_r, 0n) && omg_lt(v_r, omg_length(omg_known(v_edit_lines, "edit_lines", 2652)))) {
-            _0 = v_r;
-            omg_line = 2653;
-            if (v_edit_row === OMG_UNSET) omg_undefined("edit_row");
-            v_edit_row = _0;
-            omg_line = 2654;
-            _0 = omg_p35(v_c, 0n, omg_length(omg_index(omg_known(v_edit_lines, "edit_lines", 2654), v_r)));
-            if (v_edit_col === OMG_UNSET) omg_undefined("edit_col");
-            v_edit_col = _0;
         }
         return omg_leave(null);
     }
-    if (omg_eq(v_wid, omg_known(v_WIN_FILES, "WIN_FILES", 2659))) {
-        omg_line = 2660;
-        v_ks = omg_dict_keys(omg_known(v_fs_files, "fs_files", 2660));
-        omg_line = 2661;
-        if (omg_lt(v_ly, 22n)) {
-            omg_line = 2662;
-            if (omg_ge(omg_known(v_files_sel, "files_sel", 2662), 0n) && omg_lt(v_files_sel, omg_length(v_ks))) {
-                omg_line = 2663;
-                v_fn = omg_index(v_ks, v_files_sel);
-                omg_line = 2664;
-                if (omg_truthy(omg_p77(v_lx, v_ly, 152n, 3n, 48n, 16n))) {
-                    omg_line = 2665;
-                    omg_p19(v_fn);
-                    omg_line = 2666;
-                    omg_p112(v_WIN_EDIT);
-                } else {
-                    omg_line = 2667;
-                    L2: if (omg_truthy(omg_p77(v_lx, v_ly, 206n, 3n, 44n, 16n))) {
-                        omg_line = 2668;
-                        omg_p112(omg_known(v_WIN_TERM, "WIN_TERM", 2668));
-                        omg_line = 2669;
-                        if (omg_ge(omg_str_find(v_fn, ".omg"), 0n)) {
-                            omg_line = 2670;
-                            omg_p109(omg_add("run ", v_fn));
-                            break L2;
-                        }
-                        omg_line = 2672;
-                        omg_p109(omg_add("cat ", v_fn));
-                    } else {
-                        omg_line = 2674;
-                        if (!omg_truthy(omg_p77(v_lx, v_ly, 256n, 3n, 44n, 16n))) break L2;
-                        omg_line = 2675;
-                        omg_dict_delete(v_fs_files, v_fn);
-                        omg_line = 2676;
-                        _0 = omg_add("Deleted ", v_fn);
-                        if (v_files_status === OMG_UNSET) omg_undefined("files_status");
-                        v_files_status = _0;
-                        omg_line = 2677;
-                        if (!omg_ge(v_files_sel, omg_length(omg_dict_keys(v_fs_files)))) break L2;
-                        omg_line = 2678;
-                        v_files_sel = omg_p36(0n, omg_sub(omg_length(omg_dict_keys(v_fs_files)), 1n));
+    omg_line = 2650;
+    v_r = omg_add(v_edit_scroll, omg_floor_div(omg_sub(v_ly, 26), 13));
+    omg_line = 2651;
+    v_c = omg_floor_div(omg_sub(v_lx, 34), 8);
+    omg_line = 2652;
+    if (omg_ge(v_r, 0) && omg_lt(v_r, omg_length(v_edit_lines))) {
+        v_edit_row = v_r;
+        omg_line = 2654;
+        v_edit_col = omg_p35(v_c, 0, omg_length(omg_index(v_edit_lines, v_r)));
+    }
+    return omg_leave(null);
+    }
+    omg_line = 2660;
+    v_ks = omg_dict_keys(v_fs_files);
+    omg_line = 2661;
+    if (omg_lt(v_ly, 22)) {
+        omg_line = 2662;
+        if (omg_ge(v_files_sel, 0) && omg_lt(v_files_sel, omg_length(v_ks))) {
+            omg_line = 2663;
+            v_fn = omg_index(v_ks, v_files_sel);
+            omg_line = 2664;
+            if (omg_p77(v_lx, v_ly, 152, 3, 48, 16)) {
+                omg_line = 2665;
+                omg_p19(v_fn);
+                omg_line = 2666;
+                omg_p112(1);
+            } else {
+                omg_line = 2667;
+                L11: if (omg_p77(v_lx, v_ly, 206, 3, 44, 16)) {
+                    omg_line = 2668;
+                    omg_p112(0);
+                    omg_line = 2669;
+                    if (omg_str_find(v_fn, ".omg") >= 0) {
+                        omg_line = 2670;
+                        omg_p109(omg_add("run ", v_fn));
+                        break L11;
                     }
+                    omg_line = 2672;
+                    omg_p109(omg_add("cat ", v_fn));
+                } else {
+                    omg_line = 2674;
+                    if (!omg_p77(v_lx, v_ly, 256, 3, 44, 16)) break L11;
+                    omg_line = 2675;
+                    omg_dict_delete(v_fs_files, v_fn);
+                    omg_line = 2676;
+                    v_files_status = omg_add("Deleted ", v_fn);
+                    omg_line = 2677;
+                    if (!omg_ge(v_files_sel, omg_length(omg_dict_keys(v_fs_files)))) break L11;
+                    omg_line = 2678;
+                    v_files_sel = omg_p36(0, omg_sub(omg_length(omg_dict_keys(v_fs_files)), 1));
                 }
             }
-            return omg_leave(null);
-        }
-        omg_line = 2684;
-        L3: if (omg_ge(v_ly, 26n) && omg_lt(v_ly, 142n)) {
-            omg_line = 2685;
-            v_idx = omg_floor_div(omg_sub(v_ly, 26n), 16n);
-            omg_line = 2686;
-            if (!(omg_ge(v_idx, 0n) && omg_lt(v_idx, omg_length(v_ks)))) break L3;
-            _0 = v_idx;
-            omg_line = 2687;
-            if (v_files_sel === OMG_UNSET) omg_undefined("files_sel");
-            v_files_sel = _0;
-            omg_line = 2688;
-            _0 = omg_add(omg_add(omg_add(omg_index(v_ks, v_idx), " ("), omg_length(omg_index(v_fs_files, omg_index(v_ks, v_idx)))), " B)");
-            if (v_files_status === OMG_UNSET) omg_undefined("files_status");
-            v_files_status = _0;
         }
         return omg_leave(null);
     }
-    if (omg_eq(v_wid, omg_known(v_WIN_SYNTH, "WIN_SYNTH", 2694))) {
-        omg_line = 2696;
-        L4: if (omg_ge(v_ly, 4n) && omg_lt(v_ly, 22n)) {
-            v_wi = 0n;
-            while (omg_line = 2698, omg_lt(v_wi, 4n)) {
-                omg_line = 2699;
-                if (omg_truthy(omg_p77(v_lx, v_ly, omg_add(6n, omg_mul(v_wi, 42n)), 4n, 38n, 17n))) {
-                    _0 = v_wi;
-                    omg_line = 2700;
-                    if (v_synth_wave === OMG_UNSET) omg_undefined("synth_wave");
-                    v_synth_wave = _0;
-                    omg_line = 2701;
-                    omg_p108(440n, 110n, v_synth_wave, 700n);
+    omg_line = 2684;
+    L12: if (omg_ge(v_ly, 26) && omg_lt(v_ly, 142)) {
+        omg_line = 2685;
+        v_idx = omg_floor_div(omg_sub(v_ly, 26), 16);
+        omg_line = 2686;
+        if (!(omg_ge(v_idx, 0) && omg_lt(v_idx, omg_length(v_ks)))) break L12;
+        v_files_sel = v_idx;
+        omg_line = 2688;
+        v_files_status = omg_add(omg_add(omg_add(omg_index(v_ks, v_idx), " ("), omg_length(omg_index(v_fs_files, omg_index(v_ks, v_idx)))), " B)");
+    }
+    return omg_leave(null);
+    }
+    omg_line = 2696;
+    L13: if (omg_ge(v_ly, 4) && omg_lt(v_ly, 22)) {
+        v_wi = 0;
+        while (v_wi < 4) {
+            omg_line = 2699;
+            if (omg_p77(v_lx, v_ly, omg_add(6, omg_mul(v_wi, 42)), 4, 38, 17)) {
+                v_synth_wave = v_wi;
+                omg_line = 2701;
+                omg_p108(440, 110, v_synth_wave, 700);
+                return omg_leave(null);
+            }
+            omg_line = 2704;
+            v_wi = omg_add(v_wi, 1);
+        }
+        omg_line = 2707;
+        if (omg_p77(v_lx, v_ly, 182, 4, 20, 17)) {
+            omg_line = 2708;
+            v_synth_song = omg_mod(omg_add(v_synth_song, 3), 4);
+            v_synth_step_idx = 0;
+            return omg_leave(null);
+        }
+        omg_line = 2712;
+        if (omg_p77(v_lx, v_ly, 286, 4, 20, 17)) {
+            omg_line = 2713;
+            v_synth_song = omg_mod(omg_add(v_synth_song, 1), 4);
+            v_synth_step_idx = 0;
+            return omg_leave(null);
+        }
+        omg_line = 2717;
+        if (!omg_p77(v_lx, v_ly, 310, 4, 48, 17)) break L13;
+        v_synth_playing = v_synth_playing === false;
+        v_synth_step_idx = 0;
+        v_synth_step_ms = 0;
+        return omg_leave(null);
+    }
+    omg_line = 2725;
+    L14: if (omg_ge(v_ly, 104) && omg_lt(v_ly, 216)) {
+        v_b_slots = [[1, 34], [3, 78], [6, 166], [8, 210], [10, 254]];
+        omg_line = 2728;
+        if (omg_lt(v_ly, 170)) {
+            v_bi = 0;
+            while (omg_line = 2730, v_bi < omg_length(v_b_slots)) {
+                omg_line = 2731;
+                v_bx = omg_index(omg_index(v_b_slots, v_bi), 1);
+                omg_line = 2732;
+                if (omg_ge(v_lx, v_bx) && omg_lt(v_lx, omg_add(v_bx, 26))) {
+                    omg_line = 2733;
+                    v_ni = omg_index(omg_index(v_b_slots, v_bi), 0);
+                    omg_line = 2734;
+                    omg_p108(omg_index(v_piano_freqs, v_ni), 260, v_synth_wave, 820);
+                    v_synth_lit_key = v_ni;
+                    v_synth_lit_ms = 220;
                     return omg_leave(null);
                 }
-                omg_line = 2704;
-                v_wi = omg_add(v_wi, 1n);
+                omg_line = 2739;
+                v_bi = omg_add(v_bi, 1);
             }
-            omg_line = 2707;
-            if (omg_truthy(omg_p77(v_lx, v_ly, 182n, 4n, 20n, 17n))) {
-                omg_line = 2708;
-                v_synth_song = omg_mod(omg_add(omg_known(v_synth_song, "synth_song", 2708), 3n), 4n);
-                omg_line = 2709;
-                if (v_synth_step_idx === OMG_UNSET) omg_undefined("synth_step_idx");
-                v_synth_step_idx = 0n;
-                return omg_leave(null);
-            }
-            omg_line = 2712;
-            if (omg_truthy(omg_p77(v_lx, v_ly, 286n, 4n, 20n, 17n))) {
-                omg_line = 2713;
-                v_synth_song = omg_mod(omg_add(omg_known(v_synth_song, "synth_song", 2713), 1n), 4n);
-                omg_line = 2714;
-                if (v_synth_step_idx === OMG_UNSET) omg_undefined("synth_step_idx");
-                v_synth_step_idx = 0n;
-                return omg_leave(null);
-            }
-            omg_line = 2717;
-            if (!omg_truthy(omg_p77(v_lx, v_ly, 310n, 4n, 48n, 17n))) break L4;
-            v_synth_playing = !omg_truthy(omg_known(v_synth_playing, "synth_playing", 2718));
-            omg_line = 2719;
-            if (v_synth_step_idx === OMG_UNSET) omg_undefined("synth_step_idx");
-            v_synth_step_idx = 0n;
-            omg_line = 2720;
-            if (v_synth_step_ms === OMG_UNSET) omg_undefined("synth_step_ms");
-            v_synth_step_ms = 0n;
-            return omg_leave(null);
         }
-        omg_line = 2725;
-        L5: if (omg_ge(v_ly, 104n) && omg_lt(v_ly, 216n)) {
-            v_b_slots = [[1n, 34n], [3n, 78n], [6n, 166n], [8n, 210n], [10n, 254n]];
-            omg_line = 2728;
-            if (omg_lt(v_ly, 170n)) {
-                v_bi = 0n;
-                while (omg_line = 2730, omg_lt(v_bi, omg_length(v_b_slots))) {
-                    omg_line = 2731;
-                    v_bx = omg_index(omg_index(v_b_slots, v_bi), 1n);
-                    omg_line = 2732;
-                    if (omg_ge(v_lx, v_bx) && omg_lt(v_lx, omg_add(v_bx, 26n))) {
-                        omg_line = 2733;
-                        v_ni = omg_index(omg_index(v_b_slots, v_bi), 0n);
-                        omg_line = 2734;
-                        omg_p108(omg_index(omg_known(v_piano_freqs, "piano_freqs", 2734), v_ni), 260n, omg_known(v_synth_wave, "synth_wave", 2734), 820n);
-                        _0 = v_ni;
-                        omg_line = 2735;
-                        if (v_synth_lit_key === OMG_UNSET) omg_undefined("synth_lit_key");
-                        v_synth_lit_key = _0;
-                        omg_line = 2736;
-                        if (v_synth_lit_ms === OMG_UNSET) omg_undefined("synth_lit_ms");
-                        v_synth_lit_ms = 220n;
-                        return omg_leave(null);
-                    }
-                    omg_line = 2739;
-                    v_bi = omg_add(v_bi, 1n);
-                }
-            }
-            v_w_map = [0n, 2n, 4n, 5n, 7n, 9n, 11n, 12n];
-            omg_line = 2744;
-            v_wk = omg_floor_div(omg_sub(v_lx, 6n), 44n);
-            omg_line = 2745;
-            if (!(omg_ge(v_wk, 0n) && omg_lt(v_wk, 8n))) break L5;
-            omg_line = 2746;
-            v_ni2 = omg_index(v_w_map, v_wk);
-            omg_line = 2747;
-            omg_p108(omg_index(omg_known(v_piano_freqs, "piano_freqs", 2747), v_ni2), 260n, omg_known(v_synth_wave, "synth_wave", 2747), 820n);
-            _0 = v_ni2;
-            omg_line = 2748;
-            if (v_synth_lit_key === OMG_UNSET) omg_undefined("synth_lit_key");
-            v_synth_lit_key = _0;
-            omg_line = 2749;
-            if (v_synth_lit_ms === OMG_UNSET) omg_undefined("synth_lit_ms");
-            v_synth_lit_ms = 220n;
-        }
-        return omg_leave(null);
+        v_w_map = [0, 2, 4, 5, 7, 9, 11, 12];
+        omg_line = 2744;
+        v_wk = omg_floor_div(omg_sub(v_lx, 6), 44);
+        omg_line = 2745;
+        if (!(omg_ge(v_wk, 0) && omg_lt(v_wk, 8))) break L14;
+        omg_line = 2746;
+        v_ni2 = omg_index(v_w_map, v_wk);
+        omg_line = 2747;
+        omg_p108(omg_index(v_piano_freqs, v_ni2), 260, v_synth_wave, 820);
+        v_synth_lit_key = v_ni2;
+        v_synth_lit_ms = 220;
     }
-    if (omg_eq(v_wid, omg_known(v_WIN_3D, "WIN_3D", 2755))) {
-        omg_line = 2756;
-        if (omg_lt(v_ly, 22n)) {
-            omg_line = 2757;
-            if (omg_truthy(omg_p77(v_lx, v_ly, 4n, 3n, 34n, 16n))) {
-                if (v_d3_shape === OMG_UNSET) omg_undefined("d3_shape");
-                v_d3_shape = 0n;
-            } else if (omg_line = 2758, omg_truthy(omg_p77(v_lx, v_ly, 40n, 3n, 34n, 16n))) {
-                if (v_d3_shape === OMG_UNSET) omg_undefined("d3_shape");
-                v_d3_shape = 1n;
-            } else if (omg_line = 2759, omg_truthy(omg_p77(v_lx, v_ly, 76n, 3n, 34n, 16n))) {
-                if (v_d3_shape === OMG_UNSET) omg_undefined("d3_shape");
-                v_d3_shape = 2n;
-            } else if (omg_line = 2760, omg_truthy(omg_p77(v_lx, v_ly, 112n, 3n, 34n, 16n))) {
-                if (v_d3_shape === OMG_UNSET) omg_undefined("d3_shape");
-                v_d3_shape = 3n;
-            } else {
-                omg_line = 2761;
-                L6: if (omg_truthy(omg_p77(v_lx, v_ly, 149n, 3n, 25n, 16n))) {
-                    v_d3_auto = !omg_truthy(omg_known(v_d3_auto, "d3_auto", 2761));
-                } else {
-                    omg_line = 2762;
-                    if (!omg_truthy(omg_p77(v_lx, v_ly, 176n, 3n, 25n, 16n))) break L6;
-                    v_d3_stars = !omg_truthy(omg_known(v_d3_stars, "d3_stars", 2762));
-                }
-            }
-            return omg_leave(null);
-        }
-        omg_line = 2765;
-        if (v_d3_drag === OMG_UNSET) omg_undefined("d3_drag");
-        v_d3_drag = true;
-        _0 = v_lx;
-        omg_line = 2766;
-        if (v_d3_lx === OMG_UNSET) omg_undefined("d3_lx");
-        v_d3_lx = _0;
-        _0 = v_ly;
-        omg_line = 2767;
-        if (v_d3_ly === OMG_UNSET) omg_undefined("d3_ly");
-        v_d3_ly = _0;
-        return omg_leave(null);
+    return omg_leave(null);
     }
-    if (omg_eq(v_wid, omg_known(v_WIN_PAINT, "WIN_PAINT", 2771))) {
-        omg_line = 2773;
-        if (omg_lt(v_ly, 22n)) {
-            omg_line = 2774;
-            if (omg_truthy(omg_p77(v_lx, v_ly, 6n, 3n, 24n, 16n))) {
-                if (v_paint_brush === OMG_UNSET) omg_undefined("paint_brush");
-                v_paint_brush = 1n;
-            } else if (omg_line = 2775, omg_truthy(omg_p77(v_lx, v_ly, 34n, 3n, 24n, 16n))) {
-                if (v_paint_brush === OMG_UNSET) omg_undefined("paint_brush");
-                v_paint_brush = 3n;
-            } else if (omg_line = 2776, omg_truthy(omg_p77(v_lx, v_ly, 62n, 3n, 24n, 16n))) {
-                if (v_paint_brush === OMG_UNSET) omg_undefined("paint_brush");
-                v_paint_brush = 6n;
-            } else {
-                omg_line = 2777;
-                L7: if (omg_truthy(omg_p77(v_lx, v_ly, 232n, 3n, 50n, 16n))) {
-                    omg_p74(921882n);
-                } else {
-                    omg_line = 2778;
-                    if (!omg_truthy(omg_p77(v_lx, v_ly, 286n, 3n, 50n, 16n))) break L7;
-                    omg_p74(omg_index(omg_known(v_paint_palette, "paint_palette", 2778), omg_known(v_paint_col_idx, "paint_col_idx", 2778)));
-                }
-            }
-            return omg_leave(null);
-        }
-        omg_line = 2782;
-        L8: if (((omg_ge(v_lx, 6n) && omg_lt(v_lx, 52n)) && omg_ge(v_ly, 26n)) && omg_lt(v_ly, 194n)) {
-            omg_line = 2783;
-            v_pc = omg_floor_div(omg_sub(v_lx, 6n), 22n);
-            omg_line = 2784;
-            v_pr = omg_floor_div(omg_sub(v_ly, 26n), 26n);
-            omg_line = 2785;
-            v_pi = omg_add(omg_mul(v_pr, 2n), v_pc);
-            omg_line = 2786;
-            if (!(((omg_ge(v_pc, 0n) && omg_lt(v_pc, 2n)) && omg_ge(v_pi, 0n)) && omg_lt(v_pi, omg_length(omg_known(v_paint_palette, "paint_palette", 2786))))) break L8;
-            _0 = v_pi;
-            omg_line = 2787;
-            if (v_paint_col_idx === OMG_UNSET) omg_undefined("paint_col_idx");
-            v_paint_col_idx = _0;
-            return omg_leave(null);
-        }
-        omg_line = 2792;
-        v_px = omg_sub(v_lx, 56n);
-        omg_line = 2793;
-        v_py = omg_sub(v_ly, 26n);
-        omg_line = 2794;
-        if (((omg_ge(v_px, 0n) && omg_lt(v_px, omg_known(v_PAINT_W, "PAINT_W", 2794))) && omg_ge(v_py, 0n)) && omg_lt(v_py, omg_known(v_PAINT_H, "PAINT_H", 2794))) {
-            omg_line = 2795;
-            if (v_paint_drawing === OMG_UNSET) omg_undefined("paint_drawing");
-            v_paint_drawing = true;
-            _0 = v_px;
-            omg_line = 2796;
-            if (v_paint_lx === OMG_UNSET) omg_undefined("paint_lx");
-            v_paint_lx = _0;
-            _0 = v_py;
-            omg_line = 2797;
-            if (v_paint_ly === OMG_UNSET) omg_undefined("paint_ly");
-            v_paint_ly = _0;
-            omg_line = 2798;
-            omg_p76(v_px, v_py, v_px, v_py);
-        }
-        return omg_leave(null);
-    }
-    if (omg_eq(v_wid, omg_known(v_WIN_SNAKE, "WIN_SNAKE", 2803))) {
-        omg_line = 2804;
-        L9: if (omg_lt(v_ly, 22n)) {
-            omg_line = 2805;
-            if (omg_truthy(omg_p77(v_lx, v_ly, 174n, 3n, 58n, 16n))) {
-                if (omg_truthy(omg_known(v_snake_over, "snake_over", 2806))) {
-                    omg_line = 2806;
-                    omg_p101();
-                    break L9;
-                }
-                v_snake_paused = !omg_truthy(omg_known(v_snake_paused, "snake_paused", 2807));
-                break L9;
-            }
-            omg_line = 2808;
-            if (!omg_truthy(omg_p77(v_lx, v_ly, 238n, 3n, 56n, 16n))) break L9;
-            omg_line = 2809;
-            omg_p101();
+    omg_line = 2756;
+    if (omg_lt(v_ly, 22)) {
+        omg_line = 2757;
+        if (omg_p77(v_lx, v_ly, 4, 3, 34, 16)) {
+            v_d3_shape = 0;
+        } else if (omg_line = 2758, omg_p77(v_lx, v_ly, 40, 3, 34, 16)) {
+            v_d3_shape = 1;
+        } else if (omg_line = 2759, omg_p77(v_lx, v_ly, 76, 3, 34, 16)) {
+            v_d3_shape = 2;
+        } else if (omg_line = 2760, omg_p77(v_lx, v_ly, 112, 3, 34, 16)) {
+            v_d3_shape = 3;
         } else {
-            if (!omg_truthy(omg_known(v_snake_over, "snake_over", 2811))) break L9;
-            omg_line = 2812;
-            omg_p101();
+            omg_line = 2761;
+            L15: if (omg_p77(v_lx, v_ly, 149, 3, 25, 16)) {
+                v_d3_auto = v_d3_auto === false;
+            } else {
+                omg_line = 2762;
+                if (!omg_p77(v_lx, v_ly, 176, 3, 25, 16)) break L15;
+                v_d3_stars = v_d3_stars === false;
+            }
         }
         return omg_leave(null);
     }
-    if (omg_eq(v_wid, omg_known(v_WIN_CALC, "WIN_CALC", 2817))) {
-        v_labels = ["C", "+/-", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", "0", ".", "="];
-        omg_line = 2826;
-        L10: if (((omg_ge(v_ly, 58n) && omg_lt(v_ly, 218n)) && omg_ge(v_lx, 8n)) && omg_lt(v_lx, 204n)) {
-            omg_line = 2827;
-            v_col = omg_floor_div(omg_sub(v_lx, 8n), 49n);
-            omg_line = 2828;
-            v_row = omg_floor_div(omg_sub(v_ly, 58n), 32n);
-            omg_line = 2829;
-            if (!(((omg_ge(v_col, 0n) && omg_lt(v_col, 4n)) && omg_ge(v_row, 0n)) && omg_lt(v_row, 5n))) break L10;
-            omg_line = 2830;
-            omg_p4(omg_index(v_labels, omg_add(omg_mul(v_row, 4n), v_col)));
+    v_d3_drag = true;
+    v_d3_lx = v_lx;
+    v_d3_ly = v_ly;
+    return omg_leave(null);
+    }
+    omg_line = 2773;
+    if (omg_lt(v_ly, 22)) {
+        omg_line = 2774;
+        if (omg_p77(v_lx, v_ly, 6, 3, 24, 16)) {
+            v_paint_brush = 1;
+        } else if (omg_line = 2775, omg_p77(v_lx, v_ly, 34, 3, 24, 16)) {
+            v_paint_brush = 3;
+        } else if (omg_line = 2776, omg_p77(v_lx, v_ly, 62, 3, 24, 16)) {
+            v_paint_brush = 6;
+        } else {
+            omg_line = 2777;
+            L16: if (omg_p77(v_lx, v_ly, 232, 3, 50, 16)) {
+                omg_p74(921882);
+            } else {
+                omg_line = 2778;
+                if (!omg_p77(v_lx, v_ly, 286, 3, 50, 16)) break L16;
+                omg_p74(omg_index(v_paint_palette, v_paint_col_idx));
+            }
         }
         return omg_leave(null);
     }
-    if (omg_eq(v_wid, omg_known(v_WIN_SYSMON, "WIN_SYSMON", 2836))) {
-        omg_line = 2837;
-        if (omg_truthy(omg_p77(v_lx, v_ly, 114n, 86n, 84n, 17n))) {
-            omg_line = 2838;
-            v_wp_theme = omg_mod(omg_add(omg_known(v_wp_theme, "wp_theme", 2838), 1n), 4n);
-            omg_line = 2839;
-            omg_p2();
-        }
+    omg_line = 2782;
+    L17: if (((omg_ge(v_lx, 6) && omg_lt(v_lx, 52)) && omg_ge(v_ly, 26)) && omg_lt(v_ly, 194)) {
+        omg_line = 2783;
+        v_pc = omg_floor_div(omg_sub(v_lx, 6), 22);
+        omg_line = 2784;
+        v_pr = omg_floor_div(omg_sub(v_ly, 26), 26);
+        omg_line = 2785;
+        v_pi = omg_add(omg_mul(v_pr, 2), v_pc);
+        omg_line = 2786;
+        if (!(((omg_ge(v_pc, 0) && omg_lt(v_pc, 2)) && omg_ge(v_pi, 0)) && omg_lt(v_pi, omg_length(v_paint_palette)))) break L17;
+        v_paint_col_idx = v_pi;
         return omg_leave(null);
+    }
+    omg_line = 2792;
+    v_px = omg_sub(v_lx, 56);
+    omg_line = 2793;
+    v_py = omg_sub(v_ly, 26);
+    omg_line = 2794;
+    if (((omg_ge(v_px, 0) && omg_lt(v_px, 280)) && omg_ge(v_py, 0)) && omg_lt(v_py, 192)) {
+        v_paint_drawing = true;
+        v_paint_lx = v_px;
+        v_paint_ly = v_py;
+        omg_line = 2798;
+        omg_p76(v_px, v_py, v_px, v_py);
+    }
+    return omg_leave(null);
+    }
+    omg_line = 2804;
+    L18: if (omg_lt(v_ly, 22)) {
+        omg_line = 2805;
+        if (omg_p77(v_lx, v_ly, 174, 3, 58, 16)) {
+            if (v_snake_over) {
+                omg_line = 2806;
+                omg_p101();
+                break L18;
+            }
+            v_snake_paused = v_snake_paused === false;
+            break L18;
+        }
+        omg_line = 2808;
+        if (!omg_p77(v_lx, v_ly, 238, 3, 56, 16)) break L18;
+        omg_line = 2809;
+        omg_p101();
+    } else {
+        if (!v_snake_over) break L18;
+        omg_line = 2812;
+        omg_p101();
+    }
+    return omg_leave(null);
+    }
+    v_labels = ["C", "+/-", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", "0", ".", "="];
+    omg_line = 2826;
+    L19: if (((omg_ge(v_ly, 58) && omg_lt(v_ly, 218)) && omg_ge(v_lx, 8)) && omg_lt(v_lx, 204)) {
+        omg_line = 2827;
+        v_col = omg_floor_div(omg_sub(v_lx, 8), 49);
+        omg_line = 2828;
+        v_row = omg_floor_div(omg_sub(v_ly, 58), 32);
+        omg_line = 2829;
+        if (!(((omg_ge(v_col, 0) && omg_lt(v_col, 4)) && omg_ge(v_row, 0)) && omg_lt(v_row, 5))) break L19;
+        omg_line = 2830;
+        omg_p4(omg_index(v_labels, omg_add(omg_mul(v_row, 4), v_col)));
+    }
+    return omg_leave(null);
+    }
+    omg_line = 2837;
+    if (omg_p77(v_lx, v_ly, 114, 86, 84, 17)) {
+        omg_line = 2838;
+        v_wp_theme = omg_mod(omg_add(v_wp_theme, 1), 4);
+        omg_line = 2839;
+        omg_p2();
+    }
+    return omg_leave(null);
     }
     return omg_leave(null);
 }
@@ -5292,183 +5459,288 @@ function omg_p30(v_key, v_held) {
     omg_enter("handle_key_down", 0);
     let v_cmd, v_c, v_lk, v_pi, v_sk;
     let _0;
-    if (omg_truthy(omg_known(v_boot_active, "boot_active", 3031))) {
+    if (v_boot_active) {
         v_boot_active = false;
         return omg_leave(null);
     }
-    if ((v_key === "escape") && omg_truthy(omg_known(v_start_open, "start_open", 3035))) {
-        omg_line = 3036;
-        if (v_start_open === OMG_UNSET) omg_undefined("start_open");
+    if ((v_key === "escape") && v_start_open) {
         v_start_open = false;
         return omg_leave(null);
     }
     omg_line = 3039;
-    if ((omg_lt(omg_known(v_focused_win, "focused_win", 3039), 0n) || !omg_truthy(omg_attr(omg_index(omg_known(v_wins, "wins", 3039), v_focused_win), "open"))) || omg_truthy(omg_attr(omg_index(omg_known(v_wins, "wins", 3039), v_focused_win), "min"))) {
+    if (((v_focused_win < 0) || (omg_truthy(omg_attr(omg_index(v_wins, v_focused_win), "open")) === false)) || omg_truthy(omg_attr(omg_index(v_wins, v_focused_win), "min"))) {
         return omg_leave(null);
     }
-    if (omg_eq(v_focused_win, omg_known(v_WIN_TERM, "WIN_TERM", 3043))) {
-        if (v_key === "enter") {
-            v_cmd = omg_known(v_term_input, "term_input", 3045);
-            v_term_input = "";
-            omg_line = 3047;
-            omg_p109(v_cmd);
-        } else {
-            L1: if (v_key === "backspace") {
-                omg_line = 3049;
-                if (!omg_gt(omg_length(omg_known(v_term_input, "term_input", 3049)), 0n)) break L1;
-                omg_line = 3050;
-                v_term_input = omg_slice(v_term_input, 0n, omg_sub(omg_length(v_term_input), 1n));
-            } else {
-                L2: if (v_key === "up") {
-                    omg_line = 3053;
-                    if (!(omg_gt(omg_length(omg_known(v_term_hist, "term_hist", 3053)), 0n) && omg_gt(omg_known(v_term_hist_idx, "term_hist_idx", 3053), 0n))) break L2;
-                    omg_line = 3054;
-                    v_term_hist_idx = omg_sub(omg_known(v_term_hist_idx, "term_hist_idx", 3054), 1n);
-                    omg_line = 3055;
-                    _0 = omg_index(v_term_hist, v_term_hist_idx);
-                    if (v_term_input === OMG_UNSET) omg_undefined("term_input");
-                    v_term_input = _0;
-                } else {
-                    L3: if (v_key === "down") {
-                        omg_line = 3058;
-                        if (omg_lt(omg_add(omg_known(v_term_hist_idx, "term_hist_idx", 3058), 1n), omg_length(omg_known(v_term_hist, "term_hist", 3058)))) {
-                            omg_line = 3059;
-                            v_term_hist_idx = omg_add(v_term_hist_idx, 1n);
-                            omg_line = 3060;
-                            _0 = omg_index(v_term_hist, v_term_hist_idx);
-                            if (v_term_input === OMG_UNSET) omg_undefined("term_input");
-                            v_term_input = _0;
-                            break L3;
-                        }
-                        omg_line = 3062;
-                        v_term_hist_idx = omg_length(v_term_hist);
-                        omg_line = 3063;
-                        if (v_term_input === OMG_UNSET) omg_undefined("term_input");
-                        v_term_input = "";
-                    } else if (v_key === "pageup") {
-                        omg_line = 3066;
-                        v_term_scroll = omg_p35(omg_add(omg_known(v_term_scroll, "term_scroll", 3066), 5n), 0n, omg_p36(0n, omg_sub(omg_length(omg_known(v_term_lines, "term_lines", 3066)), 8n)));
-                    } else if (v_key === "pagedown") {
-                        omg_line = 3068;
-                        v_term_scroll = omg_p35(omg_sub(omg_known(v_term_scroll, "term_scroll", 3068), 5n), 0n, omg_p36(0n, omg_sub(omg_length(omg_known(v_term_lines, "term_lines", 3068)), 8n)));
-                    } else {
-                        L4: if (v_key === "space") {
-                            omg_line = 3070;
-                            if (!omg_lt(omg_length(omg_known(v_term_input, "term_input", 3070)), 34n)) break L4;
-                            v_term_input = omg_add(v_term_input, " ");
-                        } else {
-                            omg_line = 3071;
-                            if (!omg_eq(omg_length(v_key), 1n)) break L4;
-                            omg_line = 3072;
-                            v_c = omg_ascii(v_key);
-                            omg_line = 3073;
-                            if (!((omg_ge(v_c, 32n) && omg_le(v_c, 126n)) && omg_lt(omg_length(omg_known(v_term_input, "term_input", 3073)), 34n))) break L4;
-                            omg_line = 3074;
-                            v_term_input = omg_add(omg_known(v_term_input, "term_input", 3074), v_key);
-                        }
-                    }
-                }
-            }
-        }
-        return omg_leave(null);
+    L1: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (v_focused_win) {
+        case 0:
+            break L2;
+        case 1:
+            break L3;
+        case 3:
+            break L4;
+        case 6:
+            break L5;
+        case 7:
+            break L6;
+        default:
+            break L1;
     }
-    if (omg_eq(v_focused_win, omg_known(v_WIN_EDIT, "WIN_EDIT", 3080))) {
-        omg_line = 3081;
-        omg_p18(v_key, v_held);
-        return omg_leave(null);
     }
-    if (omg_eq(v_focused_win, omg_known(v_WIN_SYNTH, "WIN_SYNTH", 3085))) {
-        omg_line = 3086;
-        v_lk = omg_p103(v_key);
-        v_pi = 0n;
-        while (omg_line = 3088, omg_lt(v_pi, omg_length(omg_known(v_piano_keys, "piano_keys", 3088)))) {
-            omg_line = 3089;
-            if (omg_eq(omg_index(v_piano_keys, v_pi), v_lk)) {
-                omg_line = 3090;
-                omg_p108(omg_index(omg_known(v_piano_freqs, "piano_freqs", 3090), v_pi), 280n, omg_known(v_synth_wave, "synth_wave", 3090), 840n);
-                _0 = v_pi;
-                omg_line = 3091;
-                if (v_synth_lit_key === OMG_UNSET) omg_undefined("synth_lit_key");
-                v_synth_lit_key = _0;
-                omg_line = 3092;
-                if (v_synth_lit_ms === OMG_UNSET) omg_undefined("synth_lit_ms");
-                v_synth_lit_ms = 220n;
-                return omg_leave(null);
-            }
-            omg_line = 3095;
-            v_pi = omg_add(v_pi, 1n);
-        }
-        if (v_key === "space") {
-            v_synth_playing = !omg_truthy(omg_known(v_synth_playing, "synth_playing", 3098));
-            omg_line = 3099;
-            if (v_synth_step_idx === OMG_UNSET) omg_undefined("synth_step_idx");
-            v_synth_step_idx = 0n;
-            omg_line = 3100;
-            if (v_synth_step_ms === OMG_UNSET) omg_undefined("synth_step_ms");
-            v_synth_step_ms = 0n;
-        }
-        return omg_leave(null);
+    L15: {
+    L7: {
+    L14: {
+    L13: {
+    L12: {
+    L11: {
+    L10: {
+    L9: {
+    L8: {
+    switch (v_key) {
+        case "enter":
+            break L8;
+        case "backspace":
+            break L9;
+        case "up":
+            break L10;
+        case "down":
+            break L11;
+        case "pageup":
+            break L12;
+        case "pagedown":
+            break L13;
+        case "space":
+            break L14;
+        default:
+            break L7;
     }
-    if (omg_eq(v_focused_win, omg_known(v_WIN_SNAKE, "WIN_SNAKE", 3105))) {
-        omg_line = 3106;
-        v_sk = omg_p103(v_key);
-        if (((v_sk === "right") || (v_sk === "d")) && omg_ne(omg_known(v_snake_dir, "snake_dir", 3107), 2n)) {
-            omg_line = 3107;
-            if (v_snake_ndir === OMG_UNSET) omg_undefined("snake_ndir");
-            v_snake_ndir = 0n;
-        } else if (((v_sk === "down") || (v_sk === "s")) && omg_ne(omg_known(v_snake_dir, "snake_dir", 3108), 3n)) {
-            omg_line = 3108;
-            if (v_snake_ndir === OMG_UNSET) omg_undefined("snake_ndir");
-            v_snake_ndir = 1n;
-        } else if (((v_sk === "left") || (v_sk === "a")) && omg_ne(omg_known(v_snake_dir, "snake_dir", 3109), 0n)) {
-            omg_line = 3109;
-            if (v_snake_ndir === OMG_UNSET) omg_undefined("snake_ndir");
-            v_snake_ndir = 2n;
-        } else if (((v_sk === "up") || (v_sk === "w")) && omg_ne(omg_known(v_snake_dir, "snake_dir", 3110), 1n)) {
-            omg_line = 3110;
-            if (v_snake_ndir === OMG_UNSET) omg_undefined("snake_ndir");
-            v_snake_ndir = 3n;
-        } else {
-            L5: if (v_sk === "space") {
-                if (omg_truthy(omg_known(v_snake_over, "snake_over", 3112))) {
-                    omg_line = 3112;
-                    omg_p101();
-                    break L5;
-                }
-                v_snake_paused = !omg_truthy(omg_known(v_snake_paused, "snake_paused", 3113));
-            } else {
-                if (!(v_sk === "r")) break L5;
-                omg_line = 3115;
-                omg_p101();
-            }
-        }
-        return omg_leave(null);
     }
-    if (omg_eq(v_focused_win, omg_known(v_WIN_CALC, "WIN_CALC", 3120))) {
-        if ((v_key === "enter") || (v_key === "=")) {
-            omg_line = 3121;
-            omg_p4("=");
-        } else if (((v_key === "escape") || (v_key === "c")) || (v_key === "C")) {
-            omg_line = 3122;
-            omg_p4("C");
-        } else {
-            L6: if (v_key === "backspace") {
-                omg_line = 3124;
-                if (omg_gt(omg_length(omg_known(v_calc_disp, "calc_disp", 3124)), 1n)) {
-                    v_calc_disp = omg_slice(v_calc_disp, 0n, omg_sub(omg_length(v_calc_disp), 1n));
-                    break L6;
-                }
-                v_calc_disp = "0";
-            } else {
-                omg_line = 3126;
-                if (!omg_eq(omg_length(v_key), 1n)) break L6;
-                omg_line = 3127;
-                if (!omg_ge(omg_str_find("0123456789.+-*/%", v_key), 0n)) break L6;
-                omg_line = 3128;
-                omg_p4(v_key);
-            }
+    v_cmd = v_term_input;
+    v_term_input = "";
+    omg_line = 3047;
+    omg_p109(v_cmd);
+    break L15;
+    }
+    omg_line = 3049;
+    if (!(omg_length(v_term_input) > 0)) break L15;
+    omg_line = 3050;
+    v_term_input = omg_slice(v_term_input, 0, omg_sub(omg_length(v_term_input), 1));
+    break L15;
+    }
+    omg_line = 3053;
+    if (!((omg_length(v_term_hist) > 0) && (v_term_hist_idx > 0))) break L15;
+    omg_line = 3054;
+    v_term_hist_idx = omg_sub(v_term_hist_idx, 1);
+    omg_line = 3055;
+    v_term_input = omg_index(v_term_hist, v_term_hist_idx);
+    break L15;
+    }
+    omg_line = 3058;
+    if (omg_add(v_term_hist_idx, 1) < omg_length(v_term_hist)) {
+        omg_line = 3059;
+        v_term_hist_idx = omg_add(v_term_hist_idx, 1);
+        omg_line = 3060;
+        v_term_input = omg_index(v_term_hist, v_term_hist_idx);
+        break L15;
+    }
+    omg_line = 3062;
+    v_term_hist_idx = omg_length(v_term_hist);
+    v_term_input = "";
+    break L15;
+    }
+    omg_line = 3066;
+    v_term_scroll = omg_p35(omg_add(v_term_scroll, 5), 0, omg_p36(0, omg_sub(omg_length(v_term_lines), 8)));
+    break L15;
+    }
+    omg_line = 3068;
+    v_term_scroll = omg_p35(omg_sub(v_term_scroll, 5), 0, omg_p36(0, omg_sub(omg_length(v_term_lines), 8)));
+    break L15;
+    }
+    omg_line = 3070;
+    if (!(omg_length(v_term_input) < 34)) break L15;
+    v_term_input = omg_add(v_term_input, " ");
+    break L15;
+    }
+    omg_line = 3071;
+    if (!(omg_length(v_key) === 1)) break L15;
+    omg_line = 3072;
+    v_c = omg_ascii(v_key);
+    omg_line = 3073;
+    if (!(((v_c >= 32) && (v_c <= 126)) && (omg_length(v_term_input) < 34))) break L15;
+    omg_line = 3074;
+    v_term_input = omg_add(v_term_input, v_key);
+    }
+    return omg_leave(null);
+    }
+    omg_line = 3081;
+    omg_p18(v_key, v_held);
+    return omg_leave(null);
+    }
+    omg_line = 3086;
+    v_lk = omg_p103(v_key);
+    v_pi = 0;
+    while (omg_line = 3088, v_pi < omg_length(v_piano_keys)) {
+        omg_line = 3089;
+        if (omg_index(v_piano_keys, v_pi) === v_lk) {
+            omg_line = 3090;
+            omg_p108(omg_index(v_piano_freqs, v_pi), 280, v_synth_wave, 840);
+            v_synth_lit_key = v_pi;
+            v_synth_lit_ms = 220;
+            return omg_leave(null);
         }
-        return omg_leave(null);
+        omg_line = 3095;
+        v_pi = omg_add(v_pi, 1);
+    }
+    if (v_key === "space") {
+        v_synth_playing = v_synth_playing === false;
+        v_synth_step_idx = 0;
+        v_synth_step_ms = 0;
+    }
+    return omg_leave(null);
+    }
+    omg_line = 3106;
+    v_sk = omg_p103(v_key);
+    L16: {
+    L22: {
+    L30: {
+    L21: {
+    L29: {
+    L28: {
+    L20: {
+    L27: {
+    L26: {
+    L19: {
+    L25: {
+    L24: {
+    L18: {
+    L17: {
+    switch (v_sk) {
+        case "right":
+        case "d":
+            break L17;
+        case "down":
+        case "s":
+            break L18;
+        case "left":
+        case "a":
+            break L19;
+        case "up":
+        case "w":
+            break L20;
+        case "space":
+            break L21;
+        case "r":
+            break L22;
+        default:
+            break L16;
+    }
+    }
+    L23: {
+        _0 = v_snake_dir !== 2;
+        break L23;
+    }
+    if (omg_truthy(_0)) {
+        v_snake_ndir = 0;
+        break L16;
+    }
+    if (!((v_sk === "down") || (v_sk === "s"))) break L24;
+    }
+    _0 = v_snake_dir !== 3;
+    break L25;
+    }
+    _0 = false;
+    }
+    if (omg_truthy(_0)) {
+        v_snake_ndir = 1;
+        break L16;
+    }
+    if (!((v_sk === "left") || (v_sk === "a"))) break L26;
+    }
+    _0 = v_snake_dir !== 0;
+    break L27;
+    }
+    _0 = false;
+    }
+    if (omg_truthy(_0)) {
+        v_snake_ndir = 2;
+        break L16;
+    }
+    if (!((v_sk === "up") || (v_sk === "w"))) break L28;
+    }
+    _0 = v_snake_dir !== 1;
+    break L29;
+    }
+    _0 = false;
+    }
+    if (omg_truthy(_0)) {
+        v_snake_ndir = 3;
+        break L16;
+    }
+    if (!(v_sk === "space")) break L30;
+    }
+    if (v_snake_over) {
+        omg_line = 3112;
+        omg_p101();
+        break L16;
+    }
+    v_snake_paused = v_snake_paused === false;
+    break L16;
+    }
+    if (!(v_sk === "r")) break L16;
+    }
+    omg_line = 3115;
+    omg_p101();
+    }
+    return omg_leave(null);
+    }
+    L35: {
+    L31: {
+    L34: {
+    L33: {
+    L32: {
+    switch (v_key) {
+        case "enter":
+        case "=":
+            break L32;
+        case "escape":
+        case "c":
+        case "C":
+            break L33;
+        case "backspace":
+            break L34;
+        default:
+            break L31;
+    }
+    }
+    omg_line = 3121;
+    omg_p4("=");
+    break L35;
+    }
+    omg_line = 3122;
+    omg_p4("C");
+    break L35;
+    }
+    omg_line = 3124;
+    if (omg_length(v_calc_disp) > 1) {
+        v_calc_disp = omg_slice(v_calc_disp, 0, omg_sub(omg_length(v_calc_disp), 1));
+        break L35;
+    }
+    v_calc_disp = "0";
+    break L35;
+    }
+    omg_line = 3126;
+    if (!(omg_length(v_key) === 1)) break L35;
+    omg_line = 3127;
+    if (!(omg_str_find("0123456789.+-*/%", v_key) >= 0)) break L35;
+    omg_line = 3128;
+    omg_p4(v_key);
+    }
+    return omg_leave(null);
     }
     return omg_leave(null);
 }
@@ -5476,51 +5748,40 @@ function omg_p30(v_key, v_held) {
 function omg_p31(v_x, v_y, v_btn) {
     omg_enter("handle_mouse_down", 0);
     let v_tx, v_i, v_w, v_sm_x, v_sm_y, v_sm_w, v_sm_h, v_ai, v_ry, v_ti, v_zi, v_wid, v_ii, v_iy;
-    let _0;
-    _0 = v_x;
-    omg_line = 2847;
-    if (v_mx === OMG_UNSET) omg_undefined("mx");
-    v_mx = _0;
-    _0 = v_y;
-    omg_line = 2848;
-    if (v_my === OMG_UNSET) omg_undefined("my");
-    v_my = _0;
-    omg_line = 2849;
-    if (v_mb_down === OMG_UNSET) omg_undefined("mb_down");
+    v_mx = v_x;
+    v_my = v_y;
     v_mb_down = true;
-    if (omg_truthy(omg_known(v_boot_active, "boot_active", 2850))) {
+    if (v_boot_active) {
         v_boot_active = false;
         return omg_leave(null);
     }
-    if (omg_ne(v_btn, 1n)) {
+    if (omg_ne(v_btn, 1)) {
         return omg_leave(null);
     }
     omg_line = 2857;
-    if (omg_ge(v_y, omg_known(v_DESK_H, "DESK_H", 2857))) {
+    if (omg_ge(v_y, 372)) {
         omg_line = 2859;
-        if (omg_truthy(omg_p77(v_x, v_y, 4n, omg_add(v_DESK_H, 3n), 74n, 22n))) {
-            v_start_open = !omg_truthy(omg_known(v_start_open, "start_open", 2860));
+        if (omg_p77(v_x, v_y, 4, omg_add(372, 3), 74, 22)) {
+            v_start_open = v_start_open === false;
             return omg_leave(null);
         }
-        omg_line = 2863;
-        if (v_start_open === OMG_UNSET) omg_undefined("start_open");
         v_start_open = false;
         omg_line = 2865;
-        if (omg_truthy(omg_p77(v_x, v_y, omg_sub(omg_known(v_FB_W, "FB_W", 2865), 144n), omg_add(v_DESK_H, 4n), 42n, 20n))) {
-            v_audio_enabled = !omg_truthy(omg_known(v_audio_enabled, "audio_enabled", 2866));
+        if (omg_p77(v_x, v_y, omg_sub(640, 144), omg_add(372, 4), 42, 20)) {
+            v_audio_enabled = v_audio_enabled === false;
             return omg_leave(null);
         }
-        v_tx = 84n;
-        v_i = 0n;
-        while (omg_line = 2872, omg_lt(v_i, omg_known(v_WIN_COUNT, "WIN_COUNT", 2872))) {
+        v_tx = 84;
+        v_i = 0;
+        while (v_i < 9) {
             omg_line = 2873;
-            v_w = omg_index(omg_known(v_wins, "wins", 2873), v_i);
+            v_w = omg_index(v_wins, v_i);
             omg_line = 2874;
             L1: if (omg_truthy(omg_attr(v_w, "open"))) {
                 omg_line = 2875;
-                if (omg_truthy(omg_p77(v_x, v_y, v_tx, omg_add(v_DESK_H, 4n), 72n, 20n))) {
+                if (omg_p77(v_x, v_y, v_tx, omg_add(372, 4), 72, 20)) {
                     omg_line = 2876;
-                    if (omg_eq(omg_known(v_focused_win, "focused_win", 2876), v_i) && !omg_truthy(omg_attr(v_w, "min"))) {
+                    if ((v_focused_win === v_i) && (omg_truthy(omg_attr(v_w, "min")) === false)) {
                         omg_line = 2877;
                         omg_p113(v_i);
                     } else {
@@ -5530,55 +5791,52 @@ function omg_p31(v_x, v_y, v_btn) {
                     return omg_leave(null);
                 }
                 omg_line = 2883;
-                v_tx = omg_add(v_tx, 76n);
+                v_tx = omg_add(v_tx, 76);
                 omg_line = 2884;
-                if (!omg_gt(v_tx, omg_sub(v_FB_W, 220n))) break L1;
+                if (!(v_tx > omg_sub(640, 220))) break L1;
                 break;
             }
             omg_line = 2886;
-            v_i = omg_add(v_i, 1n);
+            v_i = omg_add(v_i, 1);
         }
         return omg_leave(null);
     }
-    if (omg_truthy(omg_known(v_start_open, "start_open", 2892))) {
-        v_sm_x = 4n;
+    if (v_start_open) {
+        v_sm_x = 4;
         omg_line = 2894;
-        v_sm_y = omg_sub(v_DESK_H, 256n);
-        v_sm_w = 188n;
-        v_sm_h = 254n;
+        v_sm_y = omg_sub(372, 256);
+        v_sm_w = 188;
+        v_sm_h = 254;
         omg_line = 2897;
-        if (omg_truthy(omg_p77(v_x, v_y, v_sm_x, v_sm_y, v_sm_w, v_sm_h))) {
-            v_ai = 0n;
-            while (omg_line = 2900, omg_lt(v_ai, omg_known(v_WIN_COUNT, "WIN_COUNT", 2900))) {
+        if (omg_p77(v_x, v_y, v_sm_x, v_sm_y, v_sm_w, v_sm_h)) {
+            v_ai = 0;
+            while (v_ai < 9) {
                 omg_line = 2901;
-                v_ry = omg_add(omg_add(v_sm_y, 24n), omg_mul(v_ai, 19n));
+                v_ry = omg_add(omg_add(v_sm_y, 24), omg_mul(v_ai, 19));
                 omg_line = 2902;
-                if (omg_truthy(omg_p77(v_x, v_y, omg_add(v_sm_x, 4n), v_ry, omg_sub(v_sm_w, 8n), 18n))) {
+                if (omg_p77(v_x, v_y, omg_add(v_sm_x, 4), v_ry, omg_sub(v_sm_w, 8), 18)) {
                     v_start_open = false;
                     omg_line = 2904;
                     omg_p112(v_ai);
                     return omg_leave(null);
                 }
                 omg_line = 2907;
-                v_ai = omg_add(v_ai, 1n);
+                v_ai = omg_add(v_ai, 1);
             }
-            v_ti = 0n;
-            while (omg_line = 2911, omg_lt(v_ti, 4n)) {
+            v_ti = 0;
+            while (v_ti < 4) {
                 omg_line = 2912;
-                if (omg_truthy(omg_p77(v_x, v_y, omg_add(omg_add(v_sm_x, 8n), omg_mul(v_ti, 44n)), omg_add(v_sm_y, 204n), 40n, 18n))) {
-                    _0 = v_ti;
-                    omg_line = 2913;
-                    if (v_wp_theme === OMG_UNSET) omg_undefined("wp_theme");
-                    v_wp_theme = _0;
+                if (omg_p77(v_x, v_y, omg_add(omg_add(v_sm_x, 8), omg_mul(v_ti, 44)), omg_add(v_sm_y, 204), 40, 18)) {
+                    v_wp_theme = v_ti;
                     omg_line = 2914;
                     omg_p2();
                     return omg_leave(null);
                 }
                 omg_line = 2917;
-                v_ti = omg_add(v_ti, 1n);
+                v_ti = omg_add(v_ti, 1);
             }
             omg_line = 2920;
-            if (omg_truthy(omg_p77(v_x, v_y, omg_add(v_sm_x, 8n), omg_add(v_sm_y, 228n), omg_sub(v_sm_w, 16n), 19n))) {
+            if (omg_p77(v_x, v_y, omg_add(v_sm_x, 8), omg_add(v_sm_y, 228), omg_sub(v_sm_w, 16), 19)) {
                 v_start_open = false;
                 omg_line = 2922;
                 omg_p69();
@@ -5589,63 +5847,56 @@ function omg_p31(v_x, v_y, v_btn) {
         v_start_open = false;
     }
     omg_line = 2931;
-    v_zi = omg_sub(omg_length(omg_known(v_z_order, "z_order", 2931)), 1n);
-    while (omg_line = 2932, omg_ge(v_zi, 0n)) {
+    v_zi = omg_sub(omg_length(v_z_order), 1);
+    while (v_zi >= 0) {
         omg_line = 2933;
         v_wid = omg_index(v_z_order, v_zi);
         omg_line = 2934;
-        v_w = omg_index(omg_known(v_wins, "wins", 2934), v_wid);
+        v_w = omg_index(v_wins, v_wid);
         omg_line = 2935;
-        if ((omg_truthy(omg_attr(v_w, "open")) && !omg_truthy(omg_attr(v_w, "min"))) && omg_truthy(omg_p77(v_x, v_y, omg_attr(v_w, "x"), omg_attr(v_w, "y"), omg_attr(v_w, "w"), omg_attr(v_w, "h")))) {
+        if ((omg_truthy(omg_attr(v_w, "open")) && (omg_truthy(omg_attr(v_w, "min")) === false)) && omg_p77(v_x, v_y, omg_attr(v_w, "x"), omg_attr(v_w, "y"), omg_attr(v_w, "w"), omg_attr(v_w, "h"))) {
             omg_line = 2936;
             omg_p112(v_wid);
             omg_line = 2938;
-            if (omg_lt(v_y, omg_add(omg_attr(v_w, "y"), omg_known(v_TITLEBAR_H, "TITLEBAR_H", 2938)))) {
+            if (omg_lt(v_y, omg_add(omg_attr(v_w, "y"), 22))) {
                 omg_line = 2940;
-                if (omg_truthy(omg_p77(v_x, v_y, omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 20n), omg_add(omg_attr(v_w, "y"), 4n), 15n, 14n))) {
+                if (omg_p77(v_x, v_y, omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 20), omg_add(omg_attr(v_w, "y"), 4), 15, 14)) {
                     omg_line = 2941;
                     omg_p111(v_wid);
                     return omg_leave(null);
                 }
                 omg_line = 2945;
-                if (omg_truthy(omg_p77(v_x, v_y, omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 38n), omg_add(omg_attr(v_w, "y"), 4n), 15n, 14n))) {
+                if (omg_p77(v_x, v_y, omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 38), omg_add(omg_attr(v_w, "y"), 4), 15, 14)) {
                     omg_line = 2946;
                     omg_p113(v_wid);
                     return omg_leave(null);
                 }
-                _0 = v_wid;
-                omg_line = 2950;
-                if (v_drag_win === OMG_UNSET) omg_undefined("drag_win");
-                v_drag_win = _0;
+                v_drag_win = v_wid;
                 omg_line = 2951;
-                _0 = omg_sub(v_x, omg_attr(v_w, "x"));
-                if (v_drag_ox === OMG_UNSET) omg_undefined("drag_ox");
-                v_drag_ox = _0;
+                v_drag_ox = omg_sub(v_x, omg_attr(v_w, "x"));
                 omg_line = 2952;
-                _0 = omg_sub(v_y, omg_attr(v_w, "y"));
-                if (v_drag_oy === OMG_UNSET) omg_undefined("drag_oy");
-                v_drag_oy = _0;
+                v_drag_oy = omg_sub(v_y, omg_attr(v_w, "y"));
                 return omg_leave(null);
             }
             omg_line = 2955;
-            omg_p29(v_wid, omg_sub(v_x, omg_attr(v_w, "x")), omg_sub(v_y, omg_add(omg_attr(v_w, "y"), v_TITLEBAR_H)));
+            omg_p29(v_wid, omg_sub(v_x, omg_attr(v_w, "x")), omg_sub(v_y, omg_add(omg_attr(v_w, "y"), 22)));
             return omg_leave(null);
         }
         omg_line = 2958;
-        v_zi = omg_sub(v_zi, 1n);
+        v_zi = omg_sub(v_zi, 1);
     }
-    v_ii = 0n;
-    while (omg_line = 2963, omg_lt(v_ii, omg_known(v_WIN_COUNT, "WIN_COUNT", 2963))) {
+    v_ii = 0;
+    while (v_ii < 9) {
         omg_line = 2964;
-        v_iy = omg_add(6n, omg_mul(v_ii, 40n));
+        v_iy = omg_add(6, omg_mul(v_ii, 40));
         omg_line = 2965;
-        if (omg_truthy(omg_p77(v_x, v_y, 8n, v_iy, 70n, 38n))) {
+        if (omg_p77(v_x, v_y, 8, v_iy, 70, 38)) {
             omg_line = 2966;
             omg_p112(v_ii);
             return omg_leave(null);
         }
         omg_line = 2969;
-        v_ii = omg_add(v_ii, 1n);
+        v_ii = omg_add(v_ii, 1);
     }
     return omg_leave(null);
 }
@@ -5653,131 +5904,95 @@ function omg_p31(v_x, v_y, v_btn) {
 function omg_p32(v_x, v_y) {
     omg_enter("handle_mouse_move", 0);
     let v_idx, v_w, v_w3, v_lx, v_ly, v_wp, v_px, v_py;
-    let _0;
-    _0 = v_x;
-    omg_line = 2975;
-    if (v_mx === OMG_UNSET) omg_undefined("mx");
-    v_mx = _0;
-    _0 = v_y;
-    omg_line = 2976;
-    if (v_my === OMG_UNSET) omg_undefined("my");
-    v_my = _0;
+    v_mx = v_x;
+    v_my = v_y;
     omg_line = 2977;
-    _0 = omg_p77(v_x, v_y, 4n, omg_add(omg_known(v_DESK_H, "DESK_H", 2977), 3n), 74n, 22n);
-    if (v_hover_start === OMG_UNSET) omg_undefined("hover_start");
-    v_hover_start = _0;
-    omg_line = 2978;
-    if (v_hover_icon === OMG_UNSET) omg_undefined("hover_icon");
-    v_hover_icon = -1n;
+    v_hover_start = omg_p77(v_x, v_y, 4, omg_add(372, 3), 74, 22);
+    v_hover_icon = -1;
     omg_line = 2979;
-    L1: if ((omg_ge(v_x, 8n) && omg_lt(v_x, 78n)) && omg_lt(v_y, v_DESK_H)) {
+    L1: if ((omg_ge(v_x, 8) && omg_lt(v_x, 78)) && omg_lt(v_y, 372)) {
         omg_line = 2980;
-        v_idx = omg_floor_div(omg_sub(v_y, 6n), 40n);
+        v_idx = omg_floor_div(omg_sub(v_y, 6), 40);
         omg_line = 2981;
-        if (!(omg_ge(v_idx, 0n) && omg_lt(v_idx, omg_known(v_WIN_COUNT, "WIN_COUNT", 2981)))) break L1;
+        if (!(omg_ge(v_idx, 0) && omg_lt(v_idx, 9))) break L1;
         v_hover_icon = v_idx;
     }
-    omg_line = 2984;
-    if (omg_ge(omg_known(v_drag_win, "drag_win", 2984), 0n)) {
+    if (v_drag_win >= 0) {
         omg_line = 2985;
-        v_w = omg_index(omg_known(v_wins, "wins", 2985), v_drag_win);
+        v_w = omg_index(v_wins, v_drag_win);
         omg_line = 2986;
-        omg_attr_set(v_w, "x", omg_p35(omg_sub(v_x, omg_known(v_drag_ox, "drag_ox", 2986)), omg_add(omg_neg(omg_attr(v_w, "w")), 60n), omg_sub(omg_known(v_FB_W, "FB_W", 2986), 60n)));
+        omg_attr_set(v_w, "x", omg_p35(omg_sub(v_x, v_drag_ox), omg_add(omg_neg(omg_attr(v_w, "w")), 60), omg_sub(640, 60)));
         omg_line = 2987;
-        omg_attr_set(v_w, "y", omg_p35(omg_sub(v_y, omg_known(v_drag_oy, "drag_oy", 2987)), 0n, omg_sub(v_DESK_H, omg_known(v_TITLEBAR_H, "TITLEBAR_H", 2987))));
+        omg_attr_set(v_w, "y", omg_p35(omg_sub(v_y, v_drag_oy), 0, omg_sub(372, 22)));
         return omg_leave(null);
     }
-    if (omg_truthy(omg_known(v_d3_drag, "d3_drag", 2990)) && omg_truthy(omg_known(v_mb_down, "mb_down", 2990))) {
+    if (v_d3_drag && v_mb_down) {
         omg_line = 2991;
-        v_w3 = omg_index(omg_known(v_wins, "wins", 2991), omg_known(v_WIN_3D, "WIN_3D", 2991));
+        v_w3 = omg_index(v_wins, 4);
         omg_line = 2992;
         v_lx = omg_sub(v_x, omg_attr(v_w3, "x"));
         omg_line = 2993;
-        v_ly = omg_sub(v_y, omg_add(omg_attr(v_w3, "y"), omg_known(v_TITLEBAR_H, "TITLEBAR_H", 2993)));
+        v_ly = omg_sub(v_y, omg_add(omg_attr(v_w3, "y"), 22));
         omg_line = 2994;
-        v_d3_ay = omg_band(omg_add(omg_known(v_d3_ay, "d3_ay", 2994), omg_sub(v_lx, omg_known(v_d3_lx, "d3_lx", 2994))), 255n);
+        v_d3_ay = omg_band(omg_add(v_d3_ay, omg_sub(v_lx, v_d3_lx)), 255);
         omg_line = 2995;
-        v_d3_ax = omg_band(omg_add(omg_known(v_d3_ax, "d3_ax", 2995), omg_sub(v_ly, omg_known(v_d3_ly, "d3_ly", 2995))), 255n);
+        v_d3_ax = omg_band(omg_add(v_d3_ax, omg_sub(v_ly, v_d3_ly)), 255);
         v_d3_lx = v_lx;
         v_d3_ly = v_ly;
-        omg_line = 2998;
-        if (v_d3_auto === OMG_UNSET) omg_undefined("d3_auto");
         v_d3_auto = false;
         return omg_leave(null);
     }
-    L2: if (omg_truthy(omg_known(v_paint_drawing, "paint_drawing", 3001)) && omg_truthy(omg_known(v_mb_down, "mb_down", 3001))) {
+    L2: if (v_paint_drawing && v_mb_down) {
         omg_line = 3002;
-        v_wp = omg_index(omg_known(v_wins, "wins", 3002), omg_known(v_WIN_PAINT, "WIN_PAINT", 3002));
+        v_wp = omg_index(v_wins, 5);
         omg_line = 3003;
-        v_px = omg_sub(omg_sub(v_x, omg_attr(v_wp, "x")), 56n);
+        v_px = omg_sub(omg_sub(v_x, omg_attr(v_wp, "x")), 56);
         omg_line = 3004;
-        v_py = omg_sub(omg_sub(v_y, omg_add(omg_attr(v_wp, "y"), omg_known(v_TITLEBAR_H, "TITLEBAR_H", 3004))), 26n);
+        v_py = omg_sub(omg_sub(v_y, omg_add(omg_attr(v_wp, "y"), 22)), 26);
         omg_line = 3005;
-        if (!(((omg_ge(v_px, 0n) && omg_lt(v_px, omg_known(v_PAINT_W, "PAINT_W", 3005))) && omg_ge(v_py, 0n)) && omg_lt(v_py, omg_known(v_PAINT_H, "PAINT_H", 3005)))) break L2;
+        if (!(((omg_ge(v_px, 0) && omg_lt(v_px, 280)) && omg_ge(v_py, 0)) && omg_lt(v_py, 192))) break L2;
         omg_line = 3006;
-        if (omg_ge(omg_known(v_paint_lx, "paint_lx", 3006), 0n)) {
+        if (omg_ge(v_paint_lx, 0)) {
             omg_line = 3007;
-            omg_p76(v_paint_lx, omg_known(v_paint_ly, "paint_ly", 3007), v_px, v_py);
+            omg_p76(v_paint_lx, v_paint_ly, v_px, v_py);
         } else {
             omg_line = 3009;
             omg_p76(v_px, v_py, v_px, v_py);
         }
         v_paint_lx = v_px;
-        _0 = v_py;
-        omg_line = 3012;
-        if (v_paint_ly === OMG_UNSET) omg_undefined("paint_ly");
-        v_paint_ly = _0;
+        v_paint_ly = v_py;
     }
     return omg_leave(null);
 }
 
 function omg_p33(v_x, v_y) {
     omg_enter("handle_mouse_up", 0);
-    let _0;
-    _0 = v_x;
-    omg_line = 3019;
-    if (v_mx === OMG_UNSET) omg_undefined("mx");
-    v_mx = _0;
-    _0 = v_y;
-    omg_line = 3020;
-    if (v_my === OMG_UNSET) omg_undefined("my");
-    v_my = _0;
-    omg_line = 3021;
-    if (v_mb_down === OMG_UNSET) omg_undefined("mb_down");
+    v_mx = v_x;
+    v_my = v_y;
     v_mb_down = false;
-    omg_line = 3022;
-    if (v_drag_win === OMG_UNSET) omg_undefined("drag_win");
-    v_drag_win = -1n;
-    omg_line = 3023;
-    if (v_d3_drag === OMG_UNSET) omg_undefined("d3_drag");
+    v_drag_win = -1;
     v_d3_drag = false;
-    omg_line = 3024;
-    if (v_paint_drawing === OMG_UNSET) omg_undefined("paint_drawing");
     v_paint_drawing = false;
-    omg_line = 3025;
-    if (v_paint_lx === OMG_UNSET) omg_undefined("paint_lx");
-    v_paint_lx = -1n;
-    omg_line = 3026;
-    if (v_paint_ly === OMG_UNSET) omg_undefined("paint_ly");
-    v_paint_ly = -1n;
+    v_paint_lx = -1;
+    v_paint_ly = -1;
     return omg_leave(null);
 }
 
 function omg_p34(v_ch) {
     omg_enter("hex_nib", 0);
-    omg_line = 618;
-    if (omg_ge(v_ch, 48n) && omg_le(v_ch, 57n)) {
-        return omg_leave(omg_sub(v_ch, 48n));
+    if ((v_ch >= 48) && (v_ch <= 57)) {
+        omg_line = 618;
+        return omg_leave(omg_sub(v_ch, 48));
     }
-    omg_line = 619;
-    if (omg_ge(v_ch, 65n) && omg_le(v_ch, 70n)) {
-        return omg_leave(omg_sub(v_ch, 55n));
+    if ((v_ch >= 65) && (v_ch <= 70)) {
+        omg_line = 619;
+        return omg_leave(omg_sub(v_ch, 55));
     }
-    omg_line = 620;
-    if (omg_ge(v_ch, 97n) && omg_le(v_ch, 102n)) {
-        return omg_leave(omg_sub(v_ch, 87n));
+    if ((v_ch >= 97) && (v_ch <= 102)) {
+        omg_line = 620;
+        return omg_leave(omg_sub(v_ch, 87));
     }
-    return omg_leave(0n);
+    return omg_leave(0);
 }
 
 function omg_p35(v_v, v_lo, v_hi) {
@@ -5814,85 +6029,68 @@ function omg_p37(v_a, v_b) {
 function omg_p38() {
     omg_enter("init_font", 0);
     let v_g, v_ops, v_ry, v_row, v_rx, v_start, v_ch_s;
-    let _0;
     omg_line = 639;
-    _0 = omg_bytes_repeat(0n, 1140n);
-    if (v_font_rows === OMG_UNSET) omg_undefined("font_rows");
-    v_font_rows = _0;
+    v_font_rows = omg_bytes_repeat(0, 1140);
     omg_line = 641;
-    omg_p25("0000000000000000000000000018181818181800181800000066666624000000000000000024247E24247E242400000000183E60603C06067C180000000062640810204C8C00000000386C6C3876CCCC76000000001818300000000000000000000C183030303030180C00000030180C0C0C0C0C18300000000000663CFF3C660000000000000018187E18180000000000000000000000001818300000000000007E0000000000000000000000000000181800000002060C183060C080000000003C666E76666666663C00000018381818181818187E0000003C66060C183060607E0000003C6606061C0606663C0000000C1C3C6C6C7E0C0C0C0000007E60607C060606663C0000003C6660607C6666663C0000007E06060C18181818180000", 0n);
+    omg_p25("0000000000000000000000000018181818181800181800000066666624000000000000000024247E24247E242400000000183E60603C06067C180000000062640810204C8C00000000386C6C3876CCCC76000000001818300000000000000000000C183030303030180C00000030180C0C0C0C0C18300000000000663CFF3C660000000000000018187E18180000000000000000000000001818300000000000007E0000000000000000000000000000181800000002060C183060C080000000003C666E76666666663C00000018381818181818187E0000003C66060C183060607E0000003C6606061C0606663C0000000C1C3C6C6C7E0C0C0C0000007E60607C060606663C0000003C6660607C6666663C0000007E06060C18181818180000", 0);
     omg_line = 643;
-    omg_p25("003C6666663C6666663C0000003C6666663E0606663C000000000018180000181800000000000018180000181830000000060C18306030180C060000000000007E007E0000000000006030180C060C1830600000003C66060C18180018180000003C666E6A6E6060663C000000183C6666667E6666660000007C6666667C6666667C0000003C666060606060663C000000786C66666666666C780000007E6060607C6060607E0000007E6060607C606060600000003C6660606E6666663E000000666666667E666666660000003C181818181818183C0000001E0C0C0C0C0C6C6C38000000666C787070786C666600000060606060606060607E00000063777F6B636363636300000066767E7E6E666666660000003C666666666666663C0000", 24n);
+    omg_p25("003C6666663C6666663C0000003C6666663E0606663C000000000018180000181800000000000018180000181830000000060C18306030180C060000000000007E007E0000000000006030180C060C1830600000003C66060C18180018180000003C666E6A6E6060663C000000183C6666667E6666660000007C6666667C6666667C0000003C666060606060663C000000786C66666666666C780000007E6060607C6060607E0000007E6060607C606060600000003C6660606E6666663E000000666666667E666666660000003C181818181818183C0000001E0C0C0C0C0C6C6C38000000666C787070786C666600000060606060606060607E00000063777F6B636363636300000066767E7E6E666666660000003C666666666666663C0000", 24);
     omg_line = 645;
-    omg_p25("007C6666667C606060600000003C66666666666A6C360000007C6666667C6C6666660000003C6660381C0606663C0000007E181818181818181800000066666666666666663C0000006666666666663C3C1800000063636363636B7F776300000066663C1818183C66660000006666663C18181818180000007E060C18183060607E0000003C30303030303030303C000080C06030180C0602000000003C0C0C0C0C0C0C0C0C3C0000183C66000000000000000000000000000000000000FF000030180C00000000000000000000003C06063E66663E0000006060607C666666667C00000000003C66606060663C0000000606063E666666663E00000000003C66667E60663C0000001C30307C303030303000000000003E6666663E0606663C", 48n);
+    omg_p25("007C6666667C606060600000003C66666666666A6C360000007C6666667C6C6666660000003C6660381C0606663C0000007E181818181818181800000066666666666666663C0000006666666666663C3C1800000063636363636B7F776300000066663C1818183C66660000006666663C18181818180000007E060C18183060607E0000003C30303030303030303C000080C06030180C0602000000003C0C0C0C0C0C0C0C0C3C0000183C66000000000000000000000000000000000000FF000030180C00000000000000000000003C06063E66663E0000006060607C666666667C00000000003C66606060663C0000000606063E666666663E00000000003C66667E60663C0000001C30307C303030303000000000003E6666663E0606663C", 48);
     omg_line = 647;
-    omg_p25("006060607C666666666600000018003818181818183C0000000C001C0C0C0C0C0C0C6C3800606060666C786C666600000038181818181818183C0000000000767F6B6B63636300000000007C66666666666600000000003C66666666663C00000000007C666666667C6060600000003E666666663E060606000000767C606060606000000000003C6630180C663C00000018187E181818181A0C00000000006666666666663E0000000000666666663C3C1800000000006363636B6B7F360000000000663C1818183C66000000000066666666663E06663C0000007E0C183030607E0000000E18181870181818180E0000181818181818181818180000701818180E181818187000000000324C00000000000000", 72n);
-    _0 = [];
-    omg_line = 650;
-    if (v_glyph_ops === OMG_UNSET) omg_undefined("glyph_ops");
-    v_glyph_ops = _0;
-    _0 = new Map();
-    omg_line = 651;
-    if (v_glyph_map === OMG_UNSET) omg_undefined("glyph_map");
-    v_glyph_map = _0;
-    _0 = new Map();
-    omg_line = 652;
-    if (v_glyph_idx === OMG_UNSET) omg_undefined("glyph_idx");
-    v_glyph_idx = _0;
-    v_g = 0n;
-    while (omg_line = 654, omg_lt(v_g, 95n)) {
+    omg_p25("006060607C666666666600000018003818181818183C0000000C001C0C0C0C0C0C0C6C3800606060666C786C666600000038181818181818183C0000000000767F6B6B63636300000000007C66666666666600000000003C66666666663C00000000007C666666667C6060600000003E666666663E060606000000767C606060606000000000003C6630180C663C00000018187E181818181A0C00000000006666666666663E0000000000666666663C3C1800000000006363636B6B7F360000000000663C1818183C66000000000066666666663E06663C0000007E0C183030607E0000000E18181870181818180E0000181818181818181818180000701818180E181818187000000000324C00000000000000", 72);
+    v_glyph_ops = [];
+    v_glyph_map = new Map();
+    v_glyph_idx = new Map();
+    v_g = 0;
+    while (v_g < 95) {
         v_ops = [];
-        v_ry = 0n;
-        while (omg_line = 657, omg_lt(v_ry, 12n)) {
+        v_ry = 0;
+        while (v_ry < 12) {
             omg_line = 658;
-            v_row = omg_index(v_font_rows, omg_add(omg_mul(v_g, 12n), v_ry));
-            if (omg_ne(v_row, 0n)) {
-                v_rx = 0n;
-                while (omg_line = 661, omg_lt(v_rx, 8n)) {
+            v_row = omg_index(v_font_rows, omg_add(omg_mul(v_g, 12), v_ry));
+            if (v_row !== 0) {
+                v_rx = 0;
+                while (v_rx < 8) {
                     omg_line = 662;
-                    if (omg_ne(omg_band(omg_shr(v_row, omg_sub(7n, v_rx)), 1n), 0n)) {
+                    if (omg_band(omg_shr(v_row, omg_sub(7, v_rx)), 1) !== 0) {
                         v_start = v_rx;
-                        while (omg_line = 664, omg_lt(v_rx, 8n) && omg_ne(omg_band(omg_shr(v_row, omg_sub(7n, v_rx)), 1n), 0n)) {
+                        while (omg_line = 664, (v_rx < 8) && (omg_band(omg_shr(v_row, omg_sub(7, v_rx)), 1) !== 0)) {
                             omg_line = 665;
-                            v_rx = omg_add(v_rx, 1n);
+                            v_rx = omg_add(v_rx, 1);
                         }
                         omg_line = 667;
-                        omg_append(v_ops, omg_add(omg_mul(v_ry, omg_known(v_FB_STRIDE, "FB_STRIDE", 667)), omg_mul(v_start, 3n)));
+                        omg_append(v_ops, omg_add(omg_mul(v_ry, 1920), omg_mul(v_start, 3)));
                         omg_line = 668;
-                        omg_append(v_ops, omg_mul(omg_sub(v_rx, v_start), 3n));
+                        omg_append(v_ops, omg_mul(omg_sub(v_rx, v_start), 3));
                         continue;
                     }
                     omg_line = 670;
-                    v_rx = omg_add(v_rx, 1n);
+                    v_rx = omg_add(v_rx, 1);
                 }
             }
             omg_line = 674;
-            v_ry = omg_add(v_ry, 1n);
+            v_ry = omg_add(v_ry, 1);
         }
         omg_line = 676;
         omg_append(v_glyph_ops, v_ops);
-        omg_line = 677;
-        if (omg_gt(v_g, 0n)) {
+        if (v_g > 0) {
             omg_line = 678;
-            v_ch_s = omg_chr(omg_add(v_g, 32n));
+            v_ch_s = omg_chr(omg_add(v_g, 32));
             omg_line = 679;
             omg_index_set(v_glyph_map, v_ch_s, v_ops);
             omg_line = 680;
             omg_index_set(v_glyph_idx, v_ch_s, v_g);
         }
         omg_line = 682;
-        v_g = omg_add(v_g, 1n);
+        v_g = omg_add(v_g, 1);
     }
     return omg_leave(null);
 }
 
 function omg_p39() {
     omg_enter("init_fs", 0);
-    let _0;
-    _0 = new Map();
-    omg_line = 1316;
-    if (v_fs_files === OMG_UNSET) omg_undefined("fs_files");
-    v_fs_files = _0;
+    v_fs_files = new Map();
     omg_line = 1317;
     omg_index_set(v_fs_files, "hello.omg", ";;;omg\n# Welcome to OMG-OS Web!\nalloc name := \"OMG-OS 2.0\"\nemit \"Hello from \" + name + \"!\"\nalloc i := 1\nloop i <= 5 {\n    emit \"  \" + i + \" * \" + i + \" = \" + (i * i)\n    i += 1\n}\n");
     omg_line = 1318;
@@ -5910,212 +6108,136 @@ function omg_p39() {
 
 function omg_p40() {
     omg_enter("init_paint", 0);
-    let _0;
     omg_line = 2409;
-    _0 = omg_bytes_repeat(0n, omg_mul(omg_mul(omg_known(v_PAINT_W, "PAINT_W", 2409), omg_known(v_PAINT_H, "PAINT_H", 2409)), 3n));
-    if (v_paint_rgb === OMG_UNSET) omg_undefined("paint_rgb");
-    v_paint_rgb = _0;
-    omg_line = 2410;
-    if (v_paint_col_idx === OMG_UNSET) omg_undefined("paint_col_idx");
-    v_paint_col_idx = 0n;
-    omg_line = 2411;
-    if (v_paint_brush === OMG_UNSET) omg_undefined("paint_brush");
-    v_paint_brush = 3n;
-    omg_line = 2412;
-    if (v_paint_drawing === OMG_UNSET) omg_undefined("paint_drawing");
+    v_paint_rgb = omg_bytes_repeat(0, omg_mul(omg_mul(280, 192), 3));
+    v_paint_col_idx = 0;
+    v_paint_brush = 3;
     v_paint_drawing = false;
-    omg_line = 2413;
-    if (v_paint_lx === OMG_UNSET) omg_undefined("paint_lx");
-    v_paint_lx = -1n;
-    omg_line = 2414;
-    if (v_paint_ly === OMG_UNSET) omg_undefined("paint_ly");
-    v_paint_ly = -1n;
+    v_paint_lx = -1;
+    v_paint_ly = -1;
     omg_line = 2415;
-    omg_p74(921882n);
+    omg_p74(921882);
     return omg_leave(null);
 }
 
 function omg_p41() {
     omg_enter("init_tables", 0);
     let v_i, v_ang, v_w_sin, v_w_sqr, v_w_tri, v_w_saw, v_seed;
-    let _0;
-    _0 = [];
-    omg_line = 810;
-    if (v_sin_tbl === OMG_UNSET) omg_undefined("sin_tbl");
-    v_sin_tbl = _0;
-    _0 = [];
-    omg_line = 811;
-    if (v_cos_tbl === OMG_UNSET) omg_undefined("cos_tbl");
-    v_cos_tbl = _0;
-    v_i = 0n;
-    while (omg_line = 813, omg_lt(v_i, 256n)) {
+    v_sin_tbl = [];
+    v_cos_tbl = [];
+    v_i = 0;
+    while (v_i < 256) {
         omg_line = 814;
-        v_ang = omg_div(omg_mul(v_i, 6.283185307), 256.0);
+        v_ang = omg_raw_div((Number(v_i) * 6.283185307), 256.0);
         omg_line = 815;
-        omg_append(v_sin_tbl, omg_round(omg_mul(omg_sin(v_ang), 1024n)));
+        omg_append(v_sin_tbl, omg_raw_round((Math.sin(v_ang) * 1024)));
         omg_line = 816;
-        omg_append(v_cos_tbl, omg_round(omg_mul(omg_cos(v_ang), 1024n)));
+        omg_append(v_cos_tbl, omg_raw_round((Math.cos(v_ang) * 1024)));
         omg_line = 817;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     v_w_sin = [];
     v_w_sqr = [];
     v_w_tri = [];
     v_w_saw = [];
-    v_i = 0n;
-    while (omg_line = 826, omg_lt(v_i, 256n)) {
+    v_i = 0;
+    while (v_i < 256) {
         omg_line = 827;
-        omg_append(v_w_sin, omg_floor_div(omg_mul(omg_index(v_sin_tbl, v_i), 9n), 1n));
-        omg_line = 828;
-        if (omg_lt(v_i, 128n)) {
-            omg_append(v_w_sqr, 7500n);
+        omg_append(v_w_sin, omg_floor_div(omg_mul(omg_index(v_sin_tbl, v_i), 9), 1));
+        if (v_i < 128) {
+            omg_line = 828;
+            omg_append(v_w_sqr, 7500);
         } else {
-            omg_append(v_w_sqr, -7500n);
+            omg_line = 828;
+            omg_append(v_w_sqr, -7500);
         }
-        omg_line = 829;
-        if (omg_lt(v_i, 64n)) {
+        if (v_i < 64) {
             omg_line = 830;
-            omg_append(v_w_tri, omg_mul(v_i, 140n));
-        } else if (omg_line = 831, omg_lt(v_i, 192n)) {
+            omg_append(v_w_tri, omg_mul(v_i, 140));
+        } else if (v_i < 192) {
             omg_line = 832;
-            omg_append(v_w_tri, omg_mul(omg_sub(128n, v_i), 140n));
+            omg_append(v_w_tri, omg_mul(omg_sub(128, v_i), 140));
         } else {
             omg_line = 834;
-            omg_append(v_w_tri, omg_mul(omg_sub(v_i, 256n), 140n));
+            omg_append(v_w_tri, omg_mul(omg_sub(v_i, 256), 140));
         }
         omg_line = 836;
-        omg_append(v_w_saw, omg_mul(omg_sub(v_i, 128n), 68n));
+        omg_append(v_w_saw, omg_mul(omg_sub(v_i, 128), 68));
         omg_line = 837;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
-    _0 = [v_w_sin, v_w_sqr, v_w_tri, v_w_saw];
-    omg_line = 839;
-    if (v_wave_tables === OMG_UNSET) omg_undefined("wave_tables");
-    v_wave_tables = _0;
-    _0 = [];
-    omg_line = 842;
-    if (v_tw_x === OMG_UNSET) omg_undefined("tw_x");
-    v_tw_x = _0;
-    _0 = [];
-    omg_line = 843;
-    if (v_tw_y === OMG_UNSET) omg_undefined("tw_y");
-    v_tw_y = _0;
-    _0 = [];
-    omg_line = 844;
-    if (v_tw_p === OMG_UNSET) omg_undefined("tw_p");
-    v_tw_p = _0;
-    v_seed = 918273645n;
-    v_i = 0n;
-    while (omg_line = 847, omg_lt(v_i, 36n)) {
+    v_wave_tables = [v_w_sin, v_w_sqr, v_w_tri, v_w_saw];
+    v_tw_x = [];
+    v_tw_y = [];
+    v_tw_p = [];
+    v_seed = 918273645;
+    v_i = 0;
+    while (v_i < 36) {
         omg_line = 848;
-        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245n), 12345n), 2147483647n);
+        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245), 12345), 2147483647);
         omg_line = 849;
-        omg_append(v_tw_x, omg_mod(omg_shr(v_seed, 8n), omg_known(v_FB_W, "FB_W", 849)));
+        omg_append(v_tw_x, omg_mod(omg_shr(v_seed, 8), 640));
         omg_line = 850;
-        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245n), 12345n), 2147483647n);
+        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245), 12345), 2147483647);
         omg_line = 851;
-        omg_append(v_tw_y, omg_mod(omg_shr(v_seed, 8n), omg_sub(omg_known(v_DESK_H, "DESK_H", 851), 12n)));
+        omg_append(v_tw_y, omg_mod(omg_shr(v_seed, 8), omg_sub(372, 12)));
         omg_line = 852;
-        omg_append(v_tw_p, omg_band(omg_mul(v_i, 19n), 255n));
+        omg_append(v_tw_p, omg_band(omg_mul(v_i, 19), 255));
         omg_line = 853;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
-    _0 = [];
-    omg_line = 857;
-    if (v_d3_star_x === OMG_UNSET) omg_undefined("d3_star_x");
-    v_d3_star_x = _0;
-    _0 = [];
-    omg_line = 858;
-    if (v_d3_star_y === OMG_UNSET) omg_undefined("d3_star_y");
-    v_d3_star_y = _0;
-    _0 = [];
-    omg_line = 859;
-    if (v_d3_star_z === OMG_UNSET) omg_undefined("d3_star_z");
-    v_d3_star_z = _0;
-    v_i = 0n;
-    while (omg_line = 861, omg_lt(v_i, 28n)) {
+    v_d3_star_x = [];
+    v_d3_star_y = [];
+    v_d3_star_z = [];
+    v_i = 0;
+    while (v_i < 28) {
         omg_line = 862;
-        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245n), 12345n), 2147483647n);
+        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245), 12345), 2147483647);
         omg_line = 863;
-        omg_append(v_d3_star_x, omg_sub(omg_mod(omg_shr(v_seed, 8n), 180n), 90n));
+        omg_append(v_d3_star_x, omg_sub(omg_mod(omg_shr(v_seed, 8), 180), 90));
         omg_line = 864;
-        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245n), 12345n), 2147483647n);
+        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245), 12345), 2147483647);
         omg_line = 865;
-        omg_append(v_d3_star_y, omg_sub(omg_mod(omg_shr(v_seed, 8n), 140n), 70n));
+        omg_append(v_d3_star_y, omg_sub(omg_mod(omg_shr(v_seed, 8), 140), 70));
         omg_line = 866;
-        omg_append(v_d3_star_z, omg_add(omg_mod(omg_mul(v_i, 17n), 120n), 20n));
+        omg_append(v_d3_star_z, omg_add(omg_mod(omg_mul(v_i, 17), 120), 20));
         omg_line = 867;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 870;
-    _0 = omg_list_repeat(0n, 84n);
-    if (v_synth_osc === OMG_UNSET) omg_undefined("synth_osc");
-    v_synth_osc = _0;
+    v_synth_osc = omg_list_repeat(0, 84);
     omg_line = 871;
-    _0 = omg_list_repeat(60n, 44n);
-    if (v_sysmon_hist === OMG_UNSET) omg_undefined("sysmon_hist");
-    v_sysmon_hist = _0;
-    _0 = [[[-54n, -54n, -54n], [54n, -54n, -54n], [54n, 54n, -54n], [-54n, 54n, -54n], [-54n, -54n, 54n], [54n, -54n, 54n], [54n, 54n, 54n], [-54n, 54n, 54n]], [[0n, -74n, 0n], [0n, 74n, 0n], [-64n, 0n, 0n], [64n, 0n, 0n], [0n, 0n, -64n], [0n, 0n, 64n]], [[0n, -68n, 0n], [-60n, 52n, -60n], [60n, 52n, -60n], [60n, 52n, 60n], [-60n, 52n, 60n]], [[0n, -76n, 0n], [0n, 76n, 0n], [56n, -10n, 0n], [28n, -10n, 48n], [-28n, -10n, 48n], [-56n, -10n, 0n], [-28n, -10n, -48n], [28n, -10n, -48n]]];
-    omg_line = 884;
-    if (v_d3_verts_all === OMG_UNSET) omg_undefined("d3_verts_all");
-    v_d3_verts_all = _0;
-    _0 = [[[0n, 1n], [1n, 2n], [2n, 3n], [3n, 0n], [4n, 5n], [5n, 6n], [6n, 7n], [7n, 4n], [0n, 4n], [1n, 5n], [2n, 6n], [3n, 7n]], [[0n, 2n], [0n, 3n], [0n, 4n], [0n, 5n], [1n, 2n], [1n, 3n], [1n, 4n], [1n, 5n], [2n, 4n], [4n, 3n], [3n, 5n], [5n, 2n]], [[0n, 1n], [0n, 2n], [0n, 3n], [0n, 4n], [1n, 2n], [2n, 3n], [3n, 4n], [4n, 1n]], [[0n, 2n], [0n, 3n], [0n, 4n], [0n, 5n], [0n, 6n], [0n, 7n], [1n, 2n], [1n, 3n], [1n, 4n], [1n, 5n], [1n, 6n], [1n, 7n], [2n, 3n], [3n, 4n], [4n, 5n], [5n, 6n], [6n, 7n], [7n, 2n]]];
-    omg_line = 902;
-    if (v_d3_edges_all === OMG_UNSET) omg_undefined("d3_edges_all");
-    v_d3_edges_all = _0;
+    v_sysmon_hist = omg_list_repeat(60, 44);
+    v_d3_verts_all = [[[-54, -54, -54], [54, -54, -54], [54, 54, -54], [-54, 54, -54], [-54, -54, 54], [54, -54, 54], [54, 54, 54], [-54, 54, 54]], [[0, -74, 0], [0, 74, 0], [-64, 0, 0], [64, 0, 0], [0, 0, -64], [0, 0, 64]], [[0, -68, 0], [-60, 52, -60], [60, 52, -60], [60, 52, 60], [-60, 52, 60]], [[0, -76, 0], [0, 76, 0], [56, -10, 0], [28, -10, 48], [-28, -10, 48], [-56, -10, 0], [-28, -10, -48], [28, -10, -48]]];
+    v_d3_edges_all = [[[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]], [[0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 4], [4, 3], [3, 5], [5, 2]], [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 3], [3, 4], [4, 1]], [[0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 2]]];
     return omg_leave(null);
 }
 
 function omg_p42() {
     omg_enter("init_terminal", 0);
-    let _0;
-    _0 = [];
-    omg_line = 2053;
-    if (v_term_lines === OMG_UNSET) omg_undefined("term_lines");
-    v_term_lines = _0;
-    _0 = [];
-    omg_line = 2054;
-    if (v_term_cols === OMG_UNSET) omg_undefined("term_cols");
-    v_term_cols = _0;
-    omg_line = 2055;
-    if (v_term_input === OMG_UNSET) omg_undefined("term_input");
+    v_term_lines = [];
+    v_term_cols = [];
     v_term_input = "";
-    _0 = [];
-    omg_line = 2056;
-    if (v_term_hist === OMG_UNSET) omg_undefined("term_hist");
-    v_term_hist = _0;
-    omg_line = 2057;
-    if (v_term_hist_idx === OMG_UNSET) omg_undefined("term_hist_idx");
-    v_term_hist_idx = 0n;
-    omg_line = 2058;
-    if (v_term_scroll === OMG_UNSET) omg_undefined("term_scroll");
-    v_term_scroll = 0n;
+    v_term_hist = [];
+    v_term_hist_idx = 0;
+    v_term_scroll = 0;
     omg_line = 2059;
-    omg_p110(";;;omg  OMG-OS 2.0 Web Edition", omg_known(v_COL_VIOLET, "COL_VIOLET", 2059));
+    omg_p110(";;;omg  OMG-OS 2.0 Web Edition", 10980346);
     omg_line = 2060;
-    omg_p110("Pure OMG -> OMG-JS (640x400 RGB24)", omg_known(v_COL_CYAN, "COL_CYAN", 2060));
+    omg_p110("Pure OMG -> OMG-JS (640x400 RGB24)", 2942664);
     omg_line = 2061;
-    omg_p110("Type 'help', 'neofetch', 'run fib.omg'", omg_known(v_COL_MUTED, "COL_MUTED", 2061));
+    omg_p110("Type 'help', 'neofetch', 'run fib.omg'", 9214136);
     omg_line = 2062;
-    omg_p110("or click any icon on the desktop.", v_COL_MUTED);
+    omg_p110("or click any icon on the desktop.", 9214136);
     return omg_leave(null);
 }
 
 function omg_p43() {
     omg_enter("init_windows", 0);
-    let _0;
     omg_line = 1950;
-    _0 = [omg_p65(omg_known(v_WIN_TERM, "WIN_TERM", 1950), "Terminal", 88n, 16n, 326n, 244n, omg_known(v_COL_CYAN, "COL_CYAN", 1950), true), (omg_line = 1951, omg_p65(omg_known(v_WIN_EDIT, "WIN_EDIT", 1951), "OMG Edit", 112n, 24n, 364n, 268n, omg_known(v_COL_VIOLET, "COL_VIOLET", 1951), false)), (omg_line = 1952, omg_p65(omg_known(v_WIN_FILES, "WIN_FILES", 1952), "Files", 118n, 32n, 344n, 248n, omg_known(v_COL_BLUE, "COL_BLUE", 1952), false)), (omg_line = 1953, omg_p65(omg_known(v_WIN_SYNTH, "WIN_SYNTH", 1953), "OMG Synth", 118n, 28n, 366n, 246n, omg_known(v_COL_PINK, "COL_PINK", 1953), false)), (omg_line = 1954, omg_p65(omg_known(v_WIN_3D, "WIN_3D", 1954), "OMG 3D", 424n, 16n, 206n, 206n, omg_known(v_COL_INDIGO, "COL_INDIGO", 1954), true)), (omg_line = 1955, omg_p65(omg_known(v_WIN_PAINT, "WIN_PAINT", 1955), "OMG Paint", 122n, 20n, 344n, 256n, omg_known(v_COL_AMBER, "COL_AMBER", 1955), false)), (omg_line = 1956, omg_p65(omg_known(v_WIN_SNAKE, "WIN_SNAKE", 1956), "OMG Snake", 148n, 22n, 304n, 254n, omg_known(v_COL_GREEN, "COL_GREEN", 1956), false)), (omg_line = 1957, omg_p65(omg_known(v_WIN_CALC, "WIN_CALC", 1957), "OMG Calc", 196n, 34n, 212n, 246n, v_COL_BLUE, false)), (omg_line = 1958, omg_p65(omg_known(v_WIN_SYSMON, "WIN_SYSMON", 1958), "SysMon", 424n, 230n, 206n, 132n, v_COL_CYAN, true))];
-    if (v_wins === OMG_UNSET) omg_undefined("wins");
-    v_wins = _0;
-    _0 = [v_WIN_SYSMON, v_WIN_3D, v_WIN_TERM];
-    omg_line = 1960;
-    if (v_z_order === OMG_UNSET) omg_undefined("z_order");
-    v_z_order = _0;
-    _0 = v_WIN_TERM;
-    omg_line = 1961;
-    if (v_focused_win === OMG_UNSET) omg_undefined("focused_win");
-    v_focused_win = _0;
+    v_wins = [omg_p65(0, "Terminal", 88, 16, 326, 244, 2942664, true), (omg_line = 1951, omg_p65(1, "OMG Edit", 112, 24, 364, 268, 10980346, false)), (omg_line = 1952, omg_p65(2, "Files", 118, 32, 344, 248, 6333946, false)), (omg_line = 1953, omg_p65(3, "OMG Synth", 118, 28, 366, 246, 15485081, false)), (omg_line = 1954, omg_p65(4, "OMG 3D", 424, 16, 206, 206, 7102704, true)), (omg_line = 1955, omg_p65(5, "OMG Paint", 122, 20, 344, 256, 16096779, false)), (omg_line = 1956, omg_p65(6, "OMG Snake", 148, 22, 304, 254, 3462041, false)), (omg_line = 1957, omg_p65(7, "OMG Calc", 196, 34, 212, 246, 6333946, false)), (omg_line = 1958, omg_p65(8, "SysMon", 424, 230, 206, 132, 2942664, true))];
+    v_z_order = [8, 4, 0];
+    v_focused_win = 0;
     return omg_leave(null);
 }
 
@@ -6125,29 +6247,12 @@ function omg_p44(v_expr_src) {
     let v_val, v_e;
     let _0;
     omg_line = 1913;
-    _0 = omg_p62(v_expr_src);
-    if (v_ip_toks === OMG_UNSET) omg_undefined("ip_toks");
-    v_ip_toks = _0;
-    omg_line = 1914;
-    if (v_ip_pos === OMG_UNSET) omg_undefined("ip_pos");
-    v_ip_pos = 0n;
-    _0 = new Map();
-    omg_line = 1915;
-    if (v_ip_env === OMG_UNSET) omg_undefined("ip_env");
-    v_ip_env = _0;
-    _0 = new Map();
-    omg_line = 1916;
-    if (v_ip_procs === OMG_UNSET) omg_undefined("ip_procs");
-    v_ip_procs = _0;
-    _0 = [];
-    omg_line = 1917;
-    if (v_ip_out === OMG_UNSET) omg_undefined("ip_out");
-    v_ip_out = _0;
-    omg_line = 1918;
-    if (v_ip_steps === OMG_UNSET) omg_undefined("ip_steps");
-    v_ip_steps = 0n;
-    omg_line = 1919;
-    if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
+    v_ip_toks = omg_p62(v_expr_src);
+    v_ip_pos = 0;
+    v_ip_env = new Map();
+    v_ip_procs = new Map();
+    v_ip_out = [];
+    v_ip_steps = 0;
     v_ip_err = "";
     v_val = null;
     try {
@@ -6172,47 +6277,20 @@ function omg_p45(v_src) {
     let v_e;
     let _0;
     omg_line = 1887;
-    _0 = omg_p62(v_src);
-    if (v_ip_toks === OMG_UNSET) omg_undefined("ip_toks");
-    v_ip_toks = _0;
-    omg_line = 1888;
-    if (v_ip_pos === OMG_UNSET) omg_undefined("ip_pos");
-    v_ip_pos = 0n;
-    _0 = new Map();
-    omg_line = 1889;
-    if (v_ip_env === OMG_UNSET) omg_undefined("ip_env");
-    v_ip_env = _0;
-    _0 = new Map();
-    omg_line = 1890;
-    if (v_ip_procs === OMG_UNSET) omg_undefined("ip_procs");
-    v_ip_procs = _0;
-    _0 = [];
-    omg_line = 1891;
-    if (v_ip_out === OMG_UNSET) omg_undefined("ip_out");
-    v_ip_out = _0;
-    omg_line = 1892;
-    if (v_ip_steps === OMG_UNSET) omg_undefined("ip_steps");
-    v_ip_steps = 0n;
-    omg_line = 1893;
-    if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
+    v_ip_toks = omg_p62(v_src);
+    v_ip_pos = 0;
+    v_ip_env = new Map();
+    v_ip_procs = new Map();
+    v_ip_out = [];
+    v_ip_steps = 0;
     v_ip_err = "";
-    omg_line = 1894;
-    if (v_ip_ret_flag === OMG_UNSET) omg_undefined("ip_ret_flag");
     v_ip_ret_flag = false;
-    omg_line = 1895;
-    if (v_ip_ret_val === OMG_UNSET) omg_undefined("ip_ret_val");
     v_ip_ret_val = null;
-    omg_line = 1896;
-    if (v_ip_brk_flag === OMG_UNSET) omg_undefined("ip_brk_flag");
     v_ip_brk_flag = false;
-    omg_line = 1897;
-    if (v_ip_cnt_flag === OMG_UNSET) omg_undefined("ip_cnt_flag");
     v_ip_cnt_flag = false;
-    omg_line = 1898;
-    if (v_ip_depth === OMG_UNSET) omg_undefined("ip_depth");
-    v_ip_depth = 0n;
+    v_ip_depth = 0;
     try {
-        while (omg_line = 1900, (v_ip_err === "") && (omg_index(omg_p60(), 0n) !== "EOF")) {
+        while (omg_line = 1900, (v_ip_err === "") && (omg_index(omg_p60(), 0) !== "EOF")) {
             omg_line = 1901;
             omg_p49();
         }
@@ -6234,107 +6312,131 @@ function omg_p46(v_kind, v_val) {
     omg_line = 1440;
     v_t = omg_p60();
     omg_line = 1441;
-    return omg_leave((omg_eq(omg_index(v_t, 0n), v_kind) && omg_eq(omg_index(v_t, 1n), v_val)));
+    return omg_leave((omg_eq(omg_index(v_t, 0), v_kind) && omg_eq(omg_index(v_t, 1), v_val)));
 }
 
 function omg_p47(v_name, v_cargs) {
     omg_enter("ip_call_builtin_or_proc", 0);
     let v_rn, v_res, v_ri, v_pdef, v_params, v_body_pos, v_saved_pos, v_saved_env, v___for_raw_0, v___for_isd_0, v___for_seq_0, v___for_idx_0, v_k, v_v, v_pi, v_rv;
-    let _0;
-    if (v_name === "length") {
-        omg_line = 1565;
-        return omg_leave(omg_length(omg_index(v_cargs, 0n)));
+    L1: {
+    L12: {
+    L11: {
+    L10: {
+    L9: {
+    L8: {
+    L7: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (v_name) {
+        case "length":
+            break L2;
+        case "abs":
+            break L3;
+        case "min":
+            break L4;
+        case "max":
+            break L5;
+        case "sqrt":
+            break L6;
+        case "pow":
+            break L7;
+        case "int":
+            break L8;
+        case "str":
+            break L9;
+        case "chr":
+            break L10;
+        case "append":
+            break L11;
+        case "range":
+            break L12;
+        default:
+            break L1;
     }
-    if (v_name === "abs") {
-        omg_line = 1566;
-        return omg_leave(omg_abs(omg_index(v_cargs, 0n)));
     }
-    if (v_name === "min") {
-        omg_line = 1567;
-        return omg_p37(omg_index(v_cargs, 0n), omg_leave(omg_index(v_cargs, 1n)));
+    omg_line = 1565;
+    return omg_leave(omg_length(omg_index(v_cargs, 0)));
     }
-    if (v_name === "max") {
-        omg_line = 1568;
-        return omg_p36(omg_index(v_cargs, 0n), omg_leave(omg_index(v_cargs, 1n)));
+    omg_line = 1566;
+    return omg_leave(omg_abs(omg_index(v_cargs, 0)));
     }
-    if (v_name === "sqrt") {
-        omg_line = 1569;
-        return omg_leave(omg_sqrt(omg_index(v_cargs, 0n)));
+    omg_line = 1567;
+    return omg_p37(omg_index(v_cargs, 0), omg_leave(omg_index(v_cargs, 1)));
     }
-    if (v_name === "pow") {
-        omg_line = 1570;
-        return omg_leave(omg_pow(omg_index(v_cargs, 0n), omg_index(v_cargs, 1n)));
+    omg_line = 1568;
+    return omg_p36(omg_index(v_cargs, 0), omg_leave(omg_index(v_cargs, 1)));
     }
-    if (v_name === "int") {
-        omg_line = 1571;
-        return omg_leave(omg_int(omg_index(v_cargs, 0n)));
+    omg_line = 1569;
+    return omg_leave(omg_sqrt(omg_index(v_cargs, 0)));
     }
-    if (v_name === "str") {
-        omg_line = 1572;
-        return omg_leave(omg_add("", omg_index(v_cargs, 0n)));
+    omg_line = 1570;
+    return omg_leave(omg_pow(omg_index(v_cargs, 0), omg_index(v_cargs, 1)));
     }
-    if (v_name === "chr") {
-        omg_line = 1573;
-        return omg_leave(omg_chr(omg_index(v_cargs, 0n)));
+    omg_line = 1571;
+    return omg_leave(omg_int(omg_index(v_cargs, 0)));
     }
-    if (v_name === "append") {
-        omg_line = 1574;
-        omg_append(omg_index(v_cargs, 0n), omg_index(v_cargs, 1n));
-        return omg_leave(null);
+    omg_line = 1572;
+    return omg_leave(omg_add("", omg_index(v_cargs, 0)));
     }
-    if (v_name === "range") {
-        omg_line = 1576;
-        v_rn = omg_index(v_cargs, 0n);
-        v_res = [];
-        v_ri = 0n;
-        while (omg_line = 1579, omg_lt(v_ri, v_rn) && omg_lt(v_ri, 256n)) {
-            omg_line = 1580;
-            omg_append(v_res, v_ri);
-            omg_line = 1581;
-            v_ri = omg_add(v_ri, 1n);
-        }
-        return omg_leave(v_res);
+    omg_line = 1573;
+    return omg_leave(omg_chr(omg_index(v_cargs, 0)));
+    }
+    omg_line = 1574;
+    omg_append(omg_index(v_cargs, 0), omg_index(v_cargs, 1));
+    return omg_leave(null);
+    }
+    omg_line = 1576;
+    v_rn = omg_index(v_cargs, 0);
+    v_res = [];
+    v_ri = 0;
+    while (omg_line = 1579, omg_lt(v_ri, v_rn) && (v_ri < 256)) {
+        omg_line = 1580;
+        omg_append(v_res, v_ri);
+        omg_line = 1581;
+        v_ri = omg_add(v_ri, 1);
+    }
+    return omg_leave(v_res);
     }
     omg_line = 1585;
-    if (omg_has_key(omg_known(v_ip_procs, "ip_procs", 1585), v_name)) {
-        omg_line = 1586;
-        if (omg_gt(omg_known(v_ip_depth, "ip_depth", 1586), 28n)) {
-            omg_line = 1587;
-            if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
+    if (omg_has_key(v_ip_procs, v_name)) {
+        if (v_ip_depth > 28) {
             v_ip_err = "Recursion limit reached";
             return omg_leave(null);
         }
         omg_line = 1590;
         v_pdef = omg_index(v_ip_procs, v_name);
         omg_line = 1591;
-        v_params = omg_index(v_pdef, 0n);
+        v_params = omg_index(v_pdef, 0);
         omg_line = 1592;
-        v_body_pos = omg_index(v_pdef, 1n);
-        v_saved_pos = omg_known(v_ip_pos, "ip_pos", 1593);
+        v_body_pos = omg_index(v_pdef, 1);
+        v_saved_pos = v_ip_pos;
         v_saved_env = new Map();
-        v___for_raw_0 = omg_known(v_ip_env, "ip_env", 1595);
+        v___for_raw_0 = v_ip_env;
         omg_line = 1595;
-        v___for_isd_0 = omg_eq(omg_type_of(v___for_raw_0), 6n);
+        v___for_isd_0 = omg_type_of(v___for_raw_0) === 6;
         v___for_seq_0 = v___for_raw_0;
-        if (omg_truthy(v___for_isd_0)) {
+        if (v___for_isd_0) {
             v___for_seq_0 = omg_dict_keys(v___for_raw_0);
         }
-        v___for_idx_0 = 0n;
-        while (omg_line = 1595, omg_lt(v___for_idx_0, omg_length(v___for_seq_0))) {
-            if (omg_truthy(v___for_isd_0)) {
+        v___for_idx_0 = 0;
+        while (omg_line = 1595, v___for_idx_0 < omg_length(v___for_seq_0)) {
+            if (v___for_isd_0) {
                 v_k = omg_index(v___for_seq_0, v___for_idx_0);
                 v_v = omg_index(v___for_raw_0, v_k);
             } else {
                 v_k = v___for_idx_0;
                 v_v = omg_index(v___for_seq_0, v___for_idx_0);
             }
-            v___for_idx_0 = omg_add(v___for_idx_0, 1n);
+            v___for_idx_0 = omg_add(v___for_idx_0, 1);
             omg_index_set(v_saved_env, v_k, v_v);
         }
-        v_pi = 0n;
-        while (omg_line = 1597, omg_lt(v_pi, omg_length(v_params))) {
+        v_pi = 0;
+        while (omg_line = 1597, v_pi < omg_length(v_params)) {
             omg_line = 1598;
-            if (omg_lt(v_pi, omg_length(v_cargs))) {
+            if (v_pi < omg_length(v_cargs)) {
                 omg_line = 1599;
                 omg_index_set(v_ip_env, omg_index(v_params, v_pi), omg_index(v_cargs, v_pi));
             } else {
@@ -6342,16 +6444,12 @@ function omg_p47(v_name, v_cargs) {
                 omg_index_set(v_ip_env, omg_index(v_params, v_pi), null);
             }
             omg_line = 1603;
-            v_pi = omg_add(v_pi, 1n);
+            v_pi = omg_add(v_pi, 1);
         }
         omg_line = 1605;
-        v_ip_depth = omg_add(v_ip_depth, 1n);
+        v_ip_depth = omg_add(v_ip_depth, 1);
         v_ip_pos = v_body_pos;
-        omg_line = 1607;
-        if (v_ip_ret_flag === OMG_UNSET) omg_undefined("ip_ret_flag");
         v_ip_ret_flag = false;
-        omg_line = 1608;
-        if (v_ip_ret_val === OMG_UNSET) omg_undefined("ip_ret_val");
         v_ip_ret_val = null;
         omg_line = 1609;
         omg_p48();
@@ -6359,15 +6457,13 @@ function omg_p47(v_name, v_cargs) {
         v_ip_ret_flag = false;
         v_ip_ret_val = null;
         omg_line = 1613;
-        v_ip_depth = omg_sub(v_ip_depth, 1n);
+        v_ip_depth = omg_sub(v_ip_depth, 1);
         v_ip_env = v_saved_env;
         v_ip_pos = v_saved_pos;
         return omg_leave(v_rv);
     }
     omg_line = 1618;
-    _0 = omg_add("Unknown proc: ", v_name);
-    if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
-    v_ip_err = _0;
+    v_ip_err = omg_add("Unknown proc: ", v_name);
     return omg_leave(null);
 }
 
@@ -6375,38 +6471,36 @@ function omg_p48() {
     omg_enter("ip_exec_block", 0);
     let v_depth, v_tk;
     omg_line = 1863;
-    if (!omg_truthy(omg_p46("OP", "{"))) {
-        omg_line = 1864;
-        if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
+    if (omg_p46("OP", "{") === false) {
         v_ip_err = "Expected '{'";
         return omg_leave(null);
     }
     omg_line = 1867;
     omg_p50();
-    while (omg_line = 1868, ((omg_known(v_ip_err, "ip_err", 1868) === "") && !omg_truthy(omg_p46("OP", "}"))) && (omg_index(omg_p60(), 0n) !== "EOF")) {
+    while (omg_line = 1868, ((v_ip_err === "") && (omg_p46("OP", "}") === false)) && (omg_index(omg_p60(), 0) !== "EOF")) {
         omg_line = 1869;
         omg_p49();
-        if (!((omg_truthy(omg_known(v_ip_ret_flag, "ip_ret_flag", 1870)) || omg_truthy(omg_known(v_ip_brk_flag, "ip_brk_flag", 1870))) || omg_truthy(omg_known(v_ip_cnt_flag, "ip_cnt_flag", 1870)))) continue;
+        if (!((v_ip_ret_flag || v_ip_brk_flag) || v_ip_cnt_flag)) continue;
         break;
     }
-    if ((omg_truthy(omg_known(v_ip_ret_flag, "ip_ret_flag", 1872)) || omg_truthy(omg_known(v_ip_brk_flag, "ip_brk_flag", 1872))) || omg_truthy(omg_known(v_ip_cnt_flag, "ip_cnt_flag", 1872))) {
-        v_depth = 1n;
-        while (omg_line = 1875, omg_gt(v_depth, 0n) && (omg_index(omg_p60(), 0n) !== "EOF")) {
+    if ((v_ip_ret_flag || v_ip_brk_flag) || v_ip_cnt_flag) {
+        v_depth = 1;
+        while (omg_line = 1875, (v_depth > 0) && (omg_index(omg_p60(), 0) !== "EOF")) {
             omg_line = 1876;
             v_tk = omg_p50();
             omg_line = 1877;
-            if ((omg_index(v_tk, 0n) === "OP") && (omg_index(v_tk, 1n) === "{")) {
-                v_depth = omg_add(v_depth, 1n);
+            if ((omg_index(v_tk, 0) === "OP") && (omg_index(v_tk, 1) === "{")) {
+                v_depth = omg_add(v_depth, 1);
                 continue;
             }
             omg_line = 1878;
-            if (!((omg_index(v_tk, 0n) === "OP") && (omg_index(v_tk, 1n) === "}"))) continue;
-            v_depth = omg_sub(v_depth, 1n);
+            if (!((omg_index(v_tk, 0) === "OP") && (omg_index(v_tk, 1) === "}"))) continue;
+            v_depth = omg_sub(v_depth, 1);
         }
         return omg_leave(null);
     }
     omg_line = 1882;
-    if (omg_truthy(omg_p46("OP", "}"))) {
+    if (omg_p46("OP", "}")) {
         omg_p50();
     }
     return omg_leave(null);
@@ -6415,120 +6509,108 @@ function omg_p48() {
 function omg_p49() {
     omg_enter("ip_exec_stmt", 0);
     let v_t, v_name, v_v, v_pname, v_params, v_bpos, v_cond, v_taken, v_c2, v_cond_pos, v_saved, v_nt, v_op, v_rhs;
-    let _0;
     omg_line = 1701;
-    v_ip_steps = omg_add(omg_known(v_ip_steps, "ip_steps", 1701), 1n);
-    omg_line = 1702;
-    if (omg_gt(v_ip_steps, 4000n)) {
-        omg_line = 1703;
-        if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
+    v_ip_steps = omg_add(v_ip_steps, 1);
+    if (v_ip_steps > 4000) {
         v_ip_err = "Step limit reached (4000)";
         return omg_leave(null);
     }
     omg_line = 1706;
     v_t = omg_p60();
     omg_line = 1707;
-    if ((omg_index(v_t, 0n) === "EOF") || ((omg_index(v_t, 0n) === "OP") && (omg_index(v_t, 1n) === "}"))) {
+    if ((omg_index(v_t, 0) === "EOF") || ((omg_index(v_t, 0) === "OP") && (omg_index(v_t, 1) === "}"))) {
         return omg_leave(null);
     }
     omg_line = 1712;
-    if ((omg_index(v_t, 0n) === "ID") && (omg_index(v_t, 1n) === "alloc")) {
+    if ((omg_index(v_t, 0) === "ID") && (omg_index(v_t, 1) === "alloc")) {
         omg_line = 1713;
         omg_p50();
         omg_line = 1714;
-        v_name = omg_index(omg_p50(), 1n);
+        v_name = omg_index(omg_p50(), 1);
         omg_line = 1715;
-        if (omg_truthy(omg_p46("OP", ":="))) {
+        if (omg_p46("OP", ":=")) {
             omg_p50();
         }
         omg_line = 1716;
         v_v = omg_p54();
-        if (omg_known(v_ip_err, "ip_err", 1717) === "") {
+        if (v_ip_err === "") {
             omg_line = 1717;
-            omg_index_set(omg_known(v_ip_env, "ip_env", 1717), v_name, v_v);
+            omg_index_set(v_ip_env, v_name, v_v);
         }
         return omg_leave(null);
     }
     omg_line = 1722;
-    if ((omg_index(v_t, 0n) === "ID") && (omg_index(v_t, 1n) === "emit")) {
+    if ((omg_index(v_t, 0) === "ID") && (omg_index(v_t, 1) === "emit")) {
         omg_line = 1723;
         omg_p50();
         omg_line = 1724;
         v_v = omg_p54();
-        if (omg_known(v_ip_err, "ip_err", 1725) === "") {
+        if (v_ip_err === "") {
             omg_line = 1726;
-            omg_append(omg_known(v_ip_out, "ip_out", 1726), omg_add("", v_v));
+            omg_append(v_ip_out, omg_add("", v_v));
         }
         return omg_leave(null);
     }
     omg_line = 1732;
-    if ((omg_index(v_t, 0n) === "ID") && (omg_index(v_t, 1n) === "return")) {
+    if ((omg_index(v_t, 0) === "ID") && (omg_index(v_t, 1) === "return")) {
         omg_line = 1733;
         omg_p50();
         omg_line = 1734;
-        _0 = omg_p54();
-        if (v_ip_ret_val === OMG_UNSET) omg_undefined("ip_ret_val");
-        v_ip_ret_val = _0;
-        omg_line = 1735;
-        if (v_ip_ret_flag === OMG_UNSET) omg_undefined("ip_ret_flag");
+        v_ip_ret_val = omg_p54();
         v_ip_ret_flag = true;
         return omg_leave(null);
     }
     omg_line = 1740;
-    if ((omg_index(v_t, 0n) === "ID") && (omg_index(v_t, 1n) === "break")) {
+    if ((omg_index(v_t, 0) === "ID") && (omg_index(v_t, 1) === "break")) {
         omg_line = 1741;
         omg_p50();
-        omg_line = 1742;
-        if (v_ip_brk_flag === OMG_UNSET) omg_undefined("ip_brk_flag");
         v_ip_brk_flag = true;
         return omg_leave(null);
     }
     omg_line = 1745;
-    if ((omg_index(v_t, 0n) === "ID") && (omg_index(v_t, 1n) === "continue")) {
+    if ((omg_index(v_t, 0) === "ID") && (omg_index(v_t, 1) === "continue")) {
         omg_line = 1746;
         omg_p50();
-        omg_line = 1747;
-        if (v_ip_cnt_flag === OMG_UNSET) omg_undefined("ip_cnt_flag");
         v_ip_cnt_flag = true;
         return omg_leave(null);
     }
     omg_line = 1752;
-    if ((omg_index(v_t, 0n) === "ID") && (omg_index(v_t, 1n) === "proc")) {
+    if ((omg_index(v_t, 0) === "ID") && (omg_index(v_t, 1) === "proc")) {
         omg_line = 1753;
         omg_p50();
         omg_line = 1754;
-        v_pname = omg_index(omg_p50(), 1n);
+        v_pname = omg_index(omg_p50(), 1);
         v_params = [];
         omg_line = 1756;
-        L1: if (omg_truthy(omg_p46("OP", "("))) {
+        L1: if (omg_p46("OP", "(")) {
             omg_line = 1757;
             omg_p50();
-            while (omg_line = 1758, !omg_truthy(omg_p46("OP", ")")) && (omg_index(omg_p60(), 0n) !== "EOF")) {
+            while (omg_line = 1758, (omg_p46("OP", ")") === false) && (omg_index(omg_p60(), 0) !== "EOF")) {
                 omg_line = 1759;
-                omg_append(v_params, omg_index(omg_p50(), 1n));
+                omg_append(v_params, omg_index(omg_p50(), 1));
                 omg_line = 1760;
-                if (!omg_truthy(omg_p46("OP", ","))) continue;
+                if (!omg_p46("OP", ",")) continue;
                 omg_p50();
             }
             omg_line = 1762;
-            if (!omg_truthy(omg_p46("OP", ")"))) break L1;
+            if (!omg_p46("OP", ")")) break L1;
             omg_p50();
         }
-        v_bpos = omg_known(v_ip_pos, "ip_pos", 1764);
+        v_bpos = v_ip_pos;
         omg_line = 1765;
-        omg_index_set(omg_known(v_ip_procs, "ip_procs", 1765), v_pname, [v_params, v_bpos]);
+        omg_index_set(v_ip_procs, v_pname, [v_params, v_bpos]);
         omg_line = 1766;
         omg_p61();
         return omg_leave(null);
     }
     omg_line = 1771;
-    if ((omg_index(v_t, 0n) === "ID") && (omg_index(v_t, 1n) === "if")) {
+    if ((omg_index(v_t, 0) === "ID") && (omg_index(v_t, 1) === "if")) {
         omg_line = 1772;
         omg_p50();
         omg_line = 1773;
         v_cond = omg_p54();
         v_taken = false;
-        if ((omg_known(v_ip_err, "ip_err", 1775) === "") && omg_truthy(v_cond)) {
+        if ((v_ip_err === "") && omg_truthy(v_cond)) {
             v_taken = true;
             omg_line = 1777;
             omg_p48();
@@ -6536,12 +6618,12 @@ function omg_p49() {
             omg_line = 1779;
             omg_p61();
         }
-        while (omg_line = 1781, (v_ip_err === "") && omg_truthy(omg_p46("ID", "elif"))) {
+        while (omg_line = 1781, (v_ip_err === "") && omg_p46("ID", "elif")) {
             omg_line = 1782;
             omg_p50();
             omg_line = 1783;
             v_c2 = omg_p54();
-            if ((!omg_truthy(v_taken) && (v_ip_err === "")) && omg_truthy(v_c2)) {
+            if (((v_taken === false) && (v_ip_err === "")) && omg_truthy(v_c2)) {
                 v_taken = true;
                 omg_line = 1786;
                 omg_p48();
@@ -6551,10 +6633,10 @@ function omg_p49() {
             omg_p61();
         }
         omg_line = 1791;
-        if ((v_ip_err === "") && omg_truthy(omg_p46("ID", "else"))) {
+        if ((v_ip_err === "") && omg_p46("ID", "else")) {
             omg_line = 1792;
             omg_p50();
-            if (!omg_truthy(v_taken)) {
+            if (v_taken === false) {
                 omg_line = 1794;
                 omg_p48();
             } else {
@@ -6565,15 +6647,14 @@ function omg_p49() {
         return omg_leave(null);
     }
     omg_line = 1803;
-    if ((omg_index(v_t, 0n) === "ID") && (omg_index(v_t, 1n) === "loop")) {
+    if ((omg_index(v_t, 0) === "ID") && (omg_index(v_t, 1) === "loop")) {
         omg_line = 1804;
         omg_p50();
-        v_cond_pos = omg_known(v_ip_pos, "ip_pos", 1805);
-        while (omg_known(v_ip_err, "ip_err", 1806) === "") {
+        v_cond_pos = v_ip_pos;
+        while (v_ip_err === "") {
             omg_line = 1807;
-            v_ip_steps = omg_add(v_ip_steps, 1n);
-            omg_line = 1808;
-            if (omg_gt(v_ip_steps, 4000n)) {
+            v_ip_steps = omg_add(v_ip_steps, 1);
+            if (v_ip_steps > 4000) {
                 v_ip_err = "Step limit reached (4000)";
                 return omg_leave(null);
             }
@@ -6583,17 +6664,17 @@ function omg_p49() {
             if (v_ip_err !== "") {
                 return omg_leave(null);
             }
-            if (!omg_truthy(v_cond)) {
+            if (omg_truthy(v_cond) === false) {
                 omg_line = 1816;
                 omg_p61();
                 break;
             }
             omg_line = 1819;
             omg_p48();
-            if (omg_truthy(omg_known(v_ip_ret_flag, "ip_ret_flag", 1820)) || (v_ip_err !== "")) {
+            if (v_ip_ret_flag || (v_ip_err !== "")) {
                 return omg_leave(null);
             }
-            if (omg_truthy(omg_known(v_ip_brk_flag, "ip_brk_flag", 1821))) {
+            if (v_ip_brk_flag) {
                 v_ip_brk_flag = false;
                 v_ip_pos = v_cond_pos;
                 omg_line = 1824;
@@ -6602,34 +6683,32 @@ function omg_p49() {
                 omg_p61();
                 break;
             }
-            omg_line = 1828;
-            if (v_ip_cnt_flag === OMG_UNSET) omg_undefined("ip_cnt_flag");
             v_ip_cnt_flag = false;
         }
         return omg_leave(null);
     }
     omg_line = 1834;
-    if (omg_index(v_t, 0n) === "ID") {
-        v_saved = omg_known(v_ip_pos, "ip_pos", 1835);
+    if (omg_index(v_t, 0) === "ID") {
+        v_saved = v_ip_pos;
         omg_line = 1836;
-        v_name = omg_index(omg_p50(), 1n);
+        v_name = omg_index(omg_p50(), 1);
         omg_line = 1837;
         v_nt = omg_p60();
         omg_line = 1838;
-        if ((omg_index(v_nt, 0n) === "OP") && ((((omg_index(v_nt, 1n) === ":=") || (omg_index(v_nt, 1n) === "+=")) || (omg_index(v_nt, 1n) === "-=")) || (omg_index(v_nt, 1n) === "*="))) {
+        if ((omg_index(v_nt, 0) === "OP") && ((((omg_index(v_nt, 1) === ":=") || (omg_index(v_nt, 1) === "+=")) || (omg_index(v_nt, 1) === "-=")) || (omg_index(v_nt, 1) === "*="))) {
             omg_line = 1839;
-            v_op = omg_index(omg_p50(), 1n);
+            v_op = omg_index(omg_p50(), 1);
             omg_line = 1840;
             v_rhs = omg_p54();
-            if (omg_known(v_ip_err, "ip_err", 1841) !== "") {
+            if (v_ip_err !== "") {
                 return omg_leave(null);
             }
             if (v_op === ":=") {
                 omg_line = 1843;
-                omg_index_set(omg_known(v_ip_env, "ip_env", 1843), v_name, v_rhs);
+                omg_index_set(v_ip_env, v_name, v_rhs);
             } else {
                 omg_line = 1844;
-                L2: if (omg_has_key(omg_known(v_ip_env, "ip_env", 1844), v_name)) {
+                L2: if (omg_has_key(v_ip_env, v_name)) {
                     if (v_op === "+=") {
                         omg_line = 1845;
                         omg_index_set(v_ip_env, v_name, omg_add(omg_index(v_ip_env, v_name), v_rhs));
@@ -6656,9 +6735,7 @@ function omg_p49() {
         return omg_leave(null);
     }
     omg_line = 1858;
-    _0 = omg_add("Unexpected syntax: ", omg_index(v_t, 1n));
-    if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
-    v_ip_err = _0;
+    v_ip_err = omg_add("Unexpected syntax: ", omg_index(v_t, 1));
     return omg_leave(null);
 }
 
@@ -6668,8 +6745,8 @@ function omg_p50() {
     omg_line = 1445;
     v_t = omg_p60();
     omg_line = 1446;
-    if (omg_lt(omg_known(v_ip_pos, "ip_pos", 1446), omg_length(omg_known(v_ip_toks, "ip_toks", 1446)))) {
-        v_ip_pos = omg_add(v_ip_pos, 1n);
+    if (omg_lt(v_ip_pos, omg_length(v_ip_toks))) {
+        v_ip_pos = omg_add(v_ip_pos, 1);
     }
     return omg_leave(v_t);
 }
@@ -6679,9 +6756,9 @@ function omg_p51() {
     let v_left, v_op, v_right;
     omg_line = 1516;
     v_left = omg_p55();
-    while (omg_line = 1517, (omg_known(v_ip_err, "ip_err", 1517) === "") && (omg_truthy(omg_p46("OP", "+")) || omg_truthy(omg_p46("OP", "-")))) {
+    while (omg_line = 1517, (v_ip_err === "") && (omg_p46("OP", "+") || omg_p46("OP", "-"))) {
         omg_line = 1518;
-        v_op = omg_index(omg_p50(), 1n);
+        v_op = omg_index(omg_p50(), 1);
         omg_line = 1519;
         v_right = omg_p55();
         if (v_ip_err !== "") {
@@ -6703,7 +6780,7 @@ function omg_p52() {
     let v_left, v_right;
     omg_line = 1480;
     v_left = omg_p56();
-    while (omg_line = 1481, (omg_known(v_ip_err, "ip_err", 1481) === "") && omg_truthy(omg_p46("ID", "and"))) {
+    while (omg_line = 1481, (v_ip_err === "") && omg_p46("ID", "and")) {
         omg_line = 1482;
         omg_p50();
         omg_line = 1483;
@@ -6718,37 +6795,53 @@ function omg_p53() {
     let v_left, v_t, v_op, v_right;
     omg_line = 1498;
     v_left = omg_p51();
-    if (omg_known(v_ip_err, "ip_err", 1499) !== "") {
+    if (v_ip_err !== "") {
         return omg_leave(null);
     }
     omg_line = 1500;
     v_t = omg_p60();
     omg_line = 1501;
-    if ((omg_index(v_t, 0n) === "OP") && ((((((omg_index(v_t, 1n) === "==") || (omg_index(v_t, 1n) === "!=")) || (omg_index(v_t, 1n) === "<")) || (omg_index(v_t, 1n) === "<=")) || (omg_index(v_t, 1n) === ">")) || (omg_index(v_t, 1n) === ">="))) {
+    if ((omg_index(v_t, 0) === "OP") && ((((((omg_index(v_t, 1) === "==") || (omg_index(v_t, 1) === "!=")) || (omg_index(v_t, 1) === "<")) || (omg_index(v_t, 1) === "<=")) || (omg_index(v_t, 1) === ">")) || (omg_index(v_t, 1) === ">="))) {
         omg_line = 1502;
-        v_op = omg_index(omg_p50(), 1n);
+        v_op = omg_index(omg_p50(), 1);
         omg_line = 1503;
         v_right = omg_p51();
         if (v_ip_err !== "") {
             return omg_leave(null);
         }
-        if (v_op === "==") {
-            return omg_leave(omg_eq(v_left, v_right));
+        L1: {
+        L6: {
+        L5: {
+        L4: {
+        L3: {
+        L2: {
+        switch (v_op) {
+            case "==":
+                break L2;
+            case "!=":
+                break L3;
+            case "<":
+                break L4;
+            case "<=":
+                break L5;
+            case ">":
+                break L6;
+            default:
+                break L1;
         }
-        if (v_op === "!=") {
-            return omg_leave(omg_ne(v_left, v_right));
         }
-        if (v_op === "<") {
-            omg_line = 1507;
-            return omg_leave(omg_lt(v_left, v_right));
+        return omg_leave(omg_eq(v_left, v_right));
         }
-        if (v_op === "<=") {
-            omg_line = 1508;
-            return omg_leave(omg_le(v_left, v_right));
+        return omg_leave(omg_ne(v_left, v_right));
         }
-        if (v_op === ">") {
-            omg_line = 1509;
-            return omg_leave(omg_gt(v_left, v_right));
+        omg_line = 1507;
+        return omg_leave(omg_lt(v_left, v_right));
+        }
+        omg_line = 1508;
+        return omg_leave(omg_le(v_left, v_right));
+        }
+        omg_line = 1509;
+        return omg_leave(omg_gt(v_left, v_right));
         }
         omg_line = 1510;
         return omg_leave(omg_ge(v_left, v_right));
@@ -6767,9 +6860,9 @@ function omg_p55() {
     let v_left, v_op, v_right;
     omg_line = 1531;
     v_left = omg_p59();
-    while (omg_line = 1532, (omg_known(v_ip_err, "ip_err", 1532) === "") && (((omg_truthy(omg_p46("OP", "*")) || omg_truthy(omg_p46("OP", "/"))) || omg_truthy(omg_p46("OP", "//"))) || omg_truthy(omg_p46("OP", "%")))) {
+    while (omg_line = 1532, (v_ip_err === "") && (((omg_p46("OP", "*") || omg_p46("OP", "/")) || omg_p46("OP", "//")) || omg_p46("OP", "%"))) {
         omg_line = 1533;
-        v_op = omg_index(omg_p50(), 1n);
+        v_op = omg_index(omg_p50(), 1);
         omg_line = 1534;
         v_right = omg_p59();
         if (v_ip_err !== "") {
@@ -6781,26 +6874,26 @@ function omg_p55() {
             continue;
         }
         if (v_op === "/") {
-            if (omg_eq(v_right, 0n)) {
+            if (omg_eq(v_right, 0)) {
                 v_ip_err = "ZeroDivisionError";
-                return omg_leave(0n);
+                return omg_leave(0);
             }
             omg_line = 1540;
             v_left = omg_div(v_left, v_right);
             continue;
         }
         if (v_op === "//") {
-            if (omg_eq(v_right, 0n)) {
+            if (omg_eq(v_right, 0)) {
                 v_ip_err = "ZeroDivisionError";
-                return omg_leave(0n);
+                return omg_leave(0);
             }
             omg_line = 1543;
             v_left = omg_floor_div(v_left, v_right);
             continue;
         }
-        if (omg_eq(v_right, 0n)) {
+        if (omg_eq(v_right, 0)) {
             v_ip_err = "ZeroDivisionError";
-            return omg_leave(0n);
+            return omg_leave(0);
         }
         omg_line = 1546;
         v_left = omg_mod(v_left, v_right);
@@ -6811,11 +6904,11 @@ function omg_p55() {
 function omg_p56() {
     omg_enter("ip_parse_not", 0);
     omg_line = 1490;
-    if (omg_truthy(omg_p46("ID", "not"))) {
+    if (omg_p46("ID", "not")) {
         omg_line = 1491;
         omg_p50();
         omg_line = 1492;
-        return omg_leave(!omg_truthy(omg_p56()));
+        return omg_leave((omg_truthy(omg_p56()) === false));
     }
     omg_leave(null);
     return omg_p53();
@@ -6826,7 +6919,7 @@ function omg_p57() {
     let v_left, v_right;
     omg_line = 1470;
     v_left = omg_p52();
-    while (omg_line = 1471, (omg_known(v_ip_err, "ip_err", 1471) === "") && omg_truthy(omg_p46("ID", "or"))) {
+    while (omg_line = 1471, (v_ip_err === "") && omg_p46("ID", "or")) {
         omg_line = 1472;
         omg_p50();
         omg_line = 1473;
@@ -6845,16 +6938,16 @@ function omg_p58() {
     v_t = omg_p60();
     v_val = null;
     omg_line = 1625;
-    L1: if ((omg_index(v_t, 0n) === "NUM") || (omg_index(v_t, 0n) === "STR")) {
+    L1: if ((omg_index(v_t, 0) === "NUM") || (omg_index(v_t, 0) === "STR")) {
         omg_line = 1626;
         omg_p50();
         omg_line = 1627;
-        v_val = omg_index(v_t, 1n);
+        v_val = omg_index(v_t, 1);
     } else {
         omg_line = 1628;
-        if (omg_index(v_t, 0n) === "ID") {
+        if (omg_index(v_t, 0) === "ID") {
             omg_line = 1629;
-            v_name = omg_index(omg_p50(), 1n);
+            v_name = omg_index(omg_p50(), 1);
             if (v_name === "true") {
                 v_val = true;
                 break L1;
@@ -6868,92 +6961,88 @@ function omg_p58() {
                 break L1;
             }
             omg_line = 1633;
-            if (omg_truthy(omg_p46("OP", "("))) {
+            if (omg_p46("OP", "(")) {
                 omg_line = 1634;
                 omg_p50();
                 v_cargs = [];
                 omg_line = 1636;
-                if (!omg_truthy(omg_p46("OP", ")"))) {
-                    while (omg_known(v_ip_err, "ip_err", 1637) === "") {
+                if (omg_p46("OP", ")") === false) {
+                    while (v_ip_err === "") {
                         omg_line = 1638;
                         omg_append(v_cargs, omg_p54());
                         omg_line = 1639;
-                        if (!omg_truthy(omg_p46("OP", ","))) break;
+                        if (!omg_p46("OP", ",")) break;
                         omg_line = 1640;
                         omg_p50();
                         omg_line = 1641;
-                        if (!omg_truthy(omg_p46("OP", ")"))) continue;
+                        if (!omg_p46("OP", ")")) continue;
                         break;
                     }
                 }
                 omg_line = 1647;
-                if (omg_truthy(omg_p46("OP", ")"))) {
+                if (omg_p46("OP", ")")) {
                     omg_p50();
                 }
-                if (!(omg_known(v_ip_err, "ip_err", 1648) === "")) break L1;
+                if (!(v_ip_err === "")) break L1;
                 omg_line = 1649;
                 v_val = omg_p47(v_name, v_cargs);
                 break L1;
             }
             omg_line = 1652;
-            if (omg_has_key(omg_known(v_ip_env, "ip_env", 1652), v_name)) {
+            if (omg_has_key(v_ip_env, v_name)) {
                 omg_line = 1653;
                 v_val = omg_index(v_ip_env, v_name);
                 break L1;
             }
             omg_line = 1655;
-            _0 = omg_add("Undefined name: ", v_name);
-            if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
-            v_ip_err = _0;
+            v_ip_err = omg_add("Undefined name: ", v_name);
             return omg_leave(null);
         }
         omg_line = 1659;
-        L2: if (omg_truthy(omg_p46("OP", "("))) {
+        L2: if (omg_p46("OP", "(")) {
             omg_line = 1660;
             omg_p50();
             omg_line = 1661;
             v_val = omg_p54();
             omg_line = 1662;
-            if (!omg_truthy(omg_p46("OP", ")"))) break L2;
+            if (!omg_p46("OP", ")")) break L2;
             omg_p50();
-        } else if (omg_line = 1663, omg_truthy(omg_p46("OP", "["))) {
+        } else if (omg_line = 1663, omg_p46("OP", "[")) {
             omg_line = 1664;
             omg_p50();
             v_xs = [];
             omg_line = 1666;
-            if (!omg_truthy(omg_p46("OP", "]"))) {
-                while (omg_known(v_ip_err, "ip_err", 1667) === "") {
+            if (omg_p46("OP", "]") === false) {
+                while (v_ip_err === "") {
                     omg_line = 1668;
                     omg_append(v_xs, omg_p54());
                     omg_line = 1669;
-                    if (!omg_truthy(omg_p46("OP", ","))) break;
+                    if (!omg_p46("OP", ",")) break;
                     omg_line = 1670;
                     omg_p50();
                     omg_line = 1671;
-                    if (!omg_truthy(omg_p46("OP", "]"))) continue;
+                    if (!omg_p46("OP", "]")) continue;
                     break;
                 }
             }
             omg_line = 1677;
-            if (omg_truthy(omg_p46("OP", "]"))) {
+            if (omg_p46("OP", "]")) {
                 omg_p50();
             }
             v_val = v_xs;
         } else {
             omg_line = 1680;
-            _0 = omg_add("Unexpected token: ", omg_index(v_t, 1n));
-            if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
-            v_ip_err = _0;
+            v_ip_err = omg_add("Unexpected token: ", omg_index(v_t, 1));
             return omg_leave(null);
         }
     }
-    while (omg_line = 1685, (omg_known(v_ip_err, "ip_err", 1685) === "") && omg_truthy(omg_p46("OP", "["))) {
+    while (omg_line = 1685, (v_ip_err === "") && omg_p46("OP", "[")) {
         omg_line = 1686;
         omg_p50();
         omg_line = 1687;
         v_idx = omg_p54();
         omg_line = 1688;
-        if (omg_truthy(omg_p46("OP", "]"))) {
+        if (omg_p46("OP", "]")) {
             omg_p50();
         }
         if (!(v_ip_err === "")) continue;
@@ -6974,14 +7063,14 @@ function omg_p59() {
     omg_enter("ip_parse_unary", 0);
     again: while (true) {
         omg_line = 1553;
-        if (omg_truthy(omg_p46("OP", "-"))) {
+        if (omg_p46("OP", "-")) {
             omg_line = 1554;
             omg_p50();
             omg_line = 1555;
             return omg_leave(omg_neg(omg_p59()));
         }
         omg_line = 1557;
-        if (omg_truthy(omg_p46("OP", "+"))) {
+        if (omg_p46("OP", "+")) {
             omg_line = 1558;
             omg_p50();
             continue again;
@@ -6994,7 +7083,7 @@ function omg_p59() {
 function omg_p60() {
     omg_enter("ip_peek", 0);
     omg_line = 1435;
-    if (omg_lt(omg_known(v_ip_pos, "ip_pos", 1435), omg_length(omg_known(v_ip_toks, "ip_toks", 1435)))) {
+    if (omg_lt(v_ip_pos, omg_length(v_ip_toks))) {
         return omg_leave(omg_index(v_ip_toks, v_ip_pos));
     }
     return omg_leave(["EOF", ""]);
@@ -7004,26 +7093,24 @@ function omg_p61() {
     omg_enter("ip_skip_block", 0);
     let v_depth, v_t;
     omg_line = 1451;
-    if (!omg_truthy(omg_p46("OP", "{"))) {
-        omg_line = 1452;
-        if (v_ip_err === OMG_UNSET) omg_undefined("ip_err");
+    if (omg_p46("OP", "{") === false) {
         v_ip_err = "Expected '{'";
         return omg_leave(null);
     }
     omg_line = 1455;
     omg_p50();
-    v_depth = 1n;
-    while (omg_line = 1457, omg_gt(v_depth, 0n) && (omg_index(omg_p60(), 0n) !== "EOF")) {
+    v_depth = 1;
+    while (omg_line = 1457, (v_depth > 0) && (omg_index(omg_p60(), 0) !== "EOF")) {
         omg_line = 1458;
         v_t = omg_p50();
         omg_line = 1459;
-        if ((omg_index(v_t, 0n) === "OP") && (omg_index(v_t, 1n) === "{")) {
-            v_depth = omg_add(v_depth, 1n);
+        if ((omg_index(v_t, 0) === "OP") && (omg_index(v_t, 1) === "{")) {
+            v_depth = omg_add(v_depth, 1);
             continue;
         }
         omg_line = 1460;
-        if (!((omg_index(v_t, 0n) === "OP") && (omg_index(v_t, 1n) === "}"))) continue;
-        v_depth = omg_sub(v_depth, 1n);
+        if (!((omg_index(v_t, 0) === "OP") && (omg_index(v_t, 1) === "}"))) continue;
+        v_depth = omg_sub(v_depth, 1);
     }
     return omg_leave(null);
 }
@@ -7031,113 +7118,152 @@ function omg_p61() {
 function omg_p62(v_src) {
     omg_enter("ip_tokenize", 0);
     let v_toks, v_bs, v_n, v_i, v_c, v_parts, v_esc, v_st, v_is_fl, v_raw, v_word, v_two;
+    let _0;
     v_toks = [];
     omg_line = 1340;
     v_bs = omg_string_bytes(v_src);
     omg_line = 1341;
     v_n = omg_length(v_bs);
-    v_i = 0n;
+    v_i = 0;
     omg_line = 1344;
-    if (omg_ge(v_n, 6n) && (omg_slice(v_src, 0n, 6n) === ";;;omg")) {
-        v_i = 6n;
-        while (omg_line = 1346, omg_lt(v_i, v_n) && omg_ne(omg_index(v_bs, v_i), 10n)) {
-            v_i = omg_add(v_i, 1n);
+    if ((v_n >= 6) && (omg_slice(v_src, 0, 6) === ";;;omg")) {
+        v_i = 6;
+        while (omg_line = 1346, (v_i < v_n) && (omg_index(v_bs, v_i) !== 10)) {
+            v_i = omg_add(v_i, 1);
         }
     }
-    L1: while (omg_line = 1348, omg_lt(v_i, v_n)) {
+    L6: while (v_i < v_n) {
         omg_line = 1349;
         v_c = omg_index(v_bs, v_i);
-        if (((omg_eq(v_c, 32n) || omg_eq(v_c, 9n)) || omg_eq(v_c, 10n)) || omg_eq(v_c, 13n)) {
-            omg_line = 1352;
-            v_i = omg_add(v_i, 1n);
-            continue;
+        L1: {
+        L5: {
+        L4: {
+        L3: {
+        L2: {
+        switch (v_c) {
+            case 32:
+            case 9:
+            case 10:
+            case 13:
+                break L2;
+            case 35:
+                break L3;
+            case 47:
+                break L4;
+            case 34:
+                break L5;
+            default:
+                break L1;
         }
-        if (omg_eq(v_c, 35n)) {
-            while (true) {
-                omg_line = 1357;
-                if (!(omg_lt(v_i, v_n) && omg_ne(omg_index(v_bs, v_i), 10n))) continue L1;
-                v_i = omg_add(v_i, 1n);
-            }
         }
-        omg_line = 1361;
-        if ((omg_eq(v_c, 47n) && omg_lt(omg_add(v_i, 1n), v_n)) && omg_eq(omg_index(v_bs, omg_add(v_i, 1n)), 42n)) {
+        omg_line = 1352;
+        v_i = omg_add(v_i, 1);
+        continue;
+        }
+        while (true) {
+            omg_line = 1357;
+            if (!((v_i < v_n) && (omg_index(v_bs, v_i) !== 10))) continue L6;
+            v_i = omg_add(v_i, 1);
+        }
+        }
+        L7: {
+            omg_line = 1361;
+            _0 = omg_add(v_i, 1) < v_n;
+            break L7;
+        }
+        if (omg_truthy(_0) && (omg_index(v_bs, omg_add(v_i, 1)) === 42)) {
             omg_line = 1362;
-            v_i = omg_add(v_i, 2n);
-            while (omg_line = 1363, omg_lt(omg_add(v_i, 1n), v_n) && !(omg_eq(omg_index(v_bs, v_i), 42n) && omg_eq(omg_index(v_bs, omg_add(v_i, 1n)), 47n))) {
+            v_i = omg_add(v_i, 2);
+            while (omg_line = 1363, (omg_add(v_i, 1) < v_n) && (((omg_index(v_bs, v_i) === 42) && (omg_index(v_bs, omg_add(v_i, 1)) === 47)) === false)) {
                 omg_line = 1364;
-                v_i = omg_add(v_i, 1n);
+                v_i = omg_add(v_i, 1);
             }
             omg_line = 1366;
-            v_i = omg_add(v_i, 2n);
+            v_i = omg_add(v_i, 2);
             continue;
         }
-        if (omg_eq(v_c, 34n)) {
-            omg_line = 1371;
-            v_i = omg_add(v_i, 1n);
-            v_parts = [];
-            while (omg_line = 1373, omg_lt(v_i, v_n) && omg_ne(omg_index(v_bs, v_i), 34n)) {
-                omg_line = 1374;
-                L2: if (omg_eq(omg_index(v_bs, v_i), 92n) && omg_lt(omg_add(v_i, 1n), v_n)) {
-                    omg_line = 1375;
-                    v_i = omg_add(v_i, 1n);
-                    omg_line = 1376;
-                    v_esc = omg_index(v_bs, v_i);
-                    if (omg_eq(v_esc, 110n)) {
-                        omg_line = 1377;
-                        omg_append(v_parts, "\n");
-                        break L2;
-                    }
-                    if (omg_eq(v_esc, 116n)) {
-                        omg_line = 1378;
-                        omg_append(v_parts, "\t");
-                        break L2;
-                    }
-                    if (omg_eq(v_esc, 34n)) {
-                        omg_line = 1379;
-                        omg_append(v_parts, "\"");
-                        break L2;
-                    }
-                    if (omg_eq(v_esc, 92n)) {
-                        omg_line = 1380;
-                        omg_append(v_parts, "\\");
-                        break L2;
-                    }
-                    omg_line = 1381;
-                    omg_append(v_parts, omg_chr(v_esc));
-                } else {
-                    omg_line = 1383;
-                    omg_append(v_parts, omg_chr(omg_index(v_bs, v_i)));
+        if (!(v_c === 34)) break L1;
+        }
+        omg_line = 1371;
+        v_i = omg_add(v_i, 1);
+        v_parts = [];
+        while (omg_line = 1373, (v_i < v_n) && (omg_index(v_bs, v_i) !== 34)) {
+            omg_line = 1374;
+            L13: if ((omg_index(v_bs, v_i) === 92) && (omg_add(v_i, 1) < v_n)) {
+                omg_line = 1375;
+                v_i = omg_add(v_i, 1);
+                omg_line = 1376;
+                v_esc = omg_index(v_bs, v_i);
+                L8: {
+                L12: {
+                L11: {
+                L10: {
+                L9: {
+                switch (v_esc) {
+                    case 110:
+                        break L9;
+                    case 116:
+                        break L10;
+                    case 34:
+                        break L11;
+                    case 92:
+                        break L12;
+                    default:
+                        break L8;
                 }
-                omg_line = 1385;
-                v_i = omg_add(v_i, 1n);
+                }
+                omg_line = 1377;
+                omg_append(v_parts, "\n");
+                break L13;
+                }
+                omg_line = 1378;
+                omg_append(v_parts, "\t");
+                break L13;
+                }
+                omg_line = 1379;
+                omg_append(v_parts, "\"");
+                break L13;
+                }
+                omg_line = 1380;
+                omg_append(v_parts, "\\");
+                break L13;
+                }
+                omg_line = 1381;
+                omg_append(v_parts, omg_chr(v_esc));
+            } else {
+                omg_line = 1383;
+                omg_append(v_parts, omg_chr(omg_index(v_bs, v_i)));
             }
+            omg_line = 1385;
+            v_i = omg_add(v_i, 1);
+        }
+        if (v_i < v_n) {
             omg_line = 1387;
-            if (omg_lt(v_i, v_n)) {
-                v_i = omg_add(v_i, 1n);
-            }
-            omg_line = 1388;
-            omg_append(v_toks, ["STR", omg_list_join(v_parts, "")]);
-            continue;
+            v_i = omg_add(v_i, 1);
+        }
+        omg_line = 1388;
+        omg_append(v_toks, ["STR", omg_list_join(v_parts, "")]);
+        continue;
         }
         omg_line = 1392;
-        if (omg_truthy(omg_p64(v_c))) {
+        if (omg_p64(v_c)) {
             v_st = v_i;
-            while (omg_line = 1394, omg_lt(v_i, v_n) && omg_truthy(omg_p64(omg_index(v_bs, v_i)))) {
-                v_i = omg_add(v_i, 1n);
+            while (omg_line = 1394, (v_i < v_n) && omg_p64(omg_index(v_bs, v_i))) {
+                v_i = omg_add(v_i, 1);
             }
             v_is_fl = false;
             omg_line = 1396;
-            if ((omg_lt(omg_add(v_i, 1n), v_n) && omg_eq(omg_index(v_bs, v_i), 46n)) && omg_truthy(omg_p64(omg_index(v_bs, omg_add(v_i, 1n))))) {
+            if (((omg_add(v_i, 1) < v_n) && (omg_index(v_bs, v_i) === 46)) && omg_p64(omg_index(v_bs, omg_add(v_i, 1)))) {
                 v_is_fl = true;
                 omg_line = 1398;
-                v_i = omg_add(v_i, 1n);
-                while (omg_line = 1399, omg_lt(v_i, v_n) && omg_truthy(omg_p64(omg_index(v_bs, v_i)))) {
-                    v_i = omg_add(v_i, 1n);
+                v_i = omg_add(v_i, 1);
+                while (omg_line = 1399, (v_i < v_n) && omg_p64(omg_index(v_bs, v_i))) {
+                    v_i = omg_add(v_i, 1);
                 }
             }
             omg_line = 1401;
             v_raw = omg_slice(v_src, v_st, v_i);
-            if (omg_truthy(v_is_fl)) {
+            if (v_is_fl) {
                 omg_line = 1403;
                 omg_append(v_toks, ["NUM", omg_float(v_raw)]);
                 continue;
@@ -7147,10 +7273,10 @@ function omg_p62(v_src) {
             continue;
         }
         omg_line = 1410;
-        if (omg_truthy(omg_p63(v_c))) {
+        if (omg_p63(v_c)) {
             v_st = v_i;
-            while (omg_line = 1412, omg_lt(v_i, v_n) && (omg_truthy(omg_p63(omg_index(v_bs, v_i))) || omg_truthy(omg_p64(omg_index(v_bs, v_i))))) {
-                v_i = omg_add(v_i, 1n);
+            while (omg_line = 1412, (v_i < v_n) && (omg_p63(omg_index(v_bs, v_i)) || omg_p64(omg_index(v_bs, v_i)))) {
+                v_i = omg_add(v_i, 1);
             }
             omg_line = 1413;
             v_word = omg_slice(v_src, v_st, v_i);
@@ -7159,20 +7285,35 @@ function omg_p62(v_src) {
             continue;
         }
         omg_line = 1418;
-        L3: if (omg_lt(omg_add(v_i, 1n), v_n)) {
+        L14: if (omg_add(v_i, 1) < v_n) {
             omg_line = 1419;
-            v_two = omg_slice(v_src, v_i, omg_add(v_i, 2n));
-            if (!(((((((((v_two === ":=") || (v_two === "+=")) || (v_two === "-=")) || (v_two === "*=")) || (v_two === "==")) || (v_two === "!=")) || (v_two === "<=")) || (v_two === ">=")) || (v_two === "//"))) break L3;
+            v_two = omg_slice(v_src, v_i, omg_add(v_i, 2));
+            L15: {
+            switch (v_two) {
+                case ":=":
+                case "+=":
+                case "-=":
+                case "*=":
+                case "==":
+                case "!=":
+                case "<=":
+                case ">=":
+                case "//":
+                    break L15;
+                default:
+                    break L14;
+            }
+            }
             omg_line = 1421;
             omg_append(v_toks, ["OP", v_two]);
             omg_line = 1422;
-            v_i = omg_add(v_i, 2n);
+            v_i = omg_add(v_i, 2);
             continue;
         }
         omg_line = 1427;
         omg_append(v_toks, ["OP", omg_chr(v_c)]);
         omg_line = 1428;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 1430;
     omg_append(v_toks, ["EOF", ""]);
@@ -7181,14 +7322,12 @@ function omg_p62(v_src) {
 
 function omg_p63(v_c) {
     omg_enter("is_alpha", 0);
-    omg_line = 1331;
-    return omg_leave((((omg_ge(v_c, 65n) && omg_le(v_c, 90n)) || (omg_ge(v_c, 97n) && omg_le(v_c, 122n))) || omg_eq(v_c, 95n)));
+    return omg_leave(((((v_c >= 65) && (v_c <= 90)) || ((v_c >= 97) && (v_c <= 122))) || (v_c === 95)));
 }
 
 function omg_p64(v_c) {
     omg_enter("is_digit", 0);
-    omg_line = 1335;
-    return omg_leave((omg_ge(v_c, 48n) && omg_le(v_c, 57n)));
+    return omg_leave(((v_c >= 48) && (v_c <= 57)));
 }
 
 function omg_p65(v_id, v_title, v_x, v_y, v_w, v_h, v_accent, v_is_open) {
@@ -7198,7 +7337,7 @@ function omg_p65(v_id, v_title, v_x, v_y, v_w, v_h, v_accent, v_is_open) {
 
 function omg_p66() {
     omg_enter("os_get_audio", 0);
-    return omg_leave(omg_known(v_audio_enabled, "audio_enabled", 4112));
+    return omg_leave(v_audio_enabled);
 }
 
 function omg_p67() {
@@ -7207,21 +7346,12 @@ function omg_p67() {
     let v__e;
     let _0;
     omg_line = 4033;
-    _0 = omg_bytes_repeat(0n, omg_known(v_FB_BYTES, "FB_BYTES", 4033));
-    if (v_fb === OMG_UNSET) omg_undefined("fb");
-    v_fb = _0;
+    v_fb = omg_bytes_repeat(0, 768000);
     omg_line = 4034;
-    _0 = omg_bytes_repeat(0n, v_FB_BYTES);
-    if (v_wp_buf === OMG_UNSET) omg_undefined("wp_buf");
-    v_wp_buf = _0;
+    v_wp_buf = omg_bytes_repeat(0, 768000);
     omg_line = 4035;
-    _0 = omg_bytes_repeat(0n, omg_known(v_AUDIO_BYTES, "AUDIO_BYTES", 4035));
-    if (v_audio_pcm === OMG_UNSET) omg_undefined("audio_pcm");
-    v_audio_pcm = _0;
-    _0 = new Map();
-    omg_line = 4036;
-    if (v_row_cache === OMG_UNSET) omg_undefined("row_cache");
-    v_row_cache = _0;
+    v_audio_pcm = omg_bytes_repeat(0, 2944);
+    v_row_cache = new Map();
     omg_line = 4038;
     omg_p38();
     omg_line = 4039;
@@ -7238,74 +7368,40 @@ function omg_p67() {
     omg_p40();
     omg_line = 4045;
     omg_p101();
-    omg_line = 4047;
-    if (v_wp_theme === OMG_UNSET) omg_undefined("wp_theme");
-    v_wp_theme = 0n;
+    v_wp_theme = 0;
     omg_line = 4048;
     omg_p2();
-    omg_line = 4050;
-    if (v_boot_active === OMG_UNSET) omg_undefined("boot_active");
     v_boot_active = true;
-    omg_line = 4051;
-    if (v_boot_elapsed === OMG_UNSET) omg_undefined("boot_elapsed");
-    v_boot_elapsed = 0n;
-    omg_line = 4052;
-    if (v_os_time_ms === OMG_UNSET) omg_undefined("os_time_ms");
-    v_os_time_ms = 0n;
-    omg_line = 4053;
-    if (v_os_frames === OMG_UNSET) omg_undefined("os_frames");
-    v_os_frames = 0n;
-    omg_line = 4054;
-    if (v_fps_cur === OMG_UNSET) omg_undefined("fps_cur");
-    v_fps_cur = 60n;
-    omg_line = 4055;
-    if (v_fps_frames === OMG_UNSET) omg_undefined("fps_frames");
-    v_fps_frames = 0n;
-    omg_line = 4056;
-    if (v_fps_accum === OMG_UNSET) omg_undefined("fps_accum");
-    v_fps_accum = 0n;
-    omg_line = 4057;
-    if (v_start_open === OMG_UNSET) omg_undefined("start_open");
+    v_boot_elapsed = 0;
+    v_os_time_ms = 0;
+    v_os_frames = 0;
+    v_fps_cur = 60;
+    v_fps_frames = 0;
+    v_fps_accum = 0;
     v_start_open = false;
-    omg_line = 4058;
-    if (v_drag_win === OMG_UNSET) omg_undefined("drag_win");
-    v_drag_win = -1n;
-    omg_line = 4059;
-    if (v_d3_drag === OMG_UNSET) omg_undefined("d3_drag");
+    v_drag_win = -1;
     v_d3_drag = false;
-    omg_line = 4060;
-    if (v_paint_drawing === OMG_UNSET) omg_undefined("paint_drawing");
     v_paint_drawing = false;
     try {
         omg_line = 4063;
-        _0 = omg_window_open("OMG-OS Web", omg_known(v_FB_W, "FB_W", 4063), omg_known(v_FB_H, "FB_H", 4063));
-        if (v_win_handle === OMG_UNSET) omg_undefined("win_handle");
-        v_win_handle = _0;
+        v_win_handle = omg_window_open("OMG-OS Web", 640, 400);
     } catch (_e) {
         _0 = omg_caught(_e, _depth, 0);
         v__e = _0;
-        omg_line = 4065;
-        if (v_win_handle === OMG_UNSET) omg_undefined("win_handle");
-        v_win_handle = -1n;
+        v_win_handle = -1;
     }
     try {
         omg_line = 4068;
-        _0 = omg_audio_open(omg_known(v_AUDIO_RATE, "AUDIO_RATE", 4068), 2n);
-        if (v_aud_handle === OMG_UNSET) omg_undefined("aud_handle");
-        v_aud_handle = _0;
+        v_aud_handle = omg_audio_open(44100, 2);
     } catch (_e) {
         _0 = omg_caught(_e, _depth, 0);
         v__e = _0;
-        omg_line = 4070;
-        if (v_aud_handle === OMG_UNSET) omg_undefined("aud_handle");
-        v_aud_handle = -1n;
+        v_aud_handle = -1;
     }
     omg_line = 4073;
     omg_p107();
-    omg_line = 4074;
-    if (v_os_initialized === OMG_UNSET) omg_undefined("os_initialized");
     v_os_initialized = true;
-    return omg_leave(1n);
+    return omg_leave(1);
 }
 
 function omg_p68(v_slug) {
@@ -7313,76 +7409,99 @@ function omg_p68(v_slug) {
     let v_s;
     omg_line = 4091;
     v_s = omg_p103(omg_p106(v_slug));
-    if (omg_truthy(omg_known(v_boot_active, "boot_active", 4092))) {
+    if (v_boot_active) {
         v_boot_active = false;
     }
-    omg_line = 4093;
-    if (v_start_open === OMG_UNSET) omg_undefined("start_open");
     v_start_open = false;
-    if ((v_s === "term") || (v_s === "terminal")) {
-        omg_line = 4094;
-        omg_p112(omg_known(v_WIN_TERM, "WIN_TERM", 4094));
-        return omg_leave(v_WIN_TERM);
+    L1: {
+    L10: {
+    L9: {
+    L8: {
+    L7: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (v_s) {
+        case "term":
+        case "terminal":
+            break L2;
+        case "edit":
+        case "editor":
+        case "omgedit":
+            break L3;
+        case "files":
+        case "fs":
+            break L4;
+        case "synth":
+        case "audio":
+        case "piano":
+            break L5;
+        case "3d":
+        case "omg3d":
+            break L6;
+        case "paint":
+        case "draw":
+            break L7;
+        case "snake":
+        case "game":
+            break L8;
+        case "calc":
+        case "calculator":
+            break L9;
+        case "sysmon":
+        case "monitor":
+            break L10;
+        default:
+            break L1;
     }
-    if (((v_s === "edit") || (v_s === "editor")) || (v_s === "omgedit")) {
-        omg_line = 4095;
-        omg_p112(omg_known(v_WIN_EDIT, "WIN_EDIT", 4095));
-        return omg_leave(v_WIN_EDIT);
     }
-    if ((v_s === "files") || (v_s === "fs")) {
-        omg_line = 4096;
-        omg_p112(omg_known(v_WIN_FILES, "WIN_FILES", 4096));
-        return omg_leave(v_WIN_FILES);
+    omg_line = 4094;
+    omg_p112(0);
+    return omg_leave(0);
     }
-    if (((v_s === "synth") || (v_s === "audio")) || (v_s === "piano")) {
-        omg_line = 4097;
-        omg_p112(omg_known(v_WIN_SYNTH, "WIN_SYNTH", 4097));
-        return omg_leave(v_WIN_SYNTH);
+    omg_line = 4095;
+    omg_p112(1);
+    return omg_leave(1);
     }
-    if ((v_s === "3d") || (v_s === "omg3d")) {
-        omg_line = 4098;
-        omg_p112(omg_known(v_WIN_3D, "WIN_3D", 4098));
-        return omg_leave(v_WIN_3D);
+    omg_line = 4096;
+    omg_p112(2);
+    return omg_leave(2);
     }
-    if ((v_s === "paint") || (v_s === "draw")) {
-        omg_line = 4099;
-        omg_p112(omg_known(v_WIN_PAINT, "WIN_PAINT", 4099));
-        return omg_leave(v_WIN_PAINT);
+    omg_line = 4097;
+    omg_p112(3);
+    return omg_leave(3);
     }
-    if ((v_s === "snake") || (v_s === "game")) {
-        omg_line = 4100;
-        omg_p112(omg_known(v_WIN_SNAKE, "WIN_SNAKE", 4100));
-        return omg_leave(v_WIN_SNAKE);
+    omg_line = 4098;
+    omg_p112(4);
+    return omg_leave(4);
     }
-    if ((v_s === "calc") || (v_s === "calculator")) {
-        omg_line = 4101;
-        omg_p112(omg_known(v_WIN_CALC, "WIN_CALC", 4101));
-        return omg_leave(v_WIN_CALC);
+    omg_line = 4099;
+    omg_p112(5);
+    return omg_leave(5);
     }
-    if ((v_s === "sysmon") || (v_s === "monitor")) {
-        omg_line = 4102;
-        omg_p112(omg_known(v_WIN_SYSMON, "WIN_SYSMON", 4102));
-        return omg_leave(v_WIN_SYSMON);
+    omg_line = 4100;
+    omg_p112(6);
+    return omg_leave(6);
     }
-    return omg_leave(-1n);
+    omg_line = 4101;
+    omg_p112(7);
+    return omg_leave(7);
+    }
+    omg_line = 4102;
+    omg_p112(8);
+    return omg_leave(8);
+    }
+    return omg_leave(-1);
 }
 
 function omg_p69() {
     omg_enter("os_reset", 0);
-    omg_line = 4079;
-    if (v_boot_active === OMG_UNSET) omg_undefined("boot_active");
     v_boot_active = true;
-    omg_line = 4080;
-    if (v_boot_elapsed === OMG_UNSET) omg_undefined("boot_elapsed");
-    v_boot_elapsed = 0n;
-    omg_line = 4081;
-    if (v_start_open === OMG_UNSET) omg_undefined("start_open");
+    v_boot_elapsed = 0;
     v_start_open = false;
-    omg_line = 4082;
-    if (v_drag_win === OMG_UNSET) omg_undefined("drag_win");
-    v_drag_win = -1n;
-    omg_line = 4083;
-    if (v_synth_playing === OMG_UNSET) omg_undefined("synth_playing");
+    v_drag_win = -1;
     v_synth_playing = false;
     omg_line = 4084;
     omg_p43();
@@ -7390,16 +7509,12 @@ function omg_p69() {
     omg_p42();
     omg_line = 4086;
     omg_p107();
-    return omg_leave(1n);
+    return omg_leave(1);
 }
 
 function omg_p70(v_on) {
     omg_enter("os_set_audio", 0);
-    let _0;
-    _0 = omg_truthy(v_on) && true;
-    omg_line = 4107;
-    if (v_audio_enabled === OMG_UNSET) omg_undefined("audio_enabled");
-    v_audio_enabled = _0;
+    v_audio_enabled = omg_truthy(v_on) && true;
     return omg_leave(v_audio_enabled);
 }
 
@@ -7408,45 +7523,40 @@ function omg_p71(v_dt_ms) {
     const _depth = omg_depth;
     let v_dt, v_ev, v__e, v_ev_guard, v_kind, v_sti, v___aug_o_3, v___aug_i_3, v___aug_v_3, v_zi, v_zn, v_wid, v_w, v_occluded, v_zj, v_w2;
     let _0;
-    if (!omg_truthy(omg_known(v_os_initialized, "os_initialized", 4116))) {
+    if (v_os_initialized === false) {
         omg_line = 4116;
         omg_p67();
     }
     omg_line = 4117;
-    v_dt = omg_p35(v_dt_ms, 1n, 100n);
-    _0 = v_dt;
-    omg_line = 4118;
-    if (v_last_dt === OMG_UNSET) omg_undefined("last_dt");
-    v_last_dt = _0;
+    v_dt = omg_p35(v_dt_ms, 1, 100);
+    v_last_dt = v_dt;
     omg_line = 4119;
-    v_os_time_ms = omg_add(omg_known(v_os_time_ms, "os_time_ms", 4119), v_dt);
+    v_os_time_ms = omg_add(v_os_time_ms, v_dt);
     omg_line = 4120;
-    v_os_frames = omg_add(omg_known(v_os_frames, "os_frames", 4120), 1n);
+    v_os_frames = omg_add(v_os_frames, 1);
     omg_line = 4123;
-    v_fps_frames = omg_add(omg_known(v_fps_frames, "fps_frames", 4123), 1n);
+    v_fps_frames = omg_add(v_fps_frames, 1);
     omg_line = 4124;
-    v_fps_accum = omg_add(omg_known(v_fps_accum, "fps_accum", 4124), v_dt);
+    v_fps_accum = omg_add(v_fps_accum, v_dt);
     omg_line = 4125;
-    if (omg_ge(v_fps_accum, 400n)) {
+    if (omg_ge(v_fps_accum, 400)) {
         omg_line = 4126;
-        _0 = omg_p35(omg_floor_div(omg_mul(v_fps_frames, 1000n), v_fps_accum), 1n, 120n);
-        if (v_fps_cur === OMG_UNSET) omg_undefined("fps_cur");
-        v_fps_cur = _0;
-        v_fps_frames = 0n;
-        v_fps_accum = 0n;
+        v_fps_cur = omg_p35(omg_floor_div(omg_mul(v_fps_frames, 1000), v_fps_accum), 1, 120);
+        v_fps_frames = 0;
+        v_fps_accum = 0;
     }
     omg_line = 4130;
-    v_sysmon_sample_ms = omg_add(omg_known(v_sysmon_sample_ms, "sysmon_sample_ms", 4130), v_dt);
+    v_sysmon_sample_ms = omg_add(v_sysmon_sample_ms, v_dt);
     omg_line = 4131;
-    if (omg_ge(v_sysmon_sample_ms, 200n)) {
-        v_sysmon_sample_ms = 0n;
+    if (omg_ge(v_sysmon_sample_ms, 200)) {
+        v_sysmon_sample_ms = 0;
         omg_line = 4133;
-        omg_list_pop(omg_known(v_sysmon_hist, "sysmon_hist", 4133), 0n);
+        omg_list_pop(v_sysmon_hist, 0);
         omg_line = 4134;
-        omg_append(v_sysmon_hist, omg_known(v_fps_cur, "fps_cur", 4134));
+        omg_append(v_sysmon_hist, v_fps_cur);
     }
     omg_line = 4138;
-    if (omg_ge(omg_known(v_win_handle, "win_handle", 4138), 0n)) {
+    if (omg_ge(v_win_handle, 0)) {
         v_ev = false;
         try {
             omg_line = 4141;
@@ -7456,37 +7566,58 @@ function omg_p71(v_dt_ms) {
             v__e = _0;
             v_ev = false;
         }
-        v_ev_guard = 0n;
-        while (omg_line = 4146, (v_ev !== false) && omg_lt(v_ev_guard, 32n)) {
+        v_ev_guard = 0;
+        while ((v_ev !== false) && (v_ev_guard < 32)) {
             omg_line = 4147;
-            v_kind = omg_index(v_ev, 0n);
-            if (v_kind === "down") {
-                omg_line = 4149;
-                omg_p31(omg_index(v_ev, 1n), omg_index(v_ev, 2n), omg_index(v_ev, 3n));
-            } else if (v_kind === "move") {
-                omg_line = 4151;
-                omg_p32(omg_index(v_ev, 1n), omg_index(v_ev, 2n));
-            } else if (v_kind === "up") {
-                omg_line = 4153;
-                omg_p33(omg_index(v_ev, 1n), omg_index(v_ev, 2n));
+            v_kind = omg_index(v_ev, 0);
+            L1: {
+            L6: {
+            L5: {
+            L4: {
+            L3: {
+            L2: {
+            switch (v_kind) {
+                case "down":
+                    break L2;
+                case "move":
+                    break L3;
+                case "up":
+                    break L4;
+                case "key":
+                    break L5;
+                case "wheel":
+                    break L6;
+                default:
+                    break L1;
+            }
+            }
+            omg_line = 4149;
+            omg_p31(omg_index(v_ev, 1), omg_index(v_ev, 2), omg_index(v_ev, 3));
+            break L1;
+            }
+            omg_line = 4151;
+            omg_p32(omg_index(v_ev, 1), omg_index(v_ev, 2));
+            break L1;
+            }
+            omg_line = 4153;
+            omg_p33(omg_index(v_ev, 1), omg_index(v_ev, 2));
+            break L1;
+            }
+            omg_line = 4155;
+            omg_p30(omg_index(v_ev, 1), omg_index(v_ev, 2));
+            break L1;
+            }
+            L7: if (v_focused_win === 0) {
+                omg_line = 4158;
+                v_term_scroll = omg_p35(omg_add(v_term_scroll, omg_index(v_ev, 3)), 0, omg_p36(0, omg_sub(omg_length(v_term_lines), 8)));
             } else {
-                L1: if (v_kind === "key") {
-                    omg_line = 4155;
-                    omg_p30(omg_index(v_ev, 1n), omg_index(v_ev, 2n));
-                } else {
-                    if (!(v_kind === "wheel")) break L1;
-                    L2: if (omg_eq(omg_known(v_focused_win, "focused_win", 4157), omg_known(v_WIN_TERM, "WIN_TERM", 4157))) {
-                        omg_line = 4158;
-                        v_term_scroll = omg_p35(omg_add(omg_known(v_term_scroll, "term_scroll", 4158), omg_index(v_ev, 3n)), 0n, omg_p36(0n, omg_sub(omg_length(omg_known(v_term_lines, "term_lines", 4158)), 8n)));
-                    } else {
-                        if (!omg_eq(v_focused_win, omg_known(v_WIN_EDIT, "WIN_EDIT", 4159))) break L2;
-                        omg_line = 4160;
-                        v_edit_scroll = omg_p35(omg_sub(omg_known(v_edit_scroll, "edit_scroll", 4160), omg_index(v_ev, 3n)), 0n, omg_p36(0n, omg_sub(omg_length(omg_known(v_edit_lines, "edit_lines", 4160)), 10n)));
-                    }
-                }
+                if (!(v_focused_win === 1)) break L7;
+                omg_line = 4160;
+                v_edit_scroll = omg_p35(omg_sub(v_edit_scroll, omg_index(v_ev, 3)), 0, omg_p36(0, omg_sub(omg_length(v_edit_lines), 10)));
+            }
             }
             omg_line = 4163;
-            v_ev_guard = omg_add(v_ev_guard, 1n);
+            v_ev_guard = omg_add(v_ev_guard, 1);
             try {
                 omg_line = 4165;
                 v_ev = omg_window_poll(v_win_handle);
@@ -7500,34 +7631,34 @@ function omg_p71(v_dt_ms) {
     }
     omg_line = 4173;
     omg_p0(v_dt);
-    L3: if (omg_truthy(omg_known(v_boot_active, "boot_active", 4174))) {
+    L8: if (v_boot_active) {
         omg_line = 4175;
-        v_boot_elapsed = omg_add(omg_known(v_boot_elapsed, "boot_elapsed", 4175), v_dt);
+        v_boot_elapsed = omg_add(v_boot_elapsed, v_dt);
         omg_line = 4176;
-        if (!omg_ge(v_boot_elapsed, omg_known(v_BOOT_DURATION, "BOOT_DURATION", 4176))) break L3;
+        if (!omg_ge(v_boot_elapsed, 1800)) break L8;
         v_boot_active = false;
     } else {
         omg_line = 4181;
-        if (omg_truthy(omg_attr(omg_index(omg_known(v_wins, "wins", 4181), omg_known(v_WIN_3D, "WIN_3D", 4181)), "open")) && !omg_truthy(omg_attr(omg_index(v_wins, v_WIN_3D), "min"))) {
-            if (omg_truthy(omg_known(v_d3_auto, "d3_auto", 4182))) {
+        if (omg_truthy(omg_attr(omg_index(v_wins, 4), "open")) && (omg_truthy(omg_attr(omg_index(v_wins, 4), "min")) === false)) {
+            if (v_d3_auto) {
                 omg_line = 4183;
-                v_d3_ay = omg_band(omg_add(omg_known(v_d3_ay, "d3_ay", 4183), 2n), 255n);
+                v_d3_ay = omg_band(omg_add(v_d3_ay, 2), 255);
                 omg_line = 4184;
-                v_d3_ax = omg_band(omg_add(omg_known(v_d3_ax, "d3_ax", 4184), 1n), 255n);
+                v_d3_ax = omg_band(omg_add(v_d3_ax, 1), 255);
             }
-            v_sti = 0n;
-            while (omg_line = 4187, omg_lt(v_sti, omg_length(omg_known(v_d3_star_z, "d3_star_z", 4187)))) {
+            v_sti = 0;
+            while (omg_line = 4187, v_sti < omg_length(v_d3_star_z)) {
                 v___aug_o_3 = v_d3_star_z;
                 v___aug_i_3 = v_sti;
                 omg_line = 4188;
-                v___aug_v_3 = omg_sub(omg_index(v___aug_o_3, v___aug_i_3), 2n);
+                v___aug_v_3 = omg_sub(omg_index(v___aug_o_3, v___aug_i_3), 2);
                 omg_index_set(v___aug_o_3, v___aug_i_3, v___aug_v_3);
                 omg_line = 4189;
-                if (omg_lt(omg_index(v_d3_star_z, v_sti), 14n)) {
-                    omg_index_set(v_d3_star_z, v_sti, 130n);
+                if (omg_index(v_d3_star_z, v_sti) < 14) {
+                    omg_index_set(v_d3_star_z, v_sti, 130);
                 }
                 omg_line = 4190;
-                v_sti = omg_add(v_sti, 1n);
+                v_sti = omg_add(v_sti, 1);
             }
         }
         omg_line = 4193;
@@ -7535,47 +7666,47 @@ function omg_p71(v_dt_ms) {
     }
     omg_line = 4197;
     omg_p94();
-    if (omg_truthy(v_boot_active)) {
+    if (v_boot_active) {
         omg_line = 4199;
         omg_p81();
     } else {
         omg_line = 4201;
-        omg_bytes_copy(omg_known(v_wp_buf, "wp_buf", 4201), 0n, omg_known(v_fb, "fb", 4201), 0n, omg_known(v_FB_BYTES, "FB_BYTES", 4201));
+        omg_bytes_copy(v_wp_buf, 0, v_fb, 0, 768000);
         omg_line = 4202;
         omg_p17();
         omg_line = 4203;
         omg_p83();
-        v_zi = 0n;
+        v_zi = 0;
         omg_line = 4206;
-        v_zn = omg_length(omg_known(v_z_order, "z_order", 4206));
-        while (omg_line = 4207, omg_lt(v_zi, v_zn)) {
+        v_zn = omg_length(v_z_order);
+        while (v_zi < v_zn) {
             omg_line = 4208;
             v_wid = omg_index(v_z_order, v_zi);
             omg_line = 4209;
-            v_w = omg_index(omg_known(v_wins, "wins", 4209), v_wid);
+            v_w = omg_index(v_wins, v_wid);
             v_occluded = false;
             omg_line = 4211;
-            if (omg_truthy(omg_attr(v_w, "open")) && !omg_truthy(omg_attr(v_w, "min"))) {
+            if (omg_truthy(omg_attr(v_w, "open")) && (omg_truthy(omg_attr(v_w, "min")) === false)) {
                 omg_line = 4212;
-                v_zj = omg_add(v_zi, 1n);
-                while (omg_line = 4213, omg_lt(v_zj, v_zn)) {
+                v_zj = omg_add(v_zi, 1);
+                while (v_zj < v_zn) {
                     omg_line = 4214;
                     v_w2 = omg_index(v_wins, omg_index(v_z_order, v_zj));
                     omg_line = 4215;
-                    if (((((omg_truthy(omg_attr(v_w2, "open")) && !omg_truthy(omg_attr(v_w2, "min"))) && omg_le(omg_attr(v_w2, "x"), omg_attr(v_w, "x"))) && omg_le(omg_attr(v_w2, "y"), omg_attr(v_w, "y"))) && omg_ge(omg_add(omg_attr(v_w2, "x"), omg_attr(v_w2, "w")), omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")))) && omg_ge(omg_add(omg_attr(v_w2, "y"), omg_attr(v_w2, "h")), omg_add(omg_attr(v_w, "y"), omg_attr(v_w, "h")))) {
+                    if (((((omg_truthy(omg_attr(v_w2, "open")) && (omg_truthy(omg_attr(v_w2, "min")) === false)) && omg_le(omg_attr(v_w2, "x"), omg_attr(v_w, "x"))) && omg_le(omg_attr(v_w2, "y"), omg_attr(v_w, "y"))) && omg_ge(omg_add(omg_attr(v_w2, "x"), omg_attr(v_w2, "w")), omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")))) && omg_ge(omg_add(omg_attr(v_w2, "y"), omg_attr(v_w2, "h")), omg_add(omg_attr(v_w, "y"), omg_attr(v_w, "h")))) {
                         v_occluded = true;
                         break;
                     }
                     omg_line = 4219;
-                    v_zj = omg_add(v_zj, 1n);
+                    v_zj = omg_add(v_zj, 1);
                 }
             }
-            if (!omg_truthy(v_occluded)) {
+            if (v_occluded === false) {
                 omg_line = 4223;
                 omg_p93(v_wid);
             }
             omg_line = 4225;
-            v_zi = omg_add(v_zi, 1n);
+            v_zi = omg_add(v_zi, 1);
         }
         omg_line = 4227;
         omg_p91();
@@ -7583,22 +7714,22 @@ function omg_p71(v_dt_ms) {
         omg_p88();
     }
     omg_line = 4231;
-    if (omg_ge(v_win_handle, 0n)) {
+    if (omg_ge(v_win_handle, 0)) {
         try {
             omg_line = 4233;
-            omg_window_draw(v_win_handle, omg_known(v_fb, "fb", 4233), omg_known(v_FB_W, "FB_W", 4233));
+            omg_window_draw(v_win_handle, v_fb, 640);
         } catch (_e) {
             _0 = omg_caught(_e, _depth, 0);
             v__e = _0;
         }
     }
-    return omg_leave(omg_known(v_fps_cur, "fps_cur", 4238));
+    return omg_leave(v_fps_cur);
 }
 
 function omg_p72(v_n) {
     omg_enter("pad2", 0);
     omg_line = 358;
-    if (omg_lt(v_n, 10n)) {
+    if (omg_lt(v_n, 10)) {
         return omg_leave(omg_add("0", v_n));
     }
     omg_line = 359;
@@ -7608,11 +7739,11 @@ function omg_p72(v_n) {
 function omg_p73(v_n) {
     omg_enter("pad3", 0);
     omg_line = 363;
-    if (omg_lt(v_n, 10n)) {
+    if (omg_lt(v_n, 10)) {
         return omg_leave(omg_add("  ", v_n));
     }
     omg_line = 364;
-    if (omg_lt(v_n, 100n)) {
+    if (omg_lt(v_n, 100)) {
         return omg_leave(omg_add(" ", v_n));
     }
     omg_line = 365;
@@ -7623,30 +7754,30 @@ function omg_p74(v_col) {
     omg_enter("paint_clear", 0);
     let v_r, v_g, v_b, v_row, v_x, v_y;
     omg_line = 2342;
-    v_r = omg_band(omg_shr(v_col, 16n), 255n);
+    v_r = omg_band(omg_shr(v_col, 16), 255);
     omg_line = 2343;
-    v_g = omg_band(omg_shr(v_col, 8n), 255n);
+    v_g = omg_band(omg_shr(v_col, 8), 255);
     omg_line = 2344;
-    v_b = omg_band(v_col, 255n);
+    v_b = omg_band(v_col, 255);
     omg_line = 2345;
-    v_row = omg_bytes_repeat(0n, omg_mul(omg_known(v_PAINT_W, "PAINT_W", 2345), 3n));
-    v_x = 0n;
-    while (omg_line = 2347, omg_lt(v_x, v_PAINT_W)) {
+    v_row = omg_bytes_repeat(0, omg_mul(280, 3));
+    v_x = 0;
+    while (v_x < 280) {
         omg_line = 2348;
-        omg_index_set(v_row, omg_mul(v_x, 3n), v_r);
+        omg_index_set(v_row, omg_mul(v_x, 3), v_r);
         omg_line = 2349;
-        omg_index_set(v_row, omg_add(omg_mul(v_x, 3n), 1n), v_g);
+        omg_index_set(v_row, omg_add(omg_mul(v_x, 3), 1), v_g);
         omg_line = 2350;
-        omg_index_set(v_row, omg_add(omg_mul(v_x, 3n), 2n), v_b);
+        omg_index_set(v_row, omg_add(omg_mul(v_x, 3), 2), v_b);
         omg_line = 2351;
-        v_x = omg_add(v_x, 1n);
+        v_x = omg_add(v_x, 1);
     }
-    v_y = 0n;
-    while (omg_line = 2354, omg_lt(v_y, omg_known(v_PAINT_H, "PAINT_H", 2354))) {
+    v_y = 0;
+    while (v_y < 192) {
         omg_line = 2355;
-        omg_bytes_copy(v_row, 0n, omg_known(v_paint_rgb, "paint_rgb", 2355), omg_mul(omg_mul(v_y, v_PAINT_W), 3n), omg_mul(v_PAINT_W, 3n));
+        omg_bytes_copy(v_row, 0, v_paint_rgb, omg_mul(omg_mul(v_y, 280), 3), omg_mul(280, 3));
         omg_line = 2356;
-        v_y = omg_add(v_y, 1n);
+        v_y = omg_add(v_y, 1);
     }
     return omg_leave(null);
 }
@@ -7655,44 +7786,44 @@ function omg_p75(v_px, v_py, v_rad, v_col) {
     omg_enter("paint_stamp", 0);
     let v_r, v_g, v_b, v_r2, v_dy, v_yy, v_dx, v_xx, v_off;
     omg_line = 2362;
-    v_r = omg_band(omg_shr(v_col, 16n), 255n);
+    v_r = omg_band(omg_shr(v_col, 16), 255);
     omg_line = 2363;
-    v_g = omg_band(omg_shr(v_col, 8n), 255n);
+    v_g = omg_band(omg_shr(v_col, 8), 255);
     omg_line = 2364;
-    v_b = omg_band(v_col, 255n);
+    v_b = omg_band(v_col, 255);
     omg_line = 2365;
     v_r2 = omg_mul(v_rad, v_rad);
     omg_line = 2366;
     v_dy = omg_neg(v_rad);
-    while (omg_line = 2367, omg_le(v_dy, v_rad)) {
+    while (v_dy <= v_rad) {
         omg_line = 2368;
         v_yy = omg_add(v_py, v_dy);
         omg_line = 2369;
-        if (omg_ge(v_yy, 0n) && omg_lt(v_yy, omg_known(v_PAINT_H, "PAINT_H", 2369))) {
+        if (omg_ge(v_yy, 0) && omg_lt(v_yy, 192)) {
             omg_line = 2370;
             v_dx = omg_neg(v_rad);
-            while (omg_line = 2371, omg_le(v_dx, v_rad)) {
+            while (v_dx <= v_rad) {
                 omg_line = 2372;
-                L1: if (omg_le(omg_add(omg_mul(v_dx, v_dx), omg_mul(v_dy, v_dy)), v_r2)) {
+                L1: if (omg_add(omg_mul(v_dx, v_dx), omg_mul(v_dy, v_dy)) <= v_r2) {
                     omg_line = 2373;
                     v_xx = omg_add(v_px, v_dx);
                     omg_line = 2374;
-                    if (!(omg_ge(v_xx, 0n) && omg_lt(v_xx, omg_known(v_PAINT_W, "PAINT_W", 2374)))) break L1;
+                    if (!(omg_ge(v_xx, 0) && omg_lt(v_xx, 280))) break L1;
                     omg_line = 2375;
-                    v_off = omg_mul(omg_add(omg_mul(v_yy, omg_known(v_PAINT_W, "PAINT_W", 2375)), v_xx), 3n);
+                    v_off = omg_mul(omg_add(omg_mul(v_yy, 280), v_xx), 3);
                     omg_line = 2376;
-                    omg_index_set(omg_known(v_paint_rgb, "paint_rgb", 2376), v_off, v_r);
+                    omg_index_set(v_paint_rgb, v_off, v_r);
                     omg_line = 2377;
-                    omg_index_set(v_paint_rgb, omg_add(v_off, 1n), v_g);
+                    omg_index_set(v_paint_rgb, omg_add(v_off, 1), v_g);
                     omg_line = 2378;
-                    omg_index_set(v_paint_rgb, omg_add(v_off, 2n), v_b);
+                    omg_index_set(v_paint_rgb, omg_add(v_off, 2), v_b);
                 }
                 omg_line = 2381;
-                v_dx = omg_add(v_dx, 1n);
+                v_dx = omg_add(v_dx, 1);
             }
         }
         omg_line = 2384;
-        v_dy = omg_add(v_dy, 1n);
+        v_dy = omg_add(v_dy, 1);
     }
     return omg_leave(null);
 }
@@ -7701,28 +7832,28 @@ function omg_p76(v_x0, v_y0, v_x1, v_y1) {
     omg_enter("paint_stroke", 0);
     let v_col, v_dx, v_dy, v_steps, v_s, v_px, v_py;
     omg_line = 2390;
-    v_col = omg_index(omg_known(v_paint_palette, "paint_palette", 2390), omg_known(v_paint_col_idx, "paint_col_idx", 2390));
+    v_col = omg_index(v_paint_palette, v_paint_col_idx);
     omg_line = 2391;
     v_dx = omg_abs(omg_sub(v_x1, v_x0));
     omg_line = 2392;
     v_dy = omg_abs(omg_sub(v_y1, v_y0));
     omg_line = 2393;
     v_steps = omg_p36(v_dx, v_dy);
-    if (omg_eq(v_steps, 0n)) {
+    if (omg_eq(v_steps, 0)) {
         omg_line = 2395;
-        omg_p75(v_x1, v_y1, omg_known(v_paint_brush, "paint_brush", 2395), v_col);
+        omg_p75(v_x1, v_y1, v_paint_brush, v_col);
         return omg_leave(null);
     }
-    v_s = 0n;
+    v_s = 0;
     while (omg_line = 2399, omg_le(v_s, v_steps)) {
         omg_line = 2400;
         v_px = omg_add(v_x0, omg_floor_div(omg_mul(omg_sub(v_x1, v_x0), v_s), v_steps));
         omg_line = 2401;
         v_py = omg_add(v_y0, omg_floor_div(omg_mul(omg_sub(v_y1, v_y0), v_s), v_steps));
         omg_line = 2402;
-        omg_p75(v_px, v_py, omg_known(v_paint_brush, "paint_brush", 2402), v_col);
+        omg_p75(v_px, v_py, v_paint_brush, v_col);
         omg_line = 2403;
-        v_s = omg_add(v_s, 1n);
+        v_s = omg_add(v_s, 1);
     }
     return omg_leave(null);
 }
@@ -7737,35 +7868,32 @@ function omg_p78(v_x, v_y, v_col) {
     omg_enter("put_px", 0);
     let v_off;
     omg_line = 476;
-    if (((omg_lt(v_x, omg_known(v_clip_x0, "clip_x0", 476)) || omg_ge(v_x, omg_known(v_clip_x1, "clip_x1", 476))) || omg_lt(v_y, omg_known(v_clip_y0, "clip_y0", 476))) || omg_ge(v_y, omg_known(v_clip_y1, "clip_y1", 476))) {
+    if (((omg_lt(v_x, v_clip_x0) || omg_ge(v_x, v_clip_x1)) || omg_lt(v_y, v_clip_y0)) || omg_ge(v_y, v_clip_y1)) {
         return omg_leave(null);
     }
     omg_line = 477;
-    v_off = omg_mul(omg_add(omg_mul(v_y, omg_known(v_FB_W, "FB_W", 477)), v_x), 3n);
+    v_off = omg_mul(omg_add(omg_mul(v_y, 640), v_x), 3);
     omg_line = 478;
-    omg_index_set(omg_known(v_fb, "fb", 478), v_off, omg_band(omg_shr(v_col, 16n), 255n));
+    omg_index_set(v_fb, v_off, omg_band(omg_shr(v_col, 16), 255));
     omg_line = 479;
-    omg_index_set(v_fb, omg_add(v_off, 1n), omg_band(omg_shr(v_col, 8n), 255n));
+    omg_index_set(v_fb, omg_add(v_off, 1), omg_band(omg_shr(v_col, 8), 255));
     omg_line = 480;
-    omg_index_set(v_fb, omg_add(v_off, 2n), omg_band(v_col, 255n));
+    omg_index_set(v_fb, omg_add(v_off, 2), omg_band(v_col, 255));
     return omg_leave(null);
 }
 
 function omg_p79(v_buf, v_x, v_y, v_col) {
     omg_enter("put_px_buf", 0);
     let v_off;
-    omg_line = 485;
-    if (((omg_lt(v_x, 0n) || omg_ge(v_x, omg_known(v_FB_W, "FB_W", 485))) || omg_lt(v_y, 0n)) || omg_ge(v_y, omg_known(v_FB_H, "FB_H", 485))) {
+    if ((((v_x < 0) || (v_x >= 640)) || (v_y < 0)) || (v_y >= 400)) {
         return omg_leave(null);
     }
     omg_line = 486;
-    v_off = omg_mul(omg_add(omg_mul(v_y, omg_known(v_FB_W, "FB_W", 486)), v_x), 3n);
+    v_off = omg_mul(omg_add(omg_mul(v_y, 640), v_x), 3);
     omg_line = 487;
-    omg_index_set(v_buf, v_off, omg_band(omg_shr(v_col, 16n), 255n));
+    omg_index_set(v_buf, v_off, omg_band(omg_shr(v_col, 16), 255));
     omg_line = 488;
-    omg_index_set(v_buf, omg_add(v_off, 1n), omg_band(omg_shr(v_col, 8n), 255n));
-    omg_line = 489;
-    omg_index_set(v_buf, omg_add(v_off, 2n), omg_band(v_col, 255n));
+    omg_split(v_buf, v_off, v_col, 1, 2, true, [488, 489]);
     return omg_leave(null);
 }
 
@@ -7773,160 +7901,156 @@ function omg_p80(v_x, v_y, v_w, v_h) {
     omg_enter("render_3d", 0);
     let v_snames, v_si, v_bg, v_br, v_sp_col, v_st_col, v_vx, v_vy, v_vw, v_vh, v_cx, v_cy, v_sti, v_sz, v_sx, v_sy, v_scol, v_verts, v_edges, v_sx0, v_cx0, v_sy0, v_cy0, v_sz0, v_cz0, v_px_l, v_py_l, v_pz_l, v_vi, v_v, v_vx0, v_vy0, v_vz0, v_rx, v_rz, v_ry, v_rz2, v_rx2, v_ry2, v_dist, v_ei, v_a, v_b, v_avg_z, v_ecol, v_vcol;
     omg_line = 3660;
-    omg_p23(v_x, v_y, v_w, 22n, omg_known(v_COL_BG_BAR, "COL_BG_BAR", 3660));
+    omg_p23(v_x, v_y, v_w, 22, 1975091);
     v_snames = ["Cub", "Oct", "Pyr", "Dia"];
-    v_si = 0n;
-    while (omg_line = 3663, omg_lt(v_si, 4n)) {
-        v_bg = 2238267n;
-        v_br = omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3665);
-        if (omg_eq(omg_known(v_d3_shape, "d3_shape", 3666), v_si)) {
-            v_bg = 4010634n;
-            v_br = omg_known(v_COL_VIOLET, "COL_VIOLET", 3668);
+    v_si = 0;
+    while (v_si < 4) {
+        v_bg = 2238267;
+        v_br = 2830918;
+        if (v_d3_shape === v_si) {
+            v_bg = 4010634;
+            v_br = 10980346;
         }
         omg_line = 3670;
-        omg_p6(omg_add(omg_add(v_x, 4n), omg_mul(v_si, 36n)), omg_add(v_y, 3n), 34n, 16n, omg_index(v_snames, v_si), v_bg, omg_known(v_COL_TEXT, "COL_TEXT", 3670), v_br);
+        omg_p6(omg_add(omg_add(v_x, 4), omg_mul(v_si, 36)), omg_add(v_y, 3), 34, 16, omg_index(v_snames, v_si), v_bg, 15133944, v_br);
         omg_line = 3671;
-        v_si = omg_add(v_si, 1n);
+        v_si = omg_add(v_si, 1);
     }
-    v_sp_col = omg_known(v_COL_MUTED, "COL_MUTED", 3673);
-    if (omg_truthy(omg_known(v_d3_auto, "d3_auto", 3674))) {
-        v_sp_col = omg_known(v_COL_CYAN, "COL_CYAN", 3674);
+    v_sp_col = 9214136;
+    if (v_d3_auto) {
+        v_sp_col = 2942664;
     }
     omg_line = 3675;
-    omg_p6(omg_add(v_x, 149n), omg_add(v_y, 3n), 25n, 16n, "Sp", 1975091n, v_sp_col, v_sp_col);
-    v_st_col = v_COL_MUTED;
-    if (omg_truthy(omg_known(v_d3_stars, "d3_stars", 3677))) {
-        v_st_col = omg_known(v_COL_AMBER, "COL_AMBER", 3677);
+    omg_p6(omg_add(v_x, 149), omg_add(v_y, 3), 25, 16, "Sp", 1975091, v_sp_col, v_sp_col);
+    v_st_col = 9214136;
+    if (v_d3_stars) {
+        v_st_col = 16096779;
     }
     omg_line = 3678;
-    omg_p6(omg_add(v_x, 176n), omg_add(v_y, 3n), 25n, 16n, "St", 1975091n, v_st_col, v_st_col);
+    omg_p6(omg_add(v_x, 176), omg_add(v_y, 3), 25, 16, "St", 1975091, v_st_col, v_st_col);
     v_vx = v_x;
     omg_line = 3682;
-    v_vy = omg_add(v_y, 22n);
+    v_vy = omg_add(v_y, 22);
     v_vw = v_w;
     omg_line = 3684;
-    v_vh = omg_sub(v_h, 22n);
+    v_vh = omg_sub(v_h, 22);
     omg_line = 3685;
-    omg_p23(v_vx, v_vy, v_vw, v_vh, 527124n);
+    omg_p23(v_vx, v_vy, v_vw, v_vh, 527124);
     omg_line = 3687;
-    v_cx = omg_add(v_vx, omg_floor_div(v_vw, 2n));
+    v_cx = omg_add(v_vx, omg_floor_div(v_vw, 2));
     omg_line = 3688;
-    v_cy = omg_add(v_vy, omg_floor_div(v_vh, 2n));
-    if (omg_truthy(v_d3_stars)) {
-        v_sti = 0n;
-        while (omg_line = 3693, omg_lt(v_sti, omg_length(omg_known(v_d3_star_x, "d3_star_x", 3693)))) {
+    v_cy = omg_add(v_vy, omg_floor_div(v_vh, 2));
+    if (v_d3_stars) {
+        v_sti = 0;
+        while (omg_line = 3693, v_sti < omg_length(v_d3_star_x)) {
             omg_line = 3694;
-            v_sz = omg_index(omg_known(v_d3_star_z, "d3_star_z", 3694), v_sti);
+            v_sz = omg_index(v_d3_star_z, v_sti);
             omg_line = 3695;
-            v_sx = omg_add(v_cx, omg_floor_div(omg_mul(omg_index(v_d3_star_x, v_sti), 90n), v_sz));
+            v_sx = omg_add(v_cx, omg_floor_div(omg_mul(omg_index(v_d3_star_x, v_sti), 90), v_sz));
             omg_line = 3696;
-            v_sy = omg_add(v_cy, omg_floor_div(omg_mul(omg_index(omg_known(v_d3_star_y, "d3_star_y", 3696), v_sti), 90n), v_sz));
+            v_sy = omg_add(v_cy, omg_floor_div(omg_mul(omg_index(v_d3_star_y, v_sti), 90), v_sz));
             omg_line = 3697;
-            if (((omg_ge(v_sx, omg_add(v_vx, 2n)) && omg_lt(v_sx, omg_sub(omg_add(v_vx, v_vw), 2n))) && omg_ge(v_sy, omg_add(v_vy, 2n))) && omg_lt(v_sy, omg_sub(omg_add(v_vy, v_vh), 2n))) {
-                v_scol = 4674921n;
-                omg_line = 3699;
-                if (omg_lt(v_sz, 60n)) {
-                    v_scol = 13358561n;
+            if (((omg_ge(v_sx, omg_add(v_vx, 2)) && omg_lt(v_sx, omg_sub(omg_add(v_vx, v_vw), 2))) && omg_ge(v_sy, omg_add(v_vy, 2))) && omg_lt(v_sy, omg_sub(omg_add(v_vy, v_vh), 2))) {
+                v_scol = 4674921;
+                if (v_sz < 60) {
+                    v_scol = 13358561;
                 }
                 omg_line = 3700;
                 omg_p78(v_sx, v_sy, v_scol);
             }
             omg_line = 3702;
-            v_sti = omg_add(v_sti, 1n);
+            v_sti = omg_add(v_sti, 1);
         }
     }
     omg_line = 3706;
-    v_verts = omg_index(omg_known(v_d3_verts_all, "d3_verts_all", 3706), omg_known(v_d3_shape, "d3_shape", 3706));
+    v_verts = omg_index(v_d3_verts_all, v_d3_shape);
     omg_line = 3707;
-    v_edges = omg_index(omg_known(v_d3_edges_all, "d3_edges_all", 3707), v_d3_shape);
+    v_edges = omg_index(v_d3_edges_all, v_d3_shape);
     omg_line = 3709;
-    v_sx0 = omg_index(omg_known(v_sin_tbl, "sin_tbl", 3709), omg_band(omg_known(v_d3_ax, "d3_ax", 3709), 255n));
+    v_sx0 = omg_index(v_sin_tbl, omg_band(v_d3_ax, 255));
     omg_line = 3710;
-    v_cx0 = omg_index(omg_known(v_cos_tbl, "cos_tbl", 3710), omg_band(v_d3_ax, 255n));
+    v_cx0 = omg_index(v_cos_tbl, omg_band(v_d3_ax, 255));
     omg_line = 3711;
-    v_sy0 = omg_index(v_sin_tbl, omg_band(omg_known(v_d3_ay, "d3_ay", 3711), 255n));
+    v_sy0 = omg_index(v_sin_tbl, omg_band(v_d3_ay, 255));
     omg_line = 3712;
-    v_cy0 = omg_index(v_cos_tbl, omg_band(v_d3_ay, 255n));
+    v_cy0 = omg_index(v_cos_tbl, omg_band(v_d3_ay, 255));
     omg_line = 3713;
-    v_sz0 = omg_index(v_sin_tbl, omg_band(omg_known(v_d3_az, "d3_az", 3713), 255n));
+    v_sz0 = omg_index(v_sin_tbl, omg_band(0, 255));
     omg_line = 3714;
-    v_cz0 = omg_index(v_cos_tbl, omg_band(v_d3_az, 255n));
+    v_cz0 = omg_index(v_cos_tbl, omg_band(0, 255));
     v_px_l = [];
     v_py_l = [];
     v_pz_l = [];
-    v_vi = 0n;
-    while (omg_line = 3720, omg_lt(v_vi, omg_length(v_verts))) {
+    v_vi = 0;
+    while (omg_line = 3720, v_vi < omg_length(v_verts)) {
         omg_line = 3721;
         v_v = omg_index(v_verts, v_vi);
         omg_line = 3722;
-        v_vx0 = omg_index(v_v, 0n);
+        v_vx0 = omg_index(v_v, 0);
         omg_line = 3723;
-        v_vy0 = omg_index(v_v, 1n);
+        v_vy0 = omg_index(v_v, 1);
         omg_line = 3724;
-        v_vz0 = omg_index(v_v, 2n);
+        v_vz0 = omg_index(v_v, 2);
         omg_line = 3726;
-        v_rx = omg_floor_div(omg_add(omg_mul(v_vx0, v_cy0), omg_mul(v_vz0, v_sy0)), 1024n);
+        v_rx = omg_floor_div(omg_add(omg_mul(v_vx0, v_cy0), omg_mul(v_vz0, v_sy0)), 1024);
         omg_line = 3727;
-        v_rz = omg_floor_div(omg_add(omg_mul(omg_neg(v_vx0), v_sy0), omg_mul(v_vz0, v_cy0)), 1024n);
+        v_rz = omg_floor_div(omg_add(omg_mul(omg_neg(v_vx0), v_sy0), omg_mul(v_vz0, v_cy0)), 1024);
         omg_line = 3729;
-        v_ry = omg_floor_div(omg_sub(omg_mul(v_vy0, v_cx0), omg_mul(v_rz, v_sx0)), 1024n);
+        v_ry = omg_floor_div(omg_sub(omg_mul(v_vy0, v_cx0), omg_mul(v_rz, v_sx0)), 1024);
         omg_line = 3730;
-        v_rz2 = omg_floor_div(omg_add(omg_mul(v_vy0, v_sx0), omg_mul(v_rz, v_cx0)), 1024n);
+        v_rz2 = omg_floor_div(omg_add(omg_mul(v_vy0, v_sx0), omg_mul(v_rz, v_cx0)), 1024);
         omg_line = 3732;
-        v_rx2 = omg_floor_div(omg_sub(omg_mul(v_rx, v_cz0), omg_mul(v_ry, v_sz0)), 1024n);
+        v_rx2 = omg_floor_div(omg_sub(omg_mul(v_rx, v_cz0), omg_mul(v_ry, v_sz0)), 1024);
         omg_line = 3733;
-        v_ry2 = omg_floor_div(omg_add(omg_mul(v_rx, v_sz0), omg_mul(v_ry, v_cz0)), 1024n);
+        v_ry2 = omg_floor_div(omg_add(omg_mul(v_rx, v_sz0), omg_mul(v_ry, v_cz0)), 1024);
         omg_line = 3735;
-        v_dist = omg_add(240n, v_rz2);
-        omg_line = 3736;
-        if (omg_lt(v_dist, 60n)) {
-            v_dist = 60n;
+        v_dist = omg_add(240, v_rz2);
+        if (v_dist < 60) {
+            v_dist = 60;
         }
         omg_line = 3737;
-        omg_append(v_px_l, omg_add(v_cx, omg_floor_div(omg_mul(v_rx2, 220n), v_dist)));
+        omg_append(v_px_l, omg_add(v_cx, omg_floor_div(omg_mul(v_rx2, 220), v_dist)));
         omg_line = 3738;
-        omg_append(v_py_l, omg_add(v_cy, omg_floor_div(omg_mul(v_ry2, 220n), v_dist)));
+        omg_append(v_py_l, omg_add(v_cy, omg_floor_div(omg_mul(v_ry2, 220), v_dist)));
         omg_line = 3739;
         omg_append(v_pz_l, v_rz2);
         omg_line = 3740;
-        v_vi = omg_add(v_vi, 1n);
+        v_vi = omg_add(v_vi, 1);
     }
-    v_ei = 0n;
-    while (omg_line = 3745, omg_lt(v_ei, omg_length(v_edges))) {
+    v_ei = 0;
+    while (omg_line = 3745, v_ei < omg_length(v_edges)) {
         omg_line = 3746;
-        v_a = omg_index(omg_index(v_edges, v_ei), 0n);
+        v_a = omg_index(omg_index(v_edges, v_ei), 0);
         omg_line = 3747;
-        v_b = omg_index(omg_index(v_edges, v_ei), 1n);
+        v_b = omg_index(omg_index(v_edges, v_ei), 1);
         omg_line = 3748;
-        v_avg_z = omg_floor_div(omg_add(omg_index(v_pz_l, v_a), omg_index(v_pz_l, v_b)), 2n);
-        v_ecol = omg_known(v_COL_INDIGO, "COL_INDIGO", 3749);
-        omg_line = 3750;
-        L1: if (omg_lt(v_avg_z, -15n)) {
-            v_ecol = omg_known(v_COL_CYAN, "COL_CYAN", 3750);
+        v_avg_z = omg_floor_div(omg_add(omg_index(v_pz_l, v_a), omg_index(v_pz_l, v_b)), 2);
+        v_ecol = 7102704;
+        L1: if (v_avg_z < -15) {
+            v_ecol = 2942664;
         } else {
-            omg_line = 3751;
-            if (!omg_lt(v_avg_z, 20n)) break L1;
-            v_ecol = omg_known(v_COL_VIOLET, "COL_VIOLET", 3751);
+            if (!(v_avg_z < 20)) break L1;
+            v_ecol = 10980346;
         }
         omg_line = 3752;
         omg_p9(omg_index(v_px_l, v_a), omg_index(v_py_l, v_a), omg_index(v_px_l, v_b), omg_index(v_py_l, v_b), v_ecol);
         omg_line = 3753;
-        v_ei = omg_add(v_ei, 1n);
+        v_ei = omg_add(v_ei, 1);
     }
-    v_vi = 0n;
-    while (omg_line = 3757, omg_lt(v_vi, omg_length(v_px_l))) {
-        v_vcol = omg_known(v_COL_VIOLET, "COL_VIOLET", 3758);
+    v_vi = 0;
+    while (omg_line = 3757, v_vi < omg_length(v_px_l)) {
+        v_vcol = 10980346;
         omg_line = 3759;
-        if (omg_lt(omg_index(v_pz_l, v_vi), 0n)) {
-            v_vcol = omg_known(v_COL_WHITE, "COL_WHITE", 3759);
+        if (omg_index(v_pz_l, v_vi) < 0) {
+            v_vcol = 16777215;
         }
         omg_line = 3760;
-        omg_p23(omg_sub(omg_index(v_px_l, v_vi), 1n), omg_sub(omg_index(v_py_l, v_vi), 1n), 3n, 3n, v_vcol);
+        omg_p23(omg_sub(omg_index(v_px_l, v_vi), 1), omg_sub(omg_index(v_py_l, v_vi), 1), 3, 3, v_vcol);
         omg_line = 3761;
-        v_vi = omg_add(v_vi, 1n);
+        v_vi = omg_add(v_vi, 1);
     }
     omg_line = 3763;
-    omg_p14(omg_add(v_vx, 8n), omg_sub(omg_add(v_vy, v_vh), 14n), "Drag to rotate", omg_known(v_COL_DIM, "COL_DIM", 3763));
+    omg_p14(omg_add(v_vx, 8), omg_sub(omg_add(v_vy, v_vh), 14), "Drag to rotate", 5923970);
     return omg_leave(null);
 }
 
@@ -7934,70 +8058,70 @@ function omg_p81() {
     omg_enter("render_boot", 0);
     let v_by_i, v_bx, v_by, v_bw, v_bh, v_logs, v_i, v_px, v_py, v_pw, v_fill_w, v_pct;
     omg_line = 3141;
-    omg_bytes_copy(omg_known(v_wp_buf, "wp_buf", 3141), 0n, omg_known(v_fb, "fb", 3141), 0n, omg_known(v_FB_BYTES, "FB_BYTES", 3141));
-    v_by_i = 0n;
-    while (omg_line = 3144, omg_lt(v_by_i, omg_known(v_FB_H, "FB_H", 3144))) {
+    omg_bytes_copy(v_wp_buf, 0, v_fb, 0, 768000);
+    v_by_i = 0;
+    while (v_by_i < 400) {
         omg_line = 3145;
-        omg_bytes_copy(v_wp_buf, omg_add(omg_mul(v_by_i, omg_known(v_FB_STRIDE, "FB_STRIDE", 3145)), 252n), v_fb, omg_mul(v_by_i, v_FB_STRIDE), 252n);
+        omg_bytes_copy(v_wp_buf, omg_add(omg_mul(v_by_i, 1920), 252), v_fb, omg_mul(v_by_i, 1920), 252);
         omg_line = 3146;
-        v_by_i = omg_add(v_by_i, 1n);
+        v_by_i = omg_add(v_by_i, 1);
     }
     omg_line = 3148;
     omg_p17();
-    v_bx = 96n;
-    v_by = 56n;
-    v_bw = 448n;
-    v_bh = 284n;
+    v_bx = 96;
+    v_by = 56;
+    v_bw = 448;
+    v_bh = 284;
     omg_line = 3155;
-    omg_p23(omg_add(v_bx, 4n), omg_add(v_by, 4n), v_bw, v_bh, omg_known(v_COL_SHADOW, "COL_SHADOW", 3155));
+    omg_p23(omg_add(v_bx, 4), omg_add(v_by, 4), v_bw, v_bh, 395022);
     omg_line = 3156;
-    omg_p23(v_bx, v_by, v_bw, v_bh, 1119266n);
+    omg_p23(v_bx, v_by, v_bw, v_bh, 1119266);
     omg_line = 3157;
-    omg_p11(v_bx, v_by, v_bw, v_bh, omg_known(v_COL_BORDER_ACT, "COL_BORDER_ACT", 3157));
+    omg_p11(v_bx, v_by, v_bw, v_bh, 7102704);
     omg_line = 3158;
-    omg_p23(omg_add(v_bx, 1n), omg_add(v_by, 1n), omg_sub(v_bw, 2n), 3n, omg_known(v_COL_VIOLET, "COL_VIOLET", 3158));
+    omg_p23(omg_add(v_bx, 1), omg_add(v_by, 1), omg_sub(v_bw, 2), 3, 10980346);
     omg_line = 3161;
-    omg_p15(omg_add(v_bx, 174n), omg_add(v_by, 22n), ";;;omg", v_COL_VIOLET);
+    omg_p15(omg_add(v_bx, 174), omg_add(v_by, 22), ";;;omg", 10980346);
     omg_line = 3162;
-    omg_p14(omg_add(v_bx, 84n), omg_add(v_by, 56n), "OMG-OS 2.0  //  WEB EDITION (PURE OMG-JS)", omg_known(v_COL_CYAN, "COL_CYAN", 3162));
+    omg_p14(omg_add(v_bx, 84), omg_add(v_by, 56), "OMG-OS 2.0  //  WEB EDITION (PURE OMG-JS)", 2942664);
     omg_line = 3163;
-    omg_p23(omg_add(v_bx, 28n), omg_add(v_by, 76n), omg_sub(v_bw, 56n), 1n, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3163));
-    v_logs = [[0n, "[OK] OMG-JS Runtime (BigInt + OmgBytes)", omg_known(v_COL_GREEN, "COL_GREEN", 3167)], [240n, "[OK] Framebuffer 640x400 RGB24 Blitter", v_COL_GREEN], [480n, "[OK] OMGFS In-Memory FS (6 starter files)", v_COL_GREEN], [720n, "[OK] Window Compositor & 8x12 Font Engine", v_COL_GREEN], [960n, "[OK] Web Audio 44.1kHz 4-Voice Synth", v_COL_GREEN], [1240n, "[OK] Launching Desktop Environment...", v_COL_CYAN]];
-    v_i = 0n;
-    while (omg_line = 3175, omg_lt(v_i, omg_length(v_logs))) {
+    omg_p23(omg_add(v_bx, 28), omg_add(v_by, 76), omg_sub(v_bw, 56), 1, 2830918);
+    v_logs = [[0, "[OK] OMG-JS Runtime (64-bit Ints + OmgBytes)", 3462041], [240, "[OK] Framebuffer 640x400 RGB24 Blitter", 3462041], [480, "[OK] OMGFS In-Memory FS (6 starter files)", 3462041], [720, "[OK] Window Compositor & 8x12 Font Engine", 3462041], [960, "[OK] Web Audio 44.1kHz 4-Voice Synth", 3462041], [1240, "[OK] Launching Desktop Environment...", 2942664]];
+    v_i = 0;
+    while (omg_line = 3175, v_i < omg_length(v_logs)) {
         omg_line = 3176;
-        if (omg_ge(omg_known(v_boot_elapsed, "boot_elapsed", 3176), omg_index(omg_index(v_logs, v_i), 0n))) {
+        if (omg_ge(v_boot_elapsed, omg_index(omg_index(v_logs, v_i), 0))) {
             omg_line = 3177;
-            omg_p14(omg_add(v_bx, 36n), omg_add(omg_add(v_by, 90n), omg_mul(v_i, 18n)), omg_index(omg_index(v_logs, v_i), 1n), omg_index(omg_index(v_logs, v_i), 2n));
+            omg_p14(omg_add(v_bx, 36), omg_add(omg_add(v_by, 90), omg_mul(v_i, 18)), omg_index(omg_index(v_logs, v_i), 1), omg_index(omg_index(v_logs, v_i), 2));
         }
         omg_line = 3179;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 3183;
-    v_px = omg_add(v_bx, 36n);
+    v_px = omg_add(v_bx, 36);
     omg_line = 3184;
-    v_py = omg_add(v_by, 216n);
+    v_py = omg_add(v_by, 216);
     omg_line = 3185;
-    v_pw = omg_sub(v_bw, 72n);
+    v_pw = omg_sub(v_bw, 72);
     omg_line = 3186;
-    omg_p23(v_px, v_py, v_pw, 14n, omg_known(v_COL_BG_SUB, "COL_BG_SUB", 3186));
+    omg_p23(v_px, v_py, v_pw, 14, 856088);
     omg_line = 3187;
-    omg_p11(v_px, v_py, v_pw, 14n, v_COL_BORDER_INACT);
+    omg_p11(v_px, v_py, v_pw, 14, 2830918);
     omg_line = 3188;
-    v_fill_w = omg_p35(omg_floor_div(omg_mul(omg_sub(v_pw, 4n), omg_known(v_boot_elapsed, "boot_elapsed", 3188)), omg_known(v_BOOT_DURATION, "BOOT_DURATION", 3188)), 0n, omg_sub(v_pw, 4n));
+    v_fill_w = omg_p35(omg_floor_div(omg_mul(omg_sub(v_pw, 4), v_boot_elapsed), 1800), 0, omg_sub(v_pw, 4));
     omg_line = 3189;
-    if (omg_gt(v_fill_w, 0n)) {
+    if (omg_gt(v_fill_w, 0)) {
         omg_line = 3190;
-        omg_p23(omg_add(v_px, 2n), omg_add(v_py, 2n), v_fill_w, 10n, omg_known(v_COL_INDIGO, "COL_INDIGO", 3190));
+        omg_p23(omg_add(v_px, 2), omg_add(v_py, 2), v_fill_w, 10, 7102704);
         omg_line = 3191;
-        omg_p23(omg_add(v_px, 2n), omg_add(v_py, 2n), v_fill_w, 3n, v_COL_VIOLET);
+        omg_p23(omg_add(v_px, 2), omg_add(v_py, 2), v_fill_w, 3, 10980346);
     }
     omg_line = 3194;
-    v_pct = omg_p35(omg_floor_div(omg_mul(v_boot_elapsed, 100n), v_BOOT_DURATION), 0n, 100n);
+    v_pct = omg_p35(omg_floor_div(omg_mul(v_boot_elapsed, 100), 1800), 0, 100);
     omg_line = 3195;
-    omg_p14(omg_add(v_bx, 36n), omg_add(v_by, 240n), omg_add(omg_add("Booting pure OMG kernel... ", v_pct), "%"), omg_known(v_COL_MUTED, "COL_MUTED", 3195));
+    omg_p14(omg_add(v_bx, 36), omg_add(v_by, 240), omg_add(omg_add("Booting pure OMG kernel... ", v_pct), "%"), 9214136);
     omg_line = 3196;
-    omg_p14(omg_add(v_bx, 104n), omg_add(v_by, 260n), "Click or press any key to skip", omg_known(v_COL_DIM, "COL_DIM", 3196));
+    omg_p14(omg_add(v_bx, 104), omg_add(v_by, 260), "Click or press any key to skip", 5923970);
     return omg_leave(null);
 }
 
@@ -8005,60 +8129,76 @@ function omg_p82(v_x, v_y, v_w, v_h) {
     omg_enter("render_calc", 0);
     let v_dx, v_labels, v_r, v_c, v_lbl, v_bx, v_by, v_bw, v_bg, v_fg, v_br;
     omg_line = 3874;
-    omg_p23(v_x, v_y, v_w, v_h, omg_known(v_COL_BG_SUB, "COL_BG_SUB", 3874));
+    omg_p23(v_x, v_y, v_w, v_h, 856088);
     omg_line = 3876;
-    omg_p23(omg_add(v_x, 8n), omg_add(v_y, 6n), omg_sub(v_w, 16n), 46n, 592916n);
+    omg_p23(omg_add(v_x, 8), omg_add(v_y, 6), omg_sub(v_w, 16), 46, 592916);
     omg_line = 3877;
-    omg_p11(omg_add(v_x, 8n), omg_add(v_y, 6n), omg_sub(v_w, 16n), 46n, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3877));
+    omg_p11(omg_add(v_x, 8), omg_add(v_y, 6), omg_sub(v_w, 16), 46, 2830918);
     omg_line = 3878;
-    omg_p14(omg_add(v_x, 14n), omg_add(v_y, 12n), omg_known(v_calc_expr, "calc_expr", 3878), omg_known(v_COL_MUTED, "COL_MUTED", 3878));
+    omg_p14(omg_add(v_x, 14), omg_add(v_y, 12), v_calc_expr, 9214136);
     omg_line = 3879;
-    v_dx = omg_sub(omg_sub(omg_add(v_x, v_w), 16n), omg_mul(omg_length(omg_known(v_calc_disp, "calc_disp", 3879)), 8n));
+    v_dx = omg_sub(omg_sub(omg_add(v_x, v_w), 16), omg_mul(omg_length(v_calc_disp), 8));
     omg_line = 3880;
-    omg_p14(omg_p36(omg_add(v_x, 12n), v_dx), omg_add(v_y, 30n), v_calc_disp, omg_known(v_COL_WHITE, "COL_WHITE", 3880));
+    omg_p14(omg_p36(omg_add(v_x, 12), v_dx), omg_add(v_y, 30), v_calc_disp, 16777215);
     v_labels = ["C", "+/-", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", "", ".", "="];
-    v_r = 0n;
-    while (omg_line = 3890, omg_lt(v_r, 5n)) {
-        v_c = 0n;
-        while (omg_line = 3892, omg_lt(v_c, 4n)) {
+    v_r = 0;
+    while (v_r < 5) {
+        v_c = 0;
+        while (v_c < 4) {
             omg_line = 3893;
-            v_lbl = omg_index(v_labels, omg_add(omg_mul(v_r, 4n), v_c));
+            v_lbl = omg_index(v_labels, omg_add(omg_mul(v_r, 4), v_c));
             if (v_lbl !== "") {
                 omg_line = 3895;
-                v_bx = omg_add(omg_add(v_x, 8n), omg_mul(v_c, 49n));
+                v_bx = omg_add(omg_add(v_x, 8), omg_mul(v_c, 49));
                 omg_line = 3896;
-                v_by = omg_add(omg_add(v_y, 58n), omg_mul(v_r, 32n));
-                v_bw = 45n;
+                v_by = omg_add(omg_add(v_y, 58), omg_mul(v_r, 32));
+                v_bw = 45;
                 if (v_lbl === "0") {
-                    v_bw = 94n;
+                    v_bw = 94;
                 }
-                v_bg = 1975094n;
-                v_fg = omg_known(v_COL_TEXT, "COL_TEXT", 3900);
-                v_br = v_COL_BORDER_INACT;
-                if (v_lbl === "C") {
-                    v_bg = 4005419n;
-                    v_fg = omg_known(v_COL_RED, "COL_RED", 3904);
-                    v_br = v_COL_RED;
-                } else {
-                    L1: if (v_lbl === "=") {
-                        v_bg = omg_known(v_COL_INDIGO, "COL_INDIGO", 3907);
-                        v_fg = v_COL_WHITE;
-                        v_br = omg_known(v_COL_VIOLET, "COL_VIOLET", 3909);
-                    } else {
-                        if (!((((v_lbl === "/") || (v_lbl === "*")) || (v_lbl === "-")) || (v_lbl === "+"))) break L1;
-                        v_bg = 2827604n;
-                        v_fg = omg_known(v_COL_VIOLET, "COL_VIOLET", 3912);
-                        v_br = omg_known(v_COL_INDIGO, "COL_INDIGO", 3913);
-                    }
+                v_bg = 1975094;
+                v_fg = 15133944;
+                v_br = 2830918;
+                L1: {
+                L4: {
+                L3: {
+                L2: {
+                switch (v_lbl) {
+                    case "C":
+                        break L2;
+                    case "=":
+                        break L3;
+                    case "/":
+                    case "*":
+                    case "-":
+                    case "+":
+                        break L4;
+                    default:
+                        break L1;
+                }
+                }
+                v_bg = 4005419;
+                v_fg = 15680580;
+                v_br = 15680580;
+                break L1;
+                }
+                v_bg = 7102704;
+                v_fg = 16777215;
+                v_br = 10980346;
+                break L1;
+                }
+                v_bg = 2827604;
+                v_fg = 10980346;
+                v_br = 7102704;
                 }
                 omg_line = 3915;
-                omg_p6(v_bx, v_by, v_bw, 28n, v_lbl, v_bg, v_fg, v_br);
+                omg_p6(v_bx, v_by, v_bw, 28, v_lbl, v_bg, v_fg, v_br);
             }
             omg_line = 3917;
-            v_c = omg_add(v_c, 1n);
+            v_c = omg_add(v_c, 1);
         }
         omg_line = 3919;
-        v_r = omg_add(v_r, 1n);
+        v_r = omg_add(v_r, 1);
     }
     return omg_leave(null);
 }
@@ -8067,26 +8207,26 @@ function omg_p83() {
     omg_enter("render_desktop_icons", 0);
     let v_i, v_iy, v_lbl, v_lx;
     omg_line = 3265;
-    if (omg_lt(omg_known(v_hover_icon, "hover_icon", 3265), 0n) || omg_ge(v_hover_icon, omg_known(v_WIN_COUNT, "WIN_COUNT", 3265))) {
+    if (omg_lt(v_hover_icon, 0) || omg_ge(v_hover_icon, 9)) {
         return omg_leave(null);
     }
     v_i = v_hover_icon;
     omg_line = 3267;
-    v_iy = omg_add(6n, omg_mul(v_i, 40n));
+    v_iy = omg_add(6, omg_mul(v_i, 40));
     omg_line = 3268;
-    omg_p23(8n, v_iy, 70n, 38n, 2369862n);
+    omg_p23(8, v_iy, 70, 38, 2369862);
     omg_line = 3269;
-    omg_p11(8n, v_iy, 70n, 38n, omg_known(v_COL_INDIGO, "COL_INDIGO", 3269));
+    omg_p11(8, v_iy, 70, 38, 7102704);
     omg_line = 3270;
-    omg_p5(omg_known(v_fb, "fb", 3270), v_i, 33n, omg_add(v_iy, 3n));
+    omg_p5(v_fb, v_i, 33, omg_add(v_iy, 3));
     omg_line = 3271;
-    v_lbl = omg_index(omg_known(v_icon_labels, "icon_labels", 3271), v_i);
+    v_lbl = omg_index(v_icon_labels, v_i);
     omg_line = 3272;
-    v_lx = omg_add(8n, omg_floor_div(omg_sub(70n, omg_mul(omg_length(v_lbl), 8n)), 2n));
+    v_lx = omg_add(8, omg_floor_div(omg_sub(70, omg_mul(omg_length(v_lbl), 8)), 2));
     omg_line = 3273;
-    omg_p14(omg_add(v_lx, 1n), omg_add(v_iy, 23n), v_lbl, omg_known(v_COL_SHADOW, "COL_SHADOW", 3273));
+    omg_p14(omg_add(v_lx, 1), omg_add(v_iy, 23), v_lbl, 395022);
     omg_line = 3274;
-    omg_p14(v_lx, omg_add(v_iy, 22n), v_lbl, omg_known(v_COL_WHITE, "COL_WHITE", 3274));
+    omg_p14(v_lx, omg_add(v_iy, 22), v_lbl, 16777215);
     return omg_leave(null);
 }
 
@@ -8094,58 +8234,58 @@ function omg_p84(v_x, v_y, v_w, v_h) {
     omg_enter("render_editor", 0);
     let v_tag, v_vis, v_r, v_idx, v_ry;
     omg_line = 3495;
-    omg_p23(v_x, v_y, v_w, 22n, omg_known(v_COL_BG_BAR, "COL_BG_BAR", 3495));
+    omg_p23(v_x, v_y, v_w, 22, 1975091);
     omg_line = 3496;
-    omg_p23(v_x, omg_add(v_y, 21n), v_w, 1n, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3496));
-    v_tag = omg_known(v_edit_fname, "edit_fname", 3497);
-    if (omg_truthy(omg_known(v_edit_dirty, "edit_dirty", 3498))) {
+    omg_p23(v_x, omg_add(v_y, 21), v_w, 1, 2830918);
+    v_tag = v_edit_fname;
+    if (v_edit_dirty) {
         omg_line = 3498;
         v_tag = omg_add(v_tag, "*");
     }
     omg_line = 3499;
-    omg_p14(omg_add(v_x, 8n), omg_add(v_y, 5n), v_tag, omg_known(v_COL_WHITE, "COL_WHITE", 3499));
+    omg_p14(omg_add(v_x, 8), omg_add(v_y, 5), v_tag, 16777215);
     omg_line = 3500;
-    omg_p6(omg_add(v_x, 168n), omg_add(v_y, 3n), 44n, 16n, "New", 2501698n, omg_known(v_COL_TEXT, "COL_TEXT", 3500), v_COL_BORDER_INACT);
+    omg_p6(omg_add(v_x, 168), omg_add(v_y, 3), 44, 16, "New", 2501698, 15133944, 2830918);
     omg_line = 3501;
-    omg_p6(omg_add(v_x, 218n), omg_add(v_y, 3n), 48n, 16n, "Save", 2111562n, omg_known(v_COL_CYAN, "COL_CYAN", 3501), v_COL_CYAN);
+    omg_p6(omg_add(v_x, 218), omg_add(v_y, 3), 48, 16, "Save", 2111562, 2942664, 2942664);
     omg_line = 3502;
-    omg_p6(omg_add(v_x, 272n), omg_add(v_y, 3n), 46n, 16n, "Run", 1916208n, omg_known(v_COL_GREEN, "COL_GREEN", 3502), v_COL_GREEN);
+    omg_p6(omg_add(v_x, 272), omg_add(v_y, 3), 46, 16, "Run", 1916208, 3462041, 3462041);
     omg_line = 3505;
-    omg_p23(v_x, omg_add(v_y, 22n), 30n, omg_sub(v_h, 38n), 1185056n);
+    omg_p23(v_x, omg_add(v_y, 22), 30, omg_sub(v_h, 38), 1185056);
     omg_line = 3506;
-    omg_p23(omg_add(v_x, 30n), omg_add(v_y, 22n), omg_sub(v_w, 30n), omg_sub(v_h, 38n), 724503n);
+    omg_p23(omg_add(v_x, 30), omg_add(v_y, 22), omg_sub(v_w, 30), omg_sub(v_h, 38), 724503);
     omg_line = 3507;
-    omg_p23(omg_add(v_x, 30n), omg_add(v_y, 22n), 1n, omg_sub(v_h, 38n), v_COL_BORDER_INACT);
+    omg_p23(omg_add(v_x, 30), omg_add(v_y, 22), 1, omg_sub(v_h, 38), 2830918);
     omg_line = 3509;
-    v_vis = omg_floor_div(omg_sub(v_h, 42n), 13n);
-    v_r = 0n;
-    while (omg_line = 3511, omg_lt(v_r, v_vis) && omg_lt(omg_add(omg_known(v_edit_scroll, "edit_scroll", 3511), v_r), omg_length(omg_known(v_edit_lines, "edit_lines", 3511)))) {
+    v_vis = omg_floor_div(omg_sub(v_h, 42), 13);
+    v_r = 0;
+    while (omg_line = 3511, omg_lt(v_r, v_vis) && omg_lt(omg_add(v_edit_scroll, v_r), omg_length(v_edit_lines))) {
         omg_line = 3512;
-        v_idx = omg_add(omg_known(v_edit_scroll, "edit_scroll", 3512), v_r);
+        v_idx = omg_add(v_edit_scroll, v_r);
         omg_line = 3513;
-        v_ry = omg_add(omg_add(v_y, 25n), omg_mul(v_r, 13n));
-        if (omg_eq(v_idx, omg_known(v_edit_row, "edit_row", 3514))) {
+        v_ry = omg_add(omg_add(v_y, 25), omg_mul(v_r, 13));
+        if (omg_eq(v_idx, v_edit_row)) {
             omg_line = 3515;
-            omg_p23(omg_add(v_x, 31n), omg_sub(v_ry, 1n), omg_sub(v_w, 31n), 13n, 1514542n);
+            omg_p23(omg_add(v_x, 31), omg_sub(v_ry, 1), omg_sub(v_w, 31), 13, 1514542);
         }
         omg_line = 3517;
-        omg_p14(omg_add(v_x, 3n), v_ry, omg_p73(omg_add(v_idx, 1n)), omg_known(v_COL_DIM, "COL_DIM", 3517));
+        omg_p14(omg_add(v_x, 3), v_ry, omg_p73(omg_add(v_idx, 1)), 5923970);
         omg_line = 3518;
-        omg_p13(omg_add(v_x, 35n), v_ry, omg_index(omg_known(v_edit_lines, "edit_lines", 3518), v_idx));
+        omg_p13(omg_add(v_x, 35), v_ry, omg_index(v_edit_lines, v_idx));
         omg_line = 3519;
-        if ((omg_eq(v_idx, v_edit_row) && omg_eq(omg_known(v_focused_win, "focused_win", 3519), omg_known(v_WIN_EDIT, "WIN_EDIT", 3519))) && omg_eq(omg_mod(omg_floor_div(omg_known(v_os_time_ms, "os_time_ms", 3519), 450n), 2n), 0n)) {
+        if ((omg_eq(v_idx, v_edit_row) && (v_focused_win === 1)) && omg_eq(omg_mod(omg_floor_div(v_os_time_ms, 450), 2), 0)) {
             omg_line = 3520;
-            omg_p23(omg_add(omg_add(v_x, 35n), omg_mul(omg_known(v_edit_col, "edit_col", 3520), 8n)), v_ry, 2n, 11n, v_COL_CYAN);
+            omg_p23(omg_add(omg_add(v_x, 35), omg_mul(v_edit_col, 8)), v_ry, 2, 11, 2942664);
         }
         omg_line = 3522;
-        v_r = omg_add(v_r, 1n);
+        v_r = omg_add(v_r, 1);
     }
     omg_line = 3526;
-    omg_p23(v_x, omg_sub(omg_add(v_y, v_h), 16n), v_w, 16n, v_COL_BG_BAR);
+    omg_p23(v_x, omg_sub(omg_add(v_y, v_h), 16), v_w, 16, 1975091);
     omg_line = 3527;
-    omg_p14(omg_add(v_x, 8n), omg_sub(omg_add(v_y, v_h), 14n), omg_known(v_edit_status, "edit_status", 3527), omg_known(v_COL_MUTED, "COL_MUTED", 3527));
+    omg_p14(omg_add(v_x, 8), omg_sub(omg_add(v_y, v_h), 14), v_edit_status, 9214136);
     omg_line = 3528;
-    omg_p14(omg_sub(omg_add(v_x, v_w), 92n), omg_sub(omg_add(v_y, v_h), 14n), omg_add(omg_add(omg_add("Ln ", omg_add(omg_known(v_edit_row, "edit_row", 3528), 1n)), " Col "), omg_add(omg_known(v_edit_col, "edit_col", 3528), 1n)), omg_known(v_COL_DIM, "COL_DIM", 3528));
+    omg_p14(omg_sub(omg_add(v_x, v_w), 92), omg_sub(omg_add(v_y, v_h), 14), omg_add(omg_add(omg_add("Ln ", omg_add(v_edit_row, 1)), " Col "), omg_add(v_edit_col, 1)), 5923970);
     return omg_leave(null);
 }
 
@@ -8153,69 +8293,69 @@ function omg_p85(v_x, v_y, v_w, v_h) {
     omg_enter("render_files", 0);
     let v_ks, v_i, v_fn, v_ry, v_badge, v_bcol, v_plines, v_pi;
     omg_line = 3533;
-    v_ks = omg_dict_keys(omg_known(v_fs_files, "fs_files", 3533));
+    v_ks = omg_dict_keys(v_fs_files);
     omg_line = 3534;
-    omg_p23(v_x, v_y, v_w, 22n, omg_known(v_COL_BG_BAR, "COL_BG_BAR", 3534));
+    omg_p23(v_x, v_y, v_w, 22, 1975091);
     omg_line = 3535;
-    omg_p23(v_x, omg_add(v_y, 21n), v_w, 1n, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3535));
+    omg_p23(v_x, omg_add(v_y, 21), v_w, 1, 2830918);
     omg_line = 3536;
-    omg_p14(omg_add(v_x, 8n), omg_add(v_y, 5n), omg_add(omg_add("OMGFS (", omg_length(v_ks)), " files)"), omg_known(v_COL_BLUE, "COL_BLUE", 3536));
+    omg_p14(omg_add(v_x, 8), omg_add(v_y, 5), omg_add(omg_add("OMGFS (", omg_length(v_ks)), " files)"), 6333946);
     omg_line = 3537;
-    omg_p6(omg_add(v_x, 152n), omg_add(v_y, 3n), 48n, 16n, "Edit", 2827343n, omg_known(v_COL_VIOLET, "COL_VIOLET", 3537), v_COL_VIOLET);
+    omg_p6(omg_add(v_x, 152), omg_add(v_y, 3), 48, 16, "Edit", 2827343, 10980346, 10980346);
     omg_line = 3538;
-    omg_p6(omg_add(v_x, 206n), omg_add(v_y, 3n), 44n, 16n, "Run", 1916208n, omg_known(v_COL_GREEN, "COL_GREEN", 3538), v_COL_GREEN);
+    omg_p6(omg_add(v_x, 206), omg_add(v_y, 3), 44, 16, "Run", 1916208, 3462041, 3462041);
     omg_line = 3539;
-    omg_p6(omg_add(v_x, 256n), omg_add(v_y, 3n), 44n, 16n, "Del", 4005160n, omg_known(v_COL_RED, "COL_RED", 3539), v_COL_RED);
+    omg_p6(omg_add(v_x, 256), omg_add(v_y, 3), 44, 16, "Del", 4005160, 15680580, 15680580);
     omg_line = 3541;
-    omg_p23(v_x, omg_add(v_y, 22n), v_w, 122n, omg_known(v_COL_BG_SUB, "COL_BG_SUB", 3541));
-    v_i = 0n;
-    while (omg_line = 3543, omg_lt(v_i, omg_length(v_ks)) && omg_lt(v_i, 7n)) {
+    omg_p23(v_x, omg_add(v_y, 22), v_w, 122, 856088);
+    v_i = 0;
+    while (omg_line = 3543, (v_i < omg_length(v_ks)) && (v_i < 7)) {
         omg_line = 3544;
         v_fn = omg_index(v_ks, v_i);
         omg_line = 3545;
-        v_ry = omg_add(omg_add(v_y, 26n), omg_mul(v_i, 16n));
-        if (omg_eq(v_i, omg_known(v_files_sel, "files_sel", 3546))) {
+        v_ry = omg_add(omg_add(v_y, 26), omg_mul(v_i, 16));
+        if (omg_eq(v_i, v_files_sel)) {
             omg_line = 3547;
-            omg_p23(omg_add(v_x, 4n), omg_sub(v_ry, 1n), omg_sub(v_w, 8n), 15n, 2698578n);
+            omg_p23(omg_add(v_x, 4), omg_sub(v_ry, 1), omg_sub(v_w, 8), 15, 2698578);
         }
         v_badge = "TXT";
-        v_bcol = omg_known(v_COL_CYAN, "COL_CYAN", 3550);
+        v_bcol = 2942664;
         omg_line = 3551;
-        if (omg_ge(omg_str_find(v_fn, ".omg"), 0n)) {
+        if (omg_str_find(v_fn, ".omg") >= 0) {
             v_badge = "OMG";
-            v_bcol = v_COL_VIOLET;
+            v_bcol = 10980346;
         }
         omg_line = 3555;
-        omg_p14(omg_add(v_x, 10n), omg_add(v_ry, 1n), omg_add(omg_add("[", v_badge), "]"), v_bcol);
+        omg_p14(omg_add(v_x, 10), omg_add(v_ry, 1), omg_add(omg_add("[", v_badge), "]"), v_bcol);
         omg_line = 3556;
-        omg_p14(omg_add(v_x, 56n), omg_add(v_ry, 1n), v_fn, omg_known(v_COL_TEXT, "COL_TEXT", 3556));
+        omg_p14(omg_add(v_x, 56), omg_add(v_ry, 1), v_fn, 15133944);
         omg_line = 3557;
-        omg_p14(omg_sub(omg_add(v_x, v_w), 64n), omg_add(v_ry, 1n), omg_add(omg_add("", omg_length(omg_index(v_fs_files, v_fn))), " B"), omg_known(v_COL_MUTED, "COL_MUTED", 3557));
+        omg_p14(omg_sub(omg_add(v_x, v_w), 64), omg_add(v_ry, 1), omg_add(omg_add("", omg_length(omg_index(v_fs_files, v_fn))), " B"), 9214136);
         omg_line = 3558;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 3562;
-    omg_p23(v_x, omg_add(v_y, 144n), v_w, 1n, v_COL_BORDER_INACT);
+    omg_p23(v_x, omg_add(v_y, 144), v_w, 1, 2830918);
     omg_line = 3563;
-    omg_p23(v_x, omg_add(v_y, 145n), v_w, omg_sub(v_h, 161n), 592916n);
+    omg_p23(v_x, omg_add(v_y, 145), v_w, omg_sub(v_h, 161), 592916);
     omg_line = 3564;
-    if (omg_ge(omg_known(v_files_sel, "files_sel", 3564), 0n) && omg_lt(v_files_sel, omg_length(v_ks))) {
+    if (omg_ge(v_files_sel, 0) && omg_lt(v_files_sel, omg_length(v_ks))) {
         omg_line = 3565;
         v_fn = omg_index(v_ks, v_files_sel);
         omg_line = 3566;
         v_plines = omg_p104(omg_index(v_fs_files, v_fn));
-        v_pi = 0n;
-        while (omg_line = 3568, omg_lt(v_pi, omg_length(v_plines)) && omg_lt(v_pi, 5n)) {
+        v_pi = 0;
+        while (omg_line = 3568, (v_pi < omg_length(v_plines)) && (v_pi < 5)) {
             omg_line = 3569;
-            omg_p14(omg_add(v_x, 8n), omg_add(omg_add(v_y, 149n), omg_mul(v_pi, 12n)), omg_index(v_plines, v_pi), omg_known(v_COL_MUTED, "COL_MUTED", 3569));
+            omg_p14(omg_add(v_x, 8), omg_add(omg_add(v_y, 149), omg_mul(v_pi, 12)), omg_index(v_plines, v_pi), 9214136);
             omg_line = 3570;
-            v_pi = omg_add(v_pi, 1n);
+            v_pi = omg_add(v_pi, 1);
         }
     }
     omg_line = 3573;
-    omg_p23(v_x, omg_sub(omg_add(v_y, v_h), 16n), v_w, 16n, v_COL_BG_BAR);
+    omg_p23(v_x, omg_sub(omg_add(v_y, v_h), 16), v_w, 16, 1975091);
     omg_line = 3574;
-    omg_p14(omg_add(v_x, 8n), omg_sub(omg_add(v_y, v_h), 14n), omg_known(v_files_status, "files_status", 3574), omg_known(v_COL_DIM, "COL_DIM", 3574));
+    omg_p14(omg_add(v_x, 8), omg_sub(omg_add(v_y, v_h), 14), v_files_status, 5923970);
     return omg_leave(null);
 }
 
@@ -8223,77 +8363,77 @@ function omg_p86(v_x, v_y, v_w, v_h) {
     omg_enter("render_paint", 0);
     let v_b1, v_b3, v_b6, v_pi, v_sx, v_sy, v_cx, v_cy, v_src_x0, v_src_x1, v_src_y0, v_src_y1, v_span_b, v_src_off, v_dst_off;
     omg_line = 3768;
-    omg_p23(v_x, v_y, v_w, v_h, omg_known(v_COL_BG_WIN, "COL_BG_WIN", 3768));
+    omg_p23(v_x, v_y, v_w, v_h, 1448226);
     omg_line = 3770;
-    omg_p23(v_x, v_y, v_w, 22n, omg_known(v_COL_BG_BAR, "COL_BG_BAR", 3770));
-    v_b1 = 2238267n;
-    v_b3 = 2238267n;
-    v_b6 = 2238267n;
-    if (omg_eq(omg_known(v_paint_brush, "paint_brush", 3774), 1n)) {
-        v_b1 = 4535710n;
-    } else if (omg_eq(v_paint_brush, 3n)) {
-        v_b3 = 4535710n;
+    omg_p23(v_x, v_y, v_w, 22, 1975091);
+    v_b1 = 2238267;
+    v_b3 = 2238267;
+    v_b6 = 2238267;
+    if (v_paint_brush === 1) {
+        v_b1 = 4535710;
+    } else if (v_paint_brush === 3) {
+        v_b3 = 4535710;
     } else {
-        v_b6 = 4535710n;
+        v_b6 = 4535710;
     }
     omg_line = 3777;
-    omg_p6(omg_add(v_x, 6n), omg_add(v_y, 3n), 24n, 16n, "S", v_b1, omg_known(v_COL_WHITE, "COL_WHITE", 3777), omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3777));
+    omg_p6(omg_add(v_x, 6), omg_add(v_y, 3), 24, 16, "S", v_b1, 16777215, 2830918);
     omg_line = 3778;
-    omg_p6(omg_add(v_x, 34n), omg_add(v_y, 3n), 24n, 16n, "M", v_b3, v_COL_WHITE, v_COL_BORDER_INACT);
+    omg_p6(omg_add(v_x, 34), omg_add(v_y, 3), 24, 16, "M", v_b3, 16777215, 2830918);
     omg_line = 3779;
-    omg_p6(omg_add(v_x, 62n), omg_add(v_y, 3n), 24n, 16n, "L", v_b6, v_COL_WHITE, v_COL_BORDER_INACT);
+    omg_p6(omg_add(v_x, 62), omg_add(v_y, 3), 24, 16, "L", v_b6, 16777215, 2830918);
     omg_line = 3780;
-    omg_p14(omg_add(v_x, 98n), omg_add(v_y, 6n), omg_add(omg_add("Brush:", v_paint_brush), "px"), omg_known(v_COL_MUTED, "COL_MUTED", 3780));
+    omg_p14(omg_add(v_x, 98), omg_add(v_y, 6), omg_add(omg_add("Brush:", v_paint_brush), "px"), 9214136);
     omg_line = 3781;
-    omg_p6(omg_add(v_x, 232n), omg_add(v_y, 3n), 50n, 16n, "Clear", 3349286n, omg_known(v_COL_RED, "COL_RED", 3781), v_COL_RED);
+    omg_p6(omg_add(v_x, 232), omg_add(v_y, 3), 50, 16, "Clear", 3349286, 15680580, 15680580);
     omg_line = 3782;
-    omg_p6(omg_add(v_x, 286n), omg_add(v_y, 3n), 50n, 16n, "Fill", 2175050n, omg_known(v_COL_CYAN, "COL_CYAN", 3782), v_COL_CYAN);
-    v_pi = 0n;
-    while (omg_line = 3786, omg_lt(v_pi, omg_length(omg_known(v_paint_palette, "paint_palette", 3786)))) {
+    omg_p6(omg_add(v_x, 286), omg_add(v_y, 3), 50, 16, "Fill", 2175050, 2942664, 2942664);
+    v_pi = 0;
+    while (omg_line = 3786, v_pi < omg_length(v_paint_palette)) {
         omg_line = 3787;
-        v_sx = omg_add(omg_add(v_x, 6n), omg_mul(omg_mod(v_pi, 2n), 22n));
+        v_sx = omg_add(omg_add(v_x, 6), omg_mul(omg_mod(v_pi, 2), 22));
         omg_line = 3788;
-        v_sy = omg_add(omg_add(v_y, 26n), omg_mul(omg_floor_div(v_pi, 2n), 26n));
+        v_sy = omg_add(omg_add(v_y, 26), omg_mul(omg_floor_div(v_pi, 2), 26));
         omg_line = 3789;
-        omg_p23(v_sx, v_sy, 18n, 22n, omg_index(v_paint_palette, v_pi));
-        if (omg_eq(v_pi, omg_known(v_paint_col_idx, "paint_col_idx", 3790))) {
+        omg_p23(v_sx, v_sy, 18, 22, omg_index(v_paint_palette, v_pi));
+        if (omg_eq(v_pi, v_paint_col_idx)) {
             omg_line = 3791;
-            omg_p11(omg_sub(v_sx, 1n), omg_sub(v_sy, 1n), 20n, 24n, v_COL_WHITE);
+            omg_p11(omg_sub(v_sx, 1), omg_sub(v_sy, 1), 20, 24, 16777215);
         } else {
             omg_line = 3793;
-            omg_p11(v_sx, v_sy, 18n, 22n, v_COL_BORDER_INACT);
+            omg_p11(v_sx, v_sy, 18, 22, 2830918);
         }
         omg_line = 3795;
-        v_pi = omg_add(v_pi, 1n);
+        v_pi = omg_add(v_pi, 1);
     }
     omg_line = 3799;
-    v_cx = omg_add(v_x, 56n);
+    v_cx = omg_add(v_x, 56);
     omg_line = 3800;
-    v_cy = omg_add(v_y, 26n);
+    v_cy = omg_add(v_y, 26);
     omg_line = 3801;
-    omg_p11(omg_sub(v_cx, 1n), omg_sub(v_cy, 1n), omg_add(omg_known(v_PAINT_W, "PAINT_W", 3801), 2n), omg_add(omg_known(v_PAINT_H, "PAINT_H", 3801), 2n), v_COL_BORDER_INACT);
+    omg_p11(omg_sub(v_cx, 1), omg_sub(v_cy, 1), omg_add(280, 2), omg_add(192, 2), 2830918);
     omg_line = 3802;
-    v_src_x0 = omg_p36(0n, omg_sub(omg_known(v_clip_x0, "clip_x0", 3802), v_cx));
+    v_src_x0 = omg_p36(0, omg_sub(v_clip_x0, v_cx));
     omg_line = 3803;
-    v_src_x1 = omg_p37(v_PAINT_W, omg_sub(omg_known(v_clip_x1, "clip_x1", 3803), v_cx));
+    v_src_x1 = omg_p37(280, omg_sub(v_clip_x1, v_cx));
     omg_line = 3804;
-    v_src_y0 = omg_p36(0n, omg_sub(omg_known(v_clip_y0, "clip_y0", 3804), v_cy));
+    v_src_y0 = omg_p36(0, omg_sub(v_clip_y0, v_cy));
     omg_line = 3805;
-    v_src_y1 = omg_p37(v_PAINT_H, omg_sub(omg_known(v_clip_y1, "clip_y1", 3805), v_cy));
+    v_src_y1 = omg_p37(192, omg_sub(v_clip_y1, v_cy));
     omg_line = 3806;
     if (omg_lt(v_src_x0, v_src_x1) && omg_lt(v_src_y0, v_src_y1)) {
         omg_line = 3807;
-        v_span_b = omg_mul(omg_sub(v_src_x1, v_src_x0), 3n);
+        v_span_b = omg_mul(omg_sub(v_src_x1, v_src_x0), 3);
         v_sy = v_src_y0;
         while (omg_line = 3809, omg_lt(v_sy, v_src_y1)) {
             omg_line = 3810;
-            v_src_off = omg_mul(omg_add(omg_mul(v_sy, v_PAINT_W), v_src_x0), 3n);
+            v_src_off = omg_mul(omg_add(omg_mul(v_sy, 280), v_src_x0), 3);
             omg_line = 3811;
-            v_dst_off = omg_mul(omg_add(omg_mul(omg_add(v_cy, v_sy), omg_known(v_FB_W, "FB_W", 3811)), omg_add(v_cx, v_src_x0)), 3n);
+            v_dst_off = omg_mul(omg_add(omg_mul(omg_add(v_cy, v_sy), 640), omg_add(v_cx, v_src_x0)), 3);
             omg_line = 3812;
-            omg_bytes_copy(omg_known(v_paint_rgb, "paint_rgb", 3812), v_src_off, omg_known(v_fb, "fb", 3812), v_dst_off, v_span_b);
+            omg_bytes_copy(v_paint_rgb, v_src_off, v_fb, v_dst_off, v_span_b);
             omg_line = 3813;
-            v_sy = omg_add(v_sy, 1n);
+            v_sy = omg_add(v_sy, 1);
         }
     }
     return omg_leave(null);
@@ -8303,79 +8443,78 @@ function omg_p87(v_x, v_y, v_w, v_h) {
     omg_enter("render_snake", 0);
     let v_p_lbl, v_gx, v_gy, v_slen, v_i, v_sx, v_sy, v_col;
     omg_line = 3820;
-    omg_p23(v_x, v_y, v_w, v_h, omg_known(v_COL_BG_SUB, "COL_BG_SUB", 3820));
+    omg_p23(v_x, v_y, v_w, v_h, 856088);
     omg_line = 3822;
-    omg_p23(v_x, v_y, v_w, 22n, omg_known(v_COL_BG_BAR, "COL_BG_BAR", 3822));
+    omg_p23(v_x, v_y, v_w, 22, 1975091);
     omg_line = 3823;
-    omg_p14(omg_add(v_x, 8n), omg_add(v_y, 6n), omg_add("Score:", omg_known(v_snake_score, "snake_score", 3823)), omg_known(v_COL_GREEN, "COL_GREEN", 3823));
+    omg_p14(omg_add(v_x, 8), omg_add(v_y, 6), omg_add("Score:", v_snake_score), 3462041);
     omg_line = 3824;
-    omg_p14(omg_add(v_x, 90n), omg_add(v_y, 6n), omg_add("Best:", omg_known(v_snake_best, "snake_best", 3824)), omg_known(v_COL_AMBER, "COL_AMBER", 3824));
+    omg_p14(omg_add(v_x, 90), omg_add(v_y, 6), omg_add("Best:", v_snake_best), 16096779);
     v_p_lbl = "Pause";
-    if (omg_truthy(omg_known(v_snake_paused, "snake_paused", 3826))) {
+    if (v_snake_paused) {
         v_p_lbl = "Play";
     }
     omg_line = 3827;
-    omg_p6(omg_add(v_x, 174n), omg_add(v_y, 3n), 58n, 16n, v_p_lbl, 2501698n, omg_known(v_COL_TEXT, "COL_TEXT", 3827), omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3827));
+    omg_p6(omg_add(v_x, 174), omg_add(v_y, 3), 58, 16, v_p_lbl, 2501698, 15133944, 2830918);
     omg_line = 3828;
-    omg_p6(omg_add(v_x, 238n), omg_add(v_y, 3n), 56n, 16n, "Reset", 2111562n, omg_known(v_COL_CYAN, "COL_CYAN", 3828), v_COL_CYAN);
+    omg_p6(omg_add(v_x, 238), omg_add(v_y, 3), 56, 16, "Reset", 2111562, 2942664, 2942664);
     omg_line = 3831;
-    v_gx = omg_add(v_x, 8n);
+    v_gx = omg_add(v_x, 8);
     omg_line = 3832;
-    v_gy = omg_add(v_y, 28n);
+    v_gy = omg_add(v_y, 28);
     omg_line = 3833;
-    omg_p23(v_gx, v_gy, omg_mul(omg_known(v_SNAKE_W, "SNAKE_W", 3833), 12n), omg_mul(omg_known(v_SNAKE_H, "SNAKE_H", 3833), 12n), 593174n);
+    omg_p23(v_gx, v_gy, omg_mul(24, 12), omg_mul(16, 12), 593174);
     omg_line = 3834;
-    omg_p11(omg_sub(v_gx, 1n), omg_sub(v_gy, 1n), omg_add(omg_mul(v_SNAKE_W, 12n), 2n), omg_add(omg_mul(v_SNAKE_H, 12n), 2n), v_COL_BORDER_INACT);
+    omg_p11(omg_sub(v_gx, 1), omg_sub(v_gy, 1), omg_add(omg_mul(24, 12), 2), omg_add(omg_mul(16, 12), 2), 2830918);
     omg_line = 3837;
-    omg_p23(omg_add(omg_add(v_gx, omg_mul(omg_known(v_snake_fx, "snake_fx", 3837), 12n)), 2n), omg_add(omg_add(v_gy, omg_mul(omg_known(v_snake_fy, "snake_fy", 3837), 12n)), 2n), 8n, 8n, omg_known(v_COL_PINK, "COL_PINK", 3837));
+    omg_p23(omg_add(omg_add(v_gx, omg_mul(v_snake_fx, 12)), 2), omg_add(omg_add(v_gy, omg_mul(v_snake_fy, 12)), 2), 8, 8, 15485081);
     omg_line = 3838;
-    omg_p23(omg_add(omg_add(v_gx, omg_mul(v_snake_fx, 12n)), 4n), omg_add(omg_add(v_gy, omg_mul(v_snake_fy, 12n)), 1n), 3n, 2n, v_COL_GREEN);
+    omg_p23(omg_add(omg_add(v_gx, omg_mul(v_snake_fx, 12)), 4), omg_add(omg_add(v_gy, omg_mul(v_snake_fy, 12)), 1), 3, 2, 3462041);
     omg_line = 3841;
-    v_slen = omg_length(omg_known(v_snake_xs, "snake_xs", 3841));
+    v_slen = omg_length(v_snake_xs);
     omg_line = 3842;
-    v_i = omg_sub(v_slen, 1n);
-    while (omg_line = 3843, omg_ge(v_i, 0n)) {
+    v_i = omg_sub(v_slen, 1);
+    while (v_i >= 0) {
         omg_line = 3844;
-        v_sx = omg_add(v_gx, omg_mul(omg_index(v_snake_xs, v_i), 12n));
+        v_sx = omg_add(v_gx, omg_mul(omg_index(v_snake_xs, v_i), 12));
         omg_line = 3845;
-        v_sy = omg_add(v_gy, omg_mul(omg_index(omg_known(v_snake_ys, "snake_ys", 3845), v_i), 12n));
-        v_col = v_COL_GREEN;
-        L1: if (omg_eq(v_i, 0n)) {
-            v_col = v_COL_CYAN;
+        v_sy = omg_add(v_gy, omg_mul(omg_index(v_snake_ys, v_i), 12));
+        v_col = 3462041;
+        L1: if (v_i === 0) {
+            v_col = 2942664;
         } else {
-            omg_line = 3849;
-            if (!omg_gt(v_slen, 1n)) break L1;
+            if (!(v_slen > 1)) break L1;
             omg_line = 3850;
-            v_col = omg_p95(v_COL_GREEN, omg_known(v_COL_INDIGO, "COL_INDIGO", 3850), v_i, v_slen);
+            v_col = omg_p95(3462041, 7102704, v_i, v_slen);
         }
         omg_line = 3852;
-        omg_p23(omg_add(v_sx, 1n), omg_add(v_sy, 1n), 10n, 10n, v_col);
-        if (omg_eq(v_i, 0n)) {
+        omg_p23(omg_add(v_sx, 1), omg_add(v_sy, 1), 10, 10, v_col);
+        if (v_i === 0) {
             omg_line = 3854;
-            omg_p23(omg_add(v_sx, 3n), omg_add(v_sy, 3n), 2n, 2n, v_COL_BG_SUB);
+            omg_p23(omg_add(v_sx, 3), omg_add(v_sy, 3), 2, 2, 856088);
             omg_line = 3855;
-            omg_p23(omg_add(v_sx, 7n), omg_add(v_sy, 3n), 2n, 2n, v_COL_BG_SUB);
+            omg_p23(omg_add(v_sx, 7), omg_add(v_sy, 3), 2, 2, 856088);
         }
         omg_line = 3857;
-        v_i = omg_sub(v_i, 1n);
+        v_i = omg_sub(v_i, 1);
     }
-    L2: if (omg_truthy(omg_known(v_snake_over, "snake_over", 3860))) {
+    L2: if (v_snake_over) {
         omg_line = 3861;
-        omg_p23(omg_add(v_gx, 46n), omg_add(v_gy, 66n), 196n, 62n, 1448230n);
+        omg_p23(omg_add(v_gx, 46), omg_add(v_gy, 66), 196, 62, 1448230);
         omg_line = 3862;
-        omg_p11(omg_add(v_gx, 46n), omg_add(v_gy, 66n), 196n, 62n, omg_known(v_COL_RED, "COL_RED", 3862));
+        omg_p11(omg_add(v_gx, 46), omg_add(v_gy, 66), 196, 62, 15680580);
         omg_line = 3863;
-        omg_p14(omg_add(v_gx, 106n), omg_add(v_gy, 78n), "GAME OVER", v_COL_RED);
+        omg_p14(omg_add(v_gx, 106), omg_add(v_gy, 78), "GAME OVER", 15680580);
         omg_line = 3864;
-        omg_p14(omg_add(v_gx, 60n), omg_add(v_gy, 100n), "Space or Click to Retry", v_COL_TEXT);
+        omg_p14(omg_add(v_gx, 60), omg_add(v_gy, 100), "Space or Click to Retry", 15133944);
     } else {
-        if (!omg_truthy(v_snake_paused)) break L2;
+        if (!v_snake_paused) break L2;
         omg_line = 3866;
-        omg_p23(omg_add(v_gx, 76n), omg_add(v_gy, 74n), 136n, 42n, 1448230n);
+        omg_p23(omg_add(v_gx, 76), omg_add(v_gy, 74), 136, 42, 1448230);
         omg_line = 3867;
-        omg_p11(omg_add(v_gx, 76n), omg_add(v_gy, 74n), 136n, 42n, v_COL_AMBER);
+        omg_p11(omg_add(v_gx, 76), omg_add(v_gy, 74), 136, 42, 16096779);
         omg_line = 3868;
-        omg_p14(omg_add(v_gx, 116n), omg_add(v_gy, 89n), "PAUSED", v_COL_AMBER);
+        omg_p14(omg_add(v_gx, 116), omg_add(v_gy, 89), "PAUSED", 16096779);
     }
     return omg_leave(null);
 }
@@ -8383,67 +8522,67 @@ function omg_p87(v_x, v_y, v_w, v_h) {
 function omg_p88() {
     omg_enter("render_start_menu", 0);
     let v_sx, v_sy, v_sw, v_sh, v_i, v_ry, v_t_tags, v_t_cols, v_ti, v_tx, v_bg;
-    if (!omg_truthy(omg_known(v_start_open, "start_open", 3338))) {
+    if (v_start_open === false) {
         return omg_leave(null);
     }
-    v_sx = 4n;
+    v_sx = 4;
     omg_line = 3340;
-    v_sy = omg_sub(omg_known(v_DESK_H, "DESK_H", 3340), 256n);
-    v_sw = 188n;
-    v_sh = 254n;
+    v_sy = omg_sub(372, 256);
+    v_sw = 188;
+    v_sh = 254;
     omg_line = 3343;
-    omg_p23(omg_add(v_sx, 3n), omg_add(v_sy, 3n), v_sw, v_sh, omg_known(v_COL_SHADOW, "COL_SHADOW", 3343));
+    omg_p23(omg_add(v_sx, 3), omg_add(v_sy, 3), v_sw, v_sh, 395022);
     omg_line = 3344;
-    omg_p23(v_sx, v_sy, v_sw, v_sh, 1316902n);
+    omg_p23(v_sx, v_sy, v_sw, v_sh, 1316902);
     omg_line = 3345;
-    omg_p11(v_sx, v_sy, v_sw, v_sh, omg_known(v_COL_BORDER_ACT, "COL_BORDER_ACT", 3345));
+    omg_p11(v_sx, v_sy, v_sw, v_sh, 7102704);
     omg_line = 3347;
-    omg_p23(omg_add(v_sx, 1n), omg_add(v_sy, 1n), omg_sub(v_sw, 2n), 20n, omg_known(v_COL_TITLE_ACT, "COL_TITLE_ACT", 3347));
+    omg_p23(omg_add(v_sx, 1), omg_add(v_sy, 1), omg_sub(v_sw, 2), 20, 4997048);
     omg_line = 3348;
-    omg_p14(omg_add(v_sx, 10n), omg_add(v_sy, 5n), "OMG-OS 2.0 WEB", omg_known(v_COL_WHITE, "COL_WHITE", 3348));
-    v_i = 0n;
-    while (omg_line = 3351, omg_lt(v_i, omg_known(v_WIN_COUNT, "WIN_COUNT", 3351))) {
+    omg_p14(omg_add(v_sx, 10), omg_add(v_sy, 5), "OMG-OS 2.0 WEB", 16777215);
+    v_i = 0;
+    while (v_i < 9) {
         omg_line = 3352;
-        v_ry = omg_add(omg_add(v_sy, 24n), omg_mul(v_i, 19n));
+        v_ry = omg_add(omg_add(v_sy, 24), omg_mul(v_i, 19));
         omg_line = 3353;
-        if (omg_truthy(omg_p77(omg_known(v_mx, "mx", 3353), omg_known(v_my, "my", 3353), omg_add(v_sx, 4n), v_ry, omg_sub(v_sw, 8n), 18n))) {
+        if (omg_p77(v_mx, v_my, omg_add(v_sx, 4), v_ry, omg_sub(v_sw, 8), 18)) {
             omg_line = 3354;
-            omg_p23(omg_add(v_sx, 4n), v_ry, omg_sub(v_sw, 8n), 18n, 2764623n);
+            omg_p23(omg_add(v_sx, 4), v_ry, omg_sub(v_sw, 8), 18, 2764623);
         }
         omg_line = 3356;
-        omg_p23(omg_add(v_sx, 10n), omg_add(v_ry, 5n), 8n, 8n, omg_index(omg_known(v_icon_colors, "icon_colors", 3356), v_i));
+        omg_p23(omg_add(v_sx, 10), omg_add(v_ry, 5), 8, 8, omg_index(v_icon_colors, v_i));
         omg_line = 3357;
-        omg_p14(omg_add(v_sx, 24n), omg_add(v_ry, 3n), omg_index(omg_known(v_icon_labels, "icon_labels", 3357), v_i), omg_known(v_COL_TEXT, "COL_TEXT", 3357));
+        omg_p14(omg_add(v_sx, 24), omg_add(v_ry, 3), omg_index(v_icon_labels, v_i), 15133944);
         omg_line = 3358;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 3361;
-    omg_p23(omg_add(v_sx, 8n), omg_add(v_sy, 198n), omg_sub(v_sw, 16n), 1n, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3361));
+    omg_p23(omg_add(v_sx, 8), omg_add(v_sy, 198), omg_sub(v_sw, 16), 1, 2830918);
     v_t_tags = ["Neb", "Syn", "Mat", "Nrd"];
-    v_t_cols = [omg_known(v_COL_VIOLET, "COL_VIOLET", 3363), omg_known(v_COL_PINK, "COL_PINK", 3363), omg_known(v_COL_GREEN, "COL_GREEN", 3363), omg_known(v_COL_BLUE, "COL_BLUE", 3363)];
-    v_ti = 0n;
-    while (omg_line = 3365, omg_lt(v_ti, 4n)) {
+    v_t_cols = [10980346, 15485081, 3462041, 6333946];
+    v_ti = 0;
+    while (v_ti < 4) {
         omg_line = 3366;
-        v_tx = omg_add(omg_add(v_sx, 8n), omg_mul(v_ti, 44n));
-        v_bg = 1975094n;
-        if (omg_eq(omg_known(v_wp_theme, "wp_theme", 3368), v_ti)) {
-            v_bg = 3945088n;
+        v_tx = omg_add(omg_add(v_sx, 8), omg_mul(v_ti, 44));
+        v_bg = 1975094;
+        if (v_wp_theme === v_ti) {
+            v_bg = 3945088;
         }
         omg_line = 3369;
-        omg_p23(v_tx, omg_add(v_sy, 204n), 40n, 18n, v_bg);
+        omg_p23(v_tx, omg_add(v_sy, 204), 40, 18, v_bg);
         omg_line = 3370;
-        omg_p11(v_tx, omg_add(v_sy, 204n), 40n, 18n, omg_index(v_t_cols, v_ti));
+        omg_p11(v_tx, omg_add(v_sy, 204), 40, 18, omg_index(v_t_cols, v_ti));
         omg_line = 3371;
-        omg_p14(omg_add(v_tx, 8n), omg_add(v_sy, 207n), omg_index(v_t_tags, v_ti), v_COL_WHITE);
+        omg_p14(omg_add(v_tx, 8), omg_add(v_sy, 207), omg_index(v_t_tags, v_ti), 16777215);
         omg_line = 3372;
-        v_ti = omg_add(v_ti, 1n);
+        v_ti = omg_add(v_ti, 1);
     }
     omg_line = 3375;
-    omg_p23(omg_add(v_sx, 8n), omg_add(v_sy, 228n), omg_sub(v_sw, 16n), 19n, 3873318n);
+    omg_p23(omg_add(v_sx, 8), omg_add(v_sy, 228), omg_sub(v_sw, 16), 19, 3873318);
     omg_line = 3376;
-    omg_p11(omg_add(v_sx, 8n), omg_add(v_sy, 228n), omg_sub(v_sw, 16n), 19n, omg_known(v_COL_RED, "COL_RED", 3376));
+    omg_p11(omg_add(v_sx, 8), omg_add(v_sy, 228), omg_sub(v_sw, 16), 19, 15680580);
     omg_line = 3377;
-    omg_p14(omg_add(v_sx, 40n), omg_add(v_sy, 232n), "Reboot OMG-OS", v_COL_WHITE);
+    omg_p14(omg_add(v_sx, 40), omg_add(v_sy, 232), "Reboot OMG-OS", 16777215);
     return omg_leave(null);
 }
 
@@ -8451,113 +8590,113 @@ function omg_p89(v_x, v_y, v_w, v_h) {
     omg_enter("render_synth", 0);
     let v_wnames, v_wi, v_bg, v_fg, v_br, v_ox, v_oy, v_ow, v_oh, v_mid_y, v_oi, v_px0, v_py0, v_px1, v_py1, v_ky, v_w_map, v_wk, v_ni, v_kx, v_kbg, v_kfg, v_b_slots, v_bi, v_bni, v_bx, v_bbg;
     omg_line = 3579;
-    omg_p23(v_x, v_y, v_w, v_h, omg_known(v_COL_BG_SUB, "COL_BG_SUB", 3579));
+    omg_p23(v_x, v_y, v_w, v_h, 856088);
     omg_line = 3581;
-    omg_p23(v_x, v_y, v_w, 25n, omg_known(v_COL_BG_BAR, "COL_BG_BAR", 3581));
+    omg_p23(v_x, v_y, v_w, 25, 1975091);
     v_wnames = ["SIN", "SQR", "TRI", "SAW"];
-    v_wi = 0n;
-    while (omg_line = 3584, omg_lt(v_wi, 4n)) {
-        v_bg = 2238267n;
-        v_fg = omg_known(v_COL_MUTED, "COL_MUTED", 3586);
-        v_br = omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3587);
-        if (omg_eq(omg_known(v_synth_wave, "synth_wave", 3588), v_wi)) {
-            v_bg = 4535710n;
-            v_fg = omg_known(v_COL_WHITE, "COL_WHITE", 3590);
-            v_br = omg_known(v_COL_VIOLET, "COL_VIOLET", 3591);
+    v_wi = 0;
+    while (v_wi < 4) {
+        v_bg = 2238267;
+        v_fg = 9214136;
+        v_br = 2830918;
+        if (v_synth_wave === v_wi) {
+            v_bg = 4535710;
+            v_fg = 16777215;
+            v_br = 10980346;
         }
         omg_line = 3593;
-        omg_p6(omg_add(omg_add(v_x, 6n), omg_mul(v_wi, 42n)), omg_add(v_y, 4n), 38n, 17n, omg_index(v_wnames, v_wi), v_bg, v_fg, v_br);
+        omg_p6(omg_add(omg_add(v_x, 6), omg_mul(v_wi, 42)), omg_add(v_y, 4), 38, 17, omg_index(v_wnames, v_wi), v_bg, v_fg, v_br);
         omg_line = 3594;
-        v_wi = omg_add(v_wi, 1n);
+        v_wi = omg_add(v_wi, 1);
     }
     omg_line = 3596;
-    omg_p6(omg_add(v_x, 182n), omg_add(v_y, 4n), 20n, 17n, "<", 2238267n, omg_known(v_COL_TEXT, "COL_TEXT", 3596), omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3596));
+    omg_p6(omg_add(v_x, 182), omg_add(v_y, 4), 20, 17, "<", 2238267, 15133944, 2830918);
     omg_line = 3597;
-    omg_p14(omg_add(v_x, 206n), omg_add(v_y, 7n), omg_p27(omg_known(v_synth_song, "synth_song", 3597)), omg_known(v_COL_CYAN, "COL_CYAN", 3597));
+    omg_p14(omg_add(v_x, 206), omg_add(v_y, 7), omg_p27(v_synth_song), 2942664);
     omg_line = 3598;
-    omg_p6(omg_add(v_x, 286n), omg_add(v_y, 4n), 20n, 17n, ">", 2238267n, v_COL_TEXT, v_COL_BORDER_INACT);
-    if (omg_truthy(omg_known(v_synth_playing, "synth_playing", 3599))) {
+    omg_p6(omg_add(v_x, 286), omg_add(v_y, 4), 20, 17, ">", 2238267, 15133944, 2830918);
+    if (v_synth_playing) {
         omg_line = 3600;
-        omg_p6(omg_add(v_x, 310n), omg_add(v_y, 4n), 48n, 17n, "Stop", 4857134n, omg_known(v_COL_PINK, "COL_PINK", 3600), v_COL_PINK);
+        omg_p6(omg_add(v_x, 310), omg_add(v_y, 4), 48, 17, "Stop", 4857134, 15485081, 15485081);
     } else {
         omg_line = 3602;
-        omg_p6(omg_add(v_x, 310n), omg_add(v_y, 4n), 48n, 17n, "Play", 1851187n, omg_known(v_COL_GREEN, "COL_GREEN", 3602), v_COL_GREEN);
+        omg_p6(omg_add(v_x, 310), omg_add(v_y, 4), 48, 17, "Play", 1851187, 3462041, 3462041);
     }
     omg_line = 3606;
-    v_ox = omg_add(v_x, 10n);
+    v_ox = omg_add(v_x, 10);
     omg_line = 3607;
-    v_oy = omg_add(v_y, 32n);
+    v_oy = omg_add(v_y, 32);
     omg_line = 3608;
-    v_ow = omg_sub(v_w, 20n);
-    v_oh = 62n;
+    v_ow = omg_sub(v_w, 20);
+    v_oh = 62;
     omg_line = 3610;
-    omg_p23(v_ox, v_oy, v_ow, v_oh, 461330n);
+    omg_p23(v_ox, v_oy, v_ow, v_oh, 461330);
     omg_line = 3611;
-    omg_p11(v_ox, v_oy, v_ow, v_oh, v_COL_BORDER_INACT);
+    omg_p11(v_ox, v_oy, v_ow, v_oh, 2830918);
     omg_line = 3612;
-    omg_p23(omg_add(v_ox, 1n), omg_add(v_oy, omg_floor_div(v_oh, 2n)), omg_sub(v_ow, 2n), 1n, 1647416n);
+    omg_p23(omg_add(v_ox, 1), omg_add(v_oy, omg_floor_div(v_oh, 2)), omg_sub(v_ow, 2), 1, 1647416);
     omg_line = 3613;
-    v_mid_y = omg_add(v_oy, omg_floor_div(v_oh, 2n));
-    v_oi = 0n;
-    while (omg_line = 3615, omg_lt(v_oi, 83n)) {
+    v_mid_y = omg_add(v_oy, omg_floor_div(v_oh, 2));
+    v_oi = 0;
+    while (v_oi < 83) {
         omg_line = 3616;
-        v_px0 = omg_add(omg_add(v_ox, 6n), omg_mul(v_oi, 4n));
+        v_px0 = omg_add(omg_add(v_ox, 6), omg_mul(v_oi, 4));
         omg_line = 3617;
-        v_py0 = omg_p35(omg_sub(v_mid_y, omg_index(omg_known(v_synth_osc, "synth_osc", 3617), v_oi)), omg_add(v_oy, 3n), omg_sub(omg_add(v_oy, v_oh), 4n));
+        v_py0 = omg_p35(omg_sub(v_mid_y, omg_index(v_synth_osc, v_oi)), omg_add(v_oy, 3), omg_sub(omg_add(v_oy, v_oh), 4));
         omg_line = 3618;
-        v_px1 = omg_add(omg_add(v_ox, 6n), omg_mul(omg_add(v_oi, 1n), 4n));
+        v_px1 = omg_add(omg_add(v_ox, 6), omg_mul(omg_add(v_oi, 1), 4));
         omg_line = 3619;
-        v_py1 = omg_p35(omg_sub(v_mid_y, omg_index(v_synth_osc, omg_add(v_oi, 1n))), omg_add(v_oy, 3n), omg_sub(omg_add(v_oy, v_oh), 4n));
+        v_py1 = omg_p35(omg_sub(v_mid_y, omg_index(v_synth_osc, omg_add(v_oi, 1))), omg_add(v_oy, 3), omg_sub(omg_add(v_oy, v_oh), 4));
         omg_line = 3620;
-        omg_p9(v_px0, v_py0, v_px1, v_py1, v_COL_CYAN);
+        omg_p9(v_px0, v_py0, v_px1, v_py1, 2942664);
         omg_line = 3621;
-        v_oi = omg_add(v_oi, 1n);
+        v_oi = omg_add(v_oi, 1);
     }
     omg_line = 3625;
-    v_ky = omg_add(v_y, 104n);
-    v_w_map = [0n, 2n, 4n, 5n, 7n, 9n, 11n, 12n];
-    v_wk = 0n;
-    while (omg_line = 3628, omg_lt(v_wk, 8n)) {
+    v_ky = omg_add(v_y, 104);
+    v_w_map = [0, 2, 4, 5, 7, 9, 11, 12];
+    v_wk = 0;
+    while (v_wk < 8) {
         omg_line = 3629;
         v_ni = omg_index(v_w_map, v_wk);
         omg_line = 3630;
-        v_kx = omg_add(omg_add(v_x, 6n), omg_mul(v_wk, 44n));
-        v_kbg = 15133944n;
-        v_kfg = 1975091n;
-        if (omg_eq(omg_known(v_synth_lit_key, "synth_lit_key", 3633), v_ni)) {
-            v_kbg = omg_known(v_COL_VIOLET, "COL_VIOLET", 3634);
-            v_kfg = omg_known(v_COL_WHITE, "COL_WHITE", 3635);
+        v_kx = omg_add(omg_add(v_x, 6), omg_mul(v_wk, 44));
+        v_kbg = 15133944;
+        v_kfg = 1975091;
+        if (v_synth_lit_key === v_ni) {
+            v_kbg = 10980346;
+            v_kfg = 16777215;
         }
         omg_line = 3637;
-        omg_p23(v_kx, v_ky, 42n, 110n, v_kbg);
+        omg_p23(v_kx, v_ky, 42, 110, v_kbg);
         omg_line = 3638;
-        omg_p11(v_kx, v_ky, 42n, 110n, 2830918n);
+        omg_p11(v_kx, v_ky, 42, 110, 2830918);
         omg_line = 3639;
-        omg_p14(omg_add(v_kx, 13n), omg_add(v_ky, 78n), omg_index(omg_known(v_piano_names, "piano_names", 3639), v_ni), v_kfg);
+        omg_p14(omg_add(v_kx, 13), omg_add(v_ky, 78), omg_index(v_piano_names, v_ni), v_kfg);
         omg_line = 3640;
-        omg_p14(omg_add(v_kx, 17n), omg_add(v_ky, 94n), omg_p103(omg_index(omg_known(v_piano_keys, "piano_keys", 3640), v_ni)), omg_known(v_COL_INDIGO, "COL_INDIGO", 3640));
+        omg_p14(omg_add(v_kx, 17), omg_add(v_ky, 94), omg_p103(omg_index(v_piano_keys, v_ni)), 7102704);
         omg_line = 3641;
-        v_wk = omg_add(v_wk, 1n);
+        v_wk = omg_add(v_wk, 1);
     }
-    v_b_slots = [[1n, 34n], [3n, 78n], [6n, 166n], [8n, 210n], [10n, 254n]];
-    v_bi = 0n;
-    while (omg_line = 3645, omg_lt(v_bi, omg_length(v_b_slots))) {
+    v_b_slots = [[1, 34], [3, 78], [6, 166], [8, 210], [10, 254]];
+    v_bi = 0;
+    while (omg_line = 3645, v_bi < omg_length(v_b_slots)) {
         omg_line = 3646;
-        v_bni = omg_index(omg_index(v_b_slots, v_bi), 0n);
+        v_bni = omg_index(omg_index(v_b_slots, v_bi), 0);
         omg_line = 3647;
-        v_bx = omg_add(v_x, omg_index(omg_index(v_b_slots, v_bi), 1n));
-        v_bbg = 1448488n;
-        if (omg_eq(omg_known(v_synth_lit_key, "synth_lit_key", 3649), v_bni)) {
-            v_bbg = omg_known(v_COL_PINK, "COL_PINK", 3649);
+        v_bx = omg_add(v_x, omg_index(omg_index(v_b_slots, v_bi), 1));
+        v_bbg = 1448488;
+        if (v_synth_lit_key === v_bni) {
+            v_bbg = 15485081;
         }
         omg_line = 3650;
-        omg_p23(v_bx, v_ky, 26n, 66n, v_bbg);
+        omg_p23(v_bx, v_ky, 26, 66, v_bbg);
         omg_line = 3651;
-        omg_p11(v_bx, v_ky, 26n, 66n, 724503n);
+        omg_p11(v_bx, v_ky, 26, 66, 724503);
         omg_line = 3652;
-        omg_p14(omg_add(v_bx, 9n), omg_add(v_ky, 48n), omg_index(omg_known(v_piano_keys, "piano_keys", 3652), v_bni), omg_known(v_COL_MUTED, "COL_MUTED", 3652));
+        omg_p14(omg_add(v_bx, 9), omg_add(v_ky, 48), omg_index(v_piano_keys, v_bni), 9214136);
         omg_line = 3653;
-        v_bi = omg_add(v_bi, 1n);
+        v_bi = omg_add(v_bi, 1);
     }
     return omg_leave(null);
 }
@@ -8566,73 +8705,73 @@ function omg_p90(v_x, v_y, v_w, v_h) {
     omg_enter("render_sysmon", 0);
     let v_gx, v_gy, v_gw, v_gh, v_n, v_i, v_f, v_bh, v_col, v_ks, v_fs_bytes, v_ki, v_open_n, v_wi;
     omg_line = 3925;
-    omg_p23(v_x, v_y, v_w, v_h, omg_known(v_COL_BG_SUB, "COL_BG_SUB", 3925));
+    omg_p23(v_x, v_y, v_w, v_h, 856088);
     omg_line = 3926;
-    omg_p14(omg_add(v_x, 8n), omg_add(v_y, 5n), omg_add(omg_add(omg_add(omg_add("FPS: ", omg_known(v_fps_cur, "fps_cur", 3926)), " ("), omg_known(v_last_dt, "last_dt", 3926)), "ms)"), omg_known(v_COL_CYAN, "COL_CYAN", 3926));
+    omg_p14(omg_add(v_x, 8), omg_add(v_y, 5), omg_add(omg_add(omg_add(omg_add("FPS: ", v_fps_cur), " ("), v_last_dt), "ms)"), 2942664);
     omg_line = 3927;
-    omg_p14(omg_add(v_x, 122n), omg_add(v_y, 5n), "OMG-JS", omg_known(v_COL_VIOLET, "COL_VIOLET", 3927));
+    omg_p14(omg_add(v_x, 122), omg_add(v_y, 5), "OMG-JS", 10980346);
     omg_line = 3930;
-    v_gx = omg_add(v_x, 8n);
+    v_gx = omg_add(v_x, 8);
     omg_line = 3931;
-    v_gy = omg_add(v_y, 20n);
+    v_gy = omg_add(v_y, 20);
     omg_line = 3932;
-    v_gw = omg_sub(v_w, 16n);
-    v_gh = 40n;
+    v_gw = omg_sub(v_w, 16);
+    v_gh = 40;
     omg_line = 3934;
-    omg_p23(v_gx, v_gy, v_gw, v_gh, 461330n);
+    omg_p23(v_gx, v_gy, v_gw, v_gh, 461330);
     omg_line = 3935;
-    omg_p11(v_gx, v_gy, v_gw, v_gh, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3935));
+    omg_p11(v_gx, v_gy, v_gw, v_gh, 2830918);
     omg_line = 3936;
-    v_n = omg_length(omg_known(v_sysmon_hist, "sysmon_hist", 3936));
-    v_i = 0n;
-    while (omg_line = 3938, omg_lt(v_i, v_n)) {
+    v_n = omg_length(v_sysmon_hist);
+    v_i = 0;
+    while (v_i < v_n) {
         omg_line = 3939;
-        v_f = omg_p35(omg_index(v_sysmon_hist, v_i), 0n, 65n);
+        v_f = omg_p35(omg_index(v_sysmon_hist, v_i), 0, 65);
         omg_line = 3940;
-        v_bh = omg_floor_div(omg_mul(v_f, omg_sub(v_gh, 4n)), 65n);
-        v_col = omg_known(v_COL_GREEN, "COL_GREEN", 3941);
+        v_bh = omg_floor_div(omg_mul(v_f, omg_sub(v_gh, 4)), 65);
+        v_col = 3462041;
         omg_line = 3942;
-        L1: if (omg_lt(v_f, 30n)) {
-            v_col = omg_known(v_COL_RED, "COL_RED", 3942);
+        L1: if (omg_lt(v_f, 30)) {
+            v_col = 15680580;
         } else {
             omg_line = 3943;
-            if (!omg_lt(v_f, 50n)) break L1;
-            v_col = omg_known(v_COL_AMBER, "COL_AMBER", 3943);
+            if (!omg_lt(v_f, 50)) break L1;
+            v_col = 16096779;
         }
         omg_line = 3944;
-        if (omg_gt(v_bh, 0n)) {
+        if (omg_gt(v_bh, 0)) {
             omg_line = 3945;
-            omg_p23(omg_add(omg_add(v_gx, 4n), omg_mul(v_i, 4n)), omg_sub(omg_sub(omg_add(v_gy, v_gh), 2n), v_bh), 3n, v_bh, v_col);
+            omg_p23(omg_add(omg_add(v_gx, 4), omg_mul(v_i, 4)), omg_sub(omg_sub(omg_add(v_gy, v_gh), 2), v_bh), 3, v_bh, v_col);
         }
         omg_line = 3947;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 3950;
-    v_ks = omg_dict_keys(omg_known(v_fs_files, "fs_files", 3950));
-    v_fs_bytes = 0n;
-    v_ki = 0n;
-    while (omg_line = 3953, omg_lt(v_ki, omg_length(v_ks))) {
+    v_ks = omg_dict_keys(v_fs_files);
+    v_fs_bytes = 0;
+    v_ki = 0;
+    while (omg_line = 3953, v_ki < omg_length(v_ks)) {
         omg_line = 3954;
         v_fs_bytes = omg_add(v_fs_bytes, omg_length(omg_index(v_fs_files, omg_index(v_ks, v_ki))));
         omg_line = 3955;
-        v_ki = omg_add(v_ki, 1n);
+        v_ki = omg_add(v_ki, 1);
     }
-    v_open_n = 0n;
-    v_wi = 0n;
-    while (omg_line = 3959, omg_lt(v_wi, omg_known(v_WIN_COUNT, "WIN_COUNT", 3959))) {
+    v_open_n = 0;
+    v_wi = 0;
+    while (v_wi < 9) {
         omg_line = 3960;
-        if (omg_truthy(omg_attr(omg_index(omg_known(v_wins, "wins", 3960), v_wi), "open"))) {
-            v_open_n = omg_add(v_open_n, 1n);
+        if (omg_truthy(omg_attr(omg_index(v_wins, v_wi), "open"))) {
+            v_open_n = omg_add(v_open_n, 1);
         }
         omg_line = 3961;
-        v_wi = omg_add(v_wi, 1n);
+        v_wi = omg_add(v_wi, 1);
     }
     omg_line = 3963;
-    omg_p14(omg_add(v_x, 8n), omg_add(v_y, 66n), omg_add(omg_add(omg_add(omg_add(omg_add(omg_add("Win:", v_open_n), " FS:"), omg_length(v_ks)), " ("), v_fs_bytes), "B)"), omg_known(v_COL_TEXT, "COL_TEXT", 3963));
+    omg_p14(omg_add(v_x, 8), omg_add(v_y, 66), omg_add(omg_add(omg_add(omg_add(omg_add(omg_add("Win:", v_open_n), " FS:"), omg_length(v_ks)), " ("), v_fs_bytes), "B)"), 15133944);
     omg_line = 3964;
-    omg_p14(omg_add(v_x, 8n), omg_add(v_y, 88n), omg_slice(omg_index(omg_known(v_wp_names, "wp_names", 3964), omg_known(v_wp_theme, "wp_theme", 3964)), 0n, 12n), omg_known(v_COL_MUTED, "COL_MUTED", 3964));
+    omg_p14(omg_add(v_x, 8), omg_add(v_y, 88), omg_slice(omg_index(v_wp_names, v_wp_theme), 0, 12), 9214136);
     omg_line = 3965;
-    omg_p6(omg_add(v_x, 114n), omg_add(v_y, 86n), 84n, 17n, "Next Theme", 2827343n, v_COL_VIOLET, v_COL_VIOLET);
+    omg_p6(omg_add(v_x, 114), omg_add(v_y, 86), 84, 17, "Next Theme", 2827343, 10980346, 10980346);
     return omg_leave(null);
 }
 
@@ -8640,86 +8779,86 @@ function omg_p91() {
     omg_enter("render_taskbar", 0);
     let v_sb_col, v_tx, v_i, v_w, v_is_act, v_bg, v_lbl, v_tcol, v_snd_bg, v_snd_col, v_snd_txt, v_secs, v_clk;
     omg_line = 3279;
-    omg_p23(0n, omg_known(v_DESK_H, "DESK_H", 3279), omg_known(v_FB_W, "FB_W", 3279), omg_known(v_TASKBAR_H, "TASKBAR_H", 3279), omg_known(v_COL_TASKBAR, "COL_TASKBAR", 3279));
+    omg_p23(0, 372, 640, 28, 987936);
     omg_line = 3280;
-    omg_p23(0n, v_DESK_H, v_FB_W, 1n, omg_known(v_COL_TASKBAR_LINE, "COL_TASKBAR_LINE", 3280));
-    v_sb_col = omg_known(v_COL_START_BTN, "COL_START_BTN", 3283);
-    if (omg_truthy(omg_known(v_start_open, "start_open", 3284)) || omg_truthy(omg_known(v_hover_start, "hover_start", 3284))) {
-        v_sb_col = omg_known(v_COL_START_HI, "COL_START_HI", 3284);
+    omg_p23(0, 372, 640, 1, 3226462);
+    v_sb_col = 5391828;
+    if (v_start_open || v_hover_start) {
+        v_sb_col = 6970864;
     }
     omg_line = 3285;
-    omg_p23(4n, omg_add(v_DESK_H, 3n), 74n, 22n, v_sb_col);
+    omg_p23(4, omg_add(372, 3), 74, 22, v_sb_col);
     omg_line = 3286;
-    omg_p11(4n, omg_add(v_DESK_H, 3n), 74n, 22n, omg_known(v_COL_VIOLET, "COL_VIOLET", 3286));
+    omg_p11(4, omg_add(372, 3), 74, 22, 10980346);
     omg_line = 3287;
-    omg_p14(13n, omg_add(v_DESK_H, 8n), ";;; OMG", omg_known(v_COL_WHITE, "COL_WHITE", 3287));
-    v_tx = 84n;
-    v_i = 0n;
-    while (omg_line = 3292, omg_lt(v_i, omg_known(v_WIN_COUNT, "WIN_COUNT", 3292))) {
+    omg_p14(13, omg_add(372, 8), ";;; OMG", 16777215);
+    v_tx = 84;
+    v_i = 0;
+    while (v_i < 9) {
         omg_line = 3293;
-        v_w = omg_index(omg_known(v_wins, "wins", 3293), v_i);
+        v_w = omg_index(v_wins, v_i);
         omg_line = 3294;
         L1: if (omg_truthy(omg_attr(v_w, "open"))) {
             omg_line = 3295;
-            v_is_act = omg_eq(omg_known(v_focused_win, "focused_win", 3295), v_i) && !omg_truthy(omg_attr(v_w, "min"));
-            v_bg = 1711923n;
-            if (omg_truthy(v_is_act)) {
-                v_bg = 3156838n;
+            v_is_act = (v_focused_win === v_i) && (omg_truthy(omg_attr(v_w, "min")) === false);
+            v_bg = 1711923;
+            if (v_is_act) {
+                v_bg = 3156838;
             }
             omg_line = 3298;
-            omg_p23(v_tx, omg_add(v_DESK_H, 4n), 72n, 20n, v_bg);
-            if (omg_truthy(v_is_act)) {
+            omg_p23(v_tx, omg_add(372, 4), 72, 20, v_bg);
+            if (v_is_act) {
                 omg_line = 3300;
-                omg_p23(v_tx, omg_add(v_DESK_H, 22n), 72n, 2n, omg_attr(v_w, "accent"));
+                omg_p23(v_tx, omg_add(372, 22), 72, 2, omg_attr(v_w, "accent"));
             } else {
                 omg_line = 3302;
-                omg_p11(v_tx, omg_add(v_DESK_H, 4n), 72n, 20n, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3302));
+                omg_p11(v_tx, omg_add(372, 4), 72, 20, 2830918);
             }
             omg_line = 3304;
-            omg_p23(omg_add(v_tx, 4n), omg_add(v_DESK_H, 11n), 5n, 5n, omg_attr(v_w, "accent"));
+            omg_p23(omg_add(v_tx, 4), omg_add(372, 11), 5, 5, omg_attr(v_w, "accent"));
             omg_line = 3305;
             v_lbl = omg_attr(v_w, "title");
             omg_line = 3306;
-            if (omg_gt(omg_length(v_lbl), 7n)) {
-                v_lbl = omg_slice(v_lbl, 0n, 7n);
+            if (omg_length(v_lbl) > 7) {
+                v_lbl = omg_slice(v_lbl, 0, 7);
             }
-            v_tcol = omg_known(v_COL_MUTED, "COL_MUTED", 3307);
-            if (omg_truthy(v_is_act)) {
-                v_tcol = v_COL_WHITE;
+            v_tcol = 9214136;
+            if (v_is_act) {
+                v_tcol = 16777215;
             }
             omg_line = 3309;
-            omg_p14(omg_add(v_tx, 12n), omg_add(v_DESK_H, 8n), v_lbl, v_tcol);
+            omg_p14(omg_add(v_tx, 12), omg_add(372, 8), v_lbl, v_tcol);
             omg_line = 3310;
-            v_tx = omg_add(v_tx, 76n);
+            v_tx = omg_add(v_tx, 76);
             omg_line = 3311;
-            if (!omg_gt(v_tx, omg_sub(v_FB_W, 220n))) break L1;
+            if (!(v_tx > omg_sub(640, 220))) break L1;
             break;
         }
         omg_line = 3313;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
-    v_snd_bg = 1323817n;
-    v_snd_col = omg_known(v_COL_GREEN, "COL_GREEN", 3318);
+    v_snd_bg = 1323817;
+    v_snd_col = 3462041;
     v_snd_txt = "SND";
-    if (!omg_truthy(omg_known(v_audio_enabled, "audio_enabled", 3320))) {
-        v_snd_bg = 2435126n;
-        v_snd_col = omg_known(v_COL_MUTED, "COL_MUTED", 3322);
+    if (v_audio_enabled === false) {
+        v_snd_bg = 2435126;
+        v_snd_col = 9214136;
         v_snd_txt = "OFF";
     }
     omg_line = 3325;
-    omg_p23(omg_sub(v_FB_W, 144n), omg_add(v_DESK_H, 4n), 42n, 20n, v_snd_bg);
+    omg_p23(omg_sub(640, 144), omg_add(372, 4), 42, 20, v_snd_bg);
     omg_line = 3326;
-    omg_p11(omg_sub(v_FB_W, 144n), omg_add(v_DESK_H, 4n), 42n, 20n, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3326));
+    omg_p11(omg_sub(640, 144), omg_add(372, 4), 42, 20, 2830918);
     omg_line = 3327;
-    omg_p14(omg_sub(v_FB_W, 135n), omg_add(v_DESK_H, 8n), v_snd_txt, v_snd_col);
+    omg_p14(omg_sub(640, 135), omg_add(372, 8), v_snd_txt, v_snd_col);
     omg_line = 3329;
-    omg_p14(omg_sub(v_FB_W, 96n), omg_add(v_DESK_H, 8n), omg_add(omg_add("", omg_known(v_fps_cur, "fps_cur", 3329)), "FPS"), omg_known(v_COL_CYAN, "COL_CYAN", 3329));
+    omg_p14(omg_sub(640, 96), omg_add(372, 8), omg_add(omg_add("", v_fps_cur), "FPS"), 2942664);
     omg_line = 3331;
-    v_secs = omg_floor_div(omg_known(v_os_time_ms, "os_time_ms", 3331), 1000n);
+    v_secs = omg_floor_div(v_os_time_ms, 1000);
     omg_line = 3332;
-    v_clk = omg_add(omg_add(omg_p72(omg_mod(omg_floor_div(v_secs, 60n), 60n)), ":"), omg_p72(omg_mod(v_secs, 60n)));
+    v_clk = omg_add(omg_add(omg_p72(omg_mod(omg_floor_div(v_secs, 60), 60)), ":"), omg_p72(omg_mod(v_secs, 60)));
     omg_line = 3333;
-    omg_p14(omg_sub(v_FB_W, 44n), omg_add(v_DESK_H, 8n), v_clk, omg_known(v_COL_TEXT, "COL_TEXT", 3333));
+    omg_p14(omg_sub(640, 44), omg_add(372, 8), v_clk, 15133944);
     return omg_leave(null);
 }
 
@@ -8727,34 +8866,34 @@ function omg_p92(v_x, v_y, v_w, v_h) {
     omg_enter("render_terminal", 0);
     let v_vis, v_total, v_start, v_row, v_py;
     omg_line = 3395;
-    omg_p23(v_x, v_y, v_w, v_h, 658710n);
+    omg_p23(v_x, v_y, v_w, v_h, 658710);
     omg_line = 3396;
-    v_vis = omg_floor_div(omg_sub(v_h, 24n), 13n);
+    v_vis = omg_floor_div(omg_sub(v_h, 24), 13);
     omg_line = 3397;
-    v_total = omg_length(omg_known(v_term_lines, "term_lines", 3397));
+    v_total = omg_length(v_term_lines);
     omg_line = 3398;
-    v_start = omg_p36(0n, omg_sub(omg_sub(v_total, v_vis), omg_known(v_term_scroll, "term_scroll", 3398)));
-    v_row = 0n;
+    v_start = omg_p36(0, omg_sub(omg_sub(v_total, v_vis), v_term_scroll));
+    v_row = 0;
     while (omg_line = 3400, omg_lt(v_row, v_vis) && omg_lt(omg_add(v_start, v_row), v_total)) {
         omg_line = 3401;
-        omg_p14(omg_add(v_x, 6n), omg_add(omg_add(v_y, 4n), omg_mul(v_row, 13n)), omg_index(v_term_lines, omg_add(v_start, v_row)), omg_index(omg_known(v_term_cols, "term_cols", 3401), omg_add(v_start, v_row)));
+        omg_p14(omg_add(v_x, 6), omg_add(omg_add(v_y, 4), omg_mul(v_row, 13)), omg_index(v_term_lines, omg_add(v_start, v_row)), omg_index(v_term_cols, omg_add(v_start, v_row)));
         omg_line = 3402;
-        v_row = omg_add(v_row, 1n);
+        v_row = omg_add(v_row, 1);
     }
     omg_line = 3405;
-    v_py = omg_sub(omg_add(v_y, v_h), 20n);
+    v_py = omg_sub(omg_add(v_y, v_h), 20);
     omg_line = 3406;
-    omg_p23(v_x, omg_sub(v_py, 2n), v_w, 22n, 1185574n);
+    omg_p23(v_x, omg_sub(v_py, 2), v_w, 22, 1185574);
     omg_line = 3407;
-    omg_p23(v_x, omg_sub(v_py, 2n), v_w, 1n, omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3407));
+    omg_p23(v_x, omg_sub(v_py, 2), v_w, 1, 2830918);
     omg_line = 3408;
-    omg_p14(omg_add(v_x, 6n), omg_add(v_py, 3n), "omg>", omg_known(v_COL_CYAN, "COL_CYAN", 3408));
+    omg_p14(omg_add(v_x, 6), omg_add(v_py, 3), "omg>", 2942664);
     omg_line = 3409;
-    omg_p14(omg_add(v_x, 44n), omg_add(v_py, 3n), omg_known(v_term_input, "term_input", 3409), omg_known(v_COL_WHITE, "COL_WHITE", 3409));
+    omg_p14(omg_add(v_x, 44), omg_add(v_py, 3), v_term_input, 16777215);
     omg_line = 3410;
-    if (omg_eq(omg_known(v_focused_win, "focused_win", 3410), omg_known(v_WIN_TERM, "WIN_TERM", 3410)) && omg_eq(omg_mod(omg_floor_div(omg_known(v_os_time_ms, "os_time_ms", 3410), 450n), 2n), 0n)) {
+    if ((v_focused_win === 0) && omg_eq(omg_mod(omg_floor_div(v_os_time_ms, 450), 2), 0)) {
         omg_line = 3411;
-        omg_p23(omg_add(omg_add(v_x, 44n), omg_mul(omg_length(v_term_input), 8n)), omg_add(v_py, 3n), 7n, 11n, omg_known(v_COL_VIOLET, "COL_VIOLET", 3411));
+        omg_p23(omg_add(omg_add(v_x, 44), omg_mul(omg_length(v_term_input), 8)), omg_add(v_py, 3), 7, 11, 10980346);
     }
     return omg_leave(null);
 }
@@ -8763,92 +8902,129 @@ function omg_p93(v_id) {
     omg_enter("render_window", 0);
     let v_w, v_is_act, v_tb_col, v_br_col, v_title_fg, v_cx, v_cy, v_cw, v_ch;
     omg_line = 3970;
-    v_w = omg_index(omg_known(v_wins, "wins", 3970), v_id);
+    v_w = omg_index(v_wins, v_id);
     omg_line = 3971;
-    if (!omg_truthy(omg_attr(v_w, "open")) || omg_truthy(omg_attr(v_w, "min"))) {
+    if ((omg_truthy(omg_attr(v_w, "open")) === false) || omg_truthy(omg_attr(v_w, "min"))) {
         return omg_leave(null);
     }
-    v_is_act = omg_eq(omg_known(v_focused_win, "focused_win", 3972), v_id);
+    v_is_act = v_focused_win === v_id;
     omg_line = 3975;
     omg_p94();
     omg_line = 3976;
-    omg_p23(omg_add(omg_attr(v_w, "x"), 3n), omg_add(omg_attr(v_w, "y"), 3n), omg_attr(v_w, "w"), omg_attr(v_w, "h"), omg_known(v_COL_SHADOW, "COL_SHADOW", 3976));
+    omg_p23(omg_add(omg_attr(v_w, "x"), 3), omg_add(omg_attr(v_w, "y"), 3), omg_attr(v_w, "w"), omg_attr(v_w, "h"), 395022);
     omg_line = 3979;
-    omg_p23(omg_attr(v_w, "x"), omg_attr(v_w, "y"), omg_attr(v_w, "w"), omg_attr(v_w, "h"), omg_known(v_COL_BG_WIN, "COL_BG_WIN", 3979));
-    v_tb_col = omg_known(v_COL_TITLE_INACT, "COL_TITLE_INACT", 3980);
-    v_br_col = omg_known(v_COL_BORDER_INACT, "COL_BORDER_INACT", 3981);
-    if (omg_truthy(v_is_act)) {
-        v_tb_col = omg_known(v_COL_TITLE_ACT, "COL_TITLE_ACT", 3983);
-        v_br_col = omg_known(v_COL_BORDER_ACT, "COL_BORDER_ACT", 3984);
+    omg_p23(omg_attr(v_w, "x"), omg_attr(v_w, "y"), omg_attr(v_w, "w"), omg_attr(v_w, "h"), 1448226);
+    v_tb_col = 2303798;
+    v_br_col = 2830918;
+    if (v_is_act) {
+        v_tb_col = 4997048;
+        v_br_col = 7102704;
     }
     omg_line = 3986;
-    omg_p23(omg_add(omg_attr(v_w, "x"), 1n), omg_add(omg_attr(v_w, "y"), 1n), omg_sub(omg_attr(v_w, "w"), 2n), omg_sub(omg_known(v_TITLEBAR_H, "TITLEBAR_H", 3986), 1n), v_tb_col);
-    if (omg_truthy(v_is_act)) {
+    omg_p23(omg_add(omg_attr(v_w, "x"), 1), omg_add(omg_attr(v_w, "y"), 1), omg_sub(omg_attr(v_w, "w"), 2), omg_sub(22, 1), v_tb_col);
+    if (v_is_act) {
         omg_line = 3988;
-        omg_p23(omg_add(omg_attr(v_w, "x"), 1n), omg_add(omg_attr(v_w, "y"), 1n), omg_sub(omg_attr(v_w, "w"), 2n), 2n, omg_known(v_COL_TITLE_HI, "COL_TITLE_HI", 3988));
+        omg_p23(omg_add(omg_attr(v_w, "x"), 1), omg_add(omg_attr(v_w, "y"), 1), omg_sub(omg_attr(v_w, "w"), 2), 2, 6773211);
     }
     omg_line = 3990;
     omg_p11(omg_attr(v_w, "x"), omg_attr(v_w, "y"), omg_attr(v_w, "w"), omg_attr(v_w, "h"), v_br_col);
     omg_line = 3993;
-    omg_p23(omg_add(omg_attr(v_w, "x"), 8n), omg_add(omg_attr(v_w, "y"), 8n), 6n, 6n, omg_attr(v_w, "accent"));
-    v_title_fg = omg_known(v_COL_MUTED, "COL_MUTED", 3994);
-    if (omg_truthy(v_is_act)) {
-        v_title_fg = omg_known(v_COL_WHITE, "COL_WHITE", 3995);
+    omg_p23(omg_add(omg_attr(v_w, "x"), 8), omg_add(omg_attr(v_w, "y"), 8), 6, 6, omg_attr(v_w, "accent"));
+    v_title_fg = 9214136;
+    if (v_is_act) {
+        v_title_fg = 16777215;
     }
     omg_line = 3996;
-    omg_p14(omg_add(omg_attr(v_w, "x"), 20n), omg_add(omg_attr(v_w, "y"), 6n), omg_attr(v_w, "title"), v_title_fg);
+    omg_p14(omg_add(omg_attr(v_w, "x"), 20), omg_add(omg_attr(v_w, "y"), 6), omg_attr(v_w, "title"), v_title_fg);
     omg_line = 3999;
-    omg_p23(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 38n), omg_add(omg_attr(v_w, "y"), 4n), 15n, 14n, 4864534n);
+    omg_p23(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 38), omg_add(omg_attr(v_w, "y"), 4), 15, 14, 4864534);
     omg_line = 4000;
-    omg_p11(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 38n), omg_add(omg_attr(v_w, "y"), 4n), 15n, 14n, omg_known(v_COL_AMBER, "COL_AMBER", 4000));
+    omg_p11(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 38), omg_add(omg_attr(v_w, "y"), 4), 15, 14, 16096779);
     omg_line = 4001;
-    omg_p23(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 34n), omg_add(omg_attr(v_w, "y"), 13n), 7n, 2n, v_COL_AMBER);
+    omg_p23(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 34), omg_add(omg_attr(v_w, "y"), 13), 7, 2, 16096779);
     omg_line = 4003;
-    omg_p23(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 20n), omg_add(omg_attr(v_w, "y"), 4n), 15n, 14n, 4855842n);
+    omg_p23(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 20), omg_add(omg_attr(v_w, "y"), 4), 15, 14, 4855842);
     omg_line = 4004;
-    omg_p11(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 20n), omg_add(omg_attr(v_w, "y"), 4n), 15n, 14n, omg_known(v_COL_RED, "COL_RED", 4004));
+    omg_p11(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 20), omg_add(omg_attr(v_w, "y"), 4), 15, 14, 15680580);
     omg_line = 4005;
-    omg_p14(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 16n), omg_add(omg_attr(v_w, "y"), 5n), "x", v_COL_RED);
+    omg_p14(omg_sub(omg_add(omg_attr(v_w, "x"), omg_attr(v_w, "w")), 16), omg_add(omg_attr(v_w, "y"), 5), "x", 15680580);
     omg_line = 4008;
-    v_cx = omg_add(omg_attr(v_w, "x"), 1n);
+    v_cx = omg_add(omg_attr(v_w, "x"), 1);
     omg_line = 4009;
-    v_cy = omg_add(omg_attr(v_w, "y"), v_TITLEBAR_H);
+    v_cy = omg_add(omg_attr(v_w, "y"), 22);
     omg_line = 4010;
-    v_cw = omg_sub(omg_attr(v_w, "w"), 2n);
+    v_cw = omg_sub(omg_attr(v_w, "w"), 2);
     omg_line = 4011;
-    v_ch = omg_sub(omg_sub(omg_attr(v_w, "h"), v_TITLEBAR_H), 1n);
+    v_ch = omg_sub(omg_sub(omg_attr(v_w, "h"), 22), 1);
     omg_line = 4012;
-    omg_p97(v_cx, v_cy, omg_p37(omg_add(v_cx, v_cw), omg_known(v_FB_W, "FB_W", 4012)), omg_p37(omg_add(v_cy, v_ch), omg_known(v_DESK_H, "DESK_H", 4012)));
-    if (omg_eq(v_id, omg_known(v_WIN_TERM, "WIN_TERM", 4014))) {
-        omg_line = 4014;
-        omg_p92(v_cx, v_cy, v_cw, v_ch);
-    } else if (omg_eq(v_id, omg_known(v_WIN_EDIT, "WIN_EDIT", 4015))) {
-        omg_line = 4015;
-        omg_p84(v_cx, v_cy, v_cw, v_ch);
-    } else if (omg_eq(v_id, omg_known(v_WIN_FILES, "WIN_FILES", 4016))) {
-        omg_line = 4016;
-        omg_p85(v_cx, v_cy, v_cw, v_ch);
-    } else if (omg_eq(v_id, omg_known(v_WIN_SYNTH, "WIN_SYNTH", 4017))) {
-        omg_line = 4017;
-        omg_p89(v_cx, v_cy, v_cw, v_ch);
-    } else if (omg_eq(v_id, omg_known(v_WIN_3D, "WIN_3D", 4018))) {
-        omg_line = 4018;
-        omg_p80(v_cx, v_cy, v_cw, v_ch);
-    } else if (omg_eq(v_id, omg_known(v_WIN_PAINT, "WIN_PAINT", 4019))) {
-        omg_line = 4019;
-        omg_p86(v_cx, v_cy, v_cw, v_ch);
-    } else if (omg_eq(v_id, omg_known(v_WIN_SNAKE, "WIN_SNAKE", 4020))) {
-        omg_line = 4020;
-        omg_p87(v_cx, v_cy, v_cw, v_ch);
-    } else {
-        L1: if (omg_eq(v_id, omg_known(v_WIN_CALC, "WIN_CALC", 4021))) {
-            omg_line = 4021;
-            omg_p82(v_cx, v_cy, v_cw, v_ch);
-        } else {
-            if (!omg_eq(v_id, omg_known(v_WIN_SYSMON, "WIN_SYSMON", 4022))) break L1;
-            omg_line = 4022;
-            omg_p90(v_cx, v_cy, v_cw, v_ch);
-        }
+    omg_p97(v_cx, v_cy, omg_p37(omg_add(v_cx, v_cw), 640), omg_p37(omg_add(v_cy, v_ch), 372));
+    L1: {
+    L10: {
+    L9: {
+    L8: {
+    L7: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (v_id) {
+        case 0:
+            break L2;
+        case 1:
+            break L3;
+        case 2:
+            break L4;
+        case 3:
+            break L5;
+        case 4:
+            break L6;
+        case 5:
+            break L7;
+        case 6:
+            break L8;
+        case 7:
+            break L9;
+        case 8:
+            break L10;
+        default:
+            break L1;
+    }
+    }
+    omg_line = 4014;
+    omg_p92(v_cx, v_cy, v_cw, v_ch);
+    break L1;
+    }
+    omg_line = 4015;
+    omg_p84(v_cx, v_cy, v_cw, v_ch);
+    break L1;
+    }
+    omg_line = 4016;
+    omg_p85(v_cx, v_cy, v_cw, v_ch);
+    break L1;
+    }
+    omg_line = 4017;
+    omg_p89(v_cx, v_cy, v_cw, v_ch);
+    break L1;
+    }
+    omg_line = 4018;
+    omg_p80(v_cx, v_cy, v_cw, v_ch);
+    break L1;
+    }
+    omg_line = 4019;
+    omg_p86(v_cx, v_cy, v_cw, v_ch);
+    break L1;
+    }
+    omg_line = 4020;
+    omg_p87(v_cx, v_cy, v_cw, v_ch);
+    break L1;
+    }
+    omg_line = 4021;
+    omg_p82(v_cx, v_cy, v_cw, v_ch);
+    break L1;
+    }
+    omg_line = 4022;
+    omg_p90(v_cx, v_cy, v_cw, v_ch);
     }
     omg_line = 4024;
     omg_p94();
@@ -8857,43 +9033,31 @@ function omg_p93(v_id) {
 
 function omg_p94() {
     omg_enter("reset_clip", 0);
-    let _0;
-    omg_line = 403;
-    if (v_clip_x0 === OMG_UNSET) omg_undefined("clip_x0");
-    v_clip_x0 = 0n;
-    omg_line = 404;
-    if (v_clip_y0 === OMG_UNSET) omg_undefined("clip_y0");
-    v_clip_y0 = 0n;
-    _0 = omg_known(v_FB_W, "FB_W", 405);
-    omg_line = 405;
-    if (v_clip_x1 === OMG_UNSET) omg_undefined("clip_x1");
-    v_clip_x1 = _0;
-    _0 = omg_known(v_FB_H, "FB_H", 406);
-    omg_line = 406;
-    if (v_clip_y1 === OMG_UNSET) omg_undefined("clip_y1");
-    v_clip_y1 = _0;
+    v_clip_x0 = 0;
+    v_clip_y0 = 0;
+    v_clip_x1 = 640;
+    v_clip_y1 = 400;
     return omg_leave(null);
 }
 
 function omg_p95(v_c0, v_c1, v_num, v_den) {
     omg_enter("rgb_lerp", 0);
     let v_r0, v_g0, v_b0, v_r1, v_g1, v_b1, v_r, v_g, v_b;
-    omg_line = 373;
-    if (omg_le(v_den, 0n)) {
+    if (v_den <= 0) {
         return omg_leave(v_c0);
     }
     omg_line = 374;
-    v_r0 = omg_band(omg_shr(v_c0, 16n), 255n);
+    v_r0 = omg_band(omg_shr(v_c0, 16), 255);
     omg_line = 375;
-    v_g0 = omg_band(omg_shr(v_c0, 8n), 255n);
+    v_g0 = omg_band(omg_shr(v_c0, 8), 255);
     omg_line = 376;
-    v_b0 = omg_band(v_c0, 255n);
+    v_b0 = omg_band(v_c0, 255);
     omg_line = 377;
-    v_r1 = omg_band(omg_shr(v_c1, 16n), 255n);
+    v_r1 = omg_band(omg_shr(v_c1, 16), 255);
     omg_line = 378;
-    v_g1 = omg_band(omg_shr(v_c1, 8n), 255n);
+    v_g1 = omg_band(omg_shr(v_c1, 8), 255);
     omg_line = 379;
-    v_b1 = omg_band(v_c1, 255n);
+    v_b1 = omg_band(v_c1, 255);
     omg_line = 380;
     v_r = omg_add(v_r0, omg_floor_div(omg_mul(omg_sub(v_r1, v_r0), v_num), v_den));
     omg_line = 381;
@@ -8906,120 +9070,85 @@ function omg_p95(v_c0, v_c1, v_num, v_den) {
 function omg_p96(v_r, v_g, v_b) {
     omg_enter("rgb_pack", 0);
     omg_line = 369;
-    return omg_leave(omg_bor(omg_bor(omg_shl(omg_p35(v_r, 0n, 255n), 16n), omg_shl(omg_p35(v_g, 0n, 255n), 8n)), omg_p35(v_b, 0n, 255n)));
+    return omg_leave(omg_bor(omg_bor(omg_shl(omg_p35(v_r, 0, 255), 16), omg_shl(omg_p35(v_g, 0, 255), 8)), omg_p35(v_b, 0, 255)));
 }
 
 function omg_p97(v_x0, v_y0, v_x1, v_y1) {
     omg_enter("set_clip", 0);
-    let _0;
     omg_line = 395;
-    _0 = omg_p35(v_x0, 0n, omg_known(v_FB_W, "FB_W", 395));
-    if (v_clip_x0 === OMG_UNSET) omg_undefined("clip_x0");
-    v_clip_x0 = _0;
+    v_clip_x0 = omg_p35(v_x0, 0, 640);
     omg_line = 396;
-    _0 = omg_p35(v_y0, 0n, omg_known(v_FB_H, "FB_H", 396));
-    if (v_clip_y0 === OMG_UNSET) omg_undefined("clip_y0");
-    v_clip_y0 = _0;
+    v_clip_y0 = omg_p35(v_y0, 0, 400);
     omg_line = 397;
-    _0 = omg_p35(v_x1, 0n, v_FB_W);
-    if (v_clip_x1 === OMG_UNSET) omg_undefined("clip_x1");
-    v_clip_x1 = _0;
+    v_clip_x1 = omg_p35(v_x1, 0, 640);
     omg_line = 398;
-    _0 = omg_p35(v_y1, 0n, v_FB_H);
-    if (v_clip_y1 === OMG_UNSET) omg_undefined("clip_y1");
-    v_clip_y1 = _0;
+    v_clip_y1 = omg_p35(v_y1, 0, 400);
     return omg_leave(null);
 }
 
 function omg_p98() {
     omg_enter("sfx_crash", 0);
     omg_line = 1161;
-    omg_p108(220n, 120n, 3n, 750n);
+    omg_p108(220, 120, 3, 750);
     omg_line = 1162;
-    omg_p108(145n, 220n, 1n, 700n);
+    omg_p108(145, 220, 1, 700);
     return omg_leave(null);
 }
 
 function omg_p99() {
     omg_enter("sfx_eat", 0);
     omg_line = 1155;
-    omg_p108(660n, 60n, 1n, 650n);
+    omg_p108(660, 60, 1, 650);
     omg_line = 1156;
-    omg_p108(880n, 90n, 0n, 650n);
+    omg_p108(880, 90, 0, 650);
     return omg_leave(null);
 }
 
 function omg_p100() {
     omg_enter("snake_place_food", 0);
     let v_tries, v_fx, v_fy, v_hit, v_i;
-    let _0;
-    v_tries = 0n;
-    while (omg_line = 2425, omg_lt(v_tries, 64n)) {
+    v_tries = 0;
+    while (v_tries < 64) {
         omg_line = 2426;
-        v_snake_rng = omg_band(omg_add(omg_mul(omg_known(v_snake_rng, "snake_rng", 2426), 1103515245n), 12345n), 2147483647n);
+        v_snake_rng = omg_band(omg_add(omg_mul(v_snake_rng, 1103515245), 12345), 2147483647);
         omg_line = 2427;
-        v_fx = omg_mod(omg_shr(v_snake_rng, 10n), omg_known(v_SNAKE_W, "SNAKE_W", 2427));
+        v_fx = omg_mod(omg_shr(v_snake_rng, 10), 24);
         omg_line = 2428;
-        v_snake_rng = omg_band(omg_add(omg_mul(v_snake_rng, 1103515245n), 12345n), 2147483647n);
+        v_snake_rng = omg_band(omg_add(omg_mul(v_snake_rng, 1103515245), 12345), 2147483647);
         omg_line = 2429;
-        v_fy = omg_mod(omg_shr(v_snake_rng, 10n), omg_known(v_SNAKE_H, "SNAKE_H", 2429));
+        v_fy = omg_mod(omg_shr(v_snake_rng, 10), 16);
         v_hit = false;
-        v_i = 0n;
-        while (omg_line = 2432, omg_lt(v_i, omg_length(omg_known(v_snake_xs, "snake_xs", 2432)))) {
+        v_i = 0;
+        while (omg_line = 2432, v_i < omg_length(v_snake_xs)) {
             omg_line = 2433;
-            if (omg_eq(omg_index(v_snake_xs, v_i), v_fx) && omg_eq(omg_index(omg_known(v_snake_ys, "snake_ys", 2433), v_i), v_fy)) {
+            if ((omg_index(v_snake_xs, v_i) === v_fx) && (omg_index(v_snake_ys, v_i) === v_fy)) {
                 v_hit = true;
                 break;
             }
             omg_line = 2437;
-            v_i = omg_add(v_i, 1n);
+            v_i = omg_add(v_i, 1);
         }
-        if (!omg_truthy(v_hit)) {
-            _0 = v_fx;
-            omg_line = 2440;
-            if (v_snake_fx === OMG_UNSET) omg_undefined("snake_fx");
-            v_snake_fx = _0;
-            _0 = v_fy;
-            omg_line = 2441;
-            if (v_snake_fy === OMG_UNSET) omg_undefined("snake_fy");
-            v_snake_fy = _0;
+        if (v_hit === false) {
+            v_snake_fx = v_fx;
+            v_snake_fy = v_fy;
             return omg_leave(null);
         }
         omg_line = 2444;
-        v_tries = omg_add(v_tries, 1n);
+        v_tries = omg_add(v_tries, 1);
     }
     return omg_leave(null);
 }
 
 function omg_p101() {
     omg_enter("snake_reset", 0);
-    let _0;
-    _0 = [10n, 9n, 8n, 7n];
-    omg_line = 2450;
-    if (v_snake_xs === OMG_UNSET) omg_undefined("snake_xs");
-    v_snake_xs = _0;
-    _0 = [8n, 8n, 8n, 8n];
-    omg_line = 2451;
-    if (v_snake_ys === OMG_UNSET) omg_undefined("snake_ys");
-    v_snake_ys = _0;
-    omg_line = 2452;
-    if (v_snake_dir === OMG_UNSET) omg_undefined("snake_dir");
-    v_snake_dir = 0n;
-    omg_line = 2453;
-    if (v_snake_ndir === OMG_UNSET) omg_undefined("snake_ndir");
-    v_snake_ndir = 0n;
-    omg_line = 2454;
-    if (v_snake_score === OMG_UNSET) omg_undefined("snake_score");
-    v_snake_score = 0n;
-    omg_line = 2455;
-    if (v_snake_over === OMG_UNSET) omg_undefined("snake_over");
+    v_snake_xs = [10, 9, 8, 7];
+    v_snake_ys = [8, 8, 8, 8];
+    v_snake_dir = 0;
+    v_snake_ndir = 0;
+    v_snake_score = 0;
     v_snake_over = false;
-    omg_line = 2456;
-    if (v_snake_paused === OMG_UNSET) omg_undefined("snake_paused");
     v_snake_paused = false;
-    omg_line = 2457;
-    if (v_snake_accum === OMG_UNSET) omg_undefined("snake_accum");
-    v_snake_accum = 0n;
+    v_snake_accum = 0;
     omg_line = 2458;
     omg_p100();
     return omg_leave(null);
@@ -9028,88 +9157,82 @@ function omg_p101() {
 function omg_p102(v_dt) {
     omg_enter("snake_update", 0);
     let v_step_ms, v_hx, v_hy, v_i, v_ate, v_nxs, v_nys, v_keep;
-    let _0;
     omg_line = 2463;
-    if (!omg_truthy(omg_attr(omg_index(omg_known(v_wins, "wins", 2463), omg_known(v_WIN_SNAKE, "WIN_SNAKE", 2463)), "open")) || omg_truthy(omg_attr(omg_index(v_wins, v_WIN_SNAKE), "min"))) {
+    if ((omg_truthy(omg_attr(omg_index(v_wins, 6), "open")) === false) || omg_truthy(omg_attr(omg_index(v_wins, 6), "min"))) {
         return omg_leave(null);
     }
-    if (omg_truthy(omg_known(v_snake_over, "snake_over", 2464)) || omg_truthy(omg_known(v_snake_paused, "snake_paused", 2464))) {
+    if (v_snake_over || v_snake_paused) {
         return omg_leave(null);
     }
     omg_line = 2465;
-    v_snake_accum = omg_add(omg_known(v_snake_accum, "snake_accum", 2465), v_dt);
+    v_snake_accum = omg_add(v_snake_accum, v_dt);
     omg_line = 2466;
-    v_step_ms = omg_p36(65n, omg_sub(120n, omg_mul(omg_known(v_snake_score, "snake_score", 2466), 2n)));
+    v_step_ms = omg_p36(65, omg_sub(120, omg_mul(v_snake_score, 2)));
     omg_line = 2467;
     if (omg_lt(v_snake_accum, v_step_ms)) {
         return omg_leave(null);
     }
-    v_snake_accum = 0n;
-    _0 = omg_known(v_snake_ndir, "snake_ndir", 2469);
-    omg_line = 2469;
-    if (v_snake_dir === OMG_UNSET) omg_undefined("snake_dir");
-    v_snake_dir = _0;
+    v_snake_accum = 0;
+    v_snake_dir = v_snake_ndir;
     omg_line = 2471;
-    v_hx = omg_index(omg_known(v_snake_xs, "snake_xs", 2471), 0n);
+    v_hx = omg_index(v_snake_xs, 0);
     omg_line = 2472;
-    v_hy = omg_index(omg_known(v_snake_ys, "snake_ys", 2472), 0n);
-    if (omg_eq(v_snake_dir, 0n)) {
+    v_hy = omg_index(v_snake_ys, 0);
+    if (v_snake_dir === 0) {
         omg_line = 2473;
-        v_hx = omg_add(v_hx, 1n);
-    } else if (omg_eq(v_snake_dir, 1n)) {
+        v_hx = omg_add(v_hx, 1);
+    } else if (v_snake_dir === 1) {
         omg_line = 2474;
-        v_hy = omg_add(v_hy, 1n);
-    } else if (omg_eq(v_snake_dir, 2n)) {
+        v_hy = omg_add(v_hy, 1);
+    } else if (v_snake_dir === 2) {
         omg_line = 2475;
-        v_hx = omg_sub(v_hx, 1n);
+        v_hx = omg_sub(v_hx, 1);
     } else {
         omg_line = 2476;
-        v_hy = omg_sub(v_hy, 1n);
+        v_hy = omg_sub(v_hy, 1);
     }
-    omg_line = 2479;
-    if (((omg_lt(v_hx, 0n) || omg_ge(v_hx, omg_known(v_SNAKE_W, "SNAKE_W", 2479))) || omg_lt(v_hy, 0n)) || omg_ge(v_hy, omg_known(v_SNAKE_H, "SNAKE_H", 2479))) {
+    if ((((v_hx < 0) || (v_hx >= 24)) || (v_hy < 0)) || (v_hy >= 16)) {
         v_snake_over = true;
         omg_line = 2481;
         omg_p98();
         return omg_leave(null);
     }
-    v_i = 0n;
-    while (omg_line = 2486, omg_lt(v_i, omg_sub(omg_length(v_snake_xs), 1n))) {
+    v_i = 0;
+    while (omg_line = 2486, v_i < omg_sub(omg_length(v_snake_xs), 1)) {
         omg_line = 2487;
-        if (omg_eq(omg_index(v_snake_xs, v_i), v_hx) && omg_eq(omg_index(v_snake_ys, v_i), v_hy)) {
+        if ((omg_index(v_snake_xs, v_i) === v_hx) && (omg_index(v_snake_ys, v_i) === v_hy)) {
             v_snake_over = true;
             omg_line = 2489;
             omg_p98();
             return omg_leave(null);
         }
         omg_line = 2492;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
-    v_ate = omg_eq(v_hx, omg_known(v_snake_fx, "snake_fx", 2495)) && omg_eq(v_hy, omg_known(v_snake_fy, "snake_fy", 2495));
+    v_ate = (v_hx === v_snake_fx) && (v_hy === v_snake_fy);
     v_nxs = [v_hx];
     v_nys = [v_hy];
     omg_line = 2498;
-    v_keep = omg_sub(omg_length(v_snake_xs), 1n);
-    if (omg_truthy(v_ate)) {
+    v_keep = omg_sub(omg_length(v_snake_xs), 1);
+    if (v_ate) {
         omg_line = 2499;
         v_keep = omg_length(v_snake_xs);
     }
-    v_i = 0n;
-    while (omg_line = 2501, omg_lt(v_i, v_keep)) {
+    v_i = 0;
+    while (v_i < v_keep) {
         omg_line = 2502;
         omg_append(v_nxs, omg_index(v_snake_xs, v_i));
         omg_line = 2503;
         omg_append(v_nys, omg_index(v_snake_ys, v_i));
         omg_line = 2504;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     v_snake_xs = v_nxs;
     v_snake_ys = v_nys;
-    if (omg_truthy(v_ate)) {
+    if (v_ate) {
         omg_line = 2509;
-        v_snake_score = omg_add(v_snake_score, 1n);
-        omg_line = 2510;
-        if (omg_gt(v_snake_score, omg_known(v_snake_best, "snake_best", 2510))) {
+        v_snake_score = omg_add(v_snake_score, 1);
+        if (v_snake_score > v_snake_best) {
             v_snake_best = v_snake_score;
         }
         omg_line = 2511;
@@ -9128,19 +9251,19 @@ function omg_p103(v_s) {
     omg_line = 305;
     v_n = omg_length(v_bs);
     omg_line = 306;
-    v_out = omg_bytes_repeat(0n, v_n);
-    v_i = 0n;
-    while (omg_line = 308, omg_lt(v_i, v_n)) {
+    v_out = omg_bytes_repeat(0, v_n);
+    v_i = 0;
+    while (v_i < v_n) {
         omg_line = 309;
         v_c = omg_index(v_bs, v_i);
-        omg_line = 310;
-        if (omg_ge(v_c, 65n) && omg_le(v_c, 90n)) {
-            v_c = omg_add(v_c, 32n);
+        if ((v_c >= 65) && (v_c <= 90)) {
+            omg_line = 310;
+            v_c = omg_add(v_c, 32);
         }
         omg_line = 311;
         omg_index_set(v_out, v_i, v_c);
         omg_line = 312;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 314;
     return omg_leave(omg_bytes_to_string(v_out));
@@ -9152,30 +9275,29 @@ function omg_p104(v_s) {
     v_res = [];
     omg_line = 319;
     v_n = omg_length(v_s);
-    v_start = 0n;
-    v_i = 0n;
-    while (omg_line = 322, omg_lt(v_i, v_n)) {
+    v_start = 0;
+    v_i = 0;
+    while (v_i < v_n) {
         omg_line = 323;
         v_nl = omg_str_find(v_s, "\n", v_i);
-        omg_line = 324;
-        if (omg_lt(v_nl, 0n)) {
+        if (v_nl < 0) {
             omg_line = 325;
             omg_append(v_res, omg_slice(v_s, v_start, v_n));
             return omg_leave(v_res);
         }
         v_end = v_nl;
         omg_line = 329;
-        if (omg_gt(v_end, v_start) && (omg_slice(v_s, omg_sub(v_end, 1n), v_end) === "\r")) {
+        if ((v_end > v_start) && (omg_slice(v_s, omg_sub(v_end, 1), v_end) === "\r")) {
             omg_line = 330;
-            v_end = omg_sub(v_end, 1n);
+            v_end = omg_sub(v_end, 1);
         }
         omg_line = 332;
         omg_append(v_res, omg_slice(v_s, v_start, v_end));
         omg_line = 333;
-        v_start = omg_add(v_nl, 1n);
+        v_start = omg_add(v_nl, 1);
         v_i = v_start;
     }
-    if (omg_eq(v_start, v_n)) {
+    if (v_start === v_n) {
         omg_line = 337;
         omg_append(v_res, "");
     }
@@ -9190,18 +9312,17 @@ function omg_p105(v_s) {
     v_bs = omg_string_bytes(v_s);
     omg_line = 345;
     v_n = omg_length(v_bs);
-    v_i = 0n;
-    while (omg_line = 347, omg_lt(v_i, v_n)) {
-        while (omg_line = 348, omg_lt(v_i, v_n) && (omg_eq(omg_index(v_bs, v_i), 32n) || omg_eq(omg_index(v_bs, v_i), 9n))) {
-            v_i = omg_add(v_i, 1n);
+    v_i = 0;
+    while (v_i < v_n) {
+        while (omg_line = 348, (v_i < v_n) && ((omg_index(v_bs, v_i) === 32) || (omg_index(v_bs, v_i) === 9))) {
+            v_i = omg_add(v_i, 1);
         }
-        omg_line = 349;
-        if (omg_ge(v_i, v_n)) {
+        if (v_i >= v_n) {
             break;
         }
         v_start = v_i;
-        while (omg_line = 351, (omg_lt(v_i, v_n) && omg_ne(omg_index(v_bs, v_i), 32n)) && omg_ne(omg_index(v_bs, v_i), 9n)) {
-            v_i = omg_add(v_i, 1n);
+        while (omg_line = 351, ((v_i < v_n) && (omg_index(v_bs, v_i) !== 32)) && (omg_index(v_bs, v_i) !== 9)) {
+            v_i = omg_add(v_i, 1);
         }
         omg_line = 352;
         omg_append(v_res, omg_slice(v_s, v_start, v_i));
@@ -9216,17 +9337,17 @@ function omg_p106(v_s) {
     v_bs = omg_string_bytes(v_s);
     omg_line = 290;
     v_n = omg_length(v_bs);
-    v_a = 0n;
-    while (omg_line = 292, omg_lt(v_a, v_n) && (((omg_eq(omg_index(v_bs, v_a), 32n) || omg_eq(omg_index(v_bs, v_a), 9n)) || omg_eq(omg_index(v_bs, v_a), 10n)) || omg_eq(omg_index(v_bs, v_a), 13n))) {
+    v_a = 0;
+    while (omg_line = 292, (v_a < v_n) && ((((omg_index(v_bs, v_a) === 32) || (omg_index(v_bs, v_a) === 9)) || (omg_index(v_bs, v_a) === 10)) || (omg_index(v_bs, v_a) === 13))) {
         omg_line = 293;
-        v_a = omg_add(v_a, 1n);
+        v_a = omg_add(v_a, 1);
     }
     v_b = v_n;
-    while (omg_line = 296, omg_gt(v_b, v_a) && (((omg_eq(omg_index(v_bs, omg_sub(v_b, 1n)), 32n) || omg_eq(omg_index(v_bs, omg_sub(v_b, 1n)), 9n)) || omg_eq(omg_index(v_bs, omg_sub(v_b, 1n)), 10n)) || omg_eq(omg_index(v_bs, omg_sub(v_b, 1n)), 13n))) {
+    while (omg_line = 296, (v_b > v_a) && ((((omg_index(v_bs, omg_sub(v_b, 1)) === 32) || (omg_index(v_bs, omg_sub(v_b, 1)) === 9)) || (omg_index(v_bs, omg_sub(v_b, 1)) === 10)) || (omg_index(v_bs, omg_sub(v_b, 1)) === 13))) {
         omg_line = 297;
-        v_b = omg_sub(v_b, 1n);
+        v_b = omg_sub(v_b, 1);
     }
-    if (omg_eq(v_a, 0n) && omg_eq(v_b, v_n)) {
+    if ((v_a === 0) && (v_b === v_n)) {
         return omg_leave(v_s);
     }
     omg_line = 300;
@@ -9235,11 +9356,7 @@ function omg_p106(v_s) {
 
 function omg_p107() {
     omg_enter("synth_queue_chime", 0);
-    let _0;
-    _0 = [[0n, 523n, 280n, 0n, 850n], [90n, 659n, 280n, 0n, 800n], [180n, 784n, 300n, 0n, 800n], [270n, 988n, 340n, 0n, 780n], [360n, 1175n, 420n, 2n, 740n]];
-    omg_line = 1149;
-    if (v_chime_queue === OMG_UNSET) omg_undefined("chime_queue");
-    v_chime_queue = _0;
+    v_chime_queue = [[0, 523, 280, 0, 850], [90, 659, 280, 0, 800], [180, 784, 300, 0, 800], [270, 988, 340, 0, 780], [360, 1175, 420, 2, 740]];
     return omg_leave(null);
 }
 
@@ -9247,44 +9364,43 @@ function omg_p108(v_freq, v_dur_ms, v_wave, v_env_start) {
     omg_enter("synth_trigger", 0);
     let v_slot, v_min_e, v_min_i, v_i;
     omg_line = 1116;
-    if (omg_le(v_freq, 0n)) {
+    if (omg_le(v_freq, 0)) {
         return omg_leave(null);
     }
-    v_slot = -1n;
-    v_min_e = 99999n;
-    v_min_i = 0n;
-    v_i = 0n;
-    while (omg_line = 1122, omg_lt(v_i, 4n)) {
+    v_slot = -1;
+    v_min_e = 99999;
+    v_min_i = 0;
+    v_i = 0;
+    while (v_i < 4) {
         omg_line = 1123;
-        if (!omg_truthy(omg_index(omg_known(v_v_active, "v_active", 1123), v_i))) {
+        if (omg_index(v_v_active, v_i) === false) {
             v_slot = v_i;
             break;
         }
         omg_line = 1127;
-        if (omg_lt(omg_index(omg_known(v_v_env, "v_env", 1127), v_i), v_min_e)) {
+        if (omg_lt(omg_index(v_v_env, v_i), v_min_e)) {
             omg_line = 1128;
             v_min_e = omg_index(v_v_env, v_i);
             v_min_i = v_i;
         }
         omg_line = 1131;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
-    omg_line = 1133;
-    if (omg_lt(v_slot, 0n)) {
+    if (v_slot < 0) {
         v_slot = v_min_i;
     }
     omg_line = 1134;
-    omg_index_set(omg_known(v_v_active, "v_active", 1134), v_slot, true);
+    omg_index_set(v_v_active, v_slot, true);
     omg_line = 1135;
-    omg_index_set(omg_known(v_v_phase, "v_phase", 1135), v_slot, 0n);
+    omg_index_set(v_v_phase, v_slot, 0);
     omg_line = 1136;
-    omg_index_set(omg_known(v_v_step, "v_step", 1136), v_slot, omg_floor_div(omg_mul(v_freq, 65536n), omg_known(v_AUDIO_RATE, "AUDIO_RATE", 1136)));
+    omg_index_set(v_v_step, v_slot, omg_floor_div(omg_mul(v_freq, 65536), 44100));
     omg_line = 1137;
-    omg_index_set(omg_known(v_v_wave, "v_wave", 1137), v_slot, omg_band(v_wave, 3n));
+    omg_index_set(v_v_wave, v_slot, omg_band(v_wave, 3));
     omg_line = 1138;
-    omg_index_set(omg_known(v_v_env, "v_env", 1138), v_slot, v_env_start);
+    omg_index_set(v_v_env, v_slot, v_env_start);
     omg_line = 1139;
-    omg_index_set(omg_known(v_v_rem, "v_rem", 1139), v_slot, v_dur_ms);
+    omg_index_set(v_v_rem, v_slot, v_dur_ms);
     return omg_leave(null);
 }
 
@@ -9296,293 +9412,331 @@ function omg_p109(v_raw) {
     omg_line = 2067;
     v_cmd = omg_p106(v_raw);
     omg_line = 2068;
-    omg_p110(omg_add("omg> ", v_cmd), omg_known(v_COL_WHITE, "COL_WHITE", 2068));
+    omg_p110(omg_add("omg> ", v_cmd), 16777215);
     omg_line = 2069;
-    if (omg_eq(omg_length(v_cmd), 0n)) {
+    if (omg_length(v_cmd) === 0) {
         return omg_leave(null);
     }
     omg_line = 2071;
-    omg_append(omg_known(v_term_hist, "term_hist", 2071), v_cmd);
+    omg_append(v_term_hist, v_cmd);
     omg_line = 2072;
-    if (omg_gt(omg_length(v_term_hist), 20n)) {
-        omg_list_pop(v_term_hist, 0n);
+    if (omg_length(v_term_hist) > 20) {
+        omg_list_pop(v_term_hist, 0);
     }
     omg_line = 2073;
-    _0 = omg_length(v_term_hist);
-    if (v_term_hist_idx === OMG_UNSET) omg_undefined("term_hist_idx");
-    v_term_hist_idx = _0;
+    v_term_hist_idx = omg_length(v_term_hist);
     omg_line = 2075;
     v_parts = omg_p105(v_cmd);
     omg_line = 2076;
-    v_op = omg_p103(omg_index(v_parts, 0n));
-    if (v_op === "help") {
-        omg_line = 2079;
-        omg_p110("Commands:", omg_known(v_COL_VIOLET, "COL_VIOLET", 2079));
-        omg_line = 2080;
-        omg_p110(" neofetch   uname     sysinfo   clear", omg_known(v_COL_TEXT, "COL_TEXT", 2080));
-        omg_line = 2081;
-        omg_p110(" ls         cat <f>   rm <f>    echo", v_COL_TEXT);
-        omg_line = 2082;
-        omg_p110(" write <f> <text>     run <file.omg>", v_COL_TEXT);
-        omg_line = 2083;
-        omg_p110(" eval <expr>          theme <0-3>", v_COL_TEXT);
-        omg_line = 2084;
-        omg_p110(" open <app>  apps     reboot", v_COL_TEXT);
-    } else if (v_op === "clear") {
-        _0 = [];
-        omg_line = 2086;
-        if (v_term_lines === OMG_UNSET) omg_undefined("term_lines");
-        v_term_lines = _0;
-        _0 = [];
-        omg_line = 2087;
-        if (v_term_cols === OMG_UNSET) omg_undefined("term_cols");
-        v_term_cols = _0;
-    } else if (v_op === "uname") {
-        omg_line = 2089;
-        omg_p110("OMG-OS 2.0 Web (Pure OMG-JS)", omg_known(v_COL_CYAN, "COL_CYAN", 2089));
-    } else if (v_op === "neofetch") {
-        omg_line = 2091;
-        omg_p110("  ;;;omg   OMG-OS 2.0 Web", omg_known(v_COL_VIOLET, "COL_VIOLET", 2091));
-        omg_line = 2092;
-        omg_p110("  ------   --------------", omg_known(v_COL_DIM, "COL_DIM", 2092));
-        omg_line = 2093;
-        omg_p110("  Kernel:  src/browser/omg-os.omg", omg_known(v_COL_CYAN, "COL_CYAN", 2093));
-        omg_line = 2094;
-        omg_p110("  Target:  bin/omg --emit-js", omg_known(v_COL_GREEN, "COL_GREEN", 2094));
-        omg_line = 2095;
-        omg_p110(omg_add(omg_add("  Video:   640x400 RGB24 @ ", omg_known(v_fps_cur, "fps_cur", 2095)), " FPS"), omg_known(v_COL_AMBER, "COL_AMBER", 2095));
-        omg_line = 2096;
-        omg_p110("  Audio:   44.1kHz 4-Voice Synth", omg_known(v_COL_PINK, "COL_PINK", 2096));
-        omg_line = 2097;
-        omg_p110(omg_add("  Theme:   ", omg_index(omg_known(v_wp_names, "wp_names", 2097), omg_known(v_wp_theme, "wp_theme", 2097))), omg_known(v_COL_BLUE, "COL_BLUE", 2097));
-        omg_line = 2098;
-        omg_p110(omg_add(omg_add("  OMGFS:   ", omg_length(omg_dict_keys(omg_known(v_fs_files, "fs_files", 2098)))), " files mounted"), omg_known(v_COL_TEXT, "COL_TEXT", 2098));
-    } else {
-        L1: if (v_op === "sysinfo") {
-            omg_line = 2100;
-            v_ks = omg_dict_keys(omg_known(v_fs_files, "fs_files", 2100));
-            v_tb = 0n;
-            v_ki = 0n;
-            while (omg_line = 2103, omg_lt(v_ki, omg_length(v_ks))) {
-                omg_line = 2104;
-                v_tb = omg_add(v_tb, omg_length(omg_index(v_fs_files, omg_index(v_ks, v_ki))));
-                omg_line = 2105;
-                v_ki = omg_add(v_ki, 1n);
-            }
-            omg_line = 2107;
-            omg_p110(omg_add(omg_add(omg_add(omg_add("FPS: ", omg_known(v_fps_cur, "fps_cur", 2107)), " ("), omg_known(v_last_dt, "last_dt", 2107)), "ms/frame)"), omg_known(v_COL_CYAN, "COL_CYAN", 2107));
-            omg_line = 2108;
-            omg_p110(omg_add(omg_add(omg_add("Uptime: ", omg_floor_div(omg_known(v_os_time_ms, "os_time_ms", 2108), 1000n)), "s  Frames: "), omg_known(v_os_frames, "os_frames", 2108)), omg_known(v_COL_TEXT, "COL_TEXT", 2108));
-            omg_line = 2109;
-            omg_p110(omg_add(omg_add(omg_add(omg_add("OMGFS: ", omg_length(v_ks)), " files, "), v_tb), " bytes"), omg_known(v_COL_GREEN, "COL_GREEN", 2109));
-            omg_line = 2110;
-            omg_p110(omg_add(omg_add(omg_add("Theme [", omg_known(v_wp_theme, "wp_theme", 2110)), "]: "), omg_index(omg_known(v_wp_names, "wp_names", 2110), v_wp_theme)), omg_known(v_COL_VIOLET, "COL_VIOLET", 2110));
-        } else {
-            if (v_op === "ls") {
-                omg_line = 2112;
-                v_ks = omg_dict_keys(omg_known(v_fs_files, "fs_files", 2112));
-                v_ki = 0n;
-                while (true) {
-                    omg_line = 2114;
-                    if (!omg_lt(v_ki, omg_length(v_ks))) break L1;
-                    omg_line = 2115;
-                    v_fn = omg_index(v_ks, v_ki);
-                    omg_line = 2116;
-                    v_sz = omg_length(omg_index(v_fs_files, v_fn));
-                    v_col = omg_known(v_COL_CYAN, "COL_CYAN", 2117);
-                    omg_line = 2118;
-                    if (omg_ge(omg_str_find(v_fn, ".omg"), 0n)) {
-                        v_col = omg_known(v_COL_VIOLET, "COL_VIOLET", 2118);
-                    }
-                    omg_line = 2119;
-                    omg_p110(omg_add(omg_add(omg_add(omg_add("  ", v_fn), "  ("), v_sz), " B)"), v_col);
-                    omg_line = 2120;
-                    v_ki = omg_add(v_ki, 1n);
-                }
-            }
-            L2: if (v_op === "cat") {
-                omg_line = 2123;
-                if (omg_lt(omg_length(v_parts), 2n)) {
-                    omg_line = 2124;
-                    omg_p110("Usage: cat <filename>", omg_known(v_COL_AMBER, "COL_AMBER", 2124));
-                    break L2;
-                }
-                omg_line = 2125;
-                if (omg_has_key(omg_known(v_fs_files, "fs_files", 2125), omg_index(v_parts, 1n))) {
-                    omg_line = 2126;
-                    omg_p110(omg_index(v_fs_files, omg_index(v_parts, 1n)), omg_known(v_COL_TEXT, "COL_TEXT", 2126));
-                    break L2;
-                }
-                omg_line = 2128;
-                omg_p110(omg_add("File not found: ", omg_index(v_parts, 1n)), omg_known(v_COL_RED, "COL_RED", 2128));
-            } else {
-                L3: if (v_op === "rm") {
-                    omg_line = 2131;
-                    if (omg_lt(omg_length(v_parts), 2n)) {
-                        omg_line = 2132;
-                        omg_p110("Usage: rm <filename>", omg_known(v_COL_AMBER, "COL_AMBER", 2132));
-                        break L3;
-                    }
-                    omg_line = 2133;
-                    if (omg_has_key(omg_known(v_fs_files, "fs_files", 2133), omg_index(v_parts, 1n))) {
-                        omg_line = 2134;
-                        omg_dict_delete(v_fs_files, omg_index(v_parts, 1n));
-                        omg_line = 2135;
-                        omg_p110(omg_add("Deleted ", omg_index(v_parts, 1n)), omg_known(v_COL_GREEN, "COL_GREEN", 2135));
-                        break L3;
-                    }
-                    omg_line = 2137;
-                    omg_p110(omg_add("File not found: ", omg_index(v_parts, 1n)), omg_known(v_COL_RED, "COL_RED", 2137));
-                } else {
-                    L4: if (v_op === "write") {
-                        omg_line = 2140;
-                        if (omg_lt(omg_length(v_parts), 3n)) {
-                            omg_line = 2141;
-                            omg_p110("Usage: write <file> <text>", omg_known(v_COL_AMBER, "COL_AMBER", 2141));
-                            break L4;
-                        }
-                        omg_line = 2143;
-                        v_fn = omg_index(v_parts, 1n);
-                        omg_line = 2144;
-                        v_sp = omg_str_find(v_cmd, v_fn, 5n);
-                        omg_line = 2145;
-                        v_body = omg_p106(omg_slice(v_cmd, omg_add(v_sp, omg_length(v_fn)), null));
-                        omg_line = 2146;
-                        omg_index_set(omg_known(v_fs_files, "fs_files", 2146), v_fn, omg_add(v_body, "\n"));
-                        omg_line = 2147;
-                        omg_p110(omg_add(omg_add(omg_add("Wrote ", omg_length(omg_index(v_fs_files, v_fn))), " B to "), v_fn), omg_known(v_COL_GREEN, "COL_GREEN", 2147));
-                    } else {
-                        L5: if (v_op === "echo") {
-                            omg_line = 2150;
-                            if (omg_gt(omg_length(v_cmd), 5n)) {
-                                omg_line = 2151;
-                                omg_p110(omg_slice(v_cmd, 5n, null), omg_known(v_COL_TEXT, "COL_TEXT", 2151));
-                                break L5;
-                            }
-                            omg_line = 2153;
-                            omg_p110("", omg_known(v_COL_TEXT, "COL_TEXT", 2153));
-                        } else {
-                            L6: if (v_op === "theme") {
-                                omg_line = 2156;
-                                if (omg_lt(omg_length(v_parts), 2n)) {
-                                    omg_line = 2157;
-                                    v_wp_theme = omg_mod(omg_add(omg_known(v_wp_theme, "wp_theme", 2157), 1n), 4n);
-                                    omg_line = 2158;
-                                    omg_p2();
-                                    omg_line = 2159;
-                                    omg_p110(omg_add("Theme -> ", omg_index(omg_known(v_wp_names, "wp_names", 2159), v_wp_theme)), omg_known(v_COL_VIOLET, "COL_VIOLET", 2159));
-                                    break L6;
-                                }
-                                try {
-                                    omg_line = 2162;
-                                    v_ti = omg_int(omg_index(v_parts, 1n));
-                                    omg_line = 2163;
-                                    if (omg_ge(v_ti, 0n) && omg_lt(v_ti, 4n)) {
-                                        _0 = v_ti;
-                                        omg_line = 2164;
-                                        if (v_wp_theme === OMG_UNSET) omg_undefined("wp_theme");
-                                        v_wp_theme = _0;
-                                        omg_line = 2165;
-                                        omg_p2();
-                                        omg_line = 2166;
-                                        omg_p110(omg_add("Theme -> ", omg_index(omg_known(v_wp_names, "wp_names", 2166), v_wp_theme)), omg_known(v_COL_VIOLET, "COL_VIOLET", 2166));
-                                    } else {
-                                        omg_line = 2168;
-                                        omg_p110("Use theme 0..3", omg_known(v_COL_AMBER, "COL_AMBER", 2168));
-                                    }
-                                    break L6;
-                                } catch (_e) {
-                                    _0 = omg_caught(_e, _depth, 0);
-                                }
-                                v__e = _0;
-                                omg_line = 2171;
-                                omg_p110("Use theme 0..3", omg_known(v_COL_AMBER, "COL_AMBER", 2171));
-                            } else if (v_op === "apps") {
-                                omg_line = 2175;
-                                omg_p110("Apps: terminal editor files synth 3d", omg_known(v_COL_CYAN, "COL_CYAN", 2175));
-                                omg_line = 2176;
-                                omg_p110("      paint snake calc sysmon", v_COL_CYAN);
-                            } else {
-                                L7: if (v_op === "open") {
-                                    omg_line = 2178;
-                                    if (omg_lt(omg_length(v_parts), 2n)) {
-                                        omg_line = 2179;
-                                        omg_p110("Usage: open <app>", omg_known(v_COL_AMBER, "COL_AMBER", 2179));
-                                        break L7;
-                                    }
-                                    omg_line = 2181;
-                                    omg_p68(omg_index(v_parts, 1n));
-                                    omg_line = 2182;
-                                    omg_p110(omg_add("Opened ", omg_index(v_parts, 1n)), omg_known(v_COL_GREEN, "COL_GREEN", 2182));
-                                } else {
-                                    L8: if (v_op === "run") {
-                                        omg_line = 2185;
-                                        if (omg_lt(omg_length(v_parts), 2n)) {
-                                            omg_line = 2186;
-                                            omg_p110("Usage: run <file.omg>", omg_known(v_COL_AMBER, "COL_AMBER", 2186));
-                                            break L8;
-                                        }
-                                        omg_line = 2187;
-                                        if (omg_has_key(omg_known(v_fs_files, "fs_files", 2187), omg_index(v_parts, 1n))) {
-                                            omg_line = 2188;
-                                            v_out = omg_p45(omg_index(v_fs_files, omg_index(v_parts, 1n)));
-                                            omg_line = 2189;
-                                            if (omg_eq(omg_length(v_out), 0n)) {
-                                                omg_line = 2190;
-                                                omg_p110("(no output)", omg_known(v_COL_MUTED, "COL_MUTED", 2190));
-                                                break L8;
-                                            }
-                                            v_oi = 0n;
-                                            while (true) {
-                                                omg_line = 2193;
-                                                if (!omg_lt(v_oi, omg_length(v_out))) break L8;
-                                                omg_line = 2194;
-                                                v_ln = omg_index(v_out, v_oi);
-                                                v_col = omg_known(v_COL_GREEN, "COL_GREEN", 2195);
-                                                omg_line = 2196;
-                                                if (omg_eq(omg_str_find(v_ln, "ERR:"), 0n)) {
-                                                    v_col = omg_known(v_COL_RED, "COL_RED", 2196);
-                                                }
-                                                omg_line = 2197;
-                                                omg_p110(v_ln, v_col);
-                                                omg_line = 2198;
-                                                v_oi = omg_add(v_oi, 1n);
-                                            }
-                                        }
-                                        omg_line = 2202;
-                                        omg_p110(omg_add("File not found: ", omg_index(v_parts, 1n)), omg_known(v_COL_RED, "COL_RED", 2202));
-                                    } else {
-                                        L9: if (v_op === "eval") {
-                                            omg_line = 2205;
-                                            if (omg_le(omg_length(v_cmd), 5n)) {
-                                                omg_line = 2206;
-                                                omg_p110("Usage: eval <expr>", omg_known(v_COL_AMBER, "COL_AMBER", 2206));
-                                                break L9;
-                                            }
-                                            omg_line = 2208;
-                                            v_res = omg_p44(omg_slice(v_cmd, 5n, null));
-                                            v_col = omg_known(v_COL_CYAN, "COL_CYAN", 2209);
-                                            omg_line = 2210;
-                                            if (omg_eq(omg_str_find(v_res, "ERR:"), 0n)) {
-                                                v_col = omg_known(v_COL_RED, "COL_RED", 2210);
-                                            }
-                                            omg_line = 2211;
-                                            omg_p110(omg_add("=> ", v_res), v_col);
-                                        } else if (v_op === "reboot") {
-                                            omg_line = 2214;
-                                            omg_p69();
-                                        } else {
-                                            omg_line = 2216;
-                                            omg_p110(omg_add(omg_add("Unknown: ", v_op), " (try 'help')"), omg_known(v_COL_RED, "COL_RED", 2216));
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+    v_op = omg_p103(omg_index(v_parts, 0));
+    L18: {
+    L1: {
+    L17: {
+    L16: {
+    L15: {
+    L14: {
+    L13: {
+    L12: {
+    L11: {
+    L10: {
+    L9: {
+    L8: {
+    L7: {
+    L6: {
+    L5: {
+    L4: {
+    L3: {
+    L2: {
+    switch (v_op) {
+        case "help":
+            break L2;
+        case "clear":
+            break L3;
+        case "uname":
+            break L4;
+        case "neofetch":
+            break L5;
+        case "sysinfo":
+            break L6;
+        case "ls":
+            break L7;
+        case "cat":
+            break L8;
+        case "rm":
+            break L9;
+        case "write":
+            break L10;
+        case "echo":
+            break L11;
+        case "theme":
+            break L12;
+        case "apps":
+            break L13;
+        case "open":
+            break L14;
+        case "run":
+            break L15;
+        case "eval":
+            break L16;
+        case "reboot":
+            break L17;
+        default:
+            break L1;
+    }
+    }
+    omg_line = 2079;
+    omg_p110("Commands:", 10980346);
+    omg_line = 2080;
+    omg_p110(" neofetch   uname     sysinfo   clear", 15133944);
+    omg_line = 2081;
+    omg_p110(" ls         cat <f>   rm <f>    echo", 15133944);
+    omg_line = 2082;
+    omg_p110(" write <f> <text>     run <file.omg>", 15133944);
+    omg_line = 2083;
+    omg_p110(" eval <expr>          theme <0-3>", 15133944);
+    omg_line = 2084;
+    omg_p110(" open <app>  apps     reboot", 15133944);
+    break L18;
+    }
+    v_term_lines = [];
+    v_term_cols = [];
+    break L18;
+    }
+    omg_line = 2089;
+    omg_p110("OMG-OS 2.0 Web (Pure OMG-JS)", 2942664);
+    break L18;
+    }
+    omg_line = 2091;
+    omg_p110("  ;;;omg   OMG-OS 2.0 Web", 10980346);
+    omg_line = 2092;
+    omg_p110("  ------   --------------", 5923970);
+    omg_line = 2093;
+    omg_p110("  Kernel:  src/browser/omg-os.omg", 2942664);
+    omg_line = 2094;
+    omg_p110("  Target:  bin/omg --emit-js", 3462041);
+    omg_line = 2095;
+    omg_p110(omg_add(omg_add("  Video:   640x400 RGB24 @ ", v_fps_cur), " FPS"), 16096779);
+    omg_line = 2096;
+    omg_p110("  Audio:   44.1kHz 4-Voice Synth", 15485081);
+    omg_line = 2097;
+    omg_p110(omg_add("  Theme:   ", omg_index(v_wp_names, v_wp_theme)), 6333946);
+    omg_line = 2098;
+    omg_p110(omg_add(omg_add("  OMGFS:   ", omg_length(omg_dict_keys(v_fs_files))), " files mounted"), 15133944);
+    break L18;
+    }
+    omg_line = 2100;
+    v_ks = omg_dict_keys(v_fs_files);
+    v_tb = 0;
+    v_ki = 0;
+    while (omg_line = 2103, v_ki < omg_length(v_ks)) {
+        omg_line = 2104;
+        v_tb = omg_add(v_tb, omg_length(omg_index(v_fs_files, omg_index(v_ks, v_ki))));
+        omg_line = 2105;
+        v_ki = omg_add(v_ki, 1);
+    }
+    omg_line = 2107;
+    omg_p110(omg_add(omg_add(omg_add(omg_add("FPS: ", v_fps_cur), " ("), v_last_dt), "ms/frame)"), 2942664);
+    omg_line = 2108;
+    omg_p110(omg_add(omg_add(omg_add("Uptime: ", omg_floor_div(v_os_time_ms, 1000)), "s  Frames: "), v_os_frames), 15133944);
+    omg_line = 2109;
+    omg_p110(omg_add(omg_add(omg_add(omg_add("OMGFS: ", omg_length(v_ks)), " files, "), v_tb), " bytes"), 3462041);
+    omg_line = 2110;
+    omg_p110(omg_add(omg_add(omg_add("Theme [", v_wp_theme), "]: "), omg_index(v_wp_names, v_wp_theme)), 10980346);
+    break L18;
+    }
+    omg_line = 2112;
+    v_ks = omg_dict_keys(v_fs_files);
+    v_ki = 0;
+    while (true) {
+        omg_line = 2114;
+        if (!(v_ki < omg_length(v_ks))) break L18;
+        omg_line = 2115;
+        v_fn = omg_index(v_ks, v_ki);
+        omg_line = 2116;
+        v_sz = omg_length(omg_index(v_fs_files, v_fn));
+        v_col = 2942664;
+        omg_line = 2118;
+        if (omg_str_find(v_fn, ".omg") >= 0) {
+            v_col = 10980346;
         }
+        omg_line = 2119;
+        omg_p110(omg_add(omg_add(omg_add(omg_add("  ", v_fn), "  ("), v_sz), " B)"), v_col);
+        omg_line = 2120;
+        v_ki = omg_add(v_ki, 1);
+    }
+    }
+    omg_line = 2123;
+    if (omg_length(v_parts) < 2) {
+        omg_line = 2124;
+        omg_p110("Usage: cat <filename>", 16096779);
+        break L18;
+    }
+    omg_line = 2125;
+    if (omg_has_key(v_fs_files, omg_index(v_parts, 1))) {
+        omg_line = 2126;
+        omg_p110(omg_index(v_fs_files, omg_index(v_parts, 1)), 15133944);
+        break L18;
+    }
+    omg_line = 2128;
+    omg_p110(omg_add("File not found: ", omg_index(v_parts, 1)), 15680580);
+    break L18;
+    }
+    omg_line = 2131;
+    if (omg_length(v_parts) < 2) {
+        omg_line = 2132;
+        omg_p110("Usage: rm <filename>", 16096779);
+        break L18;
+    }
+    omg_line = 2133;
+    if (omg_has_key(v_fs_files, omg_index(v_parts, 1))) {
+        omg_line = 2134;
+        omg_dict_delete(v_fs_files, omg_index(v_parts, 1));
+        omg_line = 2135;
+        omg_p110(omg_add("Deleted ", omg_index(v_parts, 1)), 3462041);
+        break L18;
+    }
+    omg_line = 2137;
+    omg_p110(omg_add("File not found: ", omg_index(v_parts, 1)), 15680580);
+    break L18;
+    }
+    omg_line = 2140;
+    if (omg_length(v_parts) < 3) {
+        omg_line = 2141;
+        omg_p110("Usage: write <file> <text>", 16096779);
+        break L18;
+    }
+    omg_line = 2143;
+    v_fn = omg_index(v_parts, 1);
+    omg_line = 2144;
+    v_sp = omg_str_find(v_cmd, v_fn, 5);
+    omg_line = 2145;
+    v_body = omg_p106(omg_slice(v_cmd, omg_add(v_sp, omg_length(v_fn)), null));
+    omg_line = 2146;
+    omg_index_set(v_fs_files, v_fn, omg_add(v_body, "\n"));
+    omg_line = 2147;
+    omg_p110(omg_add(omg_add(omg_add("Wrote ", omg_length(omg_index(v_fs_files, v_fn))), " B to "), v_fn), 3462041);
+    break L18;
+    }
+    omg_line = 2150;
+    if (omg_length(v_cmd) > 5) {
+        omg_line = 2151;
+        omg_p110(omg_slice(v_cmd, 5, null), 15133944);
+        break L18;
+    }
+    omg_line = 2153;
+    omg_p110("", 15133944);
+    break L18;
+    }
+    omg_line = 2156;
+    if (omg_length(v_parts) < 2) {
+        omg_line = 2157;
+        v_wp_theme = omg_mod(omg_add(v_wp_theme, 1), 4);
+        omg_line = 2158;
+        omg_p2();
+        omg_line = 2159;
+        omg_p110(omg_add("Theme -> ", omg_index(v_wp_names, v_wp_theme)), 10980346);
+        break L18;
+    }
+    try {
+        omg_line = 2162;
+        v_ti = omg_int(omg_index(v_parts, 1));
+        if ((v_ti >= 0) && (v_ti < 4)) {
+            v_wp_theme = v_ti;
+            omg_line = 2165;
+            omg_p2();
+            omg_line = 2166;
+            omg_p110(omg_add("Theme -> ", omg_index(v_wp_names, v_wp_theme)), 10980346);
+        } else {
+            omg_line = 2168;
+            omg_p110("Use theme 0..3", 16096779);
+        }
+        break L18;
+    } catch (_e) {
+        _0 = omg_caught(_e, _depth, 0);
+    }
+    v__e = _0;
+    omg_line = 2171;
+    omg_p110("Use theme 0..3", 16096779);
+    break L18;
+    }
+    omg_line = 2175;
+    omg_p110("Apps: terminal editor files synth 3d", 2942664);
+    omg_line = 2176;
+    omg_p110("      paint snake calc sysmon", 2942664);
+    break L18;
+    }
+    omg_line = 2178;
+    if (omg_length(v_parts) < 2) {
+        omg_line = 2179;
+        omg_p110("Usage: open <app>", 16096779);
+        break L18;
+    }
+    omg_line = 2181;
+    omg_p68(omg_index(v_parts, 1));
+    omg_line = 2182;
+    omg_p110(omg_add("Opened ", omg_index(v_parts, 1)), 3462041);
+    break L18;
+    }
+    omg_line = 2185;
+    if (omg_length(v_parts) < 2) {
+        omg_line = 2186;
+        omg_p110("Usage: run <file.omg>", 16096779);
+        break L18;
+    }
+    omg_line = 2187;
+    if (omg_has_key(v_fs_files, omg_index(v_parts, 1))) {
+        omg_line = 2188;
+        v_out = omg_p45(omg_index(v_fs_files, omg_index(v_parts, 1)));
+        omg_line = 2189;
+        if (omg_length(v_out) === 0) {
+            omg_line = 2190;
+            omg_p110("(no output)", 9214136);
+            break L18;
+        }
+        v_oi = 0;
+        while (true) {
+            omg_line = 2193;
+            if (!(v_oi < omg_length(v_out))) break L18;
+            omg_line = 2194;
+            v_ln = omg_index(v_out, v_oi);
+            v_col = 3462041;
+            omg_line = 2196;
+            if (omg_str_find(v_ln, "ERR:") === 0) {
+                v_col = 15680580;
+            }
+            omg_line = 2197;
+            omg_p110(v_ln, v_col);
+            omg_line = 2198;
+            v_oi = omg_add(v_oi, 1);
+        }
+    }
+    omg_line = 2202;
+    omg_p110(omg_add("File not found: ", omg_index(v_parts, 1)), 15680580);
+    break L18;
+    }
+    omg_line = 2205;
+    if (omg_length(v_cmd) <= 5) {
+        omg_line = 2206;
+        omg_p110("Usage: eval <expr>", 16096779);
+        break L18;
+    }
+    omg_line = 2208;
+    v_res = omg_p44(omg_slice(v_cmd, 5, null));
+    v_col = 2942664;
+    omg_line = 2210;
+    if (omg_str_find(v_res, "ERR:") === 0) {
+        v_col = 15680580;
+    }
+    omg_line = 2211;
+    omg_p110(omg_add("=> ", v_res), v_col);
+    break L18;
+    }
+    omg_line = 2214;
+    omg_p69();
+    break L18;
+    }
+    omg_line = 2216;
+    omg_p110(omg_add(omg_add("Unknown: ", v_op), " (try 'help')"), 15680580);
     }
     return omg_leave(null);
 }
@@ -9592,67 +9746,64 @@ function omg_p110(v_msg, v_col) {
     let v_lines, v_i, v_ln;
     omg_line = 2030;
     v_lines = omg_p104(v_msg);
-    v_i = 0n;
-    while (omg_line = 2032, omg_lt(v_i, omg_length(v_lines))) {
+    v_i = 0;
+    while (omg_line = 2032, v_i < omg_length(v_lines)) {
         omg_line = 2033;
         v_ln = omg_index(v_lines, v_i);
-        while (omg_line = 2035, omg_gt(omg_length(v_ln), 38n)) {
+        while (omg_line = 2035, omg_length(v_ln) > 38) {
             omg_line = 2036;
-            omg_append(omg_known(v_term_lines, "term_lines", 2036), omg_slice(v_ln, 0n, 38n));
+            omg_append(v_term_lines, omg_slice(v_ln, 0, 38));
             omg_line = 2037;
-            omg_append(omg_known(v_term_cols, "term_cols", 2037), v_col);
+            omg_append(v_term_cols, v_col);
             omg_line = 2038;
-            v_ln = omg_slice(v_ln, 38n, null);
+            v_ln = omg_slice(v_ln, 38, null);
         }
         omg_line = 2040;
-        omg_append(omg_known(v_term_lines, "term_lines", 2040), v_ln);
+        omg_append(v_term_lines, v_ln);
         omg_line = 2041;
-        omg_append(omg_known(v_term_cols, "term_cols", 2041), v_col);
+        omg_append(v_term_cols, v_col);
         omg_line = 2042;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
-    while (omg_line = 2044, omg_gt(omg_length(omg_known(v_term_lines, "term_lines", 2044)), 90n)) {
+    while (omg_line = 2044, omg_length(v_term_lines) > 90) {
         omg_line = 2045;
-        omg_list_pop(v_term_lines, 0n);
+        omg_list_pop(v_term_lines, 0);
         omg_line = 2046;
-        omg_list_pop(omg_known(v_term_cols, "term_cols", 2046), 0n);
+        omg_list_pop(v_term_cols, 0);
     }
-    omg_line = 2048;
-    if (v_term_scroll === OMG_UNSET) omg_undefined("term_scroll");
-    v_term_scroll = 0n;
+    v_term_scroll = 0;
     return omg_leave(null);
 }
 
 function omg_p111(v_id) {
     omg_enter("wm_close", 0);
     let v_nz, v_i;
-    omg_line = 1985;
-    if (omg_lt(v_id, 0n) || omg_ge(v_id, omg_known(v_WIN_COUNT, "WIN_COUNT", 1985))) {
+    if ((v_id < 0) || (v_id >= 9)) {
         return omg_leave(null);
     }
     omg_line = 1986;
-    omg_attr_set(omg_index(omg_known(v_wins, "wins", 1986), v_id), "open", false);
+    omg_attr_set(omg_index(v_wins, v_id), "open", false);
     omg_line = 1987;
     omg_attr_set(omg_index(v_wins, v_id), "min", false);
     v_nz = [];
-    v_i = 0n;
-    while (omg_line = 1990, omg_lt(v_i, omg_length(omg_known(v_z_order, "z_order", 1990)))) {
+    v_i = 0;
+    while (omg_line = 1990, v_i < omg_length(v_z_order)) {
         omg_line = 1991;
-        if (omg_ne(omg_index(v_z_order, v_i), v_id)) {
+        if (omg_index(v_z_order, v_i) !== v_id) {
             omg_line = 1992;
             omg_append(v_nz, omg_index(v_z_order, v_i));
         }
         omg_line = 1994;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     v_z_order = v_nz;
-    if (omg_eq(omg_known(v_focused_win, "focused_win", 1997), v_id)) {
+    if (v_focused_win === v_id) {
         omg_line = 1998;
-        if (omg_gt(omg_length(v_z_order), 0n)) {
+        if (omg_length(v_z_order) > 0) {
             omg_line = 1999;
-            v_focused_win = omg_index(v_z_order, omg_sub(omg_length(v_z_order), 1n));
+            v_focused_win = omg_index(v_z_order, omg_sub(omg_length(v_z_order), 1));
         } else {
-            v_focused_win = -1n;
+            v_focused_win = -1;
         }
     }
     return omg_leave(null);
@@ -9661,61 +9812,55 @@ function omg_p111(v_id) {
 function omg_p112(v_id) {
     omg_enter("wm_focus", 0);
     let v_w, v_nz, v_i;
-    let _0;
-    omg_line = 1966;
-    if (omg_lt(v_id, 0n) || omg_ge(v_id, omg_known(v_WIN_COUNT, "WIN_COUNT", 1966))) {
+    if ((v_id < 0) || (v_id >= 9)) {
         return omg_leave(null);
     }
     omg_line = 1967;
-    v_w = omg_index(omg_known(v_wins, "wins", 1967), v_id);
+    v_w = omg_index(v_wins, v_id);
     omg_line = 1968;
     omg_attr_set(v_w, "open", true);
     omg_line = 1969;
     omg_attr_set(v_w, "min", false);
     v_nz = [];
-    v_i = 0n;
-    while (omg_line = 1972, omg_lt(v_i, omg_length(omg_known(v_z_order, "z_order", 1972)))) {
+    v_i = 0;
+    while (omg_line = 1972, v_i < omg_length(v_z_order)) {
         omg_line = 1973;
-        if (omg_ne(omg_index(v_z_order, v_i), v_id)) {
+        if (omg_index(v_z_order, v_i) !== v_id) {
             omg_line = 1974;
             omg_append(v_nz, omg_index(v_z_order, v_i));
         }
         omg_line = 1976;
-        v_i = omg_add(v_i, 1n);
+        v_i = omg_add(v_i, 1);
     }
     omg_line = 1978;
     omg_append(v_nz, v_id);
     v_z_order = v_nz;
-    _0 = v_id;
-    omg_line = 1980;
-    if (v_focused_win === OMG_UNSET) omg_undefined("focused_win");
-    v_focused_win = _0;
+    v_focused_win = v_id;
     return omg_leave(null);
 }
 
 function omg_p113(v_id) {
     omg_enter("wm_minimize", 0);
     let v_i, v_wid;
-    omg_line = 2008;
-    if (omg_lt(v_id, 0n) || omg_ge(v_id, omg_known(v_WIN_COUNT, "WIN_COUNT", 2008))) {
+    if ((v_id < 0) || (v_id >= 9)) {
         return omg_leave(null);
     }
     omg_line = 2009;
-    omg_attr_set(omg_index(omg_known(v_wins, "wins", 2009), v_id), "min", true);
-    if (omg_eq(omg_known(v_focused_win, "focused_win", 2010), v_id)) {
-        v_focused_win = -1n;
+    omg_attr_set(omg_index(v_wins, v_id), "min", true);
+    if (v_focused_win === v_id) {
+        v_focused_win = -1;
         omg_line = 2012;
-        v_i = omg_sub(omg_length(omg_known(v_z_order, "z_order", 2012)), 1n);
-        while (omg_line = 2013, omg_ge(v_i, 0n)) {
+        v_i = omg_sub(omg_length(v_z_order), 1);
+        while (v_i >= 0) {
             omg_line = 2014;
             v_wid = omg_index(v_z_order, v_i);
             omg_line = 2015;
-            if (omg_truthy(omg_attr(omg_index(v_wins, v_wid), "open")) && !omg_truthy(omg_attr(omg_index(v_wins, v_wid), "min"))) {
+            if (omg_truthy(omg_attr(omg_index(v_wins, v_wid), "open")) && (omg_truthy(omg_attr(omg_index(v_wins, v_wid), "min")) === false)) {
                 v_focused_win = v_wid;
                 break;
             }
             omg_line = 2019;
-            v_i = omg_sub(v_i, 1n);
+            v_i = omg_sub(v_i, 1);
         }
     }
     return omg_leave(null);
@@ -9837,118 +9982,118 @@ omg_func_table.set("wm_focus", new OmgProc(omg_p112, null, "wm_focus", 1, 0));
 omg_func_table.set("wm_minimize", new OmgProc(omg_p113, null, "wm_minimize", 1, 0));
 
 function omg_main() {
-    v_FB_W = 640n;
-    v_FB_H = 400n;
-    v_FB_STRIDE = 1920n;
-    v_FB_BYTES = 768000n;
-    v_DESK_H = 372n;
-    v_TASKBAR_H = 28n;
-    v_TITLEBAR_H = 22n;
-    v_WIN_TERM = 0n;
-    v_WIN_EDIT = 1n;
-    v_WIN_FILES = 2n;
-    v_WIN_SYNTH = 3n;
-    v_WIN_3D = 4n;
-    v_WIN_PAINT = 5n;
-    v_WIN_SNAKE = 6n;
-    v_WIN_CALC = 7n;
-    v_WIN_SYSMON = 8n;
-    v_WIN_COUNT = 9n;
-    v_COL_WHITE = 16777215n;
-    v_COL_TEXT = 15133944n;
-    v_COL_MUTED = 9214136n;
-    v_COL_DIM = 5923970n;
-    v_COL_SHADOW = 395022n;
-    v_COL_BG_WIN = 1448226n;
-    v_COL_BG_SUB = 856088n;
-    v_COL_BG_BAR = 1975091n;
-    v_COL_BORDER_ACT = 7102704n;
-    v_COL_BORDER_INACT = 2830918n;
-    v_COL_TITLE_ACT = 4997048n;
-    v_COL_TITLE_HI = 6773211n;
-    v_COL_TITLE_INACT = 2303798n;
-    v_COL_TASKBAR = 987936n;
-    v_COL_TASKBAR_LINE = 3226462n;
-    v_COL_START_BTN = 5391828n;
-    v_COL_START_HI = 6970864n;
-    v_COL_INDIGO = 7102704n;
-    v_COL_VIOLET = 10980346n;
-    v_COL_CYAN = 2942664n;
-    v_COL_GREEN = 3462041n;
-    v_COL_AMBER = 16096779n;
-    v_COL_RED = 15680580n;
-    v_COL_BLUE = 6333946n;
-    v_COL_PINK = 15485081n;
+    v_FB_W = 640;
+    v_FB_H = 400;
+    v_FB_STRIDE = 1920;
+    v_FB_BYTES = 768000;
+    v_DESK_H = 372;
+    v_TASKBAR_H = 28;
+    v_TITLEBAR_H = 22;
+    v_WIN_TERM = 0;
+    v_WIN_EDIT = 1;
+    v_WIN_FILES = 2;
+    v_WIN_SYNTH = 3;
+    v_WIN_3D = 4;
+    v_WIN_PAINT = 5;
+    v_WIN_SNAKE = 6;
+    v_WIN_CALC = 7;
+    v_WIN_SYSMON = 8;
+    v_WIN_COUNT = 9;
+    v_COL_WHITE = 16777215;
+    v_COL_TEXT = 15133944;
+    v_COL_MUTED = 9214136;
+    v_COL_DIM = 5923970;
+    v_COL_SHADOW = 395022;
+    v_COL_BG_WIN = 1448226;
+    v_COL_BG_SUB = 856088;
+    v_COL_BG_BAR = 1975091;
+    v_COL_BORDER_ACT = 7102704;
+    v_COL_BORDER_INACT = 2830918;
+    v_COL_TITLE_ACT = 4997048;
+    v_COL_TITLE_HI = 6773211;
+    v_COL_TITLE_INACT = 2303798;
+    v_COL_TASKBAR = 987936;
+    v_COL_TASKBAR_LINE = 3226462;
+    v_COL_START_BTN = 5391828;
+    v_COL_START_HI = 6970864;
+    v_COL_INDIGO = 7102704;
+    v_COL_VIOLET = 10980346;
+    v_COL_CYAN = 2942664;
+    v_COL_GREEN = 3462041;
+    v_COL_AMBER = 16096779;
+    v_COL_RED = 15680580;
+    v_COL_BLUE = 6333946;
+    v_COL_PINK = 15485081;
     v_os_initialized = false;
-    v_win_handle = -1n;
-    v_aud_handle = -1n;
+    v_win_handle = -1;
+    v_aud_handle = -1;
     v_audio_enabled = true;
     omg_line = 86;
-    v_fb = omg_bytes_repeat(0n, 1n);
+    v_fb = omg_bytes_repeat(0, 1);
     omg_line = 87;
-    v_wp_buf = omg_bytes_repeat(0n, 1n);
+    v_wp_buf = omg_bytes_repeat(0, 1);
     v_row_cache = new Map();
-    v_clip_x0 = 0n;
-    v_clip_y0 = 0n;
-    v_clip_x1 = 640n;
-    v_clip_y1 = 400n;
+    v_clip_x0 = 0;
+    v_clip_y0 = 0;
+    v_clip_x1 = 640;
+    v_clip_y1 = 400;
     omg_line = 95;
-    v_font_rows = omg_bytes_repeat(0n, 1n);
+    v_font_rows = omg_bytes_repeat(0, 1);
     v_glyph_ops = [];
     v_glyph_map = new Map();
     v_glyph_idx = new Map();
     v_sin_tbl = [];
     v_cos_tbl = [];
-    v_wp_theme = 0n;
+    v_wp_theme = 0;
     v_wp_names = ["Cosmic Nebula", "Synthwave Sunset", "Midnight Matrix", "Nord Frost"];
     v_tw_x = [];
     v_tw_y = [];
     v_tw_p = [];
     v_boot_active = true;
-    v_boot_elapsed = 0n;
-    v_BOOT_DURATION = 1800n;
-    v_os_time_ms = 0n;
-    v_os_frames = 0n;
-    v_fps_cur = 60n;
-    v_fps_frames = 0n;
-    v_fps_accum = 0n;
-    v_last_dt = 16n;
-    v_mx = 320n;
-    v_my = 200n;
+    v_boot_elapsed = 0;
+    v_BOOT_DURATION = 1800;
+    v_os_time_ms = 0;
+    v_os_frames = 0;
+    v_fps_cur = 60;
+    v_fps_frames = 0;
+    v_fps_accum = 0;
+    v_last_dt = 16;
+    v_mx = 320;
+    v_my = 200;
     v_mb_down = false;
-    v_hover_icon = -1n;
+    v_hover_icon = -1;
     v_hover_start = false;
     v_start_open = false;
-    v_drag_win = -1n;
-    v_drag_ox = 0n;
-    v_drag_oy = 0n;
+    v_drag_win = -1;
+    v_drag_ox = 0;
+    v_drag_oy = 0;
     v_wins = [];
     v_z_order = [];
-    v_focused_win = 0n;
+    v_focused_win = 0;
     v_icon_labels = ["Terminal", "OMG Edit", "Files", "Synth", "OMG 3D", "Paint", "Snake", "Calc", "SysMon"];
-    v_icon_colors = [2942664n, 10980346n, 6333946n, 15485081n, 7102704n, 16096779n, 3462041n, 9090303n, 3718648n];
-    v_AUDIO_RATE = 44100n;
-    v_AUDIO_HALF = 368n;
-    v_AUDIO_BYTES = 2944n;
+    v_icon_colors = [2942664, 10980346, 6333946, 15485081, 7102704, 16096779, 3462041, 9090303, 3718648];
+    v_AUDIO_RATE = 44100;
+    v_AUDIO_HALF = 368;
+    v_AUDIO_BYTES = 2944;
     omg_line = 144;
-    v_audio_pcm = omg_bytes_repeat(0n, 1n);
+    v_audio_pcm = omg_bytes_repeat(0, 1);
     v_wave_tables = [];
     v_v_active = [false, false, false, false];
-    v_v_phase = [0n, 0n, 0n, 0n];
-    v_v_step = [0n, 0n, 0n, 0n];
-    v_v_wave = [0n, 0n, 0n, 0n];
-    v_v_env = [0n, 0n, 0n, 0n];
-    v_v_rem = [0n, 0n, 0n, 0n];
-    v_synth_wave = 0n;
-    v_synth_song = 0n;
+    v_v_phase = [0, 0, 0, 0];
+    v_v_step = [0, 0, 0, 0];
+    v_v_wave = [0, 0, 0, 0];
+    v_v_env = [0, 0, 0, 0];
+    v_v_rem = [0, 0, 0, 0];
+    v_synth_wave = 0;
+    v_synth_song = 0;
     v_synth_playing = false;
-    v_synth_step_idx = 0n;
-    v_synth_step_ms = 0n;
-    v_synth_lit_key = -1n;
-    v_synth_lit_ms = 0n;
+    v_synth_step_idx = 0;
+    v_synth_step_ms = 0;
+    v_synth_lit_key = -1;
+    v_synth_lit_ms = 0;
     v_synth_osc = [];
     v_chime_queue = [];
-    v_piano_freqs = [262n, 277n, 294n, 311n, 330n, 349n, 370n, 392n, 415n, 440n, 466n, 494n, 523n];
+    v_piano_freqs = [262, 277, 294, 311, 330, 349, 370, 392, 415, 440, 466, 494, 523];
     v_piano_keys = ["a", "w", "s", "e", "d", "f", "t", "g", "y", "h", "u", "j", "k"];
     v_piano_names = ["C4", "C#", "D4", "D#", "E4", "F4", "F#", "G4", "G#", "A4", "A#", "B4", "C5"];
     v_fs_files = new Map();
@@ -9956,75 +10101,75 @@ function omg_main() {
     v_term_cols = [];
     v_term_input = "";
     v_term_hist = [];
-    v_term_hist_idx = 0n;
-    v_term_scroll = 0n;
+    v_term_hist_idx = 0;
+    v_term_scroll = 0;
     v_edit_fname = "hello.omg";
     v_edit_lines = [];
     v_edit_hl_cache = new Map();
-    v_edit_row = 0n;
-    v_edit_col = 0n;
-    v_edit_scroll = 0n;
+    v_edit_row = 0;
+    v_edit_col = 0;
+    v_edit_scroll = 0;
     v_edit_dirty = false;
     v_edit_status = "Ready";
-    v_files_sel = 0n;
+    v_files_sel = 0;
     v_files_status = "6 files in OMGFS";
-    v_d3_shape = 0n;
+    v_d3_shape = 0;
     v_d3_auto = true;
     v_d3_stars = true;
-    v_d3_ax = 28n;
-    v_d3_ay = 14n;
-    v_d3_az = 0n;
+    v_d3_ax = 28;
+    v_d3_ay = 14;
+    v_d3_az = 0;
     v_d3_drag = false;
-    v_d3_lx = 0n;
-    v_d3_ly = 0n;
+    v_d3_lx = 0;
+    v_d3_ly = 0;
     v_d3_star_x = [];
     v_d3_star_y = [];
     v_d3_star_z = [];
     v_d3_verts_all = [];
     v_d3_edges_all = [];
-    v_PAINT_W = 280n;
-    v_PAINT_H = 192n;
+    v_PAINT_W = 280;
+    v_PAINT_H = 192;
     omg_line = 215;
-    v_paint_rgb = omg_bytes_repeat(0n, 1n);
-    v_paint_col_idx = 0n;
-    v_paint_brush = 3n;
+    v_paint_rgb = omg_bytes_repeat(0, 1);
+    v_paint_col_idx = 0;
+    v_paint_brush = 3;
     v_paint_drawing = false;
-    v_paint_lx = -1n;
-    v_paint_ly = -1n;
-    v_paint_palette = [2942664n, 10980346n, 15485081n, 16096779n, 3462041n, 6333946n, 15680580n, 16777215n, 7102704n, 16638023n, 9741240n, 921882n];
-    v_SNAKE_W = 24n;
-    v_SNAKE_H = 16n;
+    v_paint_lx = -1;
+    v_paint_ly = -1;
+    v_paint_palette = [2942664, 10980346, 15485081, 16096779, 3462041, 6333946, 15680580, 16777215, 7102704, 16638023, 9741240, 921882];
+    v_SNAKE_W = 24;
+    v_SNAKE_H = 16;
     v_snake_xs = [];
     v_snake_ys = [];
-    v_snake_dir = 0n;
-    v_snake_ndir = 0n;
-    v_snake_fx = 16n;
-    v_snake_fy = 8n;
-    v_snake_score = 0n;
-    v_snake_best = 0n;
+    v_snake_dir = 0;
+    v_snake_ndir = 0;
+    v_snake_fx = 16;
+    v_snake_fy = 8;
+    v_snake_score = 0;
+    v_snake_best = 0;
     v_snake_over = false;
     v_snake_paused = false;
-    v_snake_accum = 0n;
-    v_snake_rng = 1369094286n;
+    v_snake_accum = 0;
+    v_snake_rng = 1369094286;
     v_calc_disp = "0";
     v_calc_expr = "";
     v_calc_acc = 0.0;
     v_calc_op = "";
     v_calc_fresh = true;
     v_sysmon_hist = [];
-    v_sysmon_sample_ms = 0n;
+    v_sysmon_sample_ms = 0;
     v_ip_toks = [];
-    v_ip_pos = 0n;
+    v_ip_pos = 0;
     v_ip_env = new Map();
     v_ip_procs = new Map();
     v_ip_out = [];
-    v_ip_steps = 0n;
+    v_ip_steps = 0;
     v_ip_err = "";
     v_ip_ret_flag = false;
     v_ip_ret_val = null;
     v_ip_brk_flag = false;
     v_ip_cnt_flag = false;
-    v_ip_depth = 0n;
+    v_ip_depth = 0;
     v_imin = new OmgProc(omg_p37, null, "imin", 2, 0);
     v_imax = new OmgProc(omg_p36, null, "imax", 2, 0);
     v_iclamp = new OmgProc(omg_p35, null, "iclamp", 3, 0);

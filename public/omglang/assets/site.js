@@ -55,7 +55,7 @@
     'hex', 'binary', 'float_bits', 'bits_to_float', 'type_of',
     'freeze', 'dict_keys', 'has_key', 'dict_delete',
     'list_repeat', 'list_pop', 'list_truncate', 'list_join', 'append',
-    'bytes_repeat', 'to_bytes', 'bytes_copy',
+    'bytes_repeat', 'bytes_shared', 'to_bytes', 'bytes_copy',
     'read_file', 'file_open', 'file_read', 'file_write', 'file_close', 'file_seek', 'file_tell',
     'file_exists', 'is_dir', 'file_size', 'file_mtime', 'read_dir', 'make_dir',
     'file_remove', 'file_rename', 'chmod',

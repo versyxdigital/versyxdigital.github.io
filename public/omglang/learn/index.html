@@ -1598,6 +1598,7 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>list_join(parts, sep)</code></td><td>Join a list of strings with separator <code>sep</code> in linear time.</td></tr>
                 <tr><td><code>list_repeat(v, n)</code></td><td>New list holding <code>n</code> copies of <code>v</code>.</td></tr>
                 <tr><td><code>bytes_repeat(v, n)</code></td><td>New byte list holding <code>n</code> copies of byte <code>v</code> (<code>0..255</code>).</td></tr>
+                <tr><td><code>bytes_shared(n)</code></td><td>The same with zeros, in memory that the program shares with the copies that <code>fork()</code> makes of it.</td></tr>
                 <tr><td><code>to_bytes(x)</code></td><td>New byte list from a list of <code>0..255</code>, a string's UTF-8 bytes, or a byte list.</td></tr>
                 <tr><td><code>bytes_copy(src, from, dst, to, n)</code></td><td>Copy <code>n</code> bytes between byte lists (overlap-safe, never grows <code>dst</code>).</td></tr>
 
@@ -1656,7 +1657,7 @@ facts max(1, 2) == 1        # wrong on purpose
 
                 <tr><th colspan="2">Windows, clipboard and audio — native and VM</th></tr>
                 <tr><td><code>window_open(title, w, h)</code>, <code>window_close(w)</code></td><td>Open or close a native graphics window (Linux X11 or Windows; C backend via optional SDL2 HAL).</td></tr>
-                <tr><td><code>window_draw(w, pixels, width)</code>, <code>window_poll(w)</code></td><td>Blit <code>0xRRGGBB</code> pixels to the window; poll keyboard, mouse and close events.</td></tr>
+                <tr><td><code>window_draw(w, pixels, width)</code>, <code>window_poll(w)</code></td><td>Show a picture in the window, from <code>0xRRGGBB</code> numbers or from bytes; poll keyboard, mouse and close events.</td></tr>
                 <tr><td><code>window_title(w, s)</code>, <code>window_cursor(w, show)</code></td><td>Set window title; show or hide the mouse cursor.</td></tr>
                 <tr><td><code>clipboard_get(w)</code>, <code>clipboard_set(w, s)</code></td><td>Read or write the system clipboard.</td></tr>
                 <tr><td><code>audio_open(rate, ch)</code>, <code>audio_close(a)</code></td><td>Open or close a 16-bit PCM audio output stream (Linux PulseAudio or Windows).</td></tr>
@@ -1687,9 +1688,9 @@ facts max(1, 2) == 1        # wrong on purpose
             folder <code>omg</code> was run from.
           </p>
           <p>
-            Calling C libraries works in programs built for Linux and Windows on x86-64, in what <code>omg hello.omg</code>
-            runs there, and with <code>--target c</code>. The interpreter, the prompt and the JavaScript back end raise a
-            <code>ValueError</code> that can be caught.
+            Calling C libraries works in programs built for Linux, for Windows and for Macs with Apple's processors, in what
+            <code>omg hello.omg</code> runs there, and with <code>--target c</code>. JavaScript raises a
+            <code>ValueError</code> that can be caught, and so do the interpreter and the prompt on Linux.
           </p>
           <p>
             OS-level built-ins (TCP sockets, native windows, audio, PTYs, Native C FFI, raw terminal input,
