@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.31",
+      "softwareVersion": "0.1.32",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.31" />
-  <script src="./app.js?v=0.1.31" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.32" />
+  <script src="./app.js?v=0.1.32" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -165,15 +165,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.31"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.32"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.31 release notes on GitHub"
+          title="View v0.1.32 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.31</span>
+          <span data-release-tag>v0.1.32</span>
         </a>
         <a
           class="icon-link"
@@ -226,7 +226,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.31</span></span>
+            <span>Download <span data-release-tag>v0.1.32</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -249,7 +249,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.31</span></span>
+          <span>BUILD <span data-release-tag>v0.1.32</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -277,7 +277,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.31</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.32</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -1431,7 +1431,7 @@
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.31)</span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.32)</span>
               </div>
               <div class="roadmap-rail-row" style="--rail-cols: 8;">
                 <div class="roadmap-track" aria-hidden="true">
@@ -3020,7 +3020,7 @@
                       <span>Copy</span>
                     </button>
                   </div>
-                  <pre><code>VersyxDesk-Host.exe --bind &lt;your-tailscale-ip&gt;</code></pre>
+                  <pre tabindex="0"><code>VersyxDesk-Host.exe --bind &lt;your-tailscale-ip&gt;</code></pre>
                 </div>
                 <p>
                   The host remembers this address in its settings file, so you only need to pass
@@ -3113,7 +3113,7 @@
                       <span>Copy</span>
                     </button>
                   </div>
-                  <pre><code>VersyxDesk-Host.exe --install-service</code></pre>
+                  <pre tabindex="0"><code>VersyxDesk-Host.exe --install-service</code></pre>
                 </div>
                 <p>
                   Your existing access token and certificate move across automatically, so your
@@ -3142,6 +3142,13 @@
                     verification and reconnect.
                   </li>
                 </ul>
+
+                <h4>Shared viewing &amp; host logs</h4>
+                <p>
+                  Multiple people can view the same monitor at once on one smooth hardware stream.
+                  You can also open or clear the host log right from Host Settings, including in
+                  Windows Service mode.
+                </p>
               </div>
             </article>
 
@@ -3307,7 +3314,7 @@
                       <span>Copy</span>
                     </button>
                   </div>
-                  <pre><code>{
+                  <pre tabindex="0"><code>{
   "mcpServers": {
     "versyxdesk": {
       "url": "http://127.0.0.1:4680/mcp"
@@ -3325,7 +3332,7 @@
                       <span>Copy</span>
                     </button>
                   </div>
-                  <pre><code># Claude Code
+                  <pre tabindex="0"><code># Claude Code
 claude mcp add --transport http versyxdesk http://127.0.0.1:4680/mcp
 
 # OpenAI Codex CLI
@@ -3546,7 +3553,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>09</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.31</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.32</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -3554,7 +3561,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.31</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.32</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -3570,7 +3577,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.31</span></span>
+                <span>Download Release <span data-release-tag>v0.1.32</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -3607,7 +3614,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.31</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.32</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -3634,7 +3641,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.31</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.32</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -3681,7 +3688,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.31</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.32</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
