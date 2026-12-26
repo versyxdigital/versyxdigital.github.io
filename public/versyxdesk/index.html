@@ -6,7 +6,7 @@
   <title>VersyxDesk — Fast, Encrypted Remote Desktop &amp; AI Workbench</title>
   <meta
     name="description"
-    content="VersyxDesk is a fast, encrypted Windows remote desktop app with 60 FPS zero-copy D3D11 GPU H.264 / HW HEVC streaming across primary and secondary displays (with lossless LZ4 text polish and GPU HDR-to-SDR ACES/Reinhard tone mapping), an opt-in Owner-only ConPTY Integrated Remote Shell drawer (PowerShell/CMD over TLS 1.3 with Job Object isolation and zero MCP exposure), recursive folder sync with automatic chunked resume &amp; an opt-in Remote File Browser, 1-click zero-re-encode live session video recording (MP4 / MKV), attended support tools (click-through fading on-screen laser pointer, drawing annotations &amp; ephemeral Host Card ↔ Client chat), Mission Control instant search, tag groups, optional reachability dots &amp; a global Ctrl+K Command Palette, a customisable global &amp; per-host Windows Key Deck, raw relative mouse lock for 3D/CAD apps, Windows Ink pen/stylus pressure and tilt plus precision trackpad pinch/pan gestures, a Windows DPAPI Security Vault with optional Windows Hello or Master Passphrase unlock, multi-token scoped host access &amp; expiring guest links, passphrase-encrypted .vxdbackup migration, pure-Rust in-process SSH jump-host tunneling, dynamic resolution/DPI matching with Windows Virtual Display Driver support, Privacy Curtain blanking with optional local input lock, attended Knock-to-Connect approval, Direct RDP RDPSND audio, a built-in AI co-pilot supporting up to 8 collaborative co-agents on one desktop (FIFO input lease, fresh-frame epoch verification, Shared Coordination Board, 8-color live reticles, and Local CLI Harness desktop_spawn_agents delegation via ephemeral per-run MCP grants), live Ghost Action Previews, Record-to-Playbook workflow recording &amp; 24-step reusable Playbooks, a Unified Cross-Session Approvals Queue &amp; Multi-Host Fleet Playbook Dispatch, Google Gemini, OpenAI-Compatible &amp; Antigravity CLI providers, 25-tool Cooperative Multi-Host MCP (including atomic semantic UI actions, window control, and shared board) with live SSE Resources, Visual Region Watchers &amp; Smart Alerts with native Windows Action Center notifications, bidirectional chunked file transfers up to 2 GiB, Wake-on-LAN &amp; opt-in confirmed remote power actions, an interactive Help, MCP Quick-Setup &amp; Diagnostics drawer, a 4-tab Host Card (Overview, Access, Chat, Activity), native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, and a zero-config host tray companion. By Versyx Digital."
+    content="VersyxDesk is a fast, encrypted Windows remote desktop app with optional QUIC (UDP + TLS 1.3) multiplexed streaming (independent streams + Opus audio datagrams with instant automatic TCP fallback), Direct RDP parity (CLIPRDR bidirectional PNG/DIB image clipboard, opt-in sandboxed RDPDR Shared Drive \\tsclient\VersyxDesk with Read-Only mode &amp; strict MCP isolation, and multi-monitor MS-RDPEDISP viewing), 60 FPS zero-copy D3D11 GPU H.264 / HW HEVC streaming across primary and secondary displays (with lossless LZ4 text polish and GPU HDR-to-SDR ACES/Reinhard tone mapping), an opt-in Owner-only ConPTY Integrated Remote Shell drawer (PowerShell/CMD over TLS 1.3 with Job Object isolation and zero MCP exposure), recursive folder sync with automatic chunked resume &amp; an opt-in Remote File Browser, 1-click zero-re-encode live session video recording (MP4 / MKV), attended support tools (click-through fading on-screen laser pointer, drawing annotations &amp; ephemeral Host Card ↔ Client chat), Mission Control instant search, tag groups, optional reachability dots &amp; a global Ctrl+K Command Palette, a customisable global &amp; per-host Windows Key Deck, raw relative mouse lock for 3D/CAD apps, Windows Ink pen/stylus pressure and tilt plus precision trackpad pinch/pan gestures, a Windows DPAPI Security Vault with optional Windows Hello or Master Passphrase unlock, multi-token scoped host access &amp; expiring guest links, passphrase-encrypted .vxdbackup migration, pure-Rust in-process SSH jump-host tunneling, dynamic resolution/DPI matching with Windows Virtual Display Driver support, Privacy Curtain blanking with optional local input lock, attended Knock-to-Connect approval, Direct RDP RDPSND audio, a built-in AI co-pilot supporting up to 8 collaborative co-agents on one desktop (FIFO input lease, fresh-frame epoch verification, Shared Coordination Board, 8-color live reticles, and Local CLI Harness desktop_spawn_agents delegation via ephemeral per-run MCP grants), live Ghost Action Previews, Record-to-Playbook workflow recording &amp; 24-step reusable Playbooks, a Unified Cross-Session Approvals Queue &amp; Multi-Host Fleet Playbook Dispatch, Google Gemini, OpenAI-Compatible &amp; Antigravity CLI providers, 25-tool Cooperative Multi-Host MCP (including atomic semantic UI actions, window control, and shared board) with live SSE Resources, Visual Region Watchers &amp; Smart Alerts with native Windows Action Center notifications, bidirectional chunked file transfers up to 2 GiB, Wake-on-LAN &amp; opt-in confirmed remote power actions, an interactive Help, MCP Quick-Setup &amp; Diagnostics drawer, a 4-tab Host Card (Overview, Access, Chat, Activity), native remote cursor sync, Grab All Keys fullscreen mode, multi-session tabs, simultaneous multi-monitor Side-by-Side and pop-out windows, interactive viewport region and protected zone drawing, exportable session DVR replays (Animated WebP, GIF, optional MP4, Markdown audit), 1-click remote host self-updates, zero-typing LAN/Tailscale discovery and pairing links, native Windows UI Automation and offline OCR, low-latency remote system audio, rich image clipboard sync, live RTT/FPS/host telemetry, auto-reconnect, and a zero-config host tray companion. By Versyx Digital."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.28",
+      "softwareVersion": "0.1.29",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.28-1" />
-  <script src="./app.js?v=0.1.28-1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.29-1" />
+  <script src="./app.js?v=0.1.29-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -160,15 +160,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.28"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.29"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.28 release notes on GitHub"
+          title="View v0.1.29 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.28</span>
+          <span data-release-tag>v0.1.29</span>
         </a>
         <a
           class="icon-link"
@@ -220,7 +220,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.28</span></span>
+            <span>Download <span data-release-tag>v0.1.29</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -243,7 +243,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.28</span></span>
+          <span>BUILD <span data-release-tag>v0.1.29</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -271,7 +271,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.28</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.29</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -480,15 +480,18 @@
             <div class="card-icon" aria-hidden="true">
               <svg class="icon"><use href="#ic-monitor" /></svg>
             </div>
-            <h3>Direct 60 FPS Zero-Copy GPU Video, HDR &amp; Audio</h3>
+            <h3>Direct 60 FPS QUIC &amp; Zero-Copy GPU Video, HDR &amp; Direct RDP Parity</h3>
             <p>
-              Stream Windows desktops at 60 FPS with zero-copy D3D11 GPU Media Foundation H.264 /
-              HW HEVC across primary and subscribed secondary displays, GPU HDR-to-SDR ACES/Reinhard
-              tone mapping for Windows 11 HDR monitors, lossless LZ4 text polish (or automatic
-              dirty-region tiles), native remote cursor shape sync, simultaneous multi-monitor
-              Side-by-Side or pop-out GPUI windows over one TLS 1.3 tunnel, low-latency 48 kHz Opus
-              and Direct RDP <code>RDPSND</code> audio, dynamic resolution/DPI matching with Virtual
-              Display Driver integration, and live RTT, FPS, bitrate, and host CPU/RAM telemetry.
+              Stream Windows desktops at 60 FPS over optional <strong>QUIC (UDP + TLS 1.3)</strong>
+              multiplexed streams and Opus audio datagrams (eliminating TCP head-of-line blocking on
+              lossy Wi-Fi and WAN Tailscale routes with instant automatic TCP fallback), backed by
+              zero-copy D3D11 GPU Media Foundation H.264 / HW HEVC across primary and subscribed
+              secondary displays, GPU HDR-to-SDR ACES/Reinhard tone mapping, lossless LZ4 text
+              polish, native cursor sync, simultaneous multi-monitor Side-by-Side or pop-out GPUI
+              windows, 48 kHz Opus audio, dynamic resolution/DPI matching with VDD integration, and
+              full <strong>Direct RDP parity</strong> (<code>RDPSND</code> audio,
+              <code>CLIPRDR</code> image clipboard, opt-in sandboxed <code>RDPDR</code> Shared Drive,
+              and multi-monitor <code>MS-RDPEDISP</code> viewing).
             </p>
           </article>
 
@@ -1116,8 +1119,8 @@
         <ol class="security-flow" aria-label="How every VersyxDesk connection is protected">
           <li>
             <span class="flow-step mono">01</span>
-            <strong>TLS 1.3 Encryption</strong>
-            <p>Every frame, system audio stream, keystroke, clipboard text or screenshot, telemetry reading, and file moves through an encrypted TLS 1.3 tunnel.</p>
+            <strong>TLS 1.3 Encryption (QUIC &amp; TCP)</strong>
+            <p>Every frame, system audio stream, keystroke, clipboard text or screenshot, telemetry reading, and file moves through a strict TLS 1.3 tunnel over QUIC (UDP) or TCP.</p>
           </li>
           <li>
             <span class="flow-step mono">02</span>
@@ -1397,14 +1400,14 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">15 OF 18 MILESTONES SHIPPED</span>
+          <span class="rule-meta">16 OF 18 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
           <h2>Shipped in the open. <span>Built in milestones.</span></h2>
           <p class="section-lead">
             Every milestone lands end-to-end across our three-crate Rust workspace with strict CI
-            checks and zero runtime bloat. Inspect what just shipped, see what is up next, or
+            checks and zero runtime bloat. Inspect what just shipped, see what is in backlog, or
             explore all 52 tracked capabilities.
           </p>
         </div>
@@ -1414,25 +1417,25 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">15 / 18</strong>
+              <strong class="mono tabular">16 / 18</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 83.3%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 88.9%;"></span>
               </div>
-              <span>M1–M15 shipped · M16 next · M17–M18 backlog</span>
+              <span>M1–M16 shipped · M17–M18 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">46 <span class="rm-metric-dim">/ 52</span></strong>
-              <span>46 shipped · 2 next · 4 backlog</span>
+              <strong class="mono tabular">48 <span class="rm-metric-dim">/ 52</span></strong>
+              <span>48 shipped · 4 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
-            <dt class="mono">NEXT UP</dt>
+            <dt class="mono">BACKLOG HORIZON</dt>
             <dd>
-              <strong>Milestone 16</strong>
-              <span>Low-Latency QUIC Transport &amp; Direct RDP Parity (2)</span>
+              <strong>Milestone 17</strong>
+              <span>Windows Installer, Code Signing &amp; Distribution (3)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1477,26 +1480,25 @@
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
-              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (46)</span>
-              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (2)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (48)</span>
               <span class="rm-legend-item"><span class="rm-dot is-backlog" aria-hidden="true"></span>Backlog (4)</span>
             </div>
           </div>
 
-          <!-- Interactive Tri-Phase Schematic Flightpath Rail (M1-M15 Shipped + M16 Horizon + M17-M18 Backlog) -->
+          <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1-M16 Shipped + M17-M18 Backlog) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.28)</span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.29)</span>
               </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 15;">
+              <div class="roadmap-rail-row" style="--rail-cols: 8;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
-                  <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 100%; opacity: 1;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M15)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M8)">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1679,7 +1681,16 @@
                     <span class="rm-node-name">Files, Power &amp; Polish</span>
                     <span class="rm-node-sub mono">4 shipped</span>
                   </button>
+                </div>
+              </div>
 
+              <div class="roadmap-rail-row" style="--rail-cols: 8; margin-top: 14px;">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 100%; opacity: 1;"></div>
+                </div>
+
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M9 to M16)">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1819,10 +1830,10 @@
                   </button>
 
                   <button
-                    class="rm-node is-shipped is-active"
+                    class="rm-node is-shipped"
                     type="button"
                     role="tab"
-                    aria-selected="true"
+                    aria-selected="false"
                     data-rm-node="m15"
                     data-rm-index="14"
                     data-rm-short="M15 · Shell &amp; Files"
@@ -1838,6 +1849,29 @@
                     </span>
                     <span class="rm-node-tag mono">M15 · v0.1.28</span>
                     <span class="rm-node-name">Shell &amp; Files</span>
+                    <span class="rm-node-sub mono">2 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped is-active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    data-rm-node="m16"
+                    data-rm-index="15"
+                    data-rm-short="M16 · QUIC &amp; RDP Parity"
+                    data-rm-title="Low-Latency QUIC Transport &amp; Direct RDP Parity"
+                    data-rm-eyebrow="MILESTONE 16 · SHIPPED IN v0.1.29"
+                    data-rm-summary="Eliminate TCP head-of-line blocking on lossy Wi-Fi and WAN Tailscale routes via optional pure-Rust QUIC (UDP + TLS 1.3, ALPN versyxdesk-v2) multiplexed streams and Opus audio datagrams with instant automatic TCP fallback, preserving identical cert-bound mutual HMAC auth and Knock-to-Connect; and bring Direct RDP fallback parity with CLIPRDR PNG/DIB image clipboard sync, opt-in sandboxed RDPDR Shared Drive redirection (\\tsclient\VersyxDesk with Read-Only mode &amp; strict MCP isolation), and multi-monitor MS-RDPEDISP viewing."
+                    data-rm-crates="core,host,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.29"
+                    data-rm-release-label="Release v0.1.29"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M16 · v0.1.29</span>
+                    <span class="rm-node-name">QUIC &amp; RDP Parity</span>
                     <span class="rm-node-sub mono">2 shipped · Latest</span>
                   </button>
                 </div>
@@ -1846,50 +1880,15 @@
 
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
-                <span class="rm-dot is-next" aria-hidden="true"></span>
-                <span>PHASE 02 · PRIORITISED HORIZON (M16)</span>
-              </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 1;">
-                <div class="roadmap-track" aria-hidden="true">
-                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
-                </div>
-
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Prioritised horizon (M16)">
-                  <button
-                    class="rm-node is-next"
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    data-rm-node="m16"
-                    data-rm-index="15"
-                    data-rm-short="M16 · QUIC &amp; RDP Parity"
-                    data-rm-title="Low-Latency QUIC Transport &amp; Direct RDP Parity"
-                    data-rm-eyebrow="MILESTONE 16 · NEXT UP"
-                    data-rm-summary="Eliminate TCP head-of-line blocking on lossy Wi-Fi and WAN Tailscale routes via optional QUIC (UDP + TLS 1.3) multiplexed streams, and expand Direct RDP fallback parity with CLIPRDR image clipboard sync, RDPDR file transfers, and multi-monitor RDP."
-                    data-rm-crates="core,host,app"
-                    data-rm-release=""
-                    data-rm-release-label=""
-                  >
-                    <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M16 · NEXT UP</span>
-                    <span class="rm-node-name">QUIC &amp; RDP Parity</span>
-                    <span class="rm-node-sub mono">2 planned</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="roadmap-rail-phase">
-              <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-backlog" aria-hidden="true"></span>
-                <span>PHASE 03 · BACKLOG (M17 – M18)</span>
+                <span>PHASE 02 · BACKLOG (M17 – M18)</span>
               </div>
               <div class="roadmap-rail-row" style="--rail-cols: 2;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-active" data-rm-track-active="2" style="--active-pct: 0%; opacity: 0;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 03: Backlog (M17 to M18)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Backlog (M17 to M18)">
                   <button
                     class="rm-node is-backlog"
                     type="button"
@@ -1941,8 +1940,7 @@
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
               <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (52)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (46)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (2)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (48)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="backlog">Backlog (4)</button>
             </div>
 
@@ -1962,26 +1960,28 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 15 · SHIPPED IN v0.1.28</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 16 · SHIPPED IN v0.1.29</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.28"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.29"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.28</span>
+                    <span data-rm-release-text>Release v0.1.29</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
-                <h3 data-rm-stage-title>Integrated Remote Shell &amp; Advanced File Management</h3>
+                <h3 data-rm-stage-title>Low-Latency QUIC Transport &amp; Direct RDP Parity</h3>
                 <p data-rm-stage-summary>
-                  Multiplex an opt-in Owner-only interactive Windows ConPTY PowerShell/CMD terminal
-                  drawer (<kbd>Ctrl+~</kbd>) over Native v2 TLS 1.3 with Job Object isolation,
-                  fail-closed interactive user tokens under <code>SYSTEM</code>, and zero MCP
-                  exposure; and extend chunked v2 transfers (<code>&lt;= 2 GiB</code>) with
-                  recursive folder streaming, automatic resume across reconnects (256 KiB aligned
-                  offset + SHA-256 verification), and an opt-in impersonated Remote File Browser.
+                  Eliminate TCP head-of-line blocking on lossy Wi-Fi and WAN Tailscale routes via
+                  optional pure-Rust QUIC (UDP + TLS 1.3, ALPN <code>versyxdesk-v2</code>)
+                  multiplexed streams and Opus audio datagrams with instant automatic TCP fallback,
+                  preserving identical cert-bound mutual HMAC auth and Knock-to-Connect; and bring
+                  Direct RDP fallback parity with <code>CLIPRDR</code> PNG/DIB image clipboard sync,
+                  opt-in sandboxed <code>RDPDR</code> Shared Drive redirection
+                  (<code>\\tsclient\VersyxDesk</code> with Read-Only mode &amp; strict MCP
+                  isolation), and multi-monitor <code>MS-RDPEDISP</code> viewing.
                 </p>
               </div>
 
@@ -2033,14 +2033,14 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 2 capabilities in Milestone 15</span>
+              <span class="rm-count mono" data-rm-count>Showing 2 capabilities in Milestone 16</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M14 · Command &amp; Recording</span>
+                  <span data-rm-prev-label>M15 · Shell &amp; Files</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M16 · QUIC &amp; RDP Parity</span>
+                  <span data-rm-next-label>M17 · Installer &amp; Signing</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
@@ -2870,35 +2870,43 @@
                 </div>
               </article>
 
-              <!-- M16 (Next Up): Low-Latency QUIC Transport & Direct RDP Parity (2) -->
-              <article class="rm-card" data-rm-milestone="m16" data-rm-status="next" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
+              <!-- M16 (v0.1.29): Low-Latency QUIC Transport & Direct RDP Parity (2) -->
+              <article class="rm-card" data-rm-milestone="m16" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M16</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.29</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Optional QUIC (UDP + TLS 1.3) Transport</h4>
                 <p>
-                  Add an optional QUIC transport preserving Versyx Native v2’s exact TLS 1.3
-                  cert-bound mutual HMAC authentication, giving independent streams and datagrams
-                  for input, Opus audio, video frames, and bulk file transfers to eliminate TCP
-                  head-of-line blocking on lossy Wi-Fi and WAN Tailscale routes.
+                  Pure-Rust <code>quinn</code> + <code>rustls</code> (<code>ring</code>, ALPN
+                  <code>versyxdesk-v2</code>) transport on UDP <code>:4685</code> preserving Versyx
+                  Native v2’s exact TLS 1.3 cert-bound mutual HMAC auth, pre-auth zero metadata
+                  disclosure, and Knock-to-Connect — with 6 independent streams plus unreliable Opus
+                  audio datagrams, instant automatic TCP fallback, Host Card QUIC toggle, live
+                  <code>QUIC</code>/<code>TCP</code>/<code>SSH</code> badges, and cumulative packet
+                  loss &amp; <code>CWND</code> telemetry.
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-host</span><span>versyxdesk-app</span>
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m16" data-rm-status="next" data-rm-track="media" data-rm-crates="core,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m16" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-next">NEXT · M16</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.29</span>
                   <span class="rm-track-tag">PROTOCOL &amp; MEDIA</span>
                 </div>
                 <h4>Direct RDP Parity (<code>CLIPRDR</code> Images, <code>RDPDR</code> Files &amp; Multi-Monitor)</h4>
                 <p>
-                  Extend <code>direct_rdp</code> (<code>ironrdp</code>) with rich PNG/DIB image
-                  clipboard sync over <code>CLIPRDR</code>, drive/file transfer redirection via
-                  <code>RDPDR</code>, and multi-monitor RDP viewing for locked-down Windows PCs
-                  where <code>VersyxDesk-Host.exe</code> cannot be installed.
+                  Extended <code>direct_rdp</code> (<code>ironrdp</code> + <code>ironrdp-rdpdr</code>)
+                  with bidirectional <code>CF_DIB</code>/<code>CF_DIBV5</code>/<code>PNG</code>
+                  image clipboard sync over <code>CLIPRDR</code> (strict FIFO sequencing), opt-in
+                  sandboxed Shared Drive redirection (<code>\\tsclient\VersyxDesk</code> with
+                  Read-Only mode, live-HANDLE reparse/TOCTOU confinement, 2 GiB cap, live Controls
+                  activity feed &amp; strict MCP isolation), and multi-monitor
+                  <code>MS-RDPEDISP</code> viewing (<code>Single</code>, <code>Match Local</code>,
+                  <code>Dual 1080p</code>, <code>Dual 1440p</code>, Side-by-Side &amp; Pop-Out
+                  windows).
                 </p>
                 <div class="rm-card-crates mono">
                   <span>versyxdesk-core</span><span>versyxdesk-app</span>
@@ -2992,7 +3000,7 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.28</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.29</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -3000,7 +3008,7 @@
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.28</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.29</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -3016,7 +3024,7 @@
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.28</span></span>
+                <span>Download Release <span data-release-tag>v0.1.29</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -3053,21 +3061,27 @@
                 drawing annotations &amp; ephemeral Host ↔ Client chat drawer, Session Tab Bar
                 (<kbd>Ctrl+Tab</kbd>), TopBar
                 scoped-token pill &amp; Watch-mode gating, LAN mDNS &amp; Tailscale host discovery,
-                one-click <code>versyxdesk://</code> Quick Pair with pre-auth TLS pinning, 60 FPS
+                one-click <code>versyxdesk://</code> Quick Pair with pre-auth TLS pinning, optional
+                <strong>QUIC (UDP + TLS 1.3)</strong> multiplexed transport (Auto / QUIC / TCP
+                selector, instant TCP fallback, live <code>QUIC</code>/<code>TCP</code>/<code>SSH</code>
+                badges &amp; cumulative packet-loss/<code>CWND</code> telemetry), 60 FPS
                 zero-copy D3D11 GPU H.264 / HW HEVC across primary and secondary displays (with
                 HDR-to-SDR ACES/Reinhard tone-map controls and lossless LZ4 text polish), native
                 remote cursor shape sync, Grab-All-Keys fullscreen + auto-hiding pill, raw relative
                 mouse lock for 3D/CAD apps, Windows Ink pen/stylus pressure &amp; tilt plus
                 precision trackpad pinch/pan gestures, simultaneous multi-monitor Side-by-Side
-                &amp; pop-out GPUI windows, dynamic resolution/DPI
+                &amp; pop-out GPUI windows (Native &amp; Direct RDP), dynamic resolution/DPI
                 matching, Privacy Curtain &amp; Knock-to-Connect controls, an opt-in Owner-only
                 <strong>ConPTY Remote Shell</strong> drawer (<kbd>Ctrl+~</kbd>, PowerShell/CMD with
                 VT100/ANSI/UTF-8 rendering and zero MCP exposure), bidirectional chunked file &amp;
                 recursive folder transfers up to 2 GiB (with automatic chunked resume across
                 reconnects, progress, cancel &amp; host-to-client pull) plus an opt-in
                 <strong>Remote File Browser</strong> modal, opt-in confirmed Lock/Sleep/Restart power
-                actions, system audio &amp; Direct RDP
-                <code>RDPSND</code> controls, interactive viewport Saved Region, Protected Zone &amp;
+                actions, system audio &amp; full <strong>Direct RDP parity</strong>
+                (<code>RDPSND</code> audio, <code>CLIPRDR</code> bidirectional PNG/DIB image
+                clipboard, opt-in sandboxed <code>RDPDR</code> Shared Drive
+                <code>\\tsclient\VersyxDesk</code> with Read-Only mode &amp; live activity feed, and
+                live <code>MS-RDPEDISP</code> multi-monitor layout presets), interactive viewport Saved Region, Protected Zone &amp;
                 dashed <strong>Visual Region Watcher</strong> drawing (with native Windows Action
                 Center toasts and fail-closed Playbook triggers), rich image clipboard auto-sync,
                 live RTT/FPS/host telemetry, auto-reconnect, 1-click remote host self-updates,
@@ -3091,7 +3105,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.28</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.29</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -3111,7 +3125,11 @@
                 Agent, Guest, Custom) with per-token capability enforcement and targeted live
                 revocation, opt-in attended support tools (click-through fading on-screen laser
                 pointer &amp; drawing annotations + ephemeral Host Card ↔ Client chat), one-click
-                <code>versyxdesk://</code> pairing link copy, TLS 1.3 encryption, built-in
+                <code>versyxdesk://</code> pairing link copy, strict TLS 1.3 encryption over both
+                TCP and optional <strong>QUIC (UDP <code>:4685</code>, ALPN
+                <code>versyxdesk-v2</code>)</strong> multiplexed lanes + Opus audio datagrams
+                (default On, live Settings toggle &amp; <code>--no-quic</code> opt-out, automatic
+                TCP continuation), built-in
                 <strong>Activity</strong> session audit log (live &amp; recent connections, peer
                 IPs, file tags, power actions, and rejected auth attempts), bidirectional chunked
                 file transfer &amp; recursive folder sync up to 2 GiB (SHA-256 verified, O(1) RAM,
@@ -3146,7 +3164,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.28</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.29</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -3194,7 +3212,7 @@
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.28</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.29</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
