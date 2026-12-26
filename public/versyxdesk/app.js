@@ -19,6 +19,133 @@
     });
   }
 
+  // 1b. Active section scroll tracking for desktop & mobile menu items
+  const desktopNavLinks = Array.from(document.querySelectorAll('[data-scroll-nav] a[href^="#"]'));
+  const mobileNavLinks = Array.from(document.querySelectorAll('[data-scroll-nav-mobile] a[href^="#"]'));
+
+  if (desktopNavLinks.length) {
+    const navSections = desktopNavLinks
+      .map((link) => {
+        const href = link.getAttribute("href") || "";
+        const id = href.startsWith("#") ? href.slice(1) : "";
+        const el = id ? document.getElementById(id) : null;
+        return el ? { id, el } : null;
+      })
+      .filter(Boolean);
+
+    const downloadEl = document.getElementById("download");
+    const headerEl = document.querySelector(".site-header");
+    let currentActiveId = "";
+    let clickLockedId = "";
+    let clickLockTimer = null;
+    let rafPending = false;
+
+    const setActiveNav = (activeId) => {
+      if (activeId === currentActiveId) return;
+      currentActiveId = activeId;
+      const updateGroup = (links) => {
+        links.forEach((link) => {
+          const href = link.getAttribute("href") || "";
+          const match = Boolean(activeId) && href === `#${activeId}`;
+          link.classList.toggle("is-active", match);
+          if (match) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      };
+      updateGroup(desktopNavLinks);
+      updateGroup(mobileNavLinks);
+    };
+
+    const computeActiveSection = () => {
+      rafPending = false;
+      if (!navSections.length) return;
+
+      const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 64;
+      const activationY = headerHeight + Math.min(180, Math.round(window.innerHeight * 0.28));
+
+      if (clickLockedId) {
+        const target = navSections.find((item) => item.id === clickLockedId);
+        if (target) {
+          const rect = target.el.getBoundingClientRect();
+          if (rect.top <= activationY + 40 && rect.bottom >= headerHeight) {
+            clickLockedId = "";
+            if (clickLockTimer !== null) {
+              clearTimeout(clickLockTimer);
+              clickLockTimer = null;
+            }
+          } else {
+            setActiveNav(clickLockedId);
+            return;
+          }
+        }
+      }
+
+      // Clear active highlight when scrolled back to the hero above the first section
+      const firstRect = navSections[0].el.getBoundingClientRect();
+      if (firstRect.top > activationY) {
+        setActiveNav("");
+        return;
+      }
+
+      // Clear active highlight once scrolled past the last tracked section into Download
+      const lastItem = navSections[navSections.length - 1];
+      if (downloadEl) {
+        const dlRect = downloadEl.getBoundingClientRect();
+        const lastRect = lastItem.el.getBoundingClientRect();
+        if (dlRect.top <= activationY && lastRect.bottom <= headerHeight + 48) {
+          setActiveNav("");
+          return;
+        }
+      }
+
+      let activeId = navSections[0].id;
+      for (const item of navSections) {
+        const rect = item.el.getBoundingClientRect();
+        if (rect.top <= activationY) {
+          activeId = item.id;
+        } else {
+          break;
+        }
+      }
+      setActiveNav(activeId);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(computeActiveSection);
+    };
+
+    const bindNavClicks = (links) => {
+      links.forEach((link) => {
+        link.addEventListener("click", () => {
+          const href = link.getAttribute("href") || "";
+          const id = href.startsWith("#") ? href.slice(1) : "";
+          if (!id) return;
+          clickLockedId = id;
+          setActiveNav(id);
+          if (clickLockTimer !== null) clearTimeout(clickLockTimer);
+          clickLockTimer = setTimeout(() => {
+            clickLockedId = "";
+            clickLockTimer = null;
+            computeActiveSection();
+          }, 800);
+        });
+      });
+    };
+
+    bindNavClicks(desktopNavLinks);
+    bindNavClicks(mobileNavLinks);
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("hashchange", scheduleUpdate);
+    computeActiveSection();
+  }
+
   // 2. Hero interactive workbench tour tabs
   const tourTabs = Array.from(document.querySelectorAll("[data-tour-tab]"));
   const tourImg = document.querySelector("[data-tour-img]");
@@ -284,13 +411,13 @@
 
       if (crateHintEl) {
         if (state.hoverLabel) {
-          crateHintEl.textContent = `Tracing: ${state.hoverLabel}`;
+          crateHintEl.textContent = `Showing: ${state.hoverLabel}`;
         } else if (state.crate) {
           crateHintEl.textContent = `Filtered to versyxdesk-${state.crate} (click to clear)`;
         } else if (state.mode === "matrix") {
-          crateHintEl.textContent = "Click any crate to filter capabilities";
+          crateHintEl.textContent = "Click any component to filter";
         } else {
-          crateHintEl.textContent = "Hover any card to trace crates";
+          crateHintEl.textContent = "Hover any card to highlight";
         }
       }
     };
@@ -369,13 +496,13 @@
         if (statusGroup) statusGroup.hidden = false;
 
         if (eyebrowEl) {
-          eyebrowEl.textContent = `FULL ENGINEERING MATRIX · ${cards.length} CAPABILITIES`;
+          eyebrowEl.textContent = `ALL CAPABILITIES · ${cards.length} TRACKED`;
           eyebrowEl.classList.remove("is-next", "is-planned", "is-backlog");
         }
-        if (titleEl) titleEl.textContent = "All Shipped, Planned & Backlogged Capabilities";
+        if (titleEl) titleEl.textContent = "All Shipped & Backlogged Capabilities";
         if (summaryEl) {
           summaryEl.textContent =
-            "Filter every shipped, planned, and backlogged milestone capability by release status, functional track, or target Rust crate across versyxdesk-core, versyxdesk-host, and versyxdesk-app.";
+            "Filter every shipped and planned feature by release status, category, or app component.";
         }
         if (releaseLinkEl) releaseLinkEl.hidden = true;
       }
@@ -608,6 +735,171 @@
     }
 
     updateRoadmap();
+  }
+
+  // 5b. Interactive Help Guides reader & code copy buttons
+  const guidesRoot = document.querySelector("[data-guides]");
+  if (guidesRoot) {
+    const guidesNavEl = guidesRoot.querySelector(".guides-nav");
+    const guideTabs = Array.from(guidesRoot.querySelectorAll("[data-guide-tab]"));
+    const guidePanels = Array.from(guidesRoot.querySelectorAll("[data-guide-panel]"));
+    const counterEl = guidesRoot.querySelector("[data-guide-counter]");
+    const prevBtn = guidesRoot.querySelector("[data-guide-prev]");
+    const nextBtn = guidesRoot.querySelector("[data-guide-next]");
+    const prevLabel = guidesRoot.querySelector("[data-guide-prev-label]");
+    const nextLabel = guidesRoot.querySelector("[data-guide-next-label]");
+
+    let activeGuideIndex = 0;
+
+    const guideTitle = (tab) => {
+      const strong = tab ? tab.querySelector("strong") : null;
+      return strong ? (strong.textContent || "").trim() : "";
+    };
+
+    const selectGuide = (index, opts = {}) => {
+      if (!guideTabs.length) return;
+      const clamped = Math.max(0, Math.min(guideTabs.length - 1, index));
+      activeGuideIndex = clamped;
+      const currentTab = guideTabs[clamped];
+      const slug = currentTab.dataset.guideTab || "";
+
+      guideTabs.forEach((tab, idx) => {
+        const selected = idx === clamped;
+        tab.classList.toggle("is-active", selected);
+        tab.setAttribute("aria-selected", String(selected));
+        tab.setAttribute("tabindex", selected ? "0" : "-1");
+      });
+
+      guidePanels.forEach((panel) => {
+        panel.hidden = panel.dataset.guidePanel !== slug;
+      });
+
+      if (counterEl) {
+        counterEl.textContent = `Guide ${clamped + 1} of ${guideTabs.length}`;
+      }
+      if (prevBtn && prevLabel) {
+        const prevTab = clamped > 0 ? guideTabs[clamped - 1] : null;
+        prevBtn.disabled = !prevTab;
+        prevLabel.textContent = prevTab ? guideTitle(prevTab) : "Start";
+      }
+      if (nextBtn && nextLabel) {
+        const nextTab = clamped < guideTabs.length - 1 ? guideTabs[clamped + 1] : null;
+        nextBtn.disabled = !nextTab;
+        nextLabel.textContent = nextTab ? guideTitle(nextTab) : "End";
+      }
+
+      if (opts.focus) {
+        currentTab.focus();
+      }
+      if (guidesNavEl && guidesNavEl.scrollWidth > guidesNavEl.clientWidth) {
+        currentTab.scrollIntoView({
+          behavior: opts.instant ? "auto" : prefersReduced ? "auto" : "smooth",
+          block: "nearest",
+          inline: "center",
+        });
+      }
+      if (opts.scrollIntoView) {
+        const section = document.getElementById("guides");
+        if (section) {
+          section.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+        }
+      }
+    };
+
+    guideTabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => selectGuide(idx));
+      tab.addEventListener("keydown", (event) => {
+        let next = null;
+        if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+          next = (idx + 1) % guideTabs.length;
+        } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+          next = (idx - 1 + guideTabs.length) % guideTabs.length;
+        } else if (event.key === "Home") {
+          next = 0;
+        } else if (event.key === "End") {
+          next = guideTabs.length - 1;
+        }
+        if (next !== null) {
+          event.preventDefault();
+          selectGuide(next, { focus: true });
+        }
+      });
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        if (activeGuideIndex > 0) selectGuide(activeGuideIndex - 1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (activeGuideIndex < guideTabs.length - 1) selectGuide(activeGuideIndex + 1);
+      });
+    }
+
+    const applyGuideHash = (scroll) => {
+      const hash = window.location.hash || "";
+      if (!hash.startsWith("#guide-")) return;
+      const slug = hash.slice("#guide-".length);
+      const idx = guideTabs.findIndex((tab) => tab.dataset.guideTab === slug);
+      if (idx !== -1) {
+        selectGuide(idx, { scrollIntoView: scroll, instant: !scroll });
+      }
+    };
+
+    selectGuide(0, { instant: true });
+    applyGuideHash(false);
+    window.addEventListener("hashchange", () => applyGuideHash(true));
+
+    // Copy buttons inside Help Guides code snippets
+    const copyButtons = Array.from(guidesRoot.querySelectorAll("[data-copy-code]"));
+    copyButtons.forEach((btn) => {
+      let resetTimer = null;
+      btn.addEventListener("click", async () => {
+        const wrap = btn.closest(".guide-code");
+        const codeEl = wrap ? wrap.querySelector("pre code") : null;
+        const text = codeEl ? codeEl.textContent || "" : "";
+        if (!text) return;
+
+        let copied = false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+
+        if (!copied) {
+          try {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.opacity = "0";
+            document.body.appendChild(area);
+            area.select();
+            copied = document.execCommand("copy");
+            document.body.removeChild(area);
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (copied) {
+          const label = btn.querySelector("span");
+          if (label) label.textContent = "Copied";
+          btn.classList.add("is-copied");
+          if (resetTimer !== null) clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            if (label) label.textContent = "Copy";
+            btn.classList.remove("is-copied");
+            resetTimer = null;
+          }, 1800);
+        }
+      });
+    });
   }
 
   // 6. Latest GitHub Release badge & release-tag link updater (static HTML fallback)
