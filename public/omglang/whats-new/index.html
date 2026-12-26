@@ -76,7 +76,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 26 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/b674fd6a7335b488b158f25f0d8b34624d21b103"><code>b674fd6</code></a>.</p>
+          <p class="as-of">State of the main version on 26 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/73c28535347f1db42c6864d985355601644b4a17"><code>73c2853</code></a>.</p>
         </div>
       </section>
 
@@ -87,6 +87,61 @@
           <h2 class="news-day">26 December 2026</h2>
           <ol class="news">
             <li>
+              <h3>The playground works in Chrome on Windows again</h3>
+              <p>Every program on JS stopped there for some hours with “Maximum call stack size exceeded”. The compiler had written one function with blocks 472 deep, more than a background thread of that browser takes. Now it is 97, and the site is also tried in Chrome and Edge on Windows, Firefox and WebKit.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/186">#186</a></span>
+            </li>
+            <li>
+              <h3>A desktop in 19 languages</h3>
+              <p>English and 18 others, with windows in the mirror for Arabic and Hebrew. Chinese, Japanese, Korean, Vietnamese, Amharic and Tamil can be typed, and there are 109 keyboards. Claude translated all of it, and no native speaker has read it yet.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/162">#162</a></span>
+            </li>
+            <li>
+              <h3>For people who do not see the screen</h3>
+              <p>A screen reader with a voice of its own, Braille displays on USB, high contrast, a magnifier, and every window by keyboard alone, from the login screen on. Nobody blind has used it yet, and no real Braille display was tried.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/162">#162</a></span>
+            </li>
+            <li>
+              <h3>Printers, scanners, phones and other computers</h3>
+              <p>OMG OS prints without drivers, scans, copies files from cameras and phones, and opens folders of other computers over SSH and as Windows shares them. The devices were made up by tests or were other programs; no real one was there.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/183">#183</a> <a href="https://github.com/sentrychris/omglang/pull/184">#184</a></span>
+            </li>
+            <li>
+              <h3>PDF documents, and more films</h3>
+              <p>A window that shows, searches and prints PDFs and fills in their forms. The film player also knows VP8, VP9 and AV1, HDR and subtitles, and shows the pictures that the reference decoders give, bit for bit.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/179">#179</a> <a href="https://github.com/sentrychris/omglang/pull/183">#183</a> <a href="https://github.com/sentrychris/omglang/pull/184">#184</a></span>
+            </li>
+            <li>
+              <h3>git, make, vi, ssh and cron, written in OMG</h3>
+              <p>They were compared with the usual ones: <code>git</code> prints and leaves behind what git 2.43 does, and <code>ssh</code> talks to OpenSSH, Dropbear and PuTTY. <a href="../os/">OMG OS</a> has them all.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/181">#181</a> <a href="https://github.com/sentrychris/omglang/pull/183">#183</a></span>
+            </li>
+            <li>
+              <h3>The kernel on ARM, and a notebook’s lid</h3>
+              <p>OMG OS’s own kernel for 64-bit ARM is in the main version. It is what ran on the handheld. On PCs the kernel knows batteries, the lid and sleep, with made-up tables in QEMU; no real notebook has slept.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/179">#179</a></span>
+            </li>
+            <li>
+              <h3>A first step to Wi-Fi</h3>
+              <p>A program that speaks WPA2 and WPA3 and drives one kind of USB adapter. It was tried against the access point software of Linux with an imitated chip. No radio was ever used.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/181">#181</a></span>
+            </li>
+            <li>
+              <h3>Errors of your own</h3>
+              <p><a href="../learn/#error-kinds"><code>except err: KeyError</code></a> takes only the errors it names, <code>raise("ConfigError", text)</code> makes a new kind, and <code>std/time</code> knows dates and the time zones of the world.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/181">#181</a></span>
+            </li>
+            <li>
+              <h3>Packages</h3>
+              <p><code>omg-pkg</code> fetches libraries and programs from signed sources that anybody can run, with versions and a lock file. Nobody but its author has used it so far.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/162">#162</a></span>
+            </li>
+            <li>
+              <h3>Compilers anybody can check</h3>
+              <p><code>omg</code> comes ready built, and now one command shows that each byte of it follows from the source beside it. Objects are faster as well, because the compiler remembers their shape.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/178">#178</a></span>
+            </li>
+<li>
               <h3>OMG OS beside Windows or Linux</h3>
               <p>The installer can use the free space of a disk that already has a system, and a menu at the start has both. Disks of the other one can be read: NTFS, ext4 and btrfs, and with their key also BitLocker and LUKS. No disk of a real Windows computer was tried.</p>
               <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/177">#177</a></span>

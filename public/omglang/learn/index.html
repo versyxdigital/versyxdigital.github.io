@@ -1537,7 +1537,37 @@ try {
 </textarea>
           </div>
 
-          <p>
+          <p id="error-kinds">
+            Errors have kinds, and an <code>except</code> can name the ones it wants. The first that fits runs, and an
+            error that none of them takes goes on to whoever called. <code>raise</code> with two values makes an error
+            with a kind of its own; <code>raise()</code> passes on the one that was caught.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+proc port_of(settings) {
+    try {
+        return int(settings.port)
+    } except _: KeyError {
+        return 8080             # nothing said, so the usual one
+    } except err: TypeError | ValueError {
+        raise("ConfigError", f"{settings.port} is not a port")
+    }
+}
+
+emit port_of({port: "9000"})
+emit port_of({})
+
+try {
+    port_of({port: "ninety"})
+} except err: ConfigError {
+    emit err
+}
+</textarea>
+          </div>
+<p>
             <code>facts</code> states something that must be true. If it is, nothing happens. If it is not, the
             program stops with an <code>AssertionError</code>. It is a simple way to write tests.
           </p>
@@ -1633,6 +1663,7 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>stdin_set_raw(on)</code>, <code>stdin_read_key()</code></td><td>Toggle raw terminal mode; non-blocking key read (string or <code>false</code>).</td></tr>
                 <tr><td><code>time_ms()</code>, <code>sleep_ms(n)</code></td><td>Current time in milliseconds; pause for <code>n</code> milliseconds.</td></tr>
                 <tr><td><code>clock_ms()</code>, <code>clock_us()</code>, <code>time_us()</code></td><td>A clock that never goes back, for measuring, in milliseconds or microseconds; and the time of day in microseconds.</td></tr>
+                <tr><td><code>time_zone()</code></td><td>Where this computer is, for <code>std/time</code>, which knows dates and the time zones of the world.</td></tr>
                 <tr><td><code>random_bytes(n)</code></td><td><code>n</code> cryptographically unpredictable bytes from the OS, as a byte list.</td></tr>
                 <tr><td><code>process_start(argv, options)</code>, <code>process_wait(p, ms)</code></td><td>Start a program and go on, with pipes to it if you like; wait for its end. <code>std/process</code> is made of these.</td></tr>
                 <tr><td><code>process_exec(argv, options)</code></td><td>Become another program, in the same process.</td></tr>

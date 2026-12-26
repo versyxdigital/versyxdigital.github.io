@@ -14,7 +14,7 @@
   const ui = {};
   for (const el of root.querySelectorAll('[data-gpt]')) ui[el.dataset.gpt] = el;
 
-  const STEPS = 120;
+  const STEPS = 240;
   let worker = null;
   let model = null;
   let losses = [];
@@ -63,7 +63,7 @@
     node('line', { x1: plot.l, x2: plot.w - plot.r, y1: py(v), y2: py(v), class: v ? 'grid' : 'axis' }, svg);
     node('text', { x: plot.l - 8, y: py(v) + 4, 'text-anchor': 'end' }, svg).textContent = v;
   }
-  for (const s of [1, 30, 60, 90, 120]) node('text', { x: px(s), y: plot.h - 6, 'text-anchor': 'middle' }, svg).textContent = s;
+  for (const s of [1, 60, 120, 180, 240]) node('text', { x: px(s), y: plot.h - 6, 'text-anchor': 'middle' }, svg).textContent = s;
   const line = node('polyline', { class: 'line' }, svg);
   const cross = node('line', { class: 'cross', y1: plot.t, y2: plot.h - plot.b, visibility: 'hidden' }, svg);
   const dot = node('circle', { class: 'dot', r: 4.5, visibility: 'hidden' }, svg);

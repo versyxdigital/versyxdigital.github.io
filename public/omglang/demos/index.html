@@ -94,7 +94,7 @@
             <figure class="demo" data-app="doom" data-pad="doom" data-title="OMG-DOOM" data-keys="W A S D walk, the arrows turn, Space fires, E opens doors." style="--ratio: 16 / 10">
               <div class="demo-stage">
                 <img src="../assets/media/doom.webp" width="320" height="200" loading="lazy" alt="A corridor with glowing doors and an orange monster in front of a shotgun" />
-                <button class="demo-start" type="button" disabled>Play <small>1.5 MB</small></button>
+                <button class="demo-start" type="button" disabled>Play <small>1.4 MB</small></button>
               </div>
               <figcaption class="demo-bar"><span class="demo-says" role="status">320 × 200 pixels, with sound</span><span class="demo-tools"></span></figcaption>
             </figure>
@@ -184,7 +184,7 @@
                   <option value="omg">programs in OMG</option>
                 </select>
               </label>
-              <span data-gpt="says" role="status">120 steps, 1.4 MB to fetch</span>
+              <span data-gpt="says" role="status">240 steps, 1.1 MB to fetch</span>
             </div>
             <div class="gpt-grid">
               <section class="gpt-part">
@@ -218,9 +218,9 @@
             </details>
           </div>
           <p class="after">
-            A minute of training on a few lines of text makes words, not poetry. On your machine,
-            <code>omg tools/omggpt/omggpt.omg --train --steps 300</code> takes it further, and several times faster than a
-            browser does. For this page its arithmetic got written types, and a small program reports each step.
+            It begins with noise. After about 60 steps there are words, and towards the end whole lines that it has nearly
+            learned by heart, because its text is short. On your machine,
+            <code>omg tools/omggpt/omggpt.omg --train --steps 300</code> does the same several times faster than a browser.
           </p>
         </div>
       </section>

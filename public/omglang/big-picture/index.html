@@ -793,10 +793,10 @@
           </p>
 
           <div class="stats">
-            <div class="stat"><b>63,400</b><span>lines of OMG make up the whole toolchain</span></div>
+            <div class="stat"><b>65,000</b><span>lines of OMG make up the whole toolchain</span></div>
             <div class="stat"><b>0</b><span>lines of C or C++ between your program and its executable, on Linux, Windows and newer Macs</span></div>
-            <div class="stat"><b>1.4 s</b><span>for the native backend to rebuild the toolchain from source</span></div>
-            <div class="stat"><b>25 KB</b><span>for a hello world that needs nothing else installed</span></div>
+            <div class="stat"><b>1.6 s</b><span>for the native backend to rebuild the toolchain from source</span></div>
+            <div class="stat"><b>29 KB</b><span>for a hello world that needs nothing else installed</span></div>
           </div>
 
           <p>Each part from the sections above has an OMG version, written in OMG:</p>
@@ -817,8 +817,7 @@
           <h3>What going without C changed</h3>
           <p>
             OMG did not start out this way. Originally, building a program meant writing out C and handing it to a C
-            compiler, the old shortcut from section 03. Its own backend now rebuilds the whole toolchain in 1.4
-            seconds, on one core of a 2.1 GHz server. By the old route, on the same machine, it takes nine minutes.
+            compiler, the old shortcut from section 03. Its own backend now rebuilds the whole toolchain in 1.6 seconds, on one core of a 2.1 GHz server. By the old route, on the same machine, it takes nine minutes.
           </p>
 
           <p>
@@ -844,7 +843,7 @@
                 <tr><td>C, with the C library copied in</td><td>707 KB</td><td>nothing</td></tr>
                 <tr><td>Rust</td><td>337 KB</td><td>the C library, and a second C support library</td></tr>
                 <tr><td>Go</td><td>1,512 KB</td><td>nothing</td></tr>
-                <tr><td>OMG</td><td>25 KB</td><td>nothing</td></tr>
+                <tr><td>OMG</td><td>29 KB</td><td>nothing</td></tr>
               </tbody>
             </table>
           </div>
@@ -941,7 +940,7 @@
           </p>
           <ul>
             <li>
-              <strong>A web browser</strong> (<code>tools/browser/</code>, about 51,000 lines): HTTP/1.1 and HTTPS
+              <strong>A web browser</strong> (<code>tools/browser/</code>, about 116,000 lines): HTTP/1.1 and HTTPS
               with TLS 1.3 and 1.2 written from scratch in OMG, HTML and CSS parsing and layout, TrueType font
               rendering from system fonts, PNG/JPEG/GIF/WebP decoding, and its own garbage-collected JavaScript engine
               with a DOM.

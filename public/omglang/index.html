@@ -109,14 +109,14 @@
         <div class="wrap">
           <dl class="figures-grid">
             <div><dt>to compile hello world and run it</dt><dd>3 ms</dd></div>
-            <div><dt>for the compiler to rebuild itself, 41,479 lines, to the same bytes every time</dt><dd>1.4 s</dd></div>
-            <div><dt>for a finished program: one file, with nothing to install beside it</dt><dd>34 KB</dd></div>
+            <div><dt>for the compiler to rebuild itself, 42,278 lines, to the same bytes every time</dt><dd>1.6 s</dd></div>
+            <div><dt>for a finished program: one file, with nothing to install beside it</dt><dd>39 KB</dd></div>
             <div><dt>C compilers, assemblers or linkers needed on Linux, Windows and newer Macs</dt><dd>0</dd></div>
           </dl>
           <p class="figures-note">
             Measured on 26 December 2026 with
             <a href="https://github.com/sentrychris/omglang/tree/main/benchmarks"><code>benchmarks/run.sh</code></a> at
-            commit <code>b674fd6</code>, on a Linux server with four 2.1 GHz Xeon cores.
+            commit <code>73c2853</code> with <a href="https://github.com/sentrychris/omglang/pull/186">#186</a>, on a Linux server with four 2.1 GHz Xeon cores.
           </p>
         </div>
       </section>
@@ -138,7 +138,7 @@
             <figure class="demo" data-app="doom" data-pad="doom" data-title="OMG-DOOM" data-keys="W A S D walk, the arrows turn, Space fires, E opens doors." style="--ratio: 16 / 10">
               <div class="demo-stage">
                 <img src="assets/media/doom.webp" width="320" height="200" loading="lazy" alt="A corridor with glowing doors and an orange monster in front of a shotgun" />
-                <button class="demo-start" type="button" disabled>Play <small>1.5 MB</small></button>
+                <button class="demo-start" type="button" disabled>Play <small>1.4 MB</small></button>
               </div>
               <figcaption class="demo-bar"><span class="demo-says" role="status">320 × 200 pixels, with sound</span><span class="demo-tools"></span></figcaption>
             </figure>
@@ -333,8 +333,7 @@ emit str.to_upper(d.lang) # OMG</pre>
 
           <p class="coming-note">
             OMG OS on hardware you can hold. On 26 December 2026 its kernel ran on a real machine for the first time: an
-            Anbernic RG35XXSP, a handheld console, on which it played Game Boy Advance games at full speed. The kernel for that
-            processor is not in the main version, and nobody has started OMG OS on a real PC.
+            Anbernic RG35XXSP, a handheld console, on which it played Game Boy Advance games at full speed. Nobody has started OMG OS on a real PC yet.
           </p>
 
           <div class="cta" style="margin-top: 28px">
@@ -427,7 +426,7 @@ Halt</code>
             </li>
             <li>
               <span class="what"><a href="https://github.com/sentrychris/omglang/tree/main/tools/video">video player</a></span>
-              <span class="desc">Reads MP4 and decodes H.264 and AAC. Its pictures have the same checksums as FFmpeg's.</span>
+              <span class="desc">Decodes H.264, VP8, VP9 and AV1. Its pictures are those of the reference decoders, bit for bit.</span>
             </li>
             <li>
               <span class="what"><a href="https://github.com/sentrychris/omglang/tree/main/tools/apps/music">music player</a></span>

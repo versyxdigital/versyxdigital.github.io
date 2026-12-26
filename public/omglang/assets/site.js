@@ -56,7 +56,7 @@
     'freeze', 'dict_keys', 'has_key', 'dict_delete',
     'list_repeat', 'list_pop', 'list_truncate', 'list_join', 'append',
     'bytes_repeat', 'bytes_shared', 'to_bytes', 'bytes_copy',
-    'read_file', 'file_open', 'file_read', 'file_write', 'file_close', 'file_seek', 'file_tell',
+    'time_zone', 'read_file', 'file_open', 'file_read', 'file_write', 'file_close', 'file_seek', 'file_tell',
     'file_exists', 'is_dir', 'file_size', 'file_mtime', 'read_dir', 'make_dir',
     'file_remove', 'file_rename', 'chmod',
     'stdin_readline', 'stdin_read', 'stdin_read_bytes', 'stdin_set_raw', 'stdin_read_key',
