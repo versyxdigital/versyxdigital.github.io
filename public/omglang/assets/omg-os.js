@@ -485,7 +485,8 @@ function omg_trace_line(file, line, name) {
     return '  File "' + omg_lookup_file(file) + '", line ' + line + ', in ' + name + '\n';
 }
 
-function omg_format_traceback(fullmsg) {
+// `trail`: where an error that is raised again came from (see omg_trail_of).
+function omg_format_traceback(fullmsg, trail) {
     let out = 'Traceback (most recent call last):\n';
     if (omg_depth > 0) {
         const first = omg_frame_stack[0];
@@ -495,10 +496,7 @@ function omg_format_traceback(fullmsg) {
         const f = omg_frame_stack[i];
         out += omg_trace_line(f.file_idx, f.line, omg_frame_stack[i - 1].name);
     }
-    const cur_fn = omg_depth > 0
-        ? omg_frame_stack[omg_depth - 1].name
-        : '<top-level>';
-    out += omg_trace_line(omg_file, omg_line, cur_fn);
+    for (const at of trail || [[omg_file, omg_line, omg_frame_name(omg_depth)]]) out += omg_trace_line(at[0], at[1], at[2]);
     out += fullmsg;
     return out;
 }
@@ -528,21 +526,41 @@ function _omg_error_of(e) {
     return e;
 }
 
+// Where the error that was caught last came from: [file, line, proc] from the
+// proc with the `try` to the one that raised it, and the text of the error. One
+// that is raised again is shown with them, and not as if it began there.
+let omg_trail = [];
+let omg_trail_text = '';
+const OMG_TRAIL_MAX = 32;
+
+function omg_frame_name(depth) { return depth > 0 ? omg_frame_stack[depth - 1].name : '<top-level>'; }
+
+function omg_trail_of(e, depth) {
+    const old = e.trail || [[omg_file, omg_line, omg_frame_name(omg_depth)]];
+    const out = [];
+    for (let i = Math.max(depth, omg_depth - (OMG_TRAIL_MAX - old.length)); i < omg_depth; i++) {
+        const f = omg_frame_stack[i];
+        out.push([f.file_idx, f.line, omg_frame_name(i)]);
+    }
+    return out.concat(old);
+}
+
 // At the start of a catch: the text of the error. The proc goes on with
 // `depth` frames, in `file`. What is no error of OMG goes on up.
 function omg_caught(e, depth, file) {
     e = _omg_error_of(e);
     if (!(e instanceof OmgError)) throw e;
+    omg_trail = omg_trail_of(e, depth);
     omg_depth = depth;
     omg_file = file;
-    return e.kind + ': ' + e.omgMessage;
+    return omg_trail_text = e.kind + ': ' + e.omgMessage;
 }
 
 // An error that nothing caught: a traceback, then `Kind: message`.
 function omg_uncaught(e) {
     e = _omg_error_of(e);
     if (!(e instanceof OmgError)) throw e;
-    const trace = omg_format_traceback(e.kind + ': ' + e.omgMessage);
+    const trace = omg_format_traceback(e.kind + ': ' + e.omgMessage, e.trail);
     if (typeof process !== 'undefined') {
         process.stderr.write(trace + '\n');
         process.exit(1);
@@ -551,7 +569,24 @@ function omg_uncaught(e) {
     throw e;
 }
 
-function omg_raise(message, kind) { omg_panic(kind, omg_to_string(message)); }
+// No kind: it is in front of the text, as a program chose it.
+function omg_raise(message, kind) {
+    const text = omg_to_string(message);
+    if (kind !== '') omg_panic(kind, text);
+    throw omg_whole_error(text);
+}
+
+function omg_whole_error(text) {
+    const at = text.indexOf(': ');
+    return new OmgError(text.slice(0, at), text.slice(at + 2));
+}
+
+// An error that was caught, after `finally` or by `raise()`.
+function omg_raise_again(text) {
+    const e = omg_whole_error(text);
+    if (text === omg_trail_text) e.trail = omg_trail;
+    throw e;
+}
 
 function omg_assert(v) {
     if (!omg_truthy(v)) omg_panic('AssertionError', 'assertion failed');
@@ -967,6 +1002,7 @@ function _omg_joined(high, low) {
 function omg_band(a, b) {
     if (typeof a === 'number' && typeof b === 'number') {
         if ((a | 0) === a && (b | 0) === b) return a & b;
+        if ((a >>> 0) === a && (b >>> 0) === b) return (a & b) >>> 0;
         return _omg_joined(Math.floor(a / _OMG_2_32) & Math.floor(b / _OMG_2_32), a & b);
     }
     return omg_int_of(_omg_big_operand(a, '&') & _omg_big_operand(b, '&'));
@@ -974,6 +1010,7 @@ function omg_band(a, b) {
 function omg_bor(a, b) {
     if (typeof a === 'number' && typeof b === 'number') {
         if ((a | 0) === a && (b | 0) === b) return a | b;
+        if ((a >>> 0) === a && (b >>> 0) === b) return (a | b) >>> 0;
         return _omg_joined(Math.floor(a / _OMG_2_32) | Math.floor(b / _OMG_2_32), a | b);
     }
     return omg_int_of(_omg_big_operand(a, '|') | _omg_big_operand(b, '|'));
@@ -981,6 +1018,7 @@ function omg_bor(a, b) {
 function omg_bxor(a, b) {
     if (typeof a === 'number' && typeof b === 'number') {
         if ((a | 0) === a && (b | 0) === b) return a ^ b;
+        if ((a >>> 0) === a && (b >>> 0) === b) return (a ^ b) >>> 0;
         return _omg_joined(Math.floor(a / _OMG_2_32) ^ Math.floor(b / _OMG_2_32), a ^ b);
     }
     return omg_int_of(_omg_big_operand(a, '^') ^ _omg_big_operand(b, '^'));
@@ -1016,6 +1054,51 @@ function omg_shr(a, b) {
     }
     const big = _omg_big_operand(a, '>>'), n = _omg_shift_count(b, '>>');
     return omg_int_of(big >> BigInt(n));
+}
+
+// The low 32 bits of an Int as JavaScript's own operators give them, and of
+// what an operator gives for two. `(a * b + c) & 0xffffffff` and the like are
+// written with these (see low_bits in native-js.omg), so that numbers that are
+// too large for a Number on the way need no BigInt. Math.imul has the low 32
+// bits of any product; the product itself, rounded, says whether 64 bits
+// were enough for it.
+const _OMG_SURE = 9.2e18;
+
+function omg_low(a) {
+    return typeof a === 'number' ? a | 0 : Number(BigInt.asIntN(32, _omg_big_operand(a, '&')));
+}
+function omg_low_add(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') return (a | 0) + (b | 0) | 0;
+    return omg_low(omg_add(a, b));
+}
+function omg_low_sub(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') return (a | 0) - (b | 0) | 0;
+    return omg_low(omg_sub(a, b));
+}
+function omg_low_mul(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') {
+        const r = a * b;
+        if (r < _OMG_SURE && r > -_OMG_SURE) return Math.imul(a, b);
+    }
+    return omg_low(omg_mul(a, b));
+}
+function omg_low_mul_add(a, b, c) {
+    if (typeof a === 'number' && typeof b === 'number' && typeof c === 'number') {
+        const r = a * b;
+        if (r < _OMG_SURE && r > -_OMG_SURE) return Math.imul(a, b) + (c | 0) | 0;
+    }
+    return omg_low(omg_add(omg_mul(a, b), c));
+}
+function omg_low_shl(a, b) {
+    if (typeof a === 'number' && b >= 0 && b < 32 && typeof b === 'number') return a << b;
+    return omg_low(omg_shl(a, b));
+}
+function omg_low_shr(a, b) {
+    if (typeof a === 'number' && b >= 0 && b < 32 && typeof b === 'number') {
+        if ((a | 0) === a) return a >> b;
+        if ((a >>> 0) === a) return a >>> b | 0;
+    }
+    return omg_low(omg_shr(a, b));
 }
 
 // === Indexing / slicing ====================================================
@@ -1066,11 +1149,19 @@ function _omg_index_others(base, idx) {
 }
 
 function omg_index_set(base, idx, val) {
-    if (typeof idx === 'number' && Array.isArray(base)) {
-        const i = idx < 0 ? idx + base.length : idx;
-        if (i >= 0 && i < base.length) {
-            base[i] = val;
-            return;
+    if (typeof idx === 'number') {
+        if (Array.isArray(base)) {
+            const i = idx < 0 ? idx + base.length : idx;
+            if (i >= 0 && i < base.length) {
+                base[i] = val;
+                return;
+            }
+        } else if (base instanceof OmgBytes) {
+            const i = idx < 0 ? idx + base.n : idx;
+            if (i >= 0 && i < base.n && typeof val === 'number' && val >= 0 && val <= 255) {
+                base.a[i] = val;
+                return;
+            }
         }
     }
     _omg_index_set_others(base, idx, val);
@@ -2214,9 +2305,14 @@ function omg_file_truncate(handle, size) {
 
 function omg_file_close(handle) {
     const h = _omg_file_of(handle, 'file_close');
-    _omg_file_flush(h);
-    if (h.made !== undefined) _omg_fs.closeSync(h.made);
     _omg_handles.delete(Number(handle));
+    try { _omg_file_flush(h); }
+    finally {
+        if (h.made !== undefined) {
+            try { _omg_fs.closeSync(h.made); }
+            catch (e) { if (e.code !== 'EBADF' && e.code !== 'EINTR') omg_panic('ValueError', 'file_close: ' + (e.code || 'error')); }
+        }
+    }
     return null;
 }
 
@@ -2402,6 +2498,7 @@ const _omg_builtins = {
     stdin_read_key: omg_stdin_read_key,
     stdin_set_raw: omg_stdin_set_raw,
     time_ms: omg_time_ms,
+    time_zone: omg_time_zone,
     clock_ms: omg_clock_ms,
     time_us: omg_time_us,
     clock_us: omg_clock_us,
@@ -2486,6 +2583,15 @@ const _omg_builtins = {
 // nothing. Synchronous sleep in Node is faked with a busy wait on
 // Date.now(); fine for short pauses (50-100 ms frame ticks) and avoids
 // needing Atomics + SharedArrayBuffer.
+
+// time_zone(): where this machine is, as the variable TZ would say it.
+function omg_time_zone() {
+    try {
+        return new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC0';
+    } catch (e) {
+        return 'UTC0';
+    }
+}
 
 function omg_time_ms() {
     return Date.now();
@@ -2918,8 +3024,8 @@ class OmgProc {
     }
 }
 
-// Every proc without cells by its full name. The procs of an imported
-// module are texts in the value of the module.
+// The procs of the program's own file by name, but not those in another proc:
+// this is how JavaScript around it can call them.
 const omg_func_table = new Map();
 
 function omg_arity_error(f, got) {
@@ -2954,11 +3060,8 @@ function omg_callable(v) {
         if (!(m instanceof OmgProc)) omg_panic('TypeError', 'cannot call non-function value');
         return omg_bind(v, m);
     }
-    if (v instanceof OmgProc) return v;
-    if (typeof v !== 'string') omg_panic('TypeError', 'cannot call non-function value');
-    const p = omg_func_table.get(v);
-    if (!p) omg_panic('UndefinedIdentError', v);
-    return p;
+    if (!(v instanceof OmgProc)) omg_panic('TypeError', 'cannot call non-function value');
+    return v;
 }
 
 function omg_call(f, ...args) {
@@ -3031,7 +3134,7 @@ let v_current_dir = current_dir;
 // === Program ==============================================================
 
 omg_src_files = [
-    "src/browser/omg-os.omg",
+    "omg-os.omg",
 ];
 
 let v_FB_W = OMG_UNSET;
@@ -3449,16 +3552,16 @@ function omg_p0(v_dt) {
             omg_line = 1272;
             v_wt = omg_index(v_wave_tables, omg_index(v_v_wave, v_vi));
             omg_line = 1273;
-            v_mix = omg_add(v_mix, omg_floor_div(omg_mul(omg_index(v_wt, omg_band(omg_shr(v_ph, 8), 255)), omg_index(v_v_env, v_vi)), 1000));
+            v_mix = omg_add(v_mix, omg_floor_div(omg_mul(omg_index(v_wt, (omg_low_shr(v_ph, 8) & 255)), omg_index(v_v_env, v_vi)), 1000));
             omg_line = 1274;
-            omg_index_set(v_v_phase, v_vi, omg_band(omg_add(v_ph, omg_mul(omg_index(v_v_step, v_vi), 2)), 65535));
+            omg_index_set(v_v_phase, v_vi, (omg_low_add(v_ph, omg_mul(omg_index(v_v_step, v_vi), 2)) & 65535));
             omg_line = 1275;
             v_ai = omg_add(v_ai, 1);
         }
         omg_line = 1277;
         v_mix = omg_p35(v_mix, -28000, 28000);
         omg_line = 1278;
-        if ((omg_band(v_s_idx, 3) === 0) && (v_osc_i < 84)) {
+        if (((omg_low(v_s_idx) & 3) === 0) && (v_osc_i < 84)) {
             omg_line = 1279;
             omg_index_set(v_synth_osc, v_osc_i, omg_floor_div(v_mix, 900));
             omg_line = 1280;
@@ -3472,9 +3575,9 @@ function omg_p0(v_dt) {
                 v_u = omg_add(v_u, 65536);
             }
             omg_line = 1285;
-            v_lo = omg_band(v_u, 255);
+            v_lo = omg_low(v_u) & 255;
             omg_line = 1286;
-            v_hi = omg_band(omg_shr(v_u, 8), 255);
+            v_hi = omg_low_shr(v_u, 8) & 255;
             omg_line = 1288;
             omg_index_set(v_audio_pcm, v_p, v_lo);
             omg_line = 1289;
@@ -3805,11 +3908,11 @@ function omg_p2() {
     }
     while (v_si < 85) {
         omg_line = 1052;
-        v_st_seed = omg_band(omg_add(omg_mul(v_st_seed, 1103515245), 12345), 2147483647);
+        v_st_seed = omg_low_mul_add(v_st_seed, 1103515245, 12345) & 2147483647;
         omg_line = 1053;
         v_sx = omg_mod(omg_shr(v_st_seed, 7), 640);
         omg_line = 1054;
-        v_st_seed = omg_band(omg_add(omg_mul(v_st_seed, 1103515245), 12345), 2147483647);
+        v_st_seed = omg_low_mul_add(v_st_seed, 1103515245, 12345) & 2147483647;
         omg_line = 1055;
         v_sy = omg_mod(omg_shr(v_st_seed, 7), v_star_max_y);
         v_scol = 9741240;
@@ -4239,11 +4342,11 @@ function omg_p8(v_x, v_y, v_g, v_col) {
     omg_enter("draw_glyph_clipped", 0);
     let v_r, v_gr, v_b, v_ry, v_yy, v_row, v_rx, v_xx, v_off;
     omg_line = 688;
-    v_r = omg_band(omg_shr(v_col, 16), 255);
+    v_r = omg_low_shr(v_col, 16) & 255;
     omg_line = 689;
-    v_gr = omg_band(omg_shr(v_col, 8), 255);
+    v_gr = omg_low_shr(v_col, 8) & 255;
     omg_line = 690;
-    v_b = omg_band(v_col, 255);
+    v_b = omg_low(v_col) & 255;
     v_ry = 0;
     while (v_ry < 12) {
         omg_line = 693;
@@ -4256,7 +4359,7 @@ function omg_p8(v_x, v_y, v_g, v_col) {
             v_rx = 0;
             while (v_rx < 8) {
                 omg_line = 699;
-                L2: if (omg_band(omg_shr(v_row, omg_sub(7, v_rx)), 1) !== 0) {
+                L2: if ((omg_low_shr(v_row, omg_sub(7, v_rx)) & 1) !== 0) {
                     omg_line = 700;
                     v_xx = omg_add(v_x, v_rx);
                     omg_line = 701;
@@ -4298,11 +4401,11 @@ function omg_p9(v_x0, v_y0, v_x1, v_y1, v_col) {
         return omg_leave(null);
     }
     omg_line = 504;
-    v_r = omg_band(omg_shr(v_col, 16), 255);
+    v_r = omg_low_shr(v_col, 16) & 255;
     omg_line = 505;
-    v_g = omg_band(omg_shr(v_col, 8), 255);
+    v_g = omg_low_shr(v_col, 8) & 255;
     omg_line = 506;
-    v_b = omg_band(v_col, 255);
+    v_b = omg_low(v_col) & 255;
     omg_line = 507;
     v_dx = omg_abs(omg_sub(v_x1, v_x0));
     omg_line = 508;
@@ -4363,11 +4466,11 @@ function omg_p10(v_buf, v_x0, v_y0, v_x1, v_y1, v_col) {
     omg_enter("draw_line_buf", 0);
     let v_r, v_g, v_b, v_dx, v_dy, v_sx, v_sy, v_err, v_cx, v_cy, v_guard, v_off, v_e2;
     omg_line = 540;
-    v_r = omg_band(omg_shr(v_col, 16), 255);
+    v_r = omg_low_shr(v_col, 16) & 255;
     omg_line = 541;
-    v_g = omg_band(omg_shr(v_col, 8), 255);
+    v_g = omg_low_shr(v_col, 8) & 255;
     omg_line = 542;
-    v_b = omg_band(v_col, 255);
+    v_b = omg_low(v_col) & 255;
     omg_line = 543;
     v_dx = omg_abs(omg_sub(v_x1, v_x0));
     omg_line = 544;
@@ -4565,7 +4668,7 @@ function omg_p15(v_x, v_y, v_s, v_col) {
                     v_rx = 0;
                     while (v_rx < 8) {
                         omg_line = 790;
-                        if (omg_band(omg_shr(v_row, omg_sub(7, v_rx)), 1) !== 0) {
+                        if ((omg_low_shr(v_row, omg_sub(7, v_rx)) & 1) !== 0) {
                             omg_line = 791;
                             omg_p23(omg_add(v_cx, omg_mul(v_rx, 2)), omg_add(v_y, omg_mul(v_ry, 2)), 2, 2, v_col);
                         }
@@ -4645,7 +4748,7 @@ function omg_p17() {
         v_sy = omg_index(v_tw_y, v_i);
         L1: if ((v_sy < v_max_y) && (v_boot_active || (v_sx > 82))) {
             omg_line = 1091;
-            v_v = omg_index(v_sin_tbl, omg_band(omg_add(omg_index(v_tw_p, v_i), v_t), 255));
+            v_v = omg_index(v_sin_tbl, (omg_low_add(omg_index(v_tw_p, v_i), v_t) & 255));
             if (!(v_v > 250)) break L1;
             v_col = 13358561;
             if (v_v > 780) {
@@ -5087,11 +5190,11 @@ function omg_p26(v_col) {
     omg_line = 414;
     v_strip = omg_bytes_repeat(0, 1920);
     omg_line = 415;
-    omg_index_set(v_strip, 0, omg_band(omg_shr(v_col, 16), 255));
+    omg_index_set(v_strip, 0, (omg_low_shr(v_col, 16) & 255));
     omg_line = 416;
-    omg_index_set(v_strip, 1, omg_band(omg_shr(v_col, 8), 255));
+    omg_index_set(v_strip, 1, (omg_low_shr(v_col, 8) & 255));
     omg_line = 417;
-    omg_index_set(v_strip, 2, omg_band(v_col, 255));
+    omg_index_set(v_strip, 2, (omg_low(v_col) & 255));
     v_span = 3;
     while (v_span < 1536) {
         omg_line = 420;
@@ -5275,14 +5378,14 @@ function omg_p29(v_wid, v_lx, v_ly) {
         omg_line = 2707;
         if (omg_p77(v_lx, v_ly, 182, 4, 20, 17)) {
             omg_line = 2708;
-            v_synth_song = omg_mod(omg_add(v_synth_song, 3), 4);
+            v_synth_song = omg_low_add(v_synth_song, 3) & 3;
             v_synth_step_idx = 0;
             return omg_leave(null);
         }
         omg_line = 2712;
         if (omg_p77(v_lx, v_ly, 286, 4, 20, 17)) {
             omg_line = 2713;
-            v_synth_song = omg_mod(omg_add(v_synth_song, 1), 4);
+            v_synth_song = omg_low_add(v_synth_song, 1) & 3;
             v_synth_step_idx = 0;
             return omg_leave(null);
         }
@@ -5446,7 +5549,7 @@ function omg_p29(v_wid, v_lx, v_ly) {
     omg_line = 2837;
     if (omg_p77(v_lx, v_ly, 114, 86, 84, 17)) {
         omg_line = 2838;
-        v_wp_theme = omg_mod(omg_add(v_wp_theme, 1), 4);
+        v_wp_theme = omg_low_add(v_wp_theme, 1) & 3;
         omg_line = 2839;
         omg_p2();
     }
@@ -5934,9 +6037,9 @@ function omg_p32(v_x, v_y) {
         omg_line = 2993;
         v_ly = omg_sub(v_y, omg_add(omg_attr(v_w3, "y"), 22));
         omg_line = 2994;
-        v_d3_ay = omg_band(omg_add(v_d3_ay, omg_sub(v_lx, v_d3_lx)), 255);
+        v_d3_ay = omg_low_add(v_d3_ay, omg_sub(v_lx, v_d3_lx)) & 255;
         omg_line = 2995;
-        v_d3_ax = omg_band(omg_add(v_d3_ax, omg_sub(v_ly, v_d3_ly)), 255);
+        v_d3_ax = omg_low_add(v_d3_ax, omg_sub(v_ly, v_d3_ly)) & 255;
         v_d3_lx = v_lx;
         v_d3_ly = v_ly;
         v_d3_auto = false;
@@ -6053,9 +6156,9 @@ function omg_p38() {
                 v_rx = 0;
                 while (v_rx < 8) {
                     omg_line = 662;
-                    if (omg_band(omg_shr(v_row, omg_sub(7, v_rx)), 1) !== 0) {
+                    if ((omg_low_shr(v_row, omg_sub(7, v_rx)) & 1) !== 0) {
                         v_start = v_rx;
-                        while (omg_line = 664, (v_rx < 8) && (omg_band(omg_shr(v_row, omg_sub(7, v_rx)), 1) !== 0)) {
+                        while (omg_line = 664, (v_rx < 8) && ((omg_low_shr(v_row, omg_sub(7, v_rx)) & 1) !== 0)) {
                             omg_line = 665;
                             v_rx = omg_add(v_rx, 1);
                         }
@@ -6174,15 +6277,15 @@ function omg_p41() {
     v_i = 0;
     while (v_i < 36) {
         omg_line = 848;
-        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245), 12345), 2147483647);
+        v_seed = omg_low_mul_add(v_seed, 1103515245, 12345) & 2147483647;
         omg_line = 849;
         omg_append(v_tw_x, omg_mod(omg_shr(v_seed, 8), 640));
         omg_line = 850;
-        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245), 12345), 2147483647);
+        v_seed = omg_low_mul_add(v_seed, 1103515245, 12345) & 2147483647;
         omg_line = 851;
         omg_append(v_tw_y, omg_mod(omg_shr(v_seed, 8), omg_sub(372, 12)));
         omg_line = 852;
-        omg_append(v_tw_p, omg_band(omg_mul(v_i, 19), 255));
+        omg_append(v_tw_p, (omg_low_mul(v_i, 19) & 255));
         omg_line = 853;
         v_i = omg_add(v_i, 1);
     }
@@ -6192,11 +6295,11 @@ function omg_p41() {
     v_i = 0;
     while (v_i < 28) {
         omg_line = 862;
-        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245), 12345), 2147483647);
+        v_seed = omg_low_mul_add(v_seed, 1103515245, 12345) & 2147483647;
         omg_line = 863;
         omg_append(v_d3_star_x, omg_sub(omg_mod(omg_shr(v_seed, 8), 180), 90));
         omg_line = 864;
-        v_seed = omg_band(omg_add(omg_mul(v_seed, 1103515245), 12345), 2147483647);
+        v_seed = omg_low_mul_add(v_seed, 1103515245, 12345) & 2147483647;
         omg_line = 865;
         omg_append(v_d3_star_y, omg_sub(omg_mod(omg_shr(v_seed, 8), 140), 70));
         omg_line = 866;
@@ -7642,9 +7745,9 @@ function omg_p71(v_dt_ms) {
         if (omg_truthy(omg_attr(omg_index(v_wins, 4), "open")) && (omg_truthy(omg_attr(omg_index(v_wins, 4), "min")) === false)) {
             if (v_d3_auto) {
                 omg_line = 4183;
-                v_d3_ay = omg_band(omg_add(v_d3_ay, 2), 255);
+                v_d3_ay = omg_low_add(v_d3_ay, 2) & 255;
                 omg_line = 4184;
-                v_d3_ax = omg_band(omg_add(v_d3_ax, 1), 255);
+                v_d3_ax = omg_low_add(v_d3_ax, 1) & 255;
             }
             v_sti = 0;
             while (omg_line = 4187, v_sti < omg_length(v_d3_star_z)) {
@@ -7754,11 +7857,11 @@ function omg_p74(v_col) {
     omg_enter("paint_clear", 0);
     let v_r, v_g, v_b, v_row, v_x, v_y;
     omg_line = 2342;
-    v_r = omg_band(omg_shr(v_col, 16), 255);
+    v_r = omg_low_shr(v_col, 16) & 255;
     omg_line = 2343;
-    v_g = omg_band(omg_shr(v_col, 8), 255);
+    v_g = omg_low_shr(v_col, 8) & 255;
     omg_line = 2344;
-    v_b = omg_band(v_col, 255);
+    v_b = omg_low(v_col) & 255;
     omg_line = 2345;
     v_row = omg_bytes_repeat(0, omg_mul(280, 3));
     v_x = 0;
@@ -7786,11 +7889,11 @@ function omg_p75(v_px, v_py, v_rad, v_col) {
     omg_enter("paint_stamp", 0);
     let v_r, v_g, v_b, v_r2, v_dy, v_yy, v_dx, v_xx, v_off;
     omg_line = 2362;
-    v_r = omg_band(omg_shr(v_col, 16), 255);
+    v_r = omg_low_shr(v_col, 16) & 255;
     omg_line = 2363;
-    v_g = omg_band(omg_shr(v_col, 8), 255);
+    v_g = omg_low_shr(v_col, 8) & 255;
     omg_line = 2364;
-    v_b = omg_band(v_col, 255);
+    v_b = omg_low(v_col) & 255;
     omg_line = 2365;
     v_r2 = omg_mul(v_rad, v_rad);
     omg_line = 2366;
@@ -7874,11 +7977,11 @@ function omg_p78(v_x, v_y, v_col) {
     omg_line = 477;
     v_off = omg_mul(omg_add(omg_mul(v_y, 640), v_x), 3);
     omg_line = 478;
-    omg_index_set(v_fb, v_off, omg_band(omg_shr(v_col, 16), 255));
+    omg_index_set(v_fb, v_off, (omg_low_shr(v_col, 16) & 255));
     omg_line = 479;
-    omg_index_set(v_fb, omg_add(v_off, 1), omg_band(omg_shr(v_col, 8), 255));
+    omg_index_set(v_fb, omg_add(v_off, 1), (omg_low_shr(v_col, 8) & 255));
     omg_line = 480;
-    omg_index_set(v_fb, omg_add(v_off, 2), omg_band(v_col, 255));
+    omg_index_set(v_fb, omg_add(v_off, 2), (omg_low(v_col) & 255));
     return omg_leave(null);
 }
 
@@ -7891,7 +7994,7 @@ function omg_p79(v_buf, v_x, v_y, v_col) {
     omg_line = 486;
     v_off = omg_mul(omg_add(omg_mul(v_y, 640), v_x), 3);
     omg_line = 487;
-    omg_index_set(v_buf, v_off, omg_band(omg_shr(v_col, 16), 255));
+    omg_index_set(v_buf, v_off, (omg_low_shr(v_col, 16) & 255));
     omg_line = 488;
     omg_split(v_buf, v_off, v_col, 1, 2, true, [488, 489]);
     return omg_leave(null);
@@ -7967,17 +8070,17 @@ function omg_p80(v_x, v_y, v_w, v_h) {
     omg_line = 3707;
     v_edges = omg_index(v_d3_edges_all, v_d3_shape);
     omg_line = 3709;
-    v_sx0 = omg_index(v_sin_tbl, omg_band(v_d3_ax, 255));
+    v_sx0 = omg_index(v_sin_tbl, (omg_low(v_d3_ax) & 255));
     omg_line = 3710;
-    v_cx0 = omg_index(v_cos_tbl, omg_band(v_d3_ax, 255));
+    v_cx0 = omg_index(v_cos_tbl, (omg_low(v_d3_ax) & 255));
     omg_line = 3711;
-    v_sy0 = omg_index(v_sin_tbl, omg_band(v_d3_ay, 255));
+    v_sy0 = omg_index(v_sin_tbl, (omg_low(v_d3_ay) & 255));
     omg_line = 3712;
-    v_cy0 = omg_index(v_cos_tbl, omg_band(v_d3_ay, 255));
+    v_cy0 = omg_index(v_cos_tbl, (omg_low(v_d3_ay) & 255));
     omg_line = 3713;
-    v_sz0 = omg_index(v_sin_tbl, omg_band(0, 255));
+    v_sz0 = omg_index(v_sin_tbl, (0 & 255));
     omg_line = 3714;
-    v_cz0 = omg_index(v_cos_tbl, omg_band(0, 255));
+    v_cz0 = omg_index(v_cos_tbl, (0 & 255));
     v_px_l = [];
     v_py_l = [];
     v_pz_l = [];
@@ -8391,7 +8494,7 @@ function omg_p86(v_x, v_y, v_w, v_h) {
     v_pi = 0;
     while (omg_line = 3786, v_pi < omg_length(v_paint_palette)) {
         omg_line = 3787;
-        v_sx = omg_add(omg_add(v_x, 6), omg_mul(omg_mod(v_pi, 2), 22));
+        v_sx = omg_add(omg_add(v_x, 6), omg_mul((omg_low(v_pi) & 1), 22));
         omg_line = 3788;
         v_sy = omg_add(omg_add(v_y, 26), omg_mul(omg_floor_div(v_pi, 2), 26));
         omg_line = 3789;
@@ -9047,17 +9150,17 @@ function omg_p95(v_c0, v_c1, v_num, v_den) {
         return omg_leave(v_c0);
     }
     omg_line = 374;
-    v_r0 = omg_band(omg_shr(v_c0, 16), 255);
+    v_r0 = omg_low_shr(v_c0, 16) & 255;
     omg_line = 375;
-    v_g0 = omg_band(omg_shr(v_c0, 8), 255);
+    v_g0 = omg_low_shr(v_c0, 8) & 255;
     omg_line = 376;
-    v_b0 = omg_band(v_c0, 255);
+    v_b0 = omg_low(v_c0) & 255;
     omg_line = 377;
-    v_r1 = omg_band(omg_shr(v_c1, 16), 255);
+    v_r1 = omg_low_shr(v_c1, 16) & 255;
     omg_line = 378;
-    v_g1 = omg_band(omg_shr(v_c1, 8), 255);
+    v_g1 = omg_low_shr(v_c1, 8) & 255;
     omg_line = 379;
-    v_b1 = omg_band(v_c1, 255);
+    v_b1 = omg_low(v_c1) & 255;
     omg_line = 380;
     v_r = omg_add(v_r0, omg_floor_div(omg_mul(omg_sub(v_r1, v_r0), v_num), v_den));
     omg_line = 381;
@@ -9110,13 +9213,13 @@ function omg_p100() {
     v_tries = 0;
     while (v_tries < 64) {
         omg_line = 2426;
-        v_snake_rng = omg_band(omg_add(omg_mul(v_snake_rng, 1103515245), 12345), 2147483647);
+        v_snake_rng = omg_low_mul_add(v_snake_rng, 1103515245, 12345) & 2147483647;
         omg_line = 2427;
         v_fx = omg_mod(omg_shr(v_snake_rng, 10), 24);
         omg_line = 2428;
-        v_snake_rng = omg_band(omg_add(omg_mul(v_snake_rng, 1103515245), 12345), 2147483647);
+        v_snake_rng = omg_low_mul_add(v_snake_rng, 1103515245, 12345) & 2147483647;
         omg_line = 2429;
-        v_fy = omg_mod(omg_shr(v_snake_rng, 10), 16);
+        v_fy = omg_low_shr(v_snake_rng, 10) & 15;
         v_hit = false;
         v_i = 0;
         while (omg_line = 2432, v_i < omg_length(v_snake_xs)) {
@@ -9396,7 +9499,7 @@ function omg_p108(v_freq, v_dur_ms, v_wave, v_env_start) {
     omg_line = 1136;
     omg_index_set(v_v_step, v_slot, omg_floor_div(omg_mul(v_freq, 65536), 44100));
     omg_line = 1137;
-    omg_index_set(v_v_wave, v_slot, omg_band(v_wave, 3));
+    omg_index_set(v_v_wave, v_slot, (omg_low(v_wave) & 3));
     omg_line = 1138;
     omg_index_set(v_v_env, v_slot, v_env_start);
     omg_line = 1139;
@@ -9630,7 +9733,7 @@ function omg_p109(v_raw) {
     omg_line = 2156;
     if (omg_length(v_parts) < 2) {
         omg_line = 2157;
-        v_wp_theme = omg_mod(omg_add(v_wp_theme, 1), 4);
+        v_wp_theme = omg_low_add(v_wp_theme, 1) & 3;
         omg_line = 2158;
         omg_p2();
         omg_line = 2159;

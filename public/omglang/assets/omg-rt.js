@@ -482,7 +482,8 @@ function omg_trace_line(file, line, name) {
     return '  File "' + omg_lookup_file(file) + '", line ' + line + ', in ' + name + '\n';
 }
 
-function omg_format_traceback(fullmsg) {
+// `trail`: where an error that is raised again came from (see omg_trail_of).
+function omg_format_traceback(fullmsg, trail) {
     let out = 'Traceback (most recent call last):\n';
     if (omg_depth > 0) {
         const first = omg_frame_stack[0];
@@ -492,10 +493,7 @@ function omg_format_traceback(fullmsg) {
         const f = omg_frame_stack[i];
         out += omg_trace_line(f.file_idx, f.line, omg_frame_stack[i - 1].name);
     }
-    const cur_fn = omg_depth > 0
-        ? omg_frame_stack[omg_depth - 1].name
-        : '<top-level>';
-    out += omg_trace_line(omg_file, omg_line, cur_fn);
+    for (const at of trail || [[omg_file, omg_line, omg_frame_name(omg_depth)]]) out += omg_trace_line(at[0], at[1], at[2]);
     out += fullmsg;
     return out;
 }
@@ -525,21 +523,41 @@ function _omg_error_of(e) {
     return e;
 }
 
+// Where the error that was caught last came from: [file, line, proc] from the
+// proc with the `try` to the one that raised it, and the text of the error. One
+// that is raised again is shown with them, and not as if it began there.
+let omg_trail = [];
+let omg_trail_text = '';
+const OMG_TRAIL_MAX = 32;
+
+function omg_frame_name(depth) { return depth > 0 ? omg_frame_stack[depth - 1].name : '<top-level>'; }
+
+function omg_trail_of(e, depth) {
+    const old = e.trail || [[omg_file, omg_line, omg_frame_name(omg_depth)]];
+    const out = [];
+    for (let i = Math.max(depth, omg_depth - (OMG_TRAIL_MAX - old.length)); i < omg_depth; i++) {
+        const f = omg_frame_stack[i];
+        out.push([f.file_idx, f.line, omg_frame_name(i)]);
+    }
+    return out.concat(old);
+}
+
 // At the start of a catch: the text of the error. The proc goes on with
 // `depth` frames, in `file`. What is no error of OMG goes on up.
 function omg_caught(e, depth, file) {
     e = _omg_error_of(e);
     if (!(e instanceof OmgError)) throw e;
+    omg_trail = omg_trail_of(e, depth);
     omg_depth = depth;
     omg_file = file;
-    return e.kind + ': ' + e.omgMessage;
+    return omg_trail_text = e.kind + ': ' + e.omgMessage;
 }
 
 // An error that nothing caught: a traceback, then `Kind: message`.
 function omg_uncaught(e) {
     e = _omg_error_of(e);
     if (!(e instanceof OmgError)) throw e;
-    const trace = omg_format_traceback(e.kind + ': ' + e.omgMessage);
+    const trace = omg_format_traceback(e.kind + ': ' + e.omgMessage, e.trail);
     if (typeof process !== 'undefined') {
         process.stderr.write(trace + '\n');
         process.exit(1);
@@ -548,7 +566,24 @@ function omg_uncaught(e) {
     throw e;
 }
 
-function omg_raise(message, kind) { omg_panic(kind, omg_to_string(message)); }
+// No kind: it is in front of the text, as a program chose it.
+function omg_raise(message, kind) {
+    const text = omg_to_string(message);
+    if (kind !== '') omg_panic(kind, text);
+    throw omg_whole_error(text);
+}
+
+function omg_whole_error(text) {
+    const at = text.indexOf(': ');
+    return new OmgError(text.slice(0, at), text.slice(at + 2));
+}
+
+// An error that was caught, after `finally` or by `raise()`.
+function omg_raise_again(text) {
+    const e = omg_whole_error(text);
+    if (text === omg_trail_text) e.trail = omg_trail;
+    throw e;
+}
 
 function omg_assert(v) {
     if (!omg_truthy(v)) omg_panic('AssertionError', 'assertion failed');
@@ -964,6 +999,7 @@ function _omg_joined(high, low) {
 function omg_band(a, b) {
     if (typeof a === 'number' && typeof b === 'number') {
         if ((a | 0) === a && (b | 0) === b) return a & b;
+        if ((a >>> 0) === a && (b >>> 0) === b) return (a & b) >>> 0;
         return _omg_joined(Math.floor(a / _OMG_2_32) & Math.floor(b / _OMG_2_32), a & b);
     }
     return omg_int_of(_omg_big_operand(a, '&') & _omg_big_operand(b, '&'));
@@ -971,6 +1007,7 @@ function omg_band(a, b) {
 function omg_bor(a, b) {
     if (typeof a === 'number' && typeof b === 'number') {
         if ((a | 0) === a && (b | 0) === b) return a | b;
+        if ((a >>> 0) === a && (b >>> 0) === b) return (a | b) >>> 0;
         return _omg_joined(Math.floor(a / _OMG_2_32) | Math.floor(b / _OMG_2_32), a | b);
     }
     return omg_int_of(_omg_big_operand(a, '|') | _omg_big_operand(b, '|'));
@@ -978,6 +1015,7 @@ function omg_bor(a, b) {
 function omg_bxor(a, b) {
     if (typeof a === 'number' && typeof b === 'number') {
         if ((a | 0) === a && (b | 0) === b) return a ^ b;
+        if ((a >>> 0) === a && (b >>> 0) === b) return (a ^ b) >>> 0;
         return _omg_joined(Math.floor(a / _OMG_2_32) ^ Math.floor(b / _OMG_2_32), a ^ b);
     }
     return omg_int_of(_omg_big_operand(a, '^') ^ _omg_big_operand(b, '^'));
@@ -1013,6 +1051,51 @@ function omg_shr(a, b) {
     }
     const big = _omg_big_operand(a, '>>'), n = _omg_shift_count(b, '>>');
     return omg_int_of(big >> BigInt(n));
+}
+
+// The low 32 bits of an Int as JavaScript's own operators give them, and of
+// what an operator gives for two. `(a * b + c) & 0xffffffff` and the like are
+// written with these (see low_bits in native-js.omg), so that numbers that are
+// too large for a Number on the way need no BigInt. Math.imul has the low 32
+// bits of any product; the product itself, rounded, says whether 64 bits
+// were enough for it.
+const _OMG_SURE = 9.2e18;
+
+function omg_low(a) {
+    return typeof a === 'number' ? a | 0 : Number(BigInt.asIntN(32, _omg_big_operand(a, '&')));
+}
+function omg_low_add(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') return (a | 0) + (b | 0) | 0;
+    return omg_low(omg_add(a, b));
+}
+function omg_low_sub(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') return (a | 0) - (b | 0) | 0;
+    return omg_low(omg_sub(a, b));
+}
+function omg_low_mul(a, b) {
+    if (typeof a === 'number' && typeof b === 'number') {
+        const r = a * b;
+        if (r < _OMG_SURE && r > -_OMG_SURE) return Math.imul(a, b);
+    }
+    return omg_low(omg_mul(a, b));
+}
+function omg_low_mul_add(a, b, c) {
+    if (typeof a === 'number' && typeof b === 'number' && typeof c === 'number') {
+        const r = a * b;
+        if (r < _OMG_SURE && r > -_OMG_SURE) return Math.imul(a, b) + (c | 0) | 0;
+    }
+    return omg_low(omg_add(omg_mul(a, b), c));
+}
+function omg_low_shl(a, b) {
+    if (typeof a === 'number' && b >= 0 && b < 32 && typeof b === 'number') return a << b;
+    return omg_low(omg_shl(a, b));
+}
+function omg_low_shr(a, b) {
+    if (typeof a === 'number' && b >= 0 && b < 32 && typeof b === 'number') {
+        if ((a | 0) === a) return a >> b;
+        if ((a >>> 0) === a) return a >>> b | 0;
+    }
+    return omg_low(omg_shr(a, b));
 }
 
 // === Indexing / slicing ====================================================
@@ -1063,11 +1146,19 @@ function _omg_index_others(base, idx) {
 }
 
 function omg_index_set(base, idx, val) {
-    if (typeof idx === 'number' && Array.isArray(base)) {
-        const i = idx < 0 ? idx + base.length : idx;
-        if (i >= 0 && i < base.length) {
-            base[i] = val;
-            return;
+    if (typeof idx === 'number') {
+        if (Array.isArray(base)) {
+            const i = idx < 0 ? idx + base.length : idx;
+            if (i >= 0 && i < base.length) {
+                base[i] = val;
+                return;
+            }
+        } else if (base instanceof OmgBytes) {
+            const i = idx < 0 ? idx + base.n : idx;
+            if (i >= 0 && i < base.n && typeof val === 'number' && val >= 0 && val <= 255) {
+                base.a[i] = val;
+                return;
+            }
         }
     }
     _omg_index_set_others(base, idx, val);
@@ -2211,9 +2302,14 @@ function omg_file_truncate(handle, size) {
 
 function omg_file_close(handle) {
     const h = _omg_file_of(handle, 'file_close');
-    _omg_file_flush(h);
-    if (h.made !== undefined) _omg_fs.closeSync(h.made);
     _omg_handles.delete(Number(handle));
+    try { _omg_file_flush(h); }
+    finally {
+        if (h.made !== undefined) {
+            try { _omg_fs.closeSync(h.made); }
+            catch (e) { if (e.code !== 'EBADF' && e.code !== 'EINTR') omg_panic('ValueError', 'file_close: ' + (e.code || 'error')); }
+        }
+    }
     return null;
 }
 
@@ -2399,6 +2495,7 @@ const _omg_builtins = {
     stdin_read_key: omg_stdin_read_key,
     stdin_set_raw: omg_stdin_set_raw,
     time_ms: omg_time_ms,
+    time_zone: omg_time_zone,
     clock_ms: omg_clock_ms,
     time_us: omg_time_us,
     clock_us: omg_clock_us,
@@ -2483,6 +2580,15 @@ const _omg_builtins = {
 // nothing. Synchronous sleep in Node is faked with a busy wait on
 // Date.now(); fine for short pauses (50-100 ms frame ticks) and avoids
 // needing Atomics + SharedArrayBuffer.
+
+// time_zone(): where this machine is, as the variable TZ would say it.
+function omg_time_zone() {
+    try {
+        return new Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC0';
+    } catch (e) {
+        return 'UTC0';
+    }
+}
 
 function omg_time_ms() {
     return Date.now();
@@ -2915,8 +3021,8 @@ class OmgProc {
     }
 }
 
-// Every proc without cells by its full name. The procs of an imported
-// module are texts in the value of the module.
+// The procs of the program's own file by name, but not those in another proc:
+// this is how JavaScript around it can call them.
 const omg_func_table = new Map();
 
 function omg_arity_error(f, got) {
@@ -2951,11 +3057,8 @@ function omg_callable(v) {
         if (!(m instanceof OmgProc)) omg_panic('TypeError', 'cannot call non-function value');
         return omg_bind(v, m);
     }
-    if (v instanceof OmgProc) return v;
-    if (typeof v !== 'string') omg_panic('TypeError', 'cannot call non-function value');
-    const p = omg_func_table.get(v);
-    if (!p) omg_panic('UndefinedIdentError', v);
-    return p;
+    if (!(v instanceof OmgProc)) omg_panic('TypeError', 'cannot call non-function value');
+    return v;
 }
 
 function omg_call(f, ...args) {
