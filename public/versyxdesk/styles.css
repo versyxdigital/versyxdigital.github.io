@@ -2034,25 +2034,21 @@ kbd {
   border-radius: var(--radius-sm);
   background: var(--surface);
   text-align: left;
-  opacity: 0.34;
-  transition: opacity 160ms ease, border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .rm-crate-box.is-lit {
-  opacity: 1;
   border-color: var(--line-strong);
   background: var(--raised);
 }
 
 .rm-crate-box[aria-pressed="true"] {
-  opacity: 1;
   border-color: var(--live);
   background: rgba(74, 222, 128, 0.09);
   box-shadow: 0 0 0 1px var(--live-border);
 }
 
 .rm-crate-box:hover {
-  opacity: 1;
   border-color: #555555;
 }
 
@@ -2073,11 +2069,18 @@ kbd {
 .rm-crate-name {
   font-size: 0.71rem;
   font-weight: 500;
-  color: var(--text);
+  color: var(--text-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+  transition: color 160ms ease;
+}
+
+.rm-crate-box.is-lit .rm-crate-name,
+.rm-crate-box[aria-pressed="true"] .rm-crate-name,
+.rm-crate-box:hover .rm-crate-name {
+  color: var(--text);
 }
 
 .rm-crate-role {

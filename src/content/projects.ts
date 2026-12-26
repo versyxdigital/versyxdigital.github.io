@@ -353,13 +353,13 @@ export const projects: Project[] = [
       'Versyx Native streams 60 FPS hardware video (H.264 and HEVC) with natural HDR-to-SDR colour conversion, crisp text polish, synced cursors, stereo system audio, and simultaneous multi-monitor viewing over QUIC or TCP. Direct RDP, VNC, and a built-in Windows 11 Sandbox are included in the same launcher.',
       'Security stays local by default: saved credentials are encrypted with Windows DPAPI, with optional Windows Hello or Master Passphrase unlock, scoped and expiring guest tokens, encrypted .vxdbackup migration files, and built-in SSH jump-host tunnels that open no local ports.',
       'Two-way file and folder transfers support files up to 2 GB with automatic resume after disconnects. Sensitive tools — including the integrated PowerShell drawer, Remote File Browser, Privacy Curtain, and remote power controls — stay off by default and strictly human-only.',
-      'The optional AI sidebar works with Anthropic Claude, OpenAI / ChatGPT, Google Gemini, OpenAI-compatible services, local coding CLIs, and offline Ollama models. Up to 8 helpers can collaborate on one desktop with turn-taking, live previews, recorded Playbooks, and a local 25-tool MCP server.',
+      'The optional AI sidebar organises work into separate conversation threads per task and remote PC, with quoted replies, thread branching, and dedicated Chat, Activity, Board, and Playbooks views. It works with Anthropic Claude, OpenAI / ChatGPT, Google Gemini, OpenAI-compatible services, local coding CLIs, and offline Ollama models, letting up to 8 helpers collaborate with turn-taking, live previews, recorded Playbooks, and a local 25-tool MCP server.',
       'GitHub Actions runs linting, automated tests, and release builds, publishing standalone Windows executables alongside SHA256SUMS.txt manifests checked by the in-app updaters.',
     ],
     achievements: [
       'Measured cold launch at ~0.25 seconds (251.5 ms median), idle host tray memory at 17.8 MB (2.8 MB headless), and 0.0% idle tray CPU on Windows 11.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser engine, extra runtime, or third-party VNC server required.',
-      'Verified by 581 automated tests and a built-in Windows 11 Sandbox covering QUIC and TCP streaming, Direct RDP parity, multi-agent AI safety, file transfers, remote shell isolation, Security Vault locking, and local MCP endpoints.',
+      'Verified by 588 automated tests and a built-in Windows 11 Sandbox covering QUIC and TCP streaming, Direct RDP parity, threaded multi-agent AI safety, file transfers, remote shell isolation, Security Vault locking, and local MCP endpoints.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -371,17 +371,17 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.30', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.31', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [
       {
         src: versyxdeskShot('01'),
         thumb: versyxdeskShot('01-thumb'),
-        alt: 'VersyxDesk live remote desktop workbench showing the top command toolbar, Windows desktop, AI cursor target, and live action feed.',
+        alt: 'VersyxDesk live remote desktop workbench showing the top command toolbar, Windows desktop, and threaded AI conversation view with quoted replies and four-tab sidebar navigation.',
         width: 1540,
         height: 940,
-        caption: 'Live desktop workbench and AI sidebar.',
+        caption: 'Live desktop workbench alongside threaded AI conversations.',
       },
       {
         src: versyxdeskShot('02'),
@@ -394,10 +394,10 @@ export const projects: Project[] = [
       {
         src: versyxdeskShot('03'),
         thumb: versyxdeskShot('03-thumb'),
-        alt: 'VersyxDesk AI Co-Pilot sidebar displaying a flowchart diagram beside the live Windows desktop.',
+        alt: 'VersyxDesk AI Co-Pilot conversation thread displaying an inline flowchart diagram, clickable execution summary, and four-tab navigation beside the live Windows desktop.',
         width: 1540,
         height: 940,
-        caption: 'AI Co-Pilot sidebar with inline diagrams and keyboard-first prompts.',
+        caption: 'Threaded AI Co-Pilot with inline diagrams and execution summaries.',
       },
       {
         src: versyxdeskShot('04'),

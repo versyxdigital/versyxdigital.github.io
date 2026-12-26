@@ -40,7 +40,7 @@
       "name": "VersyxDesk",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "0.1.30",
+      "softwareVersion": "0.1.31",
       "url": "https://versyx.digital/versyxdesk/",
       "image": "https://versyx.digital/versyxdesk/assets/screenshots/workbench-live.png",
       "downloadUrl": "https://github.com/versyxdigital/versyxdesk/releases/latest",
@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.30" />
-  <script src="./app.js?v=0.1.30" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.31" />
+  <script src="./app.js?v=0.1.31" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -165,15 +165,15 @@
       <div class="header-actions">
         <a
           class="version-pill mono"
-          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.30"
+          href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.31"
           target="_blank"
           rel="noopener noreferrer"
-          title="View v0.1.30 release notes on GitHub"
+          title="View v0.1.31 release notes on GitHub"
           data-release-link
           data-release-title="View {tag} release notes on GitHub"
         >
           <span class="status-dot" aria-hidden="true"></span>
-          <span data-release-tag>v0.1.30</span>
+          <span data-release-tag>v0.1.31</span>
         </a>
         <a
           class="icon-link"
@@ -226,7 +226,7 @@
             rel="noopener noreferrer"
           >
             <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-            <span>Download <span data-release-tag>v0.1.30</span></span>
+            <span>Download <span data-release-tag>v0.1.31</span></span>
           </a>
           <a
             class="btn btn-outline"
@@ -249,7 +249,7 @@
         <div class="hero-eyebrow mono">
           <span>VERSYX DIGITAL</span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
-          <span>BUILD <span data-release-tag>v0.1.30</span></span>
+          <span>BUILD <span data-release-tag>v0.1.31</span></span>
           <span class="eyebrow-sep" aria-hidden="true">/</span>
           <span>WINDOWS 10 &amp; 11</span>
         </div>
@@ -277,7 +277,7 @@
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-windows" /></svg>
                 <span>Download for Windows</span>
-                <span class="btn-tag mono" data-release-tag>v0.1.30</span>
+                <span class="btn-tag mono" data-release-tag>v0.1.31</span>
               </a>
               <a
                 class="btn btn-outline"
@@ -334,9 +334,9 @@
                 aria-selected="true"
                 data-tour-tab
                 data-img="./assets/screenshots/workbench-live.png"
-                data-alt="VersyxDesk live remote desktop workbench showing the top command bar, remote Windows desktop, AI target indicator, and live action feed."
+                data-alt="VersyxDesk live remote desktop workbench showing the remote Windows desktop beside the threaded AI co-pilot conversation view."
                 data-label="Live Remote Workbench"
-                data-caption="Switch between Human, Co-Pilot, Auto, and Watch modes from the top bar while keeping display controls and the AI sidebar beside your remote screen."
+                data-caption="Switch between Human, Co-Pilot, Auto, and Watch modes from the top bar while keeping threaded AI conversations and controls beside your remote screen."
               >
                 Live Workbench
               </button>
@@ -360,9 +360,9 @@
                 aria-selected="false"
                 data-tour-tab
                 data-img="./assets/screenshots/ai-chat-mermaid.png"
-                data-alt="VersyxDesk AI Co-Pilot sidebar showing a rendered flowchart diagram and structured reply beside the live desktop."
+                data-alt="VersyxDesk AI Co-Pilot conversation thread showing an inline flowchart diagram, execution summary, and four-tab sidebar navigation."
                 data-label="AI Co-Pilot &amp; Diagrams"
-                data-caption="Ask your AI co-pilot to inspect or help with a PC. Replies show clear tables, flowcharts, and collapsible steps right beside the screen."
+                data-caption="Organise AI work into one thread per task and PC, with inline diagrams, clickable step summaries, and dedicated Activity, Board, and Playbooks views."
               >
                 AI Co-Pilot
               </button>
@@ -414,7 +414,7 @@
             >
               <img
                 src="./assets/screenshots/workbench-live.png"
-                alt="VersyxDesk live remote desktop workbench showing the top command bar, remote Windows desktop, AI target indicator, and live action feed."
+                alt="VersyxDesk live remote desktop workbench showing the remote Windows desktop beside the threaded AI co-pilot conversation view."
                 width="1540"
                 height="940"
                 data-tour-img
@@ -423,7 +423,7 @@
             <figcaption class="stage-caption">
               <strong data-tour-label>Live Remote Workbench</strong>
               <span data-tour-caption>
-                Switch between Human, Co-Pilot, Auto, and Watch modes from the top bar while keeping display controls and the AI sidebar beside your remote screen.
+                Switch between Human, Co-Pilot, Auto, and Watch modes from the top bar while keeping threaded AI conversations and controls beside your remote screen.
               </span>
             </figcaption>
           </figure>
@@ -579,24 +579,33 @@
         <div class="copilot-layout">
           <div class="copilot-list">
             <div class="copilot-item">
+              <div class="copilot-tag mono">CONVERSATION THREADS</div>
+              <h3>One conversation per task, per remote PC</h3>
+              <p>
+                Keep each job in its own thread with automatic titles, quoted replies, and
+                branching. Switch between Chat, Activity, Board, and Playbooks at the bottom
+                without moving your place in the chat, and click any step summary to inspect what
+                ran.
+              </p>
+            </div>
+
+            <div class="copilot-item">
               <div class="copilot-tag mono">STAY IN CONTROL</div>
               <h3>Preview actions on screen and step in anytime</h3>
               <p>
-                Switch between Human, Co-Pilot, Auto, or Watch mode right in the top bar. In
-                Co-Pilot mode, VersyxDesk previews each click, drag, or typed command on the screen
-                before you approve it. You can run up to 8 AI helpers together on one desktop, and
-                pressing <kbd>Esc</kbd> stops them immediately.
+                Switch between Human, Co-Pilot, Auto, or Watch mode from the top bar. In Co-Pilot
+                mode, VersyxDesk previews each click, drag, or typed command before you approve it,
+                and pressing <kbd>Esc</kbd> stops any of up to 8 helpers immediately.
               </p>
             </div>
 
             <div class="copilot-item">
               <div class="copilot-tag mono">RECORD &amp; REUSE</div>
-              <h3>Record a workflow once, then run it on any PC</h3>
+              <h3>Record workflows, draw zones, and watch screens</h3>
               <p>
-                Click <strong>Record</strong> and perform a task yourself to save your clicks and
-                shortcuts as a reusable Playbook, with passwords masked automatically. Run a
-                Playbook on one machine or across several Windows PCs at once, and view AI answers
-                with clean tables and diagrams.
+                Click <strong>Record</strong> to save manual clicks and shortcuts as a Playbook
+                with passwords masked automatically, then run it on one PC or several together.
+                Draw Protected Zones to block AI clicks, or add screen watchers for build alerts.
               </p>
             </div>
 
@@ -606,19 +615,8 @@
               <p>
                 Use Anthropic Claude, ChatGPT / OpenAI, Google Gemini, OpenAI-compatible services,
                 local coding CLIs (Claude Code, Codex, Antigravity, OpenCode), or private offline
-                Ollama models. External tools can also connect over MCP so your favourite coding
-                agent can inspect and operate a desktop safely.
-              </p>
-            </div>
-
-            <div class="copilot-item">
-              <div class="copilot-tag mono">SAFETY &amp; ALERTS</div>
-              <h3>Protected screen zones and visual watchers</h3>
-              <p>
-                Risky shortcuts like <kbd>Win+L</kbd> are blocked for AI by default so you never
-                get locked out. Draw Protected Zones right on the screen to keep AI away from
-                sensitive buttons, or draw a Region Watcher to get a Windows notification when a
-                build, render, or installer finishes.
+                Ollama models. External coding tools can also connect over local MCP within your
+                approval rules.
               </p>
             </div>
           </div>
@@ -630,12 +628,12 @@
                 type="button"
                 data-lightbox-trigger
                 data-img="./assets/screenshots/ai-chat-mermaid.png"
-                data-title="AI Co-Pilot — Flowcharts &amp; Structured Replies"
-                data-caption="Read clear tables, workflow diagrams, and collapsible step logs directly beside the live remote desktop."
+                data-title="AI Co-Pilot — Threaded Chat &amp; Diagrams"
+                data-caption="Keep each task in its own thread with inline flowcharts, clickable execution summaries, and dedicated Activity, Board, and Playbooks views."
               >
                 <img
                   src="./assets/screenshots/ai-chat-mermaid.png"
-                  alt="VersyxDesk AI Co-Pilot sidebar showing a rendered flowchart diagram and task input beside the remote desktop."
+                  alt="VersyxDesk AI Co-Pilot conversation thread showing a rendered flowchart diagram, execution summary, and four-tab sidebar navigation."
                   loading="lazy"
                   width="1540"
                   height="940"
@@ -646,8 +644,8 @@
                 </span>
               </button>
               <figcaption>
-                <strong>Clear answers &amp; diagrams</strong>
-                <span>Follow multi-step checks visually without leaving the remote screen.</span>
+                <strong>Threaded chat &amp; diagrams</strong>
+                <span>Follow multi-step work visually and inspect runs in Activity.</span>
               </figcaption>
             </figure>
 
@@ -1151,12 +1149,12 @@
               type="button"
               data-lightbox-trigger
               data-img="./assets/screenshots/workbench-live.png"
-              data-title="Live Remote Desktop Workbench"
-              data-caption="Switch control modes, send quick Windows shortcuts, adjust screen scaling, and watch live AI actions beside the remote screen."
+              data-title="Live Workbench &amp; Threaded AI Chat"
+              data-caption="Work at 60 FPS beside organised conversation threads with quoted replies, clickable step summaries, and four dedicated Agent views."
             >
               <img
                 src="./assets/screenshots/workbench-live.png"
-                alt="VersyxDesk live remote desktop workbench with AI target reticle and live action stream."
+                alt="VersyxDesk live remote desktop workbench with a threaded AI co-pilot conversation, quoted reply, and four-tab sidebar navigation."
                 loading="lazy"
                 width="1540"
                 height="940"
@@ -1168,7 +1166,7 @@
             </button>
             <figcaption>
               <strong>Live Workbench</strong>
-              <span>Top command bar, 60 FPS remote screen, and live AI sidebar.</span>
+              <span>60 FPS remote screen alongside threaded AI conversations and controls.</span>
             </figcaption>
           </figure>
 
@@ -1232,12 +1230,12 @@
               type="button"
               data-lightbox-trigger
               data-img="./assets/screenshots/ai-chat-mermaid.png"
-              data-title="AI Co-Pilot — Diagrams &amp; Structured Chat"
-              data-caption="Read flowcharts, scrollable tables, and collapsible step logs directly beside the remote screen, and press Ctrl+Enter to send."
+              data-title="AI Co-Pilot — Diagrams Inside Threads"
+              data-caption="Read inline flowcharts, tables, and clickable step summaries inside any task thread, and press Ctrl+Enter to send."
             >
               <img
                 src="./assets/screenshots/ai-chat-mermaid.png"
-                alt="VersyxDesk AI Co-Pilot sidebar showing a rendered flowchart diagram and task input."
+                alt="VersyxDesk AI Co-Pilot thread showing a rendered flowchart diagram, execution summary, and four-tab navigation."
                 loading="lazy"
                 width="1540"
                 height="940"
@@ -1248,8 +1246,8 @@
               </span>
             </button>
             <figcaption>
-              <strong>AI Chat &amp; Flowcharts</strong>
-              <span>Inline diagrams, clean tables, and keyboard-first prompts.</span>
+              <strong>AI Threads &amp; Flowcharts</strong>
+              <span>Inline diagrams, clickable step summaries, and keyboard-first replies.</span>
             </figcaption>
           </figure>
 
@@ -1344,14 +1342,14 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">16 OF 18 MILESTONES SHIPPED</span>
+          <span class="rule-meta">17 OF 19 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
           <h2>Shipped in the open. <span>Built in milestones.</span></h2>
           <p class="section-lead">
             Every release is tracked publicly from start to finish. Click any milestone below to
-            see what shipped, check what is coming next, or filter all 52 capabilities.
+            see what shipped, check what is coming next, or filter all 53 capabilities.
           </p>
         </div>
 
@@ -1360,24 +1358,24 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">16 / 18</strong>
+              <strong class="mono tabular">17 / 19</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 88.9%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 89.5%;"></span>
               </div>
-              <span>M1–M16 shipped · M17–M18 backlog</span>
+              <span>M1–M17 shipped · M18–M19 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">48 <span class="rm-metric-dim">/ 52</span></strong>
-              <span>48 shipped · 4 backlog</span>
+              <strong class="mono tabular">49 <span class="rm-metric-dim">/ 53</span></strong>
+              <span>49 shipped · 4 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">BACKLOG HORIZON</dt>
             <dd>
-              <strong>Milestone 17</strong>
+              <strong>Milestone 18</strong>
               <span>Windows Installer, Code Signing &amp; Distribution (3)</span>
             </dd>
           </div>
@@ -1418,22 +1416,22 @@
                 aria-selected="false"
                 data-rm-mode="matrix"
               >
-                All Capabilities (52)
+                All Capabilities (53)
               </button>
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
-              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (48)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (49)</span>
               <span class="rm-legend-item"><span class="rm-dot is-backlog" aria-hidden="true"></span>Backlog (4)</span>
             </div>
           </div>
 
-          <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1-M16 Shipped + M17-M18 Backlog) -->
+          <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1-M17 Shipped + M18-M19 Backlog) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.29)</span>
+                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.31)</span>
               </div>
               <div class="roadmap-rail-row" style="--rail-cols: 8;">
                 <div class="roadmap-track" aria-hidden="true">
@@ -1628,13 +1626,13 @@
                 </div>
               </div>
 
-              <div class="roadmap-rail-row" style="--rail-cols: 8; margin-top: 14px;">
+              <div class="roadmap-rail-row" style="--rail-cols: 9; margin-top: 14px;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
                   <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 100%; opacity: 1;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M9 to M16)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M9 to M17)">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1797,10 +1795,10 @@
                   </button>
 
                   <button
-                    class="rm-node is-shipped is-active"
+                    class="rm-node is-shipped"
                     type="button"
                     role="tab"
-                    aria-selected="true"
+                    aria-selected="false"
                     data-rm-node="m16"
                     data-rm-index="15"
                     data-rm-short="M16 · QUIC &amp; RDP Parity"
@@ -1816,7 +1814,30 @@
                     </span>
                     <span class="rm-node-tag mono">M16 · v0.1.29</span>
                     <span class="rm-node-name">QUIC &amp; RDP Parity</span>
-                    <span class="rm-node-sub mono">2 shipped · Latest</span>
+                    <span class="rm-node-sub mono">2 shipped</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-shipped is-active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    data-rm-node="m17"
+                    data-rm-index="16"
+                    data-rm-short="M17 · Agent Threads"
+                    data-rm-title="Conversational Agent Threads &amp; 4-View Agent Panel"
+                    data-rm-eyebrow="MILESTONE 17 · SHIPPED IN v0.1.31"
+                    data-rm-summary="Organise AI work into separate threads per task and remote PC with replies, branching, and automatic titles, plus dedicated Chat, Activity, Board, and Playbooks views."
+                    data-rm-crates="core,app"
+                    data-rm-release="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.31"
+                    data-rm-release-label="Release v0.1.31"
+                  >
+                    <span class="rm-node-pin" aria-hidden="true">
+                      <svg class="icon"><use href="#ic-check" /></svg>
+                    </span>
+                    <span class="rm-node-tag mono">M17 · v0.1.31</span>
+                    <span class="rm-node-name">Agent Threads</span>
+                    <span class="rm-node-sub mono">1 shipped · Latest</span>
                   </button>
                 </div>
               </div>
@@ -1825,31 +1846,31 @@
             <div class="roadmap-rail-phase">
               <div class="roadmap-phase-label mono">
                 <span class="rm-dot is-backlog" aria-hidden="true"></span>
-                <span>PHASE 02 · BACKLOG (M17 – M18)</span>
+                <span>PHASE 02 · BACKLOG (M18 – M19)</span>
               </div>
               <div class="roadmap-rail-row" style="--rail-cols: 2;">
                 <div class="roadmap-track" aria-hidden="true">
                   <div class="roadmap-track-active" data-rm-track-active="2" style="--active-pct: 0%; opacity: 0;"></div>
                 </div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Backlog (M17 to M18)">
+                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Backlog (M18 to M19)">
                   <button
                     class="rm-node is-backlog"
                     type="button"
                     role="tab"
                     aria-selected="false"
-                    data-rm-node="m17"
-                    data-rm-index="16"
-                    data-rm-short="M17 · Installer &amp; Signing"
+                    data-rm-node="m18"
+                    data-rm-index="17"
+                    data-rm-short="M18 · Installer &amp; Signing"
                     data-rm-title="Windows Installer, Code Signing &amp; Distribution"
-                    data-rm-eyebrow="MILESTONE 17 · BACKLOG"
+                    data-rm-eyebrow="MILESTONE 18 · BACKLOG"
                     data-rm-summary="Add a standard Windows installer alongside portable builds, register pairing links with Windows, sign all binaries for SmartScreen trust, and publish to WinGet."
                     data-rm-crates="core,host,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M17 · BACKLOG</span>
+                    <span class="rm-node-tag mono">M18 · BACKLOG</span>
                     <span class="rm-node-name">Installer &amp; Signing</span>
                     <span class="rm-node-sub mono">3 backlog</span>
                   </button>
@@ -1859,18 +1880,18 @@
                     type="button"
                     role="tab"
                     aria-selected="false"
-                    data-rm-node="m18"
-                    data-rm-index="17"
-                    data-rm-short="M18 · Cross-Platform Client"
+                    data-rm-node="m19"
+                    data-rm-index="18"
+                    data-rm-short="M19 · Cross-Platform Client"
                     data-rm-title="macOS &amp; Linux Desktop Client"
-                    data-rm-eyebrow="MILESTONE 18 · BACKLOG"
+                    data-rm-eyebrow="MILESTONE 19 · BACKLOG"
                     data-rm-summary="Bring the native VersyxDesk desktop app to macOS and Linux so you can control your Windows PCs from any workstation."
                     data-rm-crates="core,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M18 · BACKLOG</span>
+                    <span class="rm-node-tag mono">M19 · BACKLOG</span>
                     <span class="rm-node-name">macOS &amp; Linux Client</span>
                     <span class="rm-node-sub mono">1 backlog</span>
                   </button>
@@ -1883,8 +1904,8 @@
           <div class="roadmap-filters" data-rm-filters hidden>
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
-              <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (52)</button>
-              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (48)</button>
+              <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (53)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (49)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="backlog">Backlog (4)</button>
             </div>
 
@@ -1904,23 +1925,23 @@
             <div class="rm-stage-head">
               <div class="rm-stage-copy" aria-live="polite">
                 <div class="rm-stage-meta">
-                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 16 · SHIPPED IN v0.1.29</span>
+                  <span class="rm-stage-eyebrow mono" data-rm-stage-eyebrow>MILESTONE 17 · SHIPPED IN v0.1.31</span>
                   <a
                     class="rm-stage-release mono"
-                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.29"
+                    href="https://github.com/versyxdigital/versyxdesk/releases/tag/v0.1.31"
                     target="_blank"
                     rel="noopener noreferrer"
                     data-rm-release-link
                   >
-                    <span data-rm-release-text>Release v0.1.29</span>
+                    <span data-rm-release-text>Release v0.1.31</span>
                     <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
                   </a>
                 </div>
-                <h3 data-rm-stage-title>Low-Latency QUIC Transport &amp; Full RDP Parity</h3>
+                <h3 data-rm-stage-title>Conversational Agent Threads &amp; 4-View Agent Panel</h3>
                 <p data-rm-stage-summary>
-                  Keep video, input, and audio smooth on busy Wi-Fi or WAN links with optional
-                  QUIC transport and instant TCP fallback, plus image clipboard, shared folders,
-                  and multi-monitor support for Direct RDP.
+                  Organise AI work into separate threads per task and remote PC with replies,
+                  branching, and automatic titles, plus dedicated Chat, Activity, Board, and
+                  Playbooks views.
                 </p>
               </div>
 
@@ -1972,20 +1993,20 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 2 capabilities in Milestone 16</span>
+              <span class="rm-count mono" data-rm-count>Showing 1 capability in Milestone 17</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M15 · Shell &amp; Files</span>
+                  <span data-rm-prev-label>M16 · QUIC &amp; RDP Parity</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M17 · Installer &amp; Signing</span>
+                  <span data-rm-next-label>M18 · Installer &amp; Signing</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
             </div>
 
-            <!-- All 52 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
+            <!-- All 53 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
             <div class="rm-items-grid" data-rm-grid>
               <!-- M1 (v0.1.7) -->
               <article class="rm-card" data-rm-milestone="m1" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
@@ -2736,10 +2757,27 @@
                 </div>
               </article>
 
-              <!-- M17 (Backlog) -->
-              <article class="rm-card" data-rm-milestone="m17" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <!-- M17 (v0.1.31) -->
+              <article class="rm-card" data-rm-milestone="m17" data-rm-status="shipped" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog">BACKLOG · M17</span>
+                  <span class="rm-badge is-shipped">SHIPPED · v0.1.31</span>
+                  <span class="rm-track-tag">AI &amp; MCP</span>
+                </div>
+                <h4>Per-Host Conversation Threads &amp; 4-View Agent Panel</h4>
+                <p>
+                  Organise AI work into separate threads per task and PC with quoted replies,
+                  branching, and automatic titles. Switch cleanly between Chat, Activity, Board,
+                  and Playbooks while approvals and Esc stop controls stay within reach.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <!-- M18 (Backlog) -->
+              <article class="rm-card" data-rm-milestone="m18" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-backlog">BACKLOG · M18</span>
                   <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>Unified Windows Installer &amp; OS Integration</h4>
@@ -2753,9 +2791,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m17" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m18" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog">BACKLOG · M17</span>
+                  <span class="rm-badge is-backlog">BACKLOG · M18</span>
                   <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>Installer-Aware Self-Updates</h4>
@@ -2768,9 +2806,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m17" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m18" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog">BACKLOG · M17</span>
+                  <span class="rm-badge is-backlog">BACKLOG · M18</span>
                   <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>Code Signing &amp; WinGet Publishing</h4>
@@ -2783,10 +2821,10 @@
                 </div>
               </article>
 
-              <!-- M18 (Backlog) -->
-              <article class="rm-card" data-rm-milestone="m18" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
+              <!-- M19 (Backlog) -->
+              <article class="rm-card" data-rm-milestone="m19" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog">BACKLOG · M18</span>
+                  <span class="rm-badge is-backlog">BACKLOG · M19</span>
                   <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>macOS &amp; Linux Desktop Client</h4>
@@ -3195,7 +3233,14 @@
                   <li><strong>Watch:</strong> View-only mode. Neither you nor AI can send accidental clicks or keys.</li>
                 </ul>
 
-                <h4>2. Connect an AI provider</h4>
+                <h4>2. Organise work into threads &amp; four views</h4>
+                <ul class="guide-list">
+                  <li><strong>Chat:</strong> Keep each job in its own thread per PC with automatic titles, quoted replies, and branching. Click any step summary to inspect what ran.</li>
+                  <li><strong>Activity:</strong> Follow live tool calls, arguments, results, and timings without moving your place in the conversation.</li>
+                  <li><strong>Board &amp; Playbooks:</strong> Coordinate co-agents and shared notes in <strong>Board</strong>, or record, edit, and run workflows in <strong>Playbooks</strong>.</li>
+                </ul>
+
+                <h4>3. Connect an AI provider</h4>
                 <p>
                   Open the <strong>Providers</strong> tab in the sidebar and choose any option you
                   already use: <strong>Anthropic API</strong>, <strong>OpenAI / ChatGPT sign-in</strong>,
@@ -3205,21 +3250,22 @@
                   <strong>Ollama</strong> vision models.
                 </p>
 
-                <h4>3. Record a workflow into a Playbook</h4>
+                <h4>4. Record a workflow into a Playbook</h4>
                 <ol class="guide-steps">
-                  <li>Click <strong>Record</strong> in the Agent sidebar and carry out the steps yourself.</li>
+                  <li>Open the <strong>Playbooks</strong> view in the Agent sidebar, click <strong>Record</strong>, and carry out the steps yourself.</li>
                   <li>Stop recording to review the captured clicks, typing, and shortcuts.</li>
                   <li>
                     Turn any text value into a reusable <code>{{param}}</code> field (mark
                     passwords as secret so they stay masked), then save.
                   </li>
                   <li>
-                    Run the Playbook anytime in one click, or select multiple saved PCs in Mission
-                    Control to run it across a group of machines together.
+                    Run the Playbook anytime in one click (or type <code>/</code> in the composer),
+                    or select multiple saved PCs in Mission Control to run it across a group of
+                    machines together.
                   </li>
                 </ol>
 
-                <h4>4. Multi-agent teams, Protected Zones &amp; Watchers</h4>
+                <h4>5. Multi-agent teams, Protected Zones &amp; Watchers</h4>
                 <ul class="guide-list">
                   <li>
                     <strong>Up to 8 helpers together:</strong> Adjust the collaboration slider in
@@ -3357,7 +3403,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                     </thead>
                     <tbody>
                       <tr>
-                        <td>Client settings, saved PCs &amp; Playbooks</td>
+                        <td>Client settings, saved PCs, threads &amp; Playbooks</td>
                         <td><code>%LOCALAPPDATA%\VersyxDesk\</code></td>
                       </tr>
                       <tr>
@@ -3430,7 +3476,15 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                       </tr>
                       <tr>
                         <td><kbd>Ctrl+Enter</kbd></td>
-                        <td>Send your message in the AI Co-Pilot sidebar</td>
+                        <td>Send your message in the AI Co-Pilot composer (<kbd>Enter</kbd> adds a new line)</td>
+                      </tr>
+                      <tr>
+                        <td><kbd>Ctrl+Shift+N</kbd></td>
+                        <td>Start a new conversation thread for the active PC</td>
+                      </tr>
+                      <tr>
+                        <td><kbd>/</kbd> / <kbd>@</kbd></td>
+                        <td>Search Playbooks or address a co-agent directly in the composer</td>
                       </tr>
                       <tr>
                         <td><kbd>Ctrl+Alt+Esc</kbd></td>
@@ -3492,7 +3546,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>09</span>
           <span class="rule-label">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.30</span> · WINDOWS 10 &amp; 11</span>
+          <span class="rule-meta">RELEASE <span data-release-tag>v0.1.31</span> · WINDOWS 10 &amp; 11</span>
         </div>
 
         <div class="download-panel">
@@ -3500,7 +3554,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
             <div>
               <div class="release-badge mono">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>CURRENT BUILD · <span data-release-tag>v0.1.30</span></span>
+                <span>CURRENT BUILD · <span data-release-tag>v0.1.31</span></span>
               </div>
               <h2>Ready in under a minute.</h2>
               <p class="section-lead">
@@ -3516,7 +3570,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                 rel="noopener noreferrer"
               >
                 <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
-                <span>Download Release <span data-release-tag>v0.1.30</span></span>
+                <span>Download Release <span data-release-tag>v0.1.31</span></span>
               </a>
               <a
                 class="btn btn-outline btn-lg"
@@ -3544,7 +3598,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                 <li>Connect over Versyx Native, RDP, or VNC with automatic LAN and Tailscale discovery.</li>
                 <li>Stream at 60 FPS across multiple monitors with synced audio, HDR colour, and 3D or stylus input.</li>
                 <li>Share files and folders up to 2 GB, record live video, and open an optional Remote Shell.</li>
-                <li>Work with the optional AI Co-Pilot, reusable Playbooks, screen watchers, and local MCP.</li>
+                <li>Work with threaded AI Co-Pilot chats, reusable Playbooks, screen watchers, and local MCP.</li>
                 <li>Try every feature offline first with the built-in Windows 11 Sandbox.</li>
               </ul>
               <a
@@ -3553,7 +3607,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.30</span>)</span>
+                <span>Get VersyxDesk.exe (<span data-release-tag>v0.1.31</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -3580,7 +3634,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.30</span>)</span>
+                <span>Get VersyxDesk-Host.exe (<span data-release-tag>v0.1.31</span>)</span>
                 <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
               </a>
             </article>
@@ -3627,7 +3681,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
           <img src="./assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
           <span class="brand-name">VersyxDesk</span>
         </a>
-        <span class="footer-meta mono"><span data-release-tag>v0.1.30</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+        <span class="footer-meta mono"><span data-release-tag>v0.1.31</span> · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
       </div>
 
       <nav class="footer-links" aria-label="Footer">
