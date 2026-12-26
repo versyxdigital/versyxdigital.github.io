@@ -95,7 +95,7 @@
       'const _bind = (name) => {',
       '  const fn = omg_func_table.get(name);',
       '  if (!fn) throw new Error("OMG-OS export missing: " + name);',
-      '  return (...a) => fn(null, ...a);',
+      '  return (...a) => omg_call(fn, ...a);',
       '};',
       'return {',
       '  init: _bind("os_init"),',

@@ -792,21 +792,21 @@
           </p>
 
           <div class="stats">
-            <div class="stat"><b>52,600</b><span>lines of OMG make up the whole toolchain</span></div>
+            <div class="stat"><b>58,600</b><span>lines of OMG make up the whole toolchain</span></div>
             <div class="stat"><b>0</b><span>lines of C or C++ between your program and its executable, on Linux and Windows</span></div>
-            <div class="stat"><b>1.4 s</b><span>for the native backend to rebuild the toolchain from source</span></div>
-            <div class="stat"><b>24 KB</b><span>for a hello world that needs nothing else installed</span></div>
+            <div class="stat"><b>2 s</b><span>for the native backend to rebuild the toolchain from source</span></div>
+            <div class="stat"><b>25 KB</b><span>for a hello world that needs nothing else installed</span></div>
           </div>
 
           <p>Each part from the sections above has an OMG version, written in OMG:</p>
           <div class="table-wrap">
             <table>
               <tbody>
-                <tr><td><strong>Front end</strong></td><td>The compiler: about 10,000 lines. Turns OMG text into bytecode, folds constants, tidies the instructions, and compiles itself. Another 2,000 lines find wrong types and explain syntax errors.</td></tr>
+                <tr><td><strong>Front end</strong></td><td>The compiler: about 10,600 lines. Turns OMG text into bytecode, folds constants, tidies the instructions, and compiles itself. Another 2,000 lines find wrong types and explain syntax errors.</td></tr>
                 <tr><td><strong>Virtual machine</strong></td><td>About 1,800 lines. Runs bytecode for the prompt, for <code>--vm</code>, and on systems without a machine-code backend.</td></tr>
-                <tr><td><strong>Backends</strong></td><td>Three of them: x86-64 machine code (about 10,500 lines, which can also write the kernel of an operating system), C that looks at the whole program to keep plain numbers plain (about 5,400 lines), and JavaScript (about 900 lines).</td></tr>
+                <tr><td><strong>Backends</strong></td><td>Three of them: x86-64 machine code (about 11,800 lines, which can also write the kernel of an operating system), C (about 4,300 lines) and JavaScript (about 1,500 lines). Another 2,700 lines work out what each variable can hold, to keep plain numbers plain.</td></tr>
                 <tr><td><strong>Linker</strong></td><td>None. The x86-64 backend lays out the finished ELF, PE (<code>.exe</code>) or flat kernel image itself.</td></tr>
-                <tr><td><strong>Runtime</strong></td><td>About 18,300 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
+                <tr><td><strong>Runtime</strong></td><td>About 20,500 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
                 <tr><td><strong>Standard library</strong></td><td>20 modules under <code>std/</code>, all in OMG: text, lists, dicts, math, paths, files, processes, workers, JSON, CSV, TOML, URLs, regular expressions, SHA-256, heaps, sets, command lines, testing and C libraries.</td></tr>
                 <tr><td><strong>Bootstrapping</strong></td><td>Done. The first compiler was written in Rust and has been retired. Each <code>omg</code> is now built by the one before it.</td></tr>
               </tbody>
@@ -816,8 +816,9 @@
           <h3>What going without C changed</h3>
           <p>
             OMG did not start out this way. Originally, building a program meant writing out C and handing it to a C
-            compiler, the old shortcut from section 03. Its own x86-64 backend now rebuilds the whole toolchain in 1.4
-            seconds. By the old route, on the same machine, it takes more than thirteen minutes.
+            compiler, the old shortcut from section 03. Its own x86-64 backend now rebuilds the whole toolchain in two
+            seconds, on one core of a 2.1 GHz server. By the old route, on the same machine, it takes more than thirteen
+            minutes.
           </p>
 
           <p>
@@ -843,7 +844,7 @@
                 <tr><td>C, with the C library copied in</td><td>707 KB</td><td>nothing</td></tr>
                 <tr><td>Rust</td><td>337 KB</td><td>the C library, and a second C support library</td></tr>
                 <tr><td>Go</td><td>1,512 KB</td><td>nothing</td></tr>
-                <tr><td>OMG</td><td>24 KB</td><td>nothing</td></tr>
+                <tr><td>OMG</td><td>25 KB</td><td>nothing</td></tr>
               </tbody>
             </table>
           </div>
@@ -863,14 +864,14 @@
 
           <figure class="chart">
             <figcaption>Seconds to compute fib(35). Shorter is better.</figcaption>
-            <div class="bars" style="--max: 1.25">
+            <div class="bars" style="--max: 1.39">
               <div class="bar-row"><span class="bar-label">C</span><span class="bar-track"><span class="bar" style="--v: 0.02"></span><span class="bar-val">0.02</span></span></div>
-              <div class="bar-row"><span class="bar-label">Rust</span><span class="bar-track"><span class="bar" style="--v: 0.03"></span><span class="bar-val">0.03</span></span></div>
-              <div class="bar-row"><span class="bar-label">Go</span><span class="bar-track"><span class="bar" style="--v: 0.05"></span><span class="bar-val">0.05</span></span></div>
-              <div class="bar-row"><span class="bar-label">Java</span><span class="bar-track"><span class="bar" style="--v: 0.08"></span><span class="bar-val">0.08</span></span></div>
-              <div class="bar-row"><span class="bar-label">OMG, built</span><span class="bar-track"><span class="bar is-omg" style="--v: 0.09"></span><span class="bar-val">0.09</span></span></div>
-              <div class="bar-row"><span class="bar-label">JavaScript</span><span class="bar-track"><span class="bar" style="--v: 0.13"></span><span class="bar-val">0.13</span></span></div>
-              <div class="bar-row"><span class="bar-label">Python</span><span class="bar-track"><span class="bar" style="--v: 1.25"></span><span class="bar-val">1.25</span></span></div>
+              <div class="bar-row"><span class="bar-label">Rust</span><span class="bar-track"><span class="bar" style="--v: 0.04"></span><span class="bar-val">0.04</span></span></div>
+              <div class="bar-row"><span class="bar-label">Go</span><span class="bar-track"><span class="bar" style="--v: 0.06"></span><span class="bar-val">0.06</span></span></div>
+              <div class="bar-row"><span class="bar-label">OMG, built</span><span class="bar-track"><span class="bar is-omg" style="--v: 0.10"></span><span class="bar-val">0.10</span></span></div>
+              <div class="bar-row"><span class="bar-label">Java</span><span class="bar-track"><span class="bar" style="--v: 0.10"></span><span class="bar-val">0.10</span></span></div>
+              <div class="bar-row"><span class="bar-label">JavaScript</span><span class="bar-track"><span class="bar" style="--v: 0.15"></span><span class="bar-val">0.15</span></span></div>
+              <div class="bar-row"><span class="bar-label">Python</span><span class="bar-track"><span class="bar" style="--v: 1.39"></span><span class="bar-val">1.39</span></span></div>
             </div>
           </figure>
 
@@ -878,7 +879,7 @@
             Do not read much into this. It is one tiny program that measures one thing, calling functions and
             adding small numbers, and that happens to be what OMG's backend handles best. The Java and JavaScript
             times include starting their virtual machines. On OMG's own VM the same
-            program takes about 39 seconds: the VM is there for convenience, not speed. And the next section shows a
+            program takes about 50 seconds: the VM is there for convenience, not speed. And the next section shows a
             job where OMG is far behind.
           </p>
         </section>
@@ -940,9 +941,9 @@
           </p>
           <ul>
             <li>
-              <strong>A web browser</strong> (<code>tools/browser/</code>, about 50,000 lines): HTTP/1.1 and HTTPS
+              <strong>A web browser</strong> (<code>tools/browser/</code>, about 51,000 lines): HTTP/1.1 and HTTPS
               with TLS 1.3 and 1.2 written from scratch in OMG, HTML and CSS parsing and layout, TrueType font
-              rendering from system fonts, PNG/JPEG/GIF decoding, and its own garbage-collected JavaScript engine
+              rendering from system fonts, PNG/JPEG/GIF/WebP decoding, and its own garbage-collected JavaScript engine
               with a DOM.
             </li>
             <li>
@@ -997,7 +998,7 @@
             </li>
           </ul>
           <p>
-            What it is: the whole journey from section 01 to section 04 in around 53,000 lines that one person can
+            What it is: the whole journey from section 01 to section 04 in around 59,000 lines that one person can
             read from end to end. The well-known toolchains are too large for that. LLVM alone is millions of
             lines. If you want to see how a compiler, a backend, an executable file and a runtime actually fit
             together, small is the feature.

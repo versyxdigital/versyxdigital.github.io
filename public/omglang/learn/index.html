@@ -366,6 +366,31 @@ emit "hex: \x41, unicode: \u00e9, rocket: \u{1F680}"
 </textarea>
           </div>
 
+          <h3 id="formats">Laying numbers and names out</h3>
+          <p>
+            A colon and a format after the expression say how the value should look: a width, a side (<code>&lt;</code>,
+            <code>&gt;</code> or <code>^</code>, with a character in front to fill with), digits behind the point, commas,
+            zeros, or another base.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+alloc prices := {apples: 1.5, melon: 12, "fig jam": 4.275}
+for name, price in prices {
+    emit f"{name:&lt;10}{price:>8.2}"      # to the left, to the right, two digits
+}
+
+emit f"{1234567:,}"                     # 1,234,567
+emit f"{7:03}  {255:x}  {5:08b}"        # 007  ff  00000101
+emit f"{"OMG":*^11}"                    # ****OMG****
+
+alloc width := 6
+emit f"[{"ok":>{width}}]"               # [    ok]
+</textarea>
+          </div>
+
           <p>
             To get at individual characters as Unicode code points, use <code>ascii</code> and <code>chr</code>.
           </p>
@@ -748,6 +773,34 @@ loop i < 10 {
 </textarea>
           </div>
 
+          <h3 id="defaults">Default values</h3>
+          <p>
+            The last parameters can have a value to use when the caller gives none. Unlike in Python, a default is worked
+            out again by each call, so a list is a new one every time.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+proc greet(name, greeting := "Hello", mark := "!") {
+    return f"{greeting}, {name}{mark}"
+}
+
+emit greet("Ada")                   # Hello, Ada!
+emit greet("Ada", "Good evening")   # Good evening, Ada!
+
+# A default can use the parameters before it, and is worked out by each call.
+proc box(width, height := width, seen := []) {
+    append(seen, width * height)
+    return seen
+}
+
+emit box(3)             # [9]
+emit box(3, 4)          # [12]     a new list each time
+</textarea>
+          </div>
+
           <h3>Functions are values</h3>
           <p>You can pass a function to another function, keep it in a variable, or return it.</p>
 
@@ -970,6 +1023,33 @@ emit cfg.retries ?? 3           # 0    (0 is kept)
 alloc out := 5 |> double |> add(3) |> proc(n) { return n ** 2 }
 emit out                        # 169
 emit ["a", "b", "c"] |> list_join("-")
+</textarea>
+          </div>
+
+          <h3 id="long-lines">Expressions over several lines</h3>
+          <p>
+            An expression ends with its line, except after an operator that still needs its right side, and between
+            parentheses, where line ends mean nothing.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+alloc age := 34
+alloc member := true
+alloc price := 20.0
+
+# After an operator, an expression goes on in the next line.
+alloc total := price * 3 +
+    4.5
+
+# Inside parentheses the operator may come first.
+if (age >= 18
+    and member
+    and total > 50) {
+    emit f"{total:.2}, with free delivery"
+}
 </textarea>
           </div>
 
@@ -1213,7 +1293,7 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
                 <tr><td><code>std/str</code></td><td>Trim, split, join, case conversion, padding, substring search, reverse and character predicates.</td></tr>
                 <tr><td><code>std/list</code></td><td><code>map</code>, <code>filter</code>, <code>reduce</code>, <code>any</code>, <code>all</code>, <code>zip</code>, <code>chunk</code>, <code>unique</code>, stable O(N log N) <code>sort</code>/<code>sort_by</code>, <code>binary_search</code> and <code>group_by</code>.</td></tr>
                 <tr><td><code>std/dict</code></td><td><code>keys</code>, <code>values</code>, <code>items</code>, <code>get</code>, <code>merge</code>, <code>filter</code>, <code>map_values</code>, <code>invert</code>, <code>pick</code> and <code>omit</code>.</td></tr>
-                <tr><td><code>std/math</code></td><td>Constants (<code>PI</code>, <code>TAU</code>, <code>E</code>), <code>clamp</code>, <code>lerp</code>, <code>gcd</code>, <code>lcm</code>, <code>is_prime</code>, <code>atan2</code>/<code>asin</code>/<code>acos</code>, stats (<code>mean</code>, <code>median</code>, <code>stddev</code>) and deterministic <code>make_rng(seed)</code>.</td></tr>
+                <tr><td><code>std/math</code></td><td>Constants (<code>PI</code>, <code>TAU</code>, <code>E</code>), <code>clamp</code>, <code>lerp</code>, <code>gcd</code>, <code>lcm</code>, <code>is_prime</code>, <code>atan2</code>/<code>asin</code>/<code>acos</code>, <code>exp</code>/<code>log2</code>/<code>log10</code>, stats (<code>mean</code>, <code>median</code>, <code>stddev</code>) and deterministic <code>make_rng(seed)</code>.</td></tr>
                 <tr><td><code>std/path</code></td><td>Cross-platform POSIX/Windows <code>normalize</code>, <code>join</code>, <code>dirname</code>, <code>basename</code>, <code>ext</code>, <code>stem</code> and <code>with_ext</code>.</td></tr>
                 <tr><td><code>std/test</code></td><td><code>suite(name)</code> assertion harness (<code>check</code>, <code>eq</code>, <code>ne</code>, <code>approx</code>, <code>raises</code>, <code>summary</code>, <code>finish</code>) paired with <code>omg --test</code>.</td></tr>
                 <tr><td><code>std/json</code></td><td>RFC 8259 <code>parse</code>, <code>stringify</code> and <code>pretty</code>, including <code>\uXXXX</code> and UTF-16 surrogate pairs.</td></tr>
@@ -1227,7 +1307,7 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
                 <tr><td><code>std/url</code></td><td><code>parse</code>, <code>format</code>, percent-encoding (<code>encode_component</code>/<code>decode_component</code>) and query strings.</td></tr>
                 <tr><td><code>std/toml</code></td><td>TOML <code>parse</code> and <code>stringify</code> with tables, arrays of tables, dotted keys and multiline strings.</td></tr>
                 <tr><td><code>std/process</code></td><td>Run other programs, feed them, and keep what they say: <code>run</code> and <code>pipeline</code>, with time limits.</td></tr>
-                <tr><td><code>std/files</code></td><td><code>walk</code> through folders and <code>remove_tree</code>, neither of which follows a link out of them.</td></tr>
+                <tr><td><code>std/files</code></td><td><code>walk</code> through folders and <code>remove_tree</code>, neither of which follows a link out of them, and <code>save</code>, which replaces a file as a whole: after a power cut there is the old one or the new one.</td></tr>
                 <tr><td><code>std/workers</code></td><td><code>map</code> a function over a list on all processor cores.</td></tr>
                 <tr><td><code>std/ffi</code></td><td><code>Library</code>, <code>Buffer</code>, <code>Struct</code> and <code>Callback</code> OOP wrappers for C shared libraries, native heap buffers, ABI-aligned C structs and native C callbacks with <code>.bind()</code>, <code>.allocate()</code>, <code>.get()</code>, <code>.set()</code> and <code>.to_dict()</code>.</td></tr>
               </tbody>
@@ -1540,6 +1620,9 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>file_size(p)</code>, <code>file_mtime(p)</code></td><td>File size in bytes, and modification time in milliseconds since 1970.</td></tr>
                 <tr><td><code>read_dir(p)</code>, <code>make_dir(p)</code></td><td>Sorted entry names (without <code>.</code> or <code>..</code>), or create a directory recursively.</td></tr>
                 <tr><td><code>file_remove(p)</code>, <code>file_rename(old, new)</code></td><td>Delete a file (not a directory), or rename/move a file or directory. Both return <code>none</code> and raise <code>ValueError</code> on failure.</td></tr>
+                <tr><td><code>file_sync(h)</code>, <code>disk_sync()</code></td><td>Wait until the disk really has one file, or everything written so far.</td></tr>
+                <tr><td><code>file_truncate(h, size)</code>, <code>file_set_times(p, read, written)</code></td><td>Cut a file to a length; set the times of its last read and write.</td></tr>
+                <tr><td><code>make_link(target, p)</code>, <code>make_hard_link(old, new)</code>, <code>make_fifo(p, mode)</code></td><td>A symbolic link, one more name for a file, and a pipe with a name.</td></tr>
                 <tr><td><code>chmod(p, mode)</code></td><td>Set POSIX permission bits (e.g. <code>0o755</code>); checks existence on Windows.</td></tr>
 
                 <tr><th colspan="2">Console, time, random and process</th></tr>
@@ -1548,8 +1631,11 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>stdin_read()</code>, <code>stdin_read_bytes()</code></td><td>Read all of standard input as a string or a byte list.</td></tr>
                 <tr><td><code>stdin_set_raw(on)</code>, <code>stdin_read_key()</code></td><td>Toggle raw terminal mode; non-blocking key read (string or <code>false</code>).</td></tr>
                 <tr><td><code>time_ms()</code>, <code>sleep_ms(n)</code></td><td>Current time in milliseconds; pause for <code>n</code> milliseconds.</td></tr>
+                <tr><td><code>clock_ms()</code>, <code>clock_us()</code>, <code>time_us()</code></td><td>A clock that never goes back, for measuring, in milliseconds or microseconds; and the time of day in microseconds.</td></tr>
                 <tr><td><code>random_bytes(n)</code></td><td><code>n</code> cryptographically unpredictable bytes from the OS, as a byte list.</td></tr>
                 <tr><td><code>process_start(argv, options)</code>, <code>process_wait(p, ms)</code></td><td>Start a program and go on, with pipes to it if you like; wait for its end. <code>std/process</code> is made of these.</td></tr>
+                <tr><td><code>process_exec(argv, options)</code></td><td>Become another program, in the same process.</td></tr>
+                <tr><td><code>process_nice(pid, nice)</code>, <code>process_limit(name, now, most)</code></td><td>How much a process gives way to others, and how much time, memory or files it may have.</td></tr>
                 <tr><td><code>subprocess(argv)</code>, <code>fork()</code></td><td>Run an external command and return its exit code; Unix <code>fork()</code>.</td></tr>
                 <tr><td><code>getpid()</code>, <code>env_get(name)</code></td><td>Current process ID; environment variable value as a string, or <code>none</code> if unset.</td></tr>
                 <tr><td><code>executable_path()</code></td><td>Path to the running native executable (or <code>false</code>).</td></tr>
@@ -1557,12 +1643,16 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>panic(msg)</code>, <code>raise(msg)</code></td><td>Raise a catchable <code>RuntimeError</code>.</td></tr>
                 <tr><td><code>exit(code)</code>, <code>exit_with_error(msg)</code></td><td>Exit with a status code, or write to stderr and exit 1 (uncatchable).</td></tr>
 
-                <tr><th colspan="2">Networking (TCP) — native and VM</th></tr>
+                <tr><th colspan="2">Networking (TCP and UDP), native and VM</th></tr>
                 <tr><td><code>tcp_listen(host, port)</code>, <code>tcp_accept(l)</code></td><td>Bind a TCP listener and accept incoming client handles.</td></tr>
                 <tr><td><code>tcp_connect(host, port)</code>, <code>tcp_close(h)</code></td><td>Open an outbound TCP connection; close a socket or listener.</td></tr>
                 <tr><td><code>tcp_read(h, max)</code>, <code>tcp_write(h, data[, off])</code></td><td>Read bytes into a byte list; write string or bytes, returning bytes sent.</td></tr>
                 <tr><td><code>tcp_nonblocking(h, on)</code>, <code>tcp_peer(h)</code></td><td>Toggle non-blocking mode; return remote <code>"host:port"</code>.</td></tr>
                 <tr><td><code>tcp_poll(reads, writes, ms)</code></td><td>Wait for readiness across socket lists; returns <code>[readable, writable]</code>.</td></tr>
+
+                <tr><td><code>tcp_finish(h)</code></td><td>Say that nothing more will be written, and still read the answer.</td></tr>
+                <tr><td><code>udp_open(host, port)</code>, <code>udp_send(h, data, host, port)</code>, <code>udp_recv(h, ms)</code></td><td>Single packets: open a port, send one, and wait for one, which comes as <code>[bytes, host, port]</code>.</td></tr>
+                <tr><td><code>dns_lookup(name)</code></td><td>The addresses of a name as a list of strings, IPv4 first.</td></tr>
 
                 <tr><th colspan="2">Windows, clipboard and audio — native and VM</th></tr>
                 <tr><td><code>window_open(title, w, h)</code>, <code>window_close(w)</code></td><td>Open or close a native graphics window (Linux X11 or Windows; C backend via optional SDL2 HAL).</td></tr>

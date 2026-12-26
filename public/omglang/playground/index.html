@@ -133,6 +133,8 @@ emit 0..5            # [0, 1, 2, 3, 4]  half-open; 1..=5 is inclusive</pre>
             <b>Strings &amp; f-strings</b>
             <pre data-omg>alloc name := "OMG"
 emit f"hi {name}, {1 + 2}, {{braces}}"
+emit f"{2.5:.2} {7:03} {1234567:,}"   # 2.50 007 1,234,567
+emit f"[{name:&lt;5}] [{name:*^7}]"       # [OMG  ] [**OMG**]
 emit name[::-1]      # GMO     slices: s[:b], s[a:], s[a:b:step]
 emit "ll" in "hello" # true    also: not in, str_find(s, sub)
 # escapes: \n \t \r \\ \" \' \0 \xNN \uNNNN \u{...}</pre>
@@ -200,6 +202,10 @@ emit {**d, role: "builder"}      # dict spread; freeze(d) makes it read-only</pr
             <pre data-omg>proc add(a, b) {
     return a + b                 # bare `return` returns none
 }
+proc near(a, b := 10) {          # b is 10 when the caller gives none
+    return a + b
+}
+emit near(1)                     # 11
 alloc double := proc(x) { return x * 2 }
 
 proc make_adder(n) {

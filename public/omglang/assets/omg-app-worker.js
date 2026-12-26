@@ -58,7 +58,7 @@ function pause(on) {
 
 // The two files of a program belong together. Change this with every new build,
 // so that no browser pairs a new one with one that it kept.
-const BUILD = '2026-12-26b';
+const BUILD = '2026-12-26c';
 const fileOf = (name) => new URL('apps/' + name + '?v=' + BUILD, self.location.href);
 
 async function load(app) {

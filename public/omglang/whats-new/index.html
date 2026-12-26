@@ -76,7 +76,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 26 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/ee959fc7a1e82c361510422c2ec09c72a210ce86"><code>ee959fc</code></a>.</p>
+          <p class="as-of">State of the main version on 26 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/7b9a87de25fd04edb0beb39c49b4dab8767b51a3"><code>7b9a87d</code></a>.</p>
         </div>
       </section>
 
@@ -84,6 +84,39 @@
         <div class="wrap news-grid">
           <div>
             <div class="kicker"># you can have it now</div>
+          <h2 class="news-day">26 December 2026</h2>
+          <ol class="news">
+            <li>
+              <h3>Game Boy emulators you can check</h3>
+              <p>They pass 5,639 of 6,130 public test programs for the Game Boy and Game Boy Color, and 932 of 940 free games look the same as in SameBoy. <a href="https://github.com/sentrychris/omglang/blob/main/tools/gb/ACCURACY.md">The whole list</a> says what fails, too. The two games on the <a href="../demos/#gameboy">demos page</a> run on them.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/175">#175</a></span>
+            </li>
+            <li>
+              <h3>A card that starts a handheld straight into OMG</h3>
+              <p>An Anbernic RG35XXSP starts from it into the emulators, with a small Linux kernel and OMG’s program as the only one on it. In the games tried on a real one, no picture came late.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/175">#175</a></span>
+            </li>
+            <li>
+              <h3>Music</h3>
+              <p>A player with albums, playlists and songs that follow each other without a gap. It reads MP3, FLAC, Ogg Vorbis, Opus, M4A, AAC, WAV and AIFF with decoders written in OMG. They were compared with other decoders; nobody has listened to it yet.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/171">#171</a></span>
+            </li>
+            <li>
+              <h3>WebP pictures, and the fonts of web pages</h3>
+              <p>The browser and the picture viewer show WebP. The fonts that pages bring along (WOFF and WOFF2) can be read too, but the browser does not use them yet.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/171">#171</a></span>
+            </li>
+            <li>
+              <h3>More to write with</h3>
+              <p><code>f"{price:.2}"</code> <a href="../learn/#formats">lays numbers out</a>, parameters can have <a href="../learn/#defaults">default values</a>, and an expression may <a href="../learn/#long-lines">go over several lines</a>. New calls send single packets, look names up, and wait until the disk has a file.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/167">#167</a></span>
+            </li>
+            <li>
+              <h3>Faster programs, and a much faster playground</h3>
+              <p>The compiler works out what each variable can hold and leaves out the questions it has the answer to. A program that does nothing but call functions takes a quarter less time than before, and a quarter of the time in this site’s <a href="../playground/">playground</a>, which has less than a seventh of its former size to fetch.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/167">#167</a></span>
+            </li>
+          </ol>
           <h2 class="news-day">25 December 2026</h2>
           <ol class="news">
             <li>
@@ -148,9 +181,9 @@
             <h2 class="news-day">Not in the main version yet</h2>
             <ul class="news news-coming">
             <li>
-              <h3>Faster programs, and more to write with</h3>
-              <p>Compiled programs gain up to a half, and the playground more than ten times. Expressions may go over several lines, <code>f"{price:.2}"</code> lays numbers out, and parameters can have default values.</p>
-              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/167">#167</a></span>
+              <h3>Machine code for ARM and for the Mac</h3>
+              <p>Until now only PCs get machine code straight from OMG, and everything else goes through a C compiler.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/174">#174</a></span>
             </li>
             <li>
               <h3>Text from right to left, and a screen reader</h3>
@@ -158,8 +191,8 @@
               <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/162">#162</a></span>
             </li>
             <li>
-              <h3>OMG OS on a handheld console</h3>
-              <p>Its kernel has run on an Anbernic RG35XXSP and played Game Boy Advance games there at full speed. <a href="../os/#handheld">More about that</a>.</p>
+              <h3>OMG OS’s own kernel on a handheld console</h3>
+              <p>No Linux underneath. It has run on an Anbernic RG35XXSP and played Game Boy Advance games there at full speed. <a href="../os/#handheld">More about that</a>.</p>
               
             </li>
             <li>

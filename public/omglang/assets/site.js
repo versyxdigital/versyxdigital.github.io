@@ -76,7 +76,9 @@
     'signal_action', 'signals_seen', 'terminal_group', 'terminal_size', 'user_ids',
     'clock_ms', 'time_set', 'tcp_pair', 'tcp_local', 'tcp_peer_user',
     'open_dir', 'remove_dir', 'file_info', 'file_set_mtime', 'file_set_owner', 'link_target', 'make_link',
-    'disk_space', 'umask',
+    'disk_space', 'umask', 'file_set_times', 'file_truncate', 'file_sync', 'disk_sync', 'make_hard_link', 'make_fifo',
+    'process_exec', 'process_nice', 'process_limit', 'terminal_settings', 'time_us', 'clock_us', 'clock_adjust',
+    'tcp_finish', 'udp_open', 'udp_send', 'udp_recv', 'udp_set', 'udp_error', 'dns_lookup',
   ]);
 
   const LANGVARS = new Set(['args', 'module_file', 'current_dir']);
