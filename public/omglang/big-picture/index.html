@@ -17,7 +17,10 @@
     />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://versyx.digital/omglang/big-picture/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e0d14" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 
@@ -51,9 +54,11 @@
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="../learn/">Learn</a>
           <a class="nav-link" href="../playground/">Playground</a>
-          <a class="nav-link" href="../os/">OMG-OS</a>
+          <a class="nav-link" href="../demos/">Demos</a>
+          <a class="nav-link" href="../os/">OMG OS</a>
           <a class="nav-link" href="../internals/">How it works</a>
           <a class="nav-link" href="./" aria-current="page"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
+          <a class="nav-link" href="../whats-new/">What's new</a>
         </nav>
         <div class="nav-end">
           <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
@@ -247,8 +252,9 @@
 
           <p>
             People often call Python "interpreted", but like most languages given that label it really compiles to
-            bytecode first and runs that on a VM. OMG does two of the three. <code>omg hello.omg</code> runs a
-            program on a VM, and <code>omg --build hello.omg</code> compiles it to machine code. The
+            bytecode first and runs that on a VM. OMG does two of the three. <code>omg hello.omg</code> compiles a
+            program to machine code in memory and runs it, <code>omg --build hello.omg</code> writes that machine code to a
+            file, and <code>omg --vm hello.omg</code> runs the program on a VM. The
             <a href="../internals/">How it works</a> page follows one line through both.
           </p>
         </section>
@@ -786,22 +792,22 @@
           </p>
 
           <div class="stats">
-            <div class="stat"><b>40,700</b><span>lines of OMG make up the whole toolchain</span></div>
+            <div class="stat"><b>52,600</b><span>lines of OMG make up the whole toolchain</span></div>
             <div class="stat"><b>0</b><span>lines of C or C++ between your program and its executable, on Linux and Windows</span></div>
             <div class="stat"><b>1.4 s</b><span>for the native backend to rebuild the toolchain from source</span></div>
-            <div class="stat"><b>17 KB</b><span>for a hello world that needs nothing else installed</span></div>
+            <div class="stat"><b>24 KB</b><span>for a hello world that needs nothing else installed</span></div>
           </div>
 
           <p>Each part from the sections above has an OMG version, written in OMG:</p>
           <div class="table-wrap">
             <table>
               <tbody>
-                <tr><td><strong>Front end</strong></td><td>The compiler: about 8,900 lines. Turns OMG text (including first-class classes, pipes, <code>match</code> and comprehensions) into bytecode via zero-opcode lowering, constant folding and a peephole optimizer, checks files with <code>--check</code>, and compiles itself.</td></tr>
-                <tr><td><strong>Virtual machine</strong></td><td>About 1,450 lines. Runs bytecode directly when you have not built a program, alongside the REPL, <code>-e</code> eval, <code>--fmt</code> formatter and <code>--test</code> runner.</td></tr>
-                <tr><td><strong>Backends</strong></td><td>Three of them: direct x86-64 machine code (about 6,800 lines, with inline SSE2 float instructions and bare-metal kernel output), a whole-program optimizing C backend (about 5,200 lines, with unboxed <code>int64_t</code>, <code>double</code> and typed-list specialization), and JavaScript (about 800 lines).</td></tr>
+                <tr><td><strong>Front end</strong></td><td>The compiler: about 10,000 lines. Turns OMG text into bytecode, folds constants, tidies the instructions, and compiles itself. Another 2,000 lines find wrong types and explain syntax errors.</td></tr>
+                <tr><td><strong>Virtual machine</strong></td><td>About 1,800 lines. Runs bytecode for the prompt, for <code>--vm</code>, and on systems without a machine-code backend.</td></tr>
+                <tr><td><strong>Backends</strong></td><td>Three of them: x86-64 machine code (about 10,500 lines, which can also write the kernel of an operating system), C that looks at the whole program to keep plain numbers plain (about 5,400 lines), and JavaScript (about 900 lines).</td></tr>
                 <tr><td><strong>Linker</strong></td><td>None. The x86-64 backend lays out the finished ELF, PE (<code>.exe</code>) or flat kernel image itself.</td></tr>
-                <tr><td><strong>Runtime</strong></td><td>About 10,400 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
-                <tr><td><strong>Standard library</strong></td><td>17 pure-OMG modules under <code>std/</code>: text, lists, dicts, math, paths, JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing, testing and C FFI (<code>std/ffi</code>).</td></tr>
+                <tr><td><strong>Runtime</strong></td><td>About 18,300 lines for x86-64. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows through its system libraries. No C library.</td></tr>
+                <tr><td><strong>Standard library</strong></td><td>20 modules under <code>std/</code>, all in OMG: text, lists, dicts, math, paths, files, processes, workers, JSON, CSV, TOML, URLs, regular expressions, SHA-256, heaps, sets, command lines, testing and C libraries.</td></tr>
                 <tr><td><strong>Bootstrapping</strong></td><td>Done. The first compiler was written in Rust and has been retired. Each <code>omg</code> is now built by the one before it.</td></tr>
               </tbody>
             </table>
@@ -810,31 +816,16 @@
           <h3>What going without C changed</h3>
           <p>
             OMG did not start out this way. Originally, building a program meant writing out C and handing it to a C
-            compiler, the old shortcut from section 03. Rebuilding the OMG toolchain by that route, and by its own
-            x86-64 backend, on the same machine:
+            compiler, the old shortcut from section 03. Its own x86-64 backend now rebuilds the whole toolchain in 1.4
+            seconds. By the old route, on the same machine, the C compiler alone is busy for more than five minutes.
           </p>
 
-          <figure class="chart">
-            <figcaption>Time for OMG to rebuild itself, in seconds. Shorter is better.</figcaption>
-            <div class="bars" style="--max: 126">
-              <div class="bar-row"><span class="bar-label">Its own backend</span><span class="bar-track"><span class="bar is-omg" style="--v: 1.4"></span><span class="bar-val">1.4 s</span></span></div>
-              <div class="bar-row"><span class="bar-label">Through a C compiler</span><span class="bar-track"><span class="bar" style="--v: 126"></span><span class="bar-val">126 s</span></span></div>
-            </div>
-          </figure>
-
           <p>
-            That build-time gap is not because OMG's native backend is clever; it is because it makes one quick pass
-            and stops, while a C compiler spends those two minutes optimising. Even so, the native x86-64 backend now
-            emits <strong>inline SSE2 float machine code</strong> directly into <code>xmm</code> registers alongside
-            inline integer math — making native floating-point loops roughly <strong>8× faster</strong> with zero C
-            compiler. Meanwhile, OMG's C backend (<code>--target c</code>) has grown well past its early VM-shaped
-            prototype: it runs whole-program type inference, unboxes <strong>both <code>int64_t</code> integers and
-            <code>double</code> floats</strong> (plus booleans) into plain C variables, emits direct-arity C calls, and
-            borrows byte, integer and homogeneous float list storage without reference-counting churn. Fed to GCC or
-            Clang, that yields up to <strong>30× faster floating-point code</strong> and <strong>80×–130× faster</strong>
-            emulator workloads than the old interpreter-style C — fast enough to emulate Game Boy Advance at 60 FPS on
-            an ARM handheld. OMG keeps both routes because they do different jobs: instant, C-free builds on x86-64,
-            and heavily optimised builds wherever C, macOS or ARM speed matters.
+            That gap is not because OMG's backend is clever. It makes one quick pass and stops, while a C compiler spends
+            its minutes optimising. For everyday programs the quick pass has caught up: of the benchmarks in the
+            repository, some are faster through machine code and some through C, and most are within a factor of two. OMG
+            keeps both routes because they do different jobs: builds without a C compiler on x86-64, and a way onto macOS and
+            ARM, where a C compiler does the last step.
           </p>
 
           <h3>What a hello world needs</h3>
@@ -850,9 +841,9 @@
               <tbody>
                 <tr><td>C, the usual way</td><td>14 KB</td><td>the C library</td></tr>
                 <tr><td>C, with the C library copied in</td><td>707 KB</td><td>nothing</td></tr>
-                <tr><td>Rust</td><td>343 KB</td><td>the C library, and a second C support library</td></tr>
-                <tr><td>Go</td><td>1,435 KB</td><td>nothing</td></tr>
-                <tr><td>OMG</td><td>17 KB</td><td>nothing</td></tr>
+                <tr><td>Rust</td><td>337 KB</td><td>the C library, and a second C support library</td></tr>
+                <tr><td>Go</td><td>1,512 KB</td><td>nothing</td></tr>
+                <tr><td>OMG</td><td>24 KB</td><td>nothing</td></tr>
               </tbody>
             </table>
           </div>
@@ -860,8 +851,8 @@
             OMG's file is small for an unflattering reason as well as a good one. The good one is that only the
             parts of the runtime a program uses are put into it. The other is that OMG's runtime simply does
             less. Go's megabyte includes a garbage collector and the machinery for running thousands of tasks at
-            once. OMG has neither. (Sizes are with debugging information removed. The compilers were GCC 13,
-            Rust 1.97 and Go 1.24.)
+            once. OMG counts references instead, and has no threads. (Sizes are with debugging information removed. Measured in December 2026 with GCC 13,
+            Rust 1.100 and Go 1.27.)
           </p>
 
           <h3>How fast is the result?</h3>
@@ -872,22 +863,22 @@
 
           <figure class="chart">
             <figcaption>Seconds to compute fib(35). Shorter is better.</figcaption>
-            <div class="bars" style="--max: 0.95">
+            <div class="bars" style="--max: 1.25">
               <div class="bar-row"><span class="bar-label">C</span><span class="bar-track"><span class="bar" style="--v: 0.02"></span><span class="bar-val">0.02</span></span></div>
               <div class="bar-row"><span class="bar-label">Rust</span><span class="bar-track"><span class="bar" style="--v: 0.03"></span><span class="bar-val">0.03</span></span></div>
               <div class="bar-row"><span class="bar-label">Go</span><span class="bar-track"><span class="bar" style="--v: 0.05"></span><span class="bar-val">0.05</span></span></div>
               <div class="bar-row"><span class="bar-label">Java</span><span class="bar-track"><span class="bar" style="--v: 0.08"></span><span class="bar-val">0.08</span></span></div>
               <div class="bar-row"><span class="bar-label">OMG, built</span><span class="bar-track"><span class="bar is-omg" style="--v: 0.09"></span><span class="bar-val">0.09</span></span></div>
-              <div class="bar-row"><span class="bar-label">JavaScript</span><span class="bar-track"><span class="bar" style="--v: 0.12"></span><span class="bar-val">0.12</span></span></div>
-              <div class="bar-row"><span class="bar-label">Python</span><span class="bar-track"><span class="bar" style="--v: 0.95"></span><span class="bar-val">0.95</span></span></div>
+              <div class="bar-row"><span class="bar-label">JavaScript</span><span class="bar-track"><span class="bar" style="--v: 0.13"></span><span class="bar-val">0.13</span></span></div>
+              <div class="bar-row"><span class="bar-label">Python</span><span class="bar-track"><span class="bar" style="--v: 1.25"></span><span class="bar-val">1.25</span></span></div>
             </div>
           </figure>
 
           <p>
             Do not read much into this. It is one tiny program that measures one thing, calling functions and
             adding small numbers, and that happens to be what OMG's backend handles best. The Java and JavaScript
-            times include starting their virtual machines. Run on OMG's own VM instead of being built, the same
-            program takes 36 seconds: the VM is there for convenience, not speed. And the next section shows a
+            times include starting their virtual machines. On OMG's own VM the same
+            program takes about 39 seconds: the VM is there for convenience, not speed. And the next section shows a
             job where OMG is far behind.
           </p>
         </section>
@@ -904,7 +895,7 @@
             So OMG has a video and audio player, and every part of it is OMG. It opens an MP4 file, unpacks it,
             decodes H.264 video (Baseline, Main and High profiles) and AAC-LC stereo sound, and sends both pictures
             and audio straight to the operating system through OMG's own runtime (X11 and PulseAudio on Linux, Win32
-            and waveOut on Windows). The whole player is a single standalone file of under 1 MB.
+            and waveOut on Windows). The whole player is a single file that needs nothing else installed.
           </p>
 
           <h3>Is it right?</h3>
@@ -922,18 +913,19 @@
 
           <figure class="chart">
             <figcaption>Milliseconds to decode and show one picture, by picture size. The line marks 33 ms, the budget for smooth play.</figcaption>
-            <div class="bars has-mark" style="--max: 260; --mark: 33">
-              <div class="bar-row"><span class="bar-label">640 × 360</span><span class="bar-track"><span class="bar is-omg" style="--v: 16"></span><span class="bar-val is-past-mark" style="--v: 16">16 ms · plays smoothly</span></span></div>
-              <div class="bar-row"><span class="bar-label">960 × 540</span><span class="bar-track"><span class="bar is-omg" style="--v: 62"></span><span class="bar-val">62 ms · shows about half</span></span></div>
-              <div class="bar-row"><span class="bar-label">1280 × 720</span><span class="bar-track"><span class="bar is-omg" style="--v: 98"></span><span class="bar-val">98 ms · falls behind</span></span></div>
-              <div class="bar-row"><span class="bar-label">1920 × 1080</span><span class="bar-track"><span class="bar is-omg" style="--v: 260"></span><span class="bar-val">260 ms</span></span></div>
+            <div class="bars has-mark" style="--max: 144; --mark: 33">
+              <div class="bar-row"><span class="bar-label">640 × 360</span><span class="bar-track"><span class="bar is-omg" style="--v: 12"></span><span class="bar-val is-past-mark" style="--v: 12">12 ms · plays smoothly</span></span></div>
+              <div class="bar-row"><span class="bar-label">960 × 540</span><span class="bar-track"><span class="bar is-omg" style="--v: 32"></span><span class="bar-val is-past-mark" style="--v: 32">32 ms · just about</span></span></div>
+              <div class="bar-row"><span class="bar-label">1280 × 720</span><span class="bar-track"><span class="bar is-omg" style="--v: 45"></span><span class="bar-val">45 ms · shows about half</span></span></div>
+              <div class="bar-row"><span class="bar-label">1920 × 1080</span><span class="bar-track"><span class="bar is-omg" style="--v: 144"></span><span class="bar-val">144 ms</span></span></div>
             </div>
           </figure>
 
           <p>
-            Small video plays properly, with stereo AAC-LC sound in sync. Anything larger than about 640 × 360 skips
-            pictures to keep time, and full HD is beyond it. FFmpeg decodes the same files 20 to 40 times faster,
-            because its busiest loops were written by hand, instruction by instruction, over twenty years.
+            Small video plays properly, with its sound in step. At 960 × 540 nine pictures in ten are shown, at 1280 × 720
+            about half, and full HD is beyond it. FFmpeg decodes the same files 13 to 23 times faster, because its busiest
+            loops were written by hand, instruction by instruction, over twenty years. (Files from the web, one core of a
+            2.3 GHz server.)
           </p>
           <p>
             Both halves of that are the point. A small language with nothing underneath it can do a job this
@@ -959,21 +951,15 @@
               bundled with two original playable games, <em>STAR BOY</em> and <em>HYPER STAR ADVANCE</em>.
             </li>
             <li>
-              <strong>OMG-OS 2.0, three ways</strong>: a bare-metal 64-bit x86-64 operating system
-              (<code>tools/os/</code>) with a hand-assembled 16→32→64-bit BIOS+VBE bootloader, 4 GiB paging,
-              preemptive multitasking, Sound Blaster 16 audio, a persistent OMGFS filesystem, an in-kernel OMG-VM and
-              10 graphical apps — compiled straight to machine code with no OS or C kernel underneath. The same
-              emulator and handheld launcher also run natively on an Anbernic RG35XXSP (ARM64 Linux,
-              <code>tools/rg35xxsp/</code>) via OMG's optimizing C backend and a thin SDL2 HAL. And a browser edition
-              compiled through OMG-JS boots right here on the <a href="../os/">OMG-OS</a> page.
+              <strong>OMG OS</strong> (<code>tools/os/</code> and <code>tools/desktop/</code>): an operating system with a
+              kernel of its own, from the first sector of the disk to the windows on the desktop. It runs programs made for
+              Linux, builds itself, and has been seen in an emulated PC only, not yet on a real one. The
+              <a href="../os/">OMG OS</a> page shows it.
             </li>
             <li>
-              <strong>OMG nano, HTTP server, SQL database and <code>std/</code></strong>: a full-screen terminal text
-              editor (<code>tools/nano.omg</code>), an event-driven HTTP/1.1 server around <code>tcp_poll</code> (about
-              45,000 requests a second built), <code>omgdb</code> (a paged SQL database on disk), and a
-              <strong>17-module pure-OMG standard library</strong> (<code>std/</code>: text, lists, dicts, math, paths,
-              JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing, testing and
-              native C FFI), paired with first-class classes and inheritance.
+              <strong>Smaller things</strong>: a text editor for the terminal, an HTTP server and a web framework on top of
+              it, a SQL database in a file, more than 120 Unix commands and a shell, and a
+              <a href="../demos/#gpt">transformer that learns to write</a>.
             </li>
           </ul>
         </section>
@@ -995,14 +981,11 @@
             <li>
               <strong>Regular programs do not escape the system.</strong> On Windows an OMG desktop program calls
               Windows' own libraries, as every program must, and Linux, Windows and macOS are still written in C.
-              Bare-metal <a href="../os/">OMG-OS</a> is the one exception, booting directly on x86-64 hardware or a
-              virtual machine with no C kernel underneath.
+              <a href="../os/">OMG OS</a> is the one exception: there, no C kernel is underneath.
             </li>
             <li>
-              <strong>Its own backend does not chase LLVM.</strong> The VM exists for convenience, and the direct
-              x86-64 backend favours fast single-pass builds over heavy optimisation. Simple programs come out
-              respectably quick; when sustained throughput is essential (like 60 FPS GBA emulation on ARM), OMG
-              relies on its type-specializing C backend plus a real C compiler.
+              <strong>Its own backend does not chase LLVM.</strong> It favours fast builds over heavy optimisation. Simple
+              programs come out respectably quick, and a good C compiler still makes better code for the hardest loops.
             </li>
             <li>
               <strong>It did not come from nowhere.</strong> The first OMG compiler was written in Rust. And the
@@ -1014,7 +997,7 @@
             </li>
           </ul>
           <p>
-            What it is: the whole journey from section 01 to section 04 in around 40,000 lines that one person can
+            What it is: the whole journey from section 01 to section 04 in around 53,000 lines that one person can
             read from end to end. The well-known toolchains are too large for that. LLVM alone is millions of
             lines. If you want to see how a compiler, a backend, an executable file and a runtime actually fit
             together, small is the feature.
@@ -1076,8 +1059,11 @@
           <a href="../">Home</a>
           <a href="../learn/">Learn</a>
           <a href="../playground/">Playground</a>
-          <a href="../os/">OMG-OS</a>
+          <a href="../demos/">Demos</a>
+          <a href="../os/">OMG OS</a>
           <a href="../internals/">How it works</a>
+          <a href="./">The big picture</a>
+          <a href="../whats-new/">What's new</a>
           <a href="https://github.com/sentrychris/omglang">GitHub</a>
         </span>
       </div>

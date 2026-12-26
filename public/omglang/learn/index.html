@@ -14,7 +14,10 @@
     <meta property="og:description" content="A hands-on tour of OMG. Every example can be edited and run in your browser." />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://versyx.digital/omglang/learn/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e0d14" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 
@@ -48,9 +51,11 @@
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="./" aria-current="page">Learn</a>
           <a class="nav-link" href="../playground/">Playground</a>
-          <a class="nav-link" href="../os/">OMG-OS</a>
+          <a class="nav-link" href="../demos/">Demos</a>
+          <a class="nav-link" href="../os/">OMG OS</a>
           <a class="nav-link" href="../internals/">How it works</a>
           <a class="nav-link" href="../big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
+          <a class="nav-link" href="../whats-new/">What's new</a>
         </nav>
         <div class="nav-end">
           <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
@@ -80,10 +85,12 @@
           <li><a href="#lists">Lists and byte lists</a></li>
           <li><a href="#dictionaries">Dictionaries</a></li>
           <li><a href="#functions">Functions</a></li>
+          <li><a href="#types">Types, if you want them</a></li>
           <li><a href="#expressions">Ranges, match &amp; comprehensions</a></li>
           <li><a href="#classes">Classes and inheritance</a></li>
           <li><a href="#imports">Modules</a></li>
           <li><a href="#stdlib">Standard library (std/)</a></li>
+          <li><a href="#programs">Other programs, all cores</a></li>
           <li><a href="#files">Files</a></li>
           <li><a href="#errors">Errors</a></li>
           <li><a href="#builtins">Built-in functions</a></li>
@@ -95,7 +102,7 @@
         <header>
           <h1>Learn OMG</h1>
           <p class="lede">
-            A tour of the whole language, from the first line to closures, classes, pipes and error handling. Every
+            A tour of the language, from the first line to closures, types, classes, pipes and error handling. Every
             example is live: change it, press <strong>Run</strong> (or <kbd>Ctrl</kbd> <kbd>Enter</kbd>) and see what
             happens. Breaking things is the point.
           </p>
@@ -845,9 +852,65 @@ emit triple(7)                  # 21
           </div>
         </section>
 
+        <!-- ───────────── Types ───────────── -->
+        <section id="types">
+          <h2><span class="num">12</span>Types, if you want them</h2>
+          <p>
+            Nothing so far had a type written on it, and nothing has to. Where it helps, you can say what a variable, a
+            parameter or a result must be. What you write holds: a value of another kind is a <code>TypeError</code> at the
+            place where it goes in, not three calls later.
+          </p>
+
+          <div class="snippet">
+            <textarea>
+;;;omg
+
+proc find(xs: [Int], wanted: Int): Int? {
+    for i, x in xs {
+        if x == wanted { return i }
+    }
+    return none
+}
+
+emit find([4, 8, 15, 16], 15)       # 2
+
+alloc total: Int := 0
+total += 40
+emit total
+
+try {
+    find([1, 2], "two")
+} except err {
+    emit err
+}
+</textarea>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr><td><code>Int</code> <code>Float</code> <code>String</code> <code>Bool</code> <code>List</code> <code>Dict</code> <code>Proc</code></td><td>A value of that kind. Nothing is converted: an <code>Int</code> is no <code>Float</code>.</td></tr>
+                <tr><td><code>[Int]</code>, <code>{Int}</code></td><td>A list of Ints, and a dict whose values are Ints.</td></tr>
+                <tr><td><code>Int?</code></td><td>An Int or <code>none</code>.</td></tr>
+                <tr><td><code>Int | Float</code></td><td>One or the other.</td></tr>
+                <tr><td><code>Dog</code></td><td>An object of that class, or of one that extends it.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            On your machine, <code>omg --check</code> looks for lines that cannot be right without running them, and it does
+            so for programs with no types in them too:
+          </p>
+
+          <pre class="code">$ omg --check prices.omg
+File "prices.omg", line 3: length() takes String | List | Dict, not Int
+File "prices.omg", line 4: `*` does not work for "-" and Int</pre>
+        </section>
+
         <!-- ───────────── Ranges, match & comprehensions ───────────── -->
         <section id="expressions">
-          <h2><span class="num">12</span>Ranges, <code>match</code>, pipes and comprehensions</h2>
+          <h2><span class="num">13</span>Ranges, <code>match</code>, pipes and comprehensions</h2>
           <p>
             On top of the core statements, OMG provides concise ways to work with ranges, test membership, transform
             values in pipelines, build collections inline and dispatch on values.
@@ -988,7 +1051,7 @@ emit log
 
         <!-- ───────────── Classes ───────────── -->
         <section id="classes">
-          <h2><span class="num">13</span>Classes and inheritance</h2>
+          <h2><span class="num">14</span>Classes and inheritance</h2>
           <p>
             OMG supports first-class classes with single inheritance. Inside a <code>class</code> body,
             <code>alloc</code> declares per-instance default fields, <code>proc init(...)</code> initializes a new
@@ -1083,7 +1146,7 @@ emit [to_f(c) for c in [0, 10, 20, 100]]
 
         <!-- ───────────── Imports ───────────── -->
         <section id="imports">
-          <h2><span class="num">14</span>Modules</h2>
+          <h2><span class="num">15</span>Modules</h2>
           <p>
             A program can be split across files. Suppose this is saved as <code>mathlib.omg</code>:
           </p>
@@ -1128,10 +1191,10 @@ emit math.PI * math.square(2)
 
         <!-- ───────────── Standard library ───────────── -->
         <section id="stdlib">
-          <h2><span class="num">15</span>The standard library (<code>std/</code>)</h2>
+          <h2><span class="num">16</span>The standard library (<code>std/</code>)</h2>
           <p>
-            OMG ships with 17 pure-OMG modules under <code>std/</code>. Import any module by its short path — the
-            <code>.omg</code> suffix is optional — and <code>omg</code> resolves it automatically beside the executable
+            OMG comes with 20 modules under <code>std/</code>, all written in OMG. Import one by its short path (the
+            <code>.omg</code> suffix is optional), and <code>omg</code> resolves it automatically beside the executable
             or in the repository's <code>std/</code> folder.
           </p>
 
@@ -1146,7 +1209,7 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
           <div class="table-wrap">
             <table>
               <tbody>
-                <tr><th colspan="2">17 pure-OMG standard library modules</th></tr>
+                <tr><th colspan="2">20 modules, all in OMG</th></tr>
                 <tr><td><code>std/str</code></td><td>Trim, split, join, case conversion, padding, substring search, reverse and character predicates.</td></tr>
                 <tr><td><code>std/list</code></td><td><code>map</code>, <code>filter</code>, <code>reduce</code>, <code>any</code>, <code>all</code>, <code>zip</code>, <code>chunk</code>, <code>unique</code>, stable O(N log N) <code>sort</code>/<code>sort_by</code>, <code>binary_search</code> and <code>group_by</code>.</td></tr>
                 <tr><td><code>std/dict</code></td><td><code>keys</code>, <code>values</code>, <code>items</code>, <code>get</code>, <code>merge</code>, <code>filter</code>, <code>map_values</code>, <code>invert</code>, <code>pick</code> and <code>omit</code>.</td></tr>
@@ -1163,6 +1226,9 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
                 <tr><td><code>std/set</code></td><td><code>make()</code> and <code>from_list(xs)</code> sets with membership, union, intersection and difference.</td></tr>
                 <tr><td><code>std/url</code></td><td><code>parse</code>, <code>format</code>, percent-encoding (<code>encode_component</code>/<code>decode_component</code>) and query strings.</td></tr>
                 <tr><td><code>std/toml</code></td><td>TOML <code>parse</code> and <code>stringify</code> with tables, arrays of tables, dotted keys and multiline strings.</td></tr>
+                <tr><td><code>std/process</code></td><td>Run other programs, feed them, and keep what they say: <code>run</code> and <code>pipeline</code>, with time limits.</td></tr>
+                <tr><td><code>std/files</code></td><td><code>walk</code> through folders and <code>remove_tree</code>, neither of which follows a link out of them.</td></tr>
+                <tr><td><code>std/workers</code></td><td><code>map</code> a function over a list on all processor cores.</td></tr>
                 <tr><td><code>std/ffi</code></td><td><code>Library</code>, <code>Buffer</code>, <code>Struct</code> and <code>Callback</code> OOP wrappers for C shared libraries, native heap buffers, ABI-aligned C structs and native C callbacks with <code>.bind()</code>, <code>.allocate()</code>, <code>.get()</code>, <code>.set()</code> and <code>.to_dict()</code>.</td></tr>
               </tbody>
             </table>
@@ -1177,9 +1243,55 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
           </div>
         </section>
 
+        <!-- ───────────── Other programs, all cores ───────────── -->
+        <section id="programs">
+          <h2><span class="num">17</span>Other programs, and all your cores</h2>
+          <p>
+            <code>std/process</code> starts other programs and collects what they print. These examples are for your own
+            machine, since a web page can start no programs.
+          </p>
+
+          <pre class="code" data-omg>import "std/process" as process
+
+alloc r := process.run(["git", "status"], {})
+if r.code == 0 { emit r.stdout } else { emit r.stderr }
+
+# ls | wc -l
+emit process.pipeline([["ls"], ["wc", "-l"]], {}).stdout</pre>
+
+          <h3 id="workers">Using every core</h3>
+          <p>
+            <code>workers.map</code> gives what a loop over the list would give, in the same order. Behind it, copies of the
+            program do the work side by side. What one of them changes stays in its copy and only results come back, so there
+            is nothing to lock.
+          </p>
+
+          <pre class="code" data-omg>import "std/workers" as workers
+
+proc count_primes(limit: Int): Int {
+    alloc composite := bytes_repeat(0, limit)
+    alloc count := 0
+    for n in 2..limit {
+        if composite[n] { continue }
+        count += 1
+        alloc m := n * n
+        loop m < limit {
+            composite[m] := 1
+            m += n
+        }
+    }
+    return count
+}
+
+emit workers.map(count_primes, [100000, 200000, 300000, 400000])
+# [9592, 17984, 25997, 33860]</pre>
+
+          <p>On Windows the work is done one item after the other for now, with the same result.</p>
+        </section>
+
         <!-- ───────────── Files ───────────── -->
         <section id="files">
-          <h2><span class="num">16</span>Files</h2>
+          <h2><span class="num">18</span>Files</h2>
           <p>
             <code>read_file</code> reads a whole text file in one go, and raises a <code>ModuleImportError</code> if
             the file is missing or cannot be read. Check with <code>file_exists</code> first, or wrap the call in
@@ -1253,7 +1365,7 @@ emit read_dir(".")
 
         <!-- ───────────── Errors ───────────── -->
         <section id="errors">
-          <h2><span class="num">17</span>Errors</h2>
+          <h2><span class="num">19</span>Errors</h2>
           <p>
             Things go wrong: a bad index, a missing key, a division by zero. When nothing handles the error, the
             program stops and prints a traceback that shows where it happened and how it got there.
@@ -1371,7 +1483,7 @@ facts max(1, 2) == 1        # wrong on purpose
 
         <!-- ───────────── Built-ins ───────────── -->
         <section id="builtins">
-          <h2><span class="num">18</span>Built-in functions</h2>
+          <h2><span class="num">20</span>Built-in functions</h2>
           <p>These are always available, with nothing to import.</p>
 
           <div class="table-wrap">
@@ -1415,6 +1527,8 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>dict_delete(d, k)</code></td><td>Remove key <code>k</code> in place preserving order; returns <code>true</code> if removed, <code>false</code> if absent.</td></tr>
                 <tr><td><code>freeze(d)</code></td><td>Shallow read-only dictionary (writes raise <code>FrozenWriteError</code>).</td></tr>
 
+                <tr><td><code>value_to_bytes(v)</code>, <code>bytes_to_value(b)</code></td><td>Any value as bytes, for a file or another program, and back.</td></tr>
+
                 <tr><th colspan="2">Files and directories</th></tr>
                 <tr><td><code>read_file(path)</code></td><td>Read a whole text file as a string. Raises <code>ModuleImportError</code> if missing or unreadable.</td></tr>
                 <tr><td><code>file_open(path, mode)</code></td><td>Open a file (<code>r</code>, <code>rb</code>, <code>w</code>, <code>wb</code>, <code>a</code>, <code>ab</code>) and return a handle. Raises <code>ValueError</code> on failure.</td></tr>
@@ -1435,6 +1549,7 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>stdin_set_raw(on)</code>, <code>stdin_read_key()</code></td><td>Toggle raw terminal mode; non-blocking key read (string or <code>false</code>).</td></tr>
                 <tr><td><code>time_ms()</code>, <code>sleep_ms(n)</code></td><td>Current time in milliseconds; pause for <code>n</code> milliseconds.</td></tr>
                 <tr><td><code>random_bytes(n)</code></td><td><code>n</code> cryptographically unpredictable bytes from the OS, as a byte list.</td></tr>
+                <tr><td><code>process_start(argv, options)</code>, <code>process_wait(p, ms)</code></td><td>Start a program and go on, with pipes to it if you like; wait for its end. <code>std/process</code> is made of these.</td></tr>
                 <tr><td><code>subprocess(argv)</code>, <code>fork()</code></td><td>Run an external command and return its exit code; Unix <code>fork()</code>.</td></tr>
                 <tr><td><code>getpid()</code>, <code>env_get(name)</code></td><td>Current process ID; environment variable value as a string, or <code>none</code> if unset.</td></tr>
                 <tr><td><code>executable_path()</code></td><td>Path to the running native executable (or <code>false</code>).</td></tr>
@@ -1482,10 +1597,9 @@ facts max(1, 2) == 1        # wrong on purpose
             folder <code>omg</code> was run from.
           </p>
           <p>
-            For Native C FFI, <code>ffi_open</code> and <code>ffi_call</code> work on native Windows x86-64 and
-            <code>--target c</code> on Windows, Linux and macOS; static Linux ELF executables support
-            <code>ffi_alloc</code>, <code>ffi_read</code> and <code>ffi_write</code> directly, while the JavaScript
-            backend raises a catchable <code>ValueError</code>.
+            Calling C libraries works in programs built for Linux and Windows on x86-64, in what <code>omg hello.omg</code>
+            runs there, and with <code>--target c</code>. The interpreter, the prompt and the JavaScript back end raise a
+            <code>ValueError</code> that can be caught.
           </p>
           <p>
             OS-level built-ins (TCP sockets, native windows, audio, PTYs, Native C FFI, raw terminal input,
@@ -1497,7 +1611,7 @@ facts max(1, 2) == 1        # wrong on purpose
 
         <!-- ───────────── Next ───────────── -->
         <section id="next">
-          <h2><span class="num">19</span>Where next</h2>
+          <h2><span class="num">21</span>Where next</h2>
           <p>That is the whole language. Two good places to go from here:</p>
 
           <div class="next">
@@ -1523,10 +1637,13 @@ facts max(1, 2) == 1        # wrong on purpose
         <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
         <span class="footer-links">
           <a href="../">Home</a>
+          <a href="./">Learn</a>
           <a href="../playground/">Playground</a>
-          <a href="../os/">OMG-OS</a>
+          <a href="../demos/">Demos</a>
+          <a href="../os/">OMG OS</a>
           <a href="../internals/">How it works</a>
           <a href="../big-picture/">The big picture</a>
+          <a href="../whats-new/">What's new</a>
           <a href="https://github.com/sentrychris/omglang">GitHub</a>
         </span>
       </div>

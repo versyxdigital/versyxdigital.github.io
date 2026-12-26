@@ -3,21 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OMG-OS — a graphical desktop OS written in 100% pure OMG</title>
-    <meta
-      name="description"
-      content="Boot OMG-OS live in your browser. A multi-window desktop operating system — compositor, bitmap font, OMGFS, in-OS OMG interpreter, 3D wireframe engine, 44.1 kHz audio synth, paint, and games — written in 100% pure OMG and compiled to JavaScript via omg --emit-js."
-    />
+    <title>OMG OS: an operating system written in OMG</title>
+    <meta name="description" content="Kernel, drivers, file system, network, desktop and programs, all written in OMG. See it run, and try a small desktop in your browser." />
     <meta name="author" content="Chris Rowles" />
     <link rel="canonical" href="https://versyx.digital/omglang/os/" />
-    <meta property="og:title" content="OMG-OS — a graphical desktop OS written in 100% pure OMG" />
-    <meta
-      property="og:description"
-      content="Boot a full graphical desktop operating system written in 100% pure OMG directly in your browser via OMG-JS."
-    />
+    <meta property="og:title" content="OMG OS: an operating system written in OMG" />
+    <meta property="og:description" content="Kernel, drivers, file system, network, desktop and programs, all written in OMG. See it run, and try a small desktop in your browser." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://versyx.digital/omglang/os/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e0d14" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 
@@ -38,25 +35,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../assets/site.css" />
-
     <style>
-      .os-head {
-        padding: 40px 0 24px;
-      }
-
-      .os-head h1 {
-        font-size: clamp(2rem, 4.4vw, 3rem);
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        margin-bottom: 14px;
-      }
-
-      .os-head .lede {
-        font-size: 1.04rem;
-        max-width: 52em;
-        margin-bottom: 0;
-      }
-
       .os-shell {
         padding-bottom: 56px;
       }
@@ -296,37 +275,6 @@
         font-size: 0.8rem;
         color: var(--text-3);
       }
-
-      .os-edition-tag {
-        display: inline-block;
-        margin-bottom: 10px;
-        font-family: var(--font-mono);
-        font-size: 0.76rem;
-        color: var(--accent);
-      }
-
-      .card-foot {
-        margin-top: auto;
-        padding: 12px 18px;
-        border-top: 1px solid var(--line);
-        background: var(--bg-code);
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
-        color: var(--text-3);
-      }
-
-      @media (max-width: 720px) {
-        .os-head {
-          padding: 28px 0 18px;
-        }
-        .os-stage {
-          padding: 6px;
-        }
-        .os-hints {
-          margin-left: 0;
-          width: 100%;
-        }
-      }
     </style>
   </head>
   <body>
@@ -341,9 +289,11 @@
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="../learn/">Learn</a>
           <a class="nav-link" href="../playground/">Playground</a>
-          <a class="nav-link" href="./" aria-current="page">OMG-OS</a>
+          <a class="nav-link" href="../demos/">Demos</a>
+          <a class="nav-link" href="./" aria-current="page">OMG OS</a>
           <a class="nav-link" href="../internals/">How it works</a>
           <a class="nav-link" href="../big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
+          <a class="nav-link" href="../whats-new/">What's new</a>
         </nav>
         <div class="nav-end">
           <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
@@ -358,31 +308,148 @@
     </header>
 
     <main id="main">
-      <section class="os-head">
+      <section class="page-head">
         <div class="wrap">
-          <div class="kicker">;;;omg // OMG-OS</div>
-          <h1>OMG-OS, live in your browser.</h1>
+          <div class="kicker">;;;omg // OMG OS</div>
+          <h1>An operating system written in OMG, all of it.</h1>
           <p class="lede">
-            This entire graphical operating system — window compositor, 8&times;12 bitmap font, cosmic wallpapers,
-            OMGFS filesystem, in-OS OMG interpreter, 3D wireframe engine, 44.1 kHz audio synth, paint, and games — is
-            written in <strong>100% pure OMG</strong> and compiled directly to JavaScript by <code>bin/omg --emit-js</code>.
+            The code that starts the machine, the kernel, the drivers, the file system, the network, the desktop and every
+            program on it. There is no C in it and no other system under it.
           </p>
         </div>
       </section>
 
-      <section class="os-shell">
+      <section class="film-wide">
         <div class="wrap">
+          <figure class="film">
+            <div class="window">
+              <div class="window-bar">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="window-title">OMG OS, 26 December 2026</span>
+                <button class="snippet-link" type="button" data-film-toggle>Pause</button>
+              </div>
+              <video data-film muted loop playsinline preload="metadata" width="1024" height="768" poster="../assets/media/os-film.webp" aria-label="Somebody logs in, compiles and runs a program in the terminal, plays a film and then OMG-DOOM.">
+                <source src="../assets/media/omg-os.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>
+              Logging in, compiling and running a program, playing an H.264 film, then OMG-DOOM. Filmed in QEMU with no
+              hardware acceleration, where the game manages 8 pictures a second, and played at 1.6 times the speed with
+              one wait cut out.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="kicker"># what it does</div>
+            <h2>More than a picture of a desktop</h2>
+          </div>
+          <div class="grid-3">
+            <article class="card"><div class="card-body">
+              <h3>Runs Linux programs, unchanged</h3>
+              <p>It answers Linux's system calls: threads, signals, shared libraries, files in memory. GNU bash and BusyBox are part of the tests; the Python, git, Perl and bash that Ubuntu ships ran the same scripts here and on Linux and printed the same.</p>
+            </div></article>
+            <article class="card"><div class="card-body">
+              <h3>Builds itself</h3>
+              <p><code>omg</code> runs on it. There it compiles its own source and the kernel to the same bytes as on Linux, and writes a disk that starts. A test does this on every change to the system.</p>
+            </div></article>
+            <article class="card"><div class="card-body">
+              <h3>Looks after files</h3>
+              <p>Its file system never writes over a block in use and has a checksum for each. Its code was tested with more than 10,000 power cuts, one at each write, and with 1,400 disks made to do harm. It reads and writes FAT disks too.</p>
+            </div></article>
+            <article class="card"><div class="card-body">
+              <h3>Talks to the network</h3>
+              <p>TCP and UDP over IPv4 and IPv6, names, automatic addresses, and a firewall that lets nobody in until you open a port. The answers of its sockets are compared with Linux's.</p>
+            </div></article>
+            <article class="card"><div class="card-body">
+              <h3>Can be installed, and updated</h3>
+              <p>An installer, disks encrypted with LUKS2 as on Linux, and signed updates: a new system that does not start gives way to the old one by itself.</p>
+            </div></article>
+            <article class="card"><div class="card-body">
+              <h3>Has a desktop of programs</h3>
+              <p>Every window is a program of its own, with its own memory. One that crashes takes nothing with it. There are users, a login screen, 39 keyboard layouts, and sound from several programs at once.</p>
+            </div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="kicker"># what it looks like</div>
+            <h2>Some of its programs</h2>
+            <p>Pictures of the running system, made in QEMU on 26 December 2026.</p>
+          </div>
+          <div class="shots shots-3">
+            <figure><img src="../assets/media/os-files.webp" width="1024" height="768" loading="lazy" alt="The file manager showing a home folder" /><figcaption>Files</figcaption></figure>
+            <figure><img src="../assets/media/os-editor.webp" width="1024" height="768" loading="lazy" alt="The text editor with an OMG program" /><figcaption>The editor</figcaption></figure>
+            <figure><img src="../assets/media/os-terminal.webp" width="1024" height="768" loading="lazy" alt="A terminal in which a program is compiled and run" /><figcaption>The terminal, compiling a program</figcaption></figure>
+            <figure><img src="../assets/media/os-monitor.webp" width="1024" height="768" loading="lazy" alt="The system monitor with the list of running programs" /><figcaption>The system monitor</figcaption></figure>
+            <figure><img src="../assets/media/os-settings.webp" width="1024" height="768" loading="lazy" alt="The settings, on the page for the look of the desktop" /><figcaption>Settings</figcaption></figure>
+            <figure><img src="../assets/media/os-gameboy.webp" width="1024" height="768" loading="lazy" alt="The Game Boy emulator playing STAR BOY" /><figcaption>OMG Boy, playing STAR BOY</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="handheld">
+        <div class="wrap">
+          <div class="split">
+            <div>
+              <div class="kicker"># on real hardware</div>
+              <h2>First on a console that fits in a pocket</h2>
+              <p class="muted">
+                On 26 December 2026 the kernel of OMG OS ran on a real machine for the first time: an Anbernic
+                RG35XXSP, a handheld with a 64-bit ARM processor. No Linux was under it. It drove the screen, the sound and
+                the buttons itself and played commercial Game Boy Advance and Game Boy Color games, in an emulator that is
+                also OMG.
+              </p>
+              <p class="muted">
+                <span class="tag-coming">Coming</span> This work is not in the main version yet. On the handheld it starts
+                on request, beside a start with a small Linux kernel, which can already sleep.
+              </p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <caption class="sr-only">Time to make one picture on the handheld</caption>
+                <thead><tr><th>Six minutes of play</th><th>One picture took</th></tr></thead>
+                <tbody>
+                  <tr><td>Game Boy Advance game</td><td>5.6 to 7.0 ms</td></tr>
+                  <tr><td>Game Boy Color game</td><td>2.8 to 3.1 ms</td></tr>
+                  <tr><td>Time there is for 60 a second</td><td>16.7 ms</td></tr>
+                  <tr><td>Pictures that came late</td><td>none</td></tr>
+                  <tr><td>Warmest the processor got</td><td>43 °C</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="web">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="kicker"># try it here</div>
+            <h2>A small desktop in the page</h2>
+            <p>
+              This is a little cousin, made for the browser: one OMG program with windows, a synthesizer, paint, a 3D view
+              and Snake, turned into JavaScript by <code>omg --emit-js</code>. It is not the system above, which needs a
+              whole computer, real or emulated.
+            </p>
+          </div>
           <div class="os-monitor">
             <div class="os-bar">
               <div class="os-status">
                 <span id="osStatusDot" class="os-dot" aria-hidden="true"></span>
-                <span id="osStatusText">Booting OMG-OS 2.0 Web…</span>
+                <span id="osStatusText">Starting…</span>
               </div>
 
               <div class="os-metrics" aria-live="off">
                 <span id="osFps" class="os-pill os-pill-fps">-- FPS</span>
                 <span id="osFrameMs" class="os-pill">-- ms</span>
-                <span id="osBundleSize" class="os-pill">Pure OMG-JS</span>
+                <span id="osBundleSize" class="os-pill">OMG as JavaScript</span>
               </div>
 
               <div class="os-controls">
@@ -439,56 +506,36 @@
       </section>
 
       <section class="section">
-        <div class="wrap">
-          <div class="section-head">
-            <div class="kicker"># one language, three targets</div>
-            <h2>Three ways OMG-OS runs</h2>
-            <p>
-              The same language and toolchain compile OMG-OS to the browser, to bare-metal x86-64 hardware, and to an
-              ARM64 handheld console.
+        <div class="wrap split">
+          <div>
+            <div class="kicker"># start the real one</div>
+            <h2>Build it and boot it</h2>
+            <p class="muted">
+              One command compiles the kernel, the desktop, the programs and the toolchain and puts them on a disk image, in
+              a few seconds. It works on Linux and Windows and needs no compiler but <code>omg</code>. QEMU then starts the
+              image, from BIOS or UEFI.
             </p>
+            <pre class="code">git clone https://github.com/sentrychris/omglang
+cd omglang
+bin/omg tools/os/build_system.omg omgos
+./tools/os/run-qemu.sh omgos.img -m 1G
+
+<span class="tok-comment"># on Linux with KVM, much faster</span>
+./tools/os/run-qemu.sh omgos.img -m 1G -enable-kvm</pre>
           </div>
-
-          <div class="grid-3">
-            <article class="card">
-              <div class="card-body">
-                <span class="os-edition-tag">01 / browser</span>
-                <h3>Web Edition (OMG-JS)</h3>
-                <p>
-                  Running right above. <code>src/browser/omg-os.omg</code> compiles directly to JavaScript via
-                  <code>bin/omg --emit-js</code>, blitting a 640&times;400 RGB24 framebuffer to <code>&lt;canvas&gt;</code>
-                  via <code>bytes_copy</code> scanlines and streaming 44.1 kHz stereo PCM to Web Audio.
-                </p>
-              </div>
-              <div class="card-foot">src/browser/omg-os.omg &rarr; omg --emit-js</div>
-            </article>
-
-            <article class="card">
-              <div class="card-body">
-                <span class="os-edition-tag">02 / bare-metal x86-64</span>
-                <h3>Bare-Metal Edition (tools/os/)</h3>
-                <p>
-                  A 64-bit native x86-64 kernel compiled straight to machine code by OMG&rsquo;s own bare-metal backend
-                  (<code>generate_bare</code>), with a 2-stage BIOS bootloader, 64-bit Long Mode paging, VESA VBE graphics,
-                  Sound Blaster 16 DMA audio, and persistent OMGFS — booting on hardware, QEMU, or VirtualBox with zero C,
-                  zero libc, and zero Linux.
-                </p>
-              </div>
-              <div class="card-foot">tools/os/build_os.omg &rarr; omgos.img / .vhd</div>
-            </article>
-
-            <article class="card">
-              <div class="card-body">
-                <span class="os-edition-tag">03 / arm64 handheld</span>
-                <h3>Handheld Edition (tools/rg35xxsp/)</h3>
-                <p>
-                  Built for the Anbernic RG35XXSP (Allwinner H700 ARM64) through OMG&rsquo;s type-specializing optimizing
-                  C backend (<code>native-c.omg</code>), running full-speed 60 FPS Game Boy, Game Boy Color, and Game Boy
-                  Advance emulation written in 100% pure OMG.
-                </p>
-              </div>
-              <div class="card-foot">tools/rg35xxsp/omgos_sp.omg &rarr; omg --emit-c</div>
-            </article>
+          <div>
+            <div class="kicker"># what to know first</div>
+            <h2>Where it stands</h2>
+            <ul class="plain">
+              <li><strong>Nobody has started it on a real PC yet.</strong> Everything on this page but the handheld was seen in QEMU. Do not put it on a disk that you need.</li>
+              <li><strong>Nobody outside the project has reviewed its security</strong> or its cryptography.</li>
+              <li>It has no Wi-Fi, no graphics acceleration and no sleep, and shows one screen.</li>
+              <li>There is no release yet. What you build is the state of the day.</li>
+            </ul>
+            <p class="muted">
+              <a href="https://github.com/sentrychris/omglang/blob/main/STATUS.md">STATUS.md</a> rates every part of it and
+              names the largest gap of each.
+            </p>
           </div>
         </div>
       </section>
@@ -498,17 +545,21 @@
       <div class="wrap footer-inner">
         <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
         <span class="footer-links">
+          <a href="../">Home</a>
           <a href="../learn/">Learn</a>
           <a href="../playground/">Playground</a>
-          <a href="./">OMG-OS</a>
+          <a href="../demos/">Demos</a>
+          <a href="./">OMG OS</a>
           <a href="../internals/">How it works</a>
           <a href="../big-picture/">The big picture</a>
+          <a href="../whats-new/">What's new</a>
           <a href="https://github.com/sentrychris/omglang">GitHub</a>
         </span>
       </div>
     </footer>
 
     <script src="../assets/site.js"></script>
+    <script src="../assets/film.js"></script>
     <script src="../assets/omg-os-host.js"></script>
   </body>
 </html>

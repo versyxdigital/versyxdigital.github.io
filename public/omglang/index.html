@@ -3,21 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>OMG — a small programming language, built end to end</title>
-    <meta
-      name="description"
-      content="OMG is a small programming language made for fun and for learning how languages get put together. Learn it in an afternoon, run it in your browser, and see every stage of its compiler."
-    />
+    <title>OMG: one small language, all the way down</title>
+    <meta name="description" content="OMG is a small programming language whose compiler, web browser, games and operating system are all written in OMG. Learn it in an afternoon and run it in your browser." />
     <meta name="author" content="Chris Rowles" />
     <link rel="canonical" href="https://versyx.digital/omglang/" />
-    <meta property="og:title" content="OMG — a small programming language, built end to end" />
-    <meta
-      property="og:description"
-      content="Learn OMG, run it in your browser, and see every stage of a compiler that is written in the language it compiles."
-    />
+    <meta property="og:title" content="OMG: one small language, all the way down" />
+    <meta property="og:description" content="OMG is a small programming language whose compiler, web browser, games and operating system are all written in OMG. Learn it in an afternoon and run it in your browser." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://versyx.digital/omglang/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e0d14" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
@@ -51,9 +48,11 @@
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="learn/">Learn</a>
           <a class="nav-link" href="playground/">Playground</a>
-          <a class="nav-link" href="os/">OMG-OS</a>
+          <a class="nav-link" href="demos/">Demos</a>
+          <a class="nav-link" href="os/">OMG OS</a>
           <a class="nav-link" href="internals/">How it works</a>
           <a class="nav-link" href="big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
+          <a class="nav-link" href="whats-new/">What's new</a>
         </nav>
         <div class="nav-end">
           <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
@@ -73,31 +72,122 @@
         <div class="wrap hero-grid">
           <div>
             <div class="eyebrow">;;;omg</div>
-            <h1>A small language, built <em>end to end</em>.</h1>
+            <h1>One small language, <em>all the way down</em>.</h1>
             <p class="lede">
-              OMG is a programming language made for fun, and for learning how languages get put together. It has the
-              usual things: variables, math, strings, lists, dictionaries, loops, functions and files. Nothing flashy.
-              What makes it worth a look is that you can follow it all the way down, to a compiler written in OMG itself.
+              OMG is a programming language you can learn in an afternoon. Its compiler is written in OMG, and so are the
+              machine code it makes, the web browser, the video player, and the operating system you see here, from its
+              first sector to its desktop.
             </p>
             <div class="cta">
               <a class="btn btn-primary" href="learn/">Take the tour</a>
+              <a class="btn" href="#play">Play a game made in OMG</a>
               <a class="btn" href="playground/">Open the playground</a>
-              <a class="btn" href="os/">Boot OMG-OS</a>
             </div>
-            <p class="hero-note">The editor on this page is live. It runs in your browser; nothing is installed or sent anywhere.</p>
           </div>
 
-          <div class="window">
-            <div class="window-bar">
-              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="window-title">try it</span>
+          <figure class="film">
+            <div class="window">
+              <div class="window-bar">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="window-title">OMG OS</span>
+                <button class="snippet-link" type="button" data-film-toggle>Pause</button>
+              </div>
+              <video data-film muted loop playsinline preload="metadata" width="1024" height="768" poster="assets/media/os-film.webp" aria-label="Somebody logs in to OMG OS, compiles and runs a program in the terminal, plays a film and then a 3D game.">
+                <source src="assets/media/omg-os.mp4" type="video/mp4" />
+              </video>
             </div>
-            <div class="snippet" data-file="hello.omg" data-autorun>
-              <textarea aria-label="An OMG program you can edit and run">
+            <figcaption>
+              The kernel, the desktop and every program in it are written in OMG. Filmed in QEMU, an emulated PC with no
+              hardware acceleration, and played at 1.6 times the speed with one wait cut out.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ───────────── Figures ───────────── -->
+      <section class="figures" aria-label="OMG in numbers">
+        <div class="wrap">
+          <dl class="figures-grid">
+            <div><dt>to compile hello world and run it</dt><dd>3 ms</dd></div>
+            <div><dt>for the compiler to rebuild itself, 34,325 lines, to the same bytes every time</dt><dd>1.4 s</dd></div>
+            <div><dt>for a finished program: one file, with nothing to install beside it</dt><dd>34 KB</dd></div>
+            <div><dt>C compilers, assemblers or linkers needed on Linux and Windows (x86-64)</dt><dd>0</dd></div>
+          </dl>
+          <p class="figures-note">
+            Measured on 26 December 2026 with
+            <a href="https://github.com/sentrychris/omglang/tree/main/benchmarks"><code>benchmarks/run.sh</code></a> at
+            commit <code>ee959fc</code>, on a Linux server with four 2.8 GHz Xeon cores.
+          </p>
+        </div>
+      </section>
+
+      <!-- ───────────── Play ───────────── -->
+      <section class="section" id="play">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="kicker"># running in this page</div>
+            <h2>A 3D shooter, written in OMG</h2>
+            <p>
+              Textured walls, coloured light, doors, monsters and a soundtrack that the program works out as it plays.
+              There is no game engine under it. This is the program from the repository, unchanged: OMG compiled it to C,
+              and Emscripten took it from there to WebAssembly.
+            </p>
+          </div>
+
+          <div class="play">
+            <figure class="demo" data-app="doom" data-pad="doom" data-title="OMG-DOOM" data-keys="W A S D walk, the arrows turn, Space fires, E opens doors." style="--ratio: 16 / 10">
+              <div class="demo-stage">
+                <img src="assets/media/doom.webp" width="320" height="200" loading="lazy" alt="A corridor with glowing doors and an orange monster in front of a shotgun" />
+                <button class="demo-start" type="button" disabled>Play <small>1.5 MB</small></button>
+              </div>
+              <figcaption class="demo-bar"><span class="demo-says" role="status">320 × 200 pixels, with sound</span><span class="demo-tools"></span></figcaption>
+            </figure>
+            <aside class="play-side">
+              <h3>OMG-DOOM: Neon Citadel</h3>
+              <dl class="keys">
+                <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>walk</dd>
+                <dt><kbd>←</kbd> <kbd>→</kbd> or drag</dt><dd>turn</dd>
+                <dt><kbd>Space</kbd> or click</dt><dd>fire</dd>
+                <dt><kbd>E</kbd></dt><dd>open doors</dd>
+                <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>weapons</dd>
+                <dt><kbd>M</kbd> <kbd>N</kbd></dt><dd>map, music</dd>
+              </dl>
+              <p>There is more to try, and each runs on your own machine:</p>
+              <ul class="arrows">
+                <li><a href="demos/#gameboy">Two games on an emulated Game Boy</a></li>
+                <li><a href="demos/#gpt">A language model that learns while you watch</a></li>
+                <li><a href="os/#web">A small desktop to click around in</a></li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── The language ───────────── -->
+      <section class="section">
+        <div class="wrap">
+          <div class="lang-top">
+            <div class="section-head">
+              <div class="kicker"># the language</div>
+              <h2>Easy to read, easy to keep in your head</h2>
+              <p>
+                Six words get you started: <code>alloc</code>, <code>emit</code>, <code>if</code>, <code>loop</code>,
+                <code>proc</code> and <code>return</code>. Classes, <code>match</code>, pipes, comprehensions and types
+                are there when you want them. The program beside this is live: change it and run it. Nothing is installed
+                or sent anywhere.
+              </p>
+            </div>
+            <div class="window">
+              <div class="window-bar">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="window-title">try it</span>
+              </div>
+              <div class="snippet" data-file="hello.omg" data-autorun>
+                <textarea aria-label="An OMG program you can edit and run">
 ;;;omg
 
 # Edit me, then press Run (or Ctrl+Enter).
-proc greet(name) {
+proc greet(name: String): String {
     return f"Hello, {name}!"
 }
 
@@ -106,40 +196,15 @@ for i, name in names {
     emit f"{i + 1}. {greet(name)}"
 }
 </textarea>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ───────────── The language ───────────── -->
-      <section class="section">
-        <div class="wrap">
-          <div class="section-head">
-            <div class="kicker"># the language</div>
-            <h2>Everything a language needs, and not much more</h2>
-            <p>
-              Six core keywords get you started — <code>alloc</code>, <code>emit</code>, <code>if</code>,
-              <code>loop</code>, <code>proc</code> and <code>return</code> — alongside classes, <code>match</code>,
-              pipes, comprehensions, native C FFI and a 17-module standard library. Each card opens the matching lesson,
-              where every example can be edited and run.
-            </p>
           </div>
 
           <div class="grid-3">
-            <a class="card" href="learn/#variables">
-              <div class="card-body">
-                <h3>Variables and strings</h3>
-                <p><code>alloc</code> introduces a name, <code>:=</code> and <code>+=</code> update it, and <code>f"..."</code> formats values inline.</p>
-              </div>
-              <pre data-omg>alloc count := 0
-count += 1
-emit f"count = {count}"  # count = 1</pre>
-            </a>
-
             <a class="card" href="learn/#lists">
               <div class="card-body">
                 <h3>Lists, bytes and dicts</h3>
-                <p>Negative indexes, step slices, spreads, compact mutable byte lists, and insertion-ordered dicts.</p>
+                <p>Negative indexes, slices with steps, spreads, compact byte lists, and dicts that keep their order.</p>
               </div>
               <pre data-omg>alloc xs := [10, 20, 30]
 emit xs[::-1]            # [30, 20, 10]
@@ -147,10 +212,21 @@ alloc b := to_bytes("hi")
 emit b                   # [104, 105]</pre>
             </a>
 
-            <a class="card" href="learn/#loops">
+            <a class="card" href="learn/#types">
               <div class="card-body">
-                <h3>Loops, ranges and <code>match</code></h3>
-                <p><code>loop</code>, zero-allocation <code>for</code> over <code>0..n</code> or <code>1..=n</code>, and structural <code>match</code>/<code>case</code>.</p>
+                <h3>Types, if you want them</h3>
+                <p>Write them where they help. They hold on every back end, and <code>omg --check</code> finds mistakes with or without them.</p>
+              </div>
+              <pre data-omg>proc area(w: Int, h: Int): Int {
+    return w * h
+}
+emit area(3, "4")  # TypeError</pre>
+            </a>
+
+            <a class="card" href="learn/#expressions">
+              <div class="card-body">
+                <h3>Ranges and <code>match</code></h3>
+                <p><code>for</code> over <code>0..n</code> or <code>1..=n</code>, and <code>match</code> on values and shapes.</p>
               </div>
               <pre data-omg>for n in 1..=3 {
     match n {
@@ -163,7 +239,7 @@ emit b                   # [104, 105]</pre>
             <a class="card" href="learn/#functions">
               <div class="card-body">
                 <h3>Functions and closures</h3>
-                <p>Named or anonymous <code>proc</code> values. An inner function captures the variables around it by reference.</p>
+                <p>A <code>proc</code> is a value, with a name or without. An inner one keeps the variables around it.</p>
               </div>
               <pre data-omg>proc make_adder(n) {
     return proc(x) { return x + n }
@@ -173,8 +249,8 @@ emit make_adder(5)(10)   # 15</pre>
 
             <a class="card" href="learn/#classes">
               <div class="card-body">
-                <h3>Classes and inheritance</h3>
-                <p>First-class <code>class</code>, <code>extends</code>, <code>super</code>, <code>self</code>, <code>static</code> members, <code>is</code> checks, and callable <code>__call__</code>.</p>
+                <h3>Classes</h3>
+                <p>With inheritance, <code>super</code>, static members, <code>is</code>, and objects you can call.</p>
               </div>
               <pre data-omg>class Dog extends Animal {
     proc init(name) { super.init(name) }
@@ -186,7 +262,7 @@ emit Dog("Rex") is Animal # true</pre>
             <a class="card" href="learn/#expressions">
               <div class="card-body">
                 <h3>Pipes and comprehensions</h3>
-                <p>Thread values with <code>|&gt;</code>, fall back with <code>??</code>, and build lists or dicts inline.</p>
+                <p>Pass a value along with <code>|&gt;</code>, fall back with <code>??</code>, and build lists in one line.</p>
               </div>
               <pre data-omg>alloc sq := [x ** 2 for x in 1..=4]
 emit sq |&gt; length        # 4
@@ -195,8 +271,8 @@ emit none ?? "default"   # default</pre>
 
             <a class="card" href="learn/#errors">
               <div class="card-body">
-                <h3>Errors and <code>finally</code></h3>
-                <p>Uncaught errors print a traceback with line numbers. <code>try</code>, <code>except</code> and <code>finally</code> recover and clean up.</p>
+                <h3>Errors you can catch</h3>
+                <p><code>try</code>, <code>except</code> and <code>finally</code>. Those you do not catch say where they happened.</p>
               </div>
               <pre data-omg>try {
     emit [1, 2, 3][99]
@@ -205,26 +281,63 @@ emit none ?? "default"   # default</pre>
 } finally { emit "done" }</pre>
             </a>
 
-            <a class="card" href="learn/#imports">
+            <a class="card" href="learn/#workers">
               <div class="card-body">
-                <h3>Files and modules</h3>
-                <p>Split a program across files with <code>import</code>, and read and write files as text or bytes.</p>
+                <h3>All your processor cores</h3>
+                <p><code>std/workers</code> shares a list of work out to copies of the program. There is nothing to lock.</p>
               </div>
-              <pre data-omg>import "mathlib.omg" as math
-emit math.square(5)      # 25
-emit read_file("notes.txt")</pre>
+              <pre data-omg>import "std/workers" as workers
+
+alloc found := workers.map(count_primes,
+    [100000, 200000, 300000, 400000])</pre>
             </a>
 
             <a class="card" href="learn/#stdlib">
               <div class="card-body">
                 <h3>Standard library</h3>
-                <p>17 pure-OMG modules under <code>std/</code>: text, lists, JSON, CSV, TOML, regex, SHA-256, heaps, sets, C FFI and more.</p>
+                <p>20 modules, all in OMG: text, JSON, CSV, TOML, regular expressions, SHA-256, processes, files, C libraries and more.</p>
               </div>
               <pre data-omg>import "std/json" as json
 import "std/str" as str
 alloc d := json.parse("{\"lang\":\"omg\"}")
 emit str.to_upper(d.lang) # OMG</pre>
             </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── OMG OS ───────────── -->
+      <section class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <div class="kicker"># OMG OS</div>
+            <h2>Then it grew an operating system</h2>
+            <p>
+              OMG OS starts an emulated PC by itself. Its kernel brings its own drivers, file system and network, and
+              every window on its desktop belongs to an ordinary OMG program.
+            </p>
+          </div>
+
+          <div class="shots">
+            <figure><img src="assets/media/os-editor.webp" width="1024" height="768" loading="lazy" alt="The text editor of OMG OS with a small program that counts primes" /><figcaption>The editor, with colours for OMG</figcaption></figure>
+            <figure><img src="assets/media/os-doom.webp" width="1024" height="768" loading="lazy" alt="OMG-DOOM in a window on the desktop of OMG OS" /><figcaption>The game from above, as one of its programs</figcaption></figure>
+          </div>
+
+          <ul class="ticks">
+            <li><strong>It runs programs made for Linux, unchanged.</strong> bash, BusyBox, and the Python, git and Perl of Ubuntu have run on it.</li>
+            <li><strong>It builds itself.</strong> On OMG OS, <code>omg</code> compiles its own source and the kernel to the same bytes as on Linux.</li>
+            <li><strong>It keeps your files.</strong> Its file system has a checksum for every block, and was tested with more than 10,000 power cuts.</li>
+            <li><strong>It is on the network.</strong> TCP over IPv4 and IPv6, a firewall that lets nobody in until you say so, and encrypted disks.</li>
+          </ul>
+
+          <p class="coming-note">
+            <span class="tag-coming">Coming</span>
+            On 26 December 2026 its kernel ran on a real machine for the first time: an Anbernic RG35XXSP, a handheld
+            console, on which it played Game Boy Advance games at full speed. Nobody has started OMG OS on a real PC yet.
+          </p>
+
+          <div class="cta" style="margin-top: 28px">
+            <a class="btn btn-primary" href="os/">See OMG OS</a>
           </div>
         </div>
       </section>
@@ -236,8 +349,8 @@ emit str.to_upper(d.lang) # OMG</pre>
             <div class="kicker"># how it works</div>
             <h2>Follow one line all the way down</h2>
             <p>
-              Running a program takes four steps. Here is what each one makes of
-              <code>emit 1 + 2 * 3</code>. These are the real outputs, not a diagram of the idea.
+              Here is what each step makes of <code>emit 1 + 2 * 3</code>. These are the real outputs, not a diagram of
+              the idea.
             </p>
           </div>
 
@@ -269,29 +382,25 @@ NUM STAR NUM</code>
             <div class="stage">
               <div class="stage-n">03 compiler</div>
               <h3>Bytecode</h3>
-              <p>The compiler flattens the tree into simple instructions.</p>
-              <code>PushInt(1)
-PushInt(2)
-PushInt(3)
-Mul
-Add
-Emit</code>
+              <p>The compiler flattens the tree into simple instructions. This sum can never change, so it does it now.</p>
+              <code>PushInt(7)
+Emit
+Halt</code>
             </div>
             <div class="stage">
-              <div class="stage-n">04 virtual machine</div>
-              <h3>Result</h3>
-              <p>The VM carries the instructions out on a stack.</p>
+              <div class="stage-n">04 back end</div>
+              <h3>Machine code</h3>
+              <p>They become x86-64 machine code, C or JavaScript, or a virtual machine carries them out. The answer is the same.</p>
               <code>7</code>
             </div>
           </div>
 
           <p class="fact">
-            <strong>The compiler is written in OMG.</strong> It is about 8,900 lines in one file, and it compiles itself. So does
-            everything around it: the <code>omg</code> command is an OMG program that writes its own executable, machine
-            code and all, with no C compiler and no other language involved. Build it twice and you get the same file,
-            byte for byte, and a test checks that on every change. A first version, written in Rust, got things started
-            and has since been retired. This site goes one step further: the code running in your browser is that OMG
-            compiler and an OMG virtual machine, turned into JavaScript by a backend that is also written in OMG.
+            <strong>The compiler is written in the language it compiles.</strong> The <code>omg</code> command is an OMG
+            program that writes its own executable, machine code and all. Build it twice and you get the same file, byte
+            for byte, and a test checks that on every change. A first version in Rust got things started and has since
+            been retired. What runs in this page is that same compiler, turned into JavaScript by a back end that is
+            also written in OMG.
           </p>
 
           <div class="cta" style="margin-top: 28px">
@@ -306,93 +415,42 @@ Emit</code>
         <div class="wrap">
           <div class="section-head">
             <div class="kicker"># written in OMG</div>
-            <h2>Small, but it does real work</h2>
-            <p>The best test of a language is writing things in it. All of these live in the repository.</p>
+            <h2>Small language, large programs</h2>
+            <p>The best test of a language is writing things in it. All of these are in the repository, with their tests.</p>
           </div>
 
-          <div class="grid-2">
-            <a class="card" href="os/">
-              <div class="card-body">
-                <div class="card-kicker">tools/os · bare-metal x86-64 · ARM64 handheld · web</div>
-                <h3>OMG-OS 2.0</h3>
-                <p>
-                  A 64-bit bare-metal operating system written in pure OMG — 16→32→64-bit BIOS+VBE bootloader, 4 GiB
-                  paging, preemptive multitasking, Sound Blaster 16 audio, persistent OMGFS disk, in-kernel OMG-VM and
-                  10 desktop apps — plus an ARM64 Anbernic RG35XXSP Handheld Edition and a live browser edition compiled
-                  through OMG-JS.
-                </p>
-              </div>
-              <div class="card-foot">Boot OMG-OS in your browser →</div>
-            </a>
-
-            <a class="card" href="https://github.com/sentrychris/omglang/tree/main/tools/gb">
-              <div class="card-body">
-                <div class="card-kicker">tools/gb · GB / GBC / GBA</div>
-                <h3>OMG Boy</h3>
-                <p>
-                  A hardware-accurate Game Boy, Game Boy Color and Game Boy Advance emulator in 100% pure OMG — Sharp
-                  SM83 and ARM7TDMI CPUs, scanline PPUs, stereo APUs, desktop UI and TCP Game Link — bundled with two
-                  original playable games, <em>STAR BOY</em> and <em>HYPER STAR ADVANCE</em>.
-                </p>
-              </div>
-              <div class="card-foot is-muted">View tools/gb on GitHub →</div>
-            </a>
-
-            <a class="card" href="https://github.com/sentrychris/omglang/tree/main/tools/browser">
-              <div class="card-body">
-                <div class="card-kicker">tools/browser · TLS 1.3 + JS engine</div>
-                <h3>Web browser</h3>
-                <p>
-                  HTTP/1.1 and HTTPS with TLS 1.3 and 1.2 written from scratch in OMG, HTML and CSS parsing and layout,
-                  TrueType font rendering, PNG/JPEG/GIF decoding, and its own garbage-collected JavaScript engine with
-                  a DOM.
-                </p>
-              </div>
-              <div class="card-foot is-muted">View tools/browser on GitHub →</div>
-            </a>
-
-            <a class="card" href="https://github.com/sentrychris/omglang/tree/main/tools/video">
-              <div class="card-body">
-                <div class="card-kicker">tools/video · MP4 + H.264 + AAC-LC</div>
-                <h3>Video and audio player</h3>
-                <p>
-                  An MP4 parser, an H.264 Baseline/Main/High decoder whose frames match FFmpeg bit for bit, and an
-                  AAC-LC stereo audio decoder, driving native Linux (X11, PulseAudio) and Windows windows and sound
-                  directly.
-                </p>
-              </div>
-              <div class="card-foot is-muted">View tools/video on GitHub →</div>
-            </a>
-          </div>
-
-          <ul class="built-list" style="margin-top: 28px">
+          <ul class="built-list">
             <li>
-              <span class="what">compiler &amp; VM</span>
-              <span class="desc">Lexer, parser, bytecode generator with peephole optimizer, <code>--check</code>, <code>--fmt</code>, <code>--test</code>, <code>-e</code> and stack VM. Compiles every program you run, including itself.</span>
+              <span class="what"><a href="https://github.com/sentrychris/omglang/tree/main/tools/browser">web browser</a></span>
+              <span class="desc">HTML, CSS, TLS 1.3 and a JavaScript engine of its own. Many public pages can be read with it and few look just right yet.</span>
             </li>
             <li>
-              <span class="what">three backends</span>
-              <span class="desc">Direct x86-64 machine code with inline SSE2 floats (ELF, PE and bare-metal flat binaries), a whole-program optimizing C backend (unboxed integers and floats), JavaScript for the web, and native C FFI.</span>
+              <span class="what"><a href="https://github.com/sentrychris/omglang/tree/main/tools/video">video player</a></span>
+              <span class="desc">Reads MP4 and decodes H.264 and AAC. Its pictures have the same checksums as FFmpeg's.</span>
             </li>
             <li>
-              <span class="what">standard library</span>
-              <span class="desc">17 pure-OMG modules under <code>std/</code>: text, lists, dicts, math, paths, JSON, CSV, TOML, URLs, Thompson-NFA regex, SHA-256/HMAC crypto, heaps, sets, CLI parsing, testing and C FFI.</span>
+              <span class="what"><a href="demos/#gameboy">game consoles</a></span>
+              <span class="desc">An emulator for Game Boy, Game Boy Color and Game Boy Advance, with two games of its own.</span>
             </li>
             <li>
-              <span class="what">HTTP server</span>
-              <span class="desc">A single-process non-blocking HTTP/1.1 server library around <code>tcp_poll</code> (~45,000 req/s built), plus a Markdown converter and static site generator.</span>
+              <span class="what"><a href="demos/#gpt">OMG-GPT</a></span>
+              <span class="desc">A transformer with its tokenizer, training and gradients worked out by hand: no library for tensors, because there is none.</span>
             </li>
             <li>
-              <span class="what">SQL database</span>
-              <span class="desc"><code>omgdb</code>: a 4 KB paged file format on disk, hand-written SQL parser, and interactive shell.</span>
+              <span class="what"><a href="https://github.com/sentrychris/omglang/tree/main/tools/desktop">desktop</a></span>
+              <span class="desc">A window server that speaks X11, a toolkit, a file manager, a terminal, an editor and more. It runs on Linux too.</span>
             </li>
             <li>
-              <span class="what">OMG nano</span>
-              <span class="desc">A full-screen terminal text editor with undo, redo and a file sidebar, written against raw keyboard input.</span>
+              <span class="what"><a href="https://github.com/sentrychris/omglang/tree/main/tools/unix">commands</a></span>
+              <span class="desc">More than 120, from <code>ls</code> to <code>awk</code> and <code>tar</code>, checked against what GNU's print in about 2,400 calls, and a shell that does what <code>dash</code> does.</span>
             </li>
             <li>
-              <span class="what">Unix tools &amp; games</span>
-              <span class="desc"><code>wc</code>, <code>grep</code>, <code>sort</code>, <code>uniq</code>, <code>head</code>, <code>tail</code>, hex dump, base64 and JSON tools, plus Snake, Pong, Tetris, Rogue and a spinning ASCII donut.</span>
+              <span class="what"><a href="https://github.com/sentrychris/omglang/tree/main/tools/pulse">web framework</a></span>
+              <span class="desc">Pulse, on an HTTP server of its own: routes, templates, a small ORM, sessions, and documentation it writes itself.</span>
+            </li>
+            <li>
+              <span class="what"><a href="https://github.com/sentrychris/omglang/tree/main/tools/db">SQL database</a></span>
+              <span class="desc"><code>omgdb</code> keeps tables in a paged file and understands enough SQL to be useful. No joins yet.</span>
             </li>
           </ul>
         </div>
@@ -405,28 +463,31 @@ Emit</code>
             <div class="kicker"># on your machine</div>
             <h2>Run it locally</h2>
             <p style="color: var(--text-2)">
-              There is nothing to install. The repository comes with <code>omg</code> ready to run on Linux and
-              Windows (x86-64), and it rebuilds itself from its own source in a few seconds. On macOS and ARM it is
-              built once with a C compiler; the
+              There is nothing to install. The repository comes with <code>omg</code> ready to run on Linux and Windows
+              (x86-64), and it rebuilds itself from its own source in a few seconds. On macOS and ARM it is built once
+              with a C compiler; the
               <a href="https://github.com/sentrychris/omglang/blob/main/docs/01-quickstart.md#other-systems">quickstart</a>
               has the three commands. Run <code>omg</code> with no arguments for an interactive prompt.
             </p>
             <div class="cta">
               <a class="btn" href="https://github.com/sentrychris/omglang">View the source on GitHub</a>
+              <a class="btn" href="whats-new/">See what is new</a>
             </div>
           </div>
           <pre class="code"><span class="tok-comment"># get it (on Windows, say bin\omg.exe below)</span>
 git clone https://github.com/sentrychris/omglang
 cd omglang
 
-<span class="tok-comment"># run a file, evaluate inline, check, format or test</span>
+<span class="tok-comment"># run a file as machine code, or one line</span>
 bin/omg examples/hello_world.omg
 bin/omg -e 'emit [x ** 2 for x in 1..=5]'
+
+<span class="tok-comment"># find mistakes, tidy up, test</span>
 bin/omg --check examples/hello_world.omg
 bin/omg --fmt --check examples/hello_world.omg
 bin/omg --test
 
-<span class="tok-comment"># turn it into a stand-alone executable (native x86-64, or --target c)</span>
+<span class="tok-comment"># make a program that needs nothing else</span>
 bin/omg --build examples/hello_world.omg hello
 ./hello</pre>
         </div>
@@ -439,14 +500,18 @@ bin/omg --build examples/hello_world.omg hello
         <span class="footer-links">
           <a href="learn/">Learn</a>
           <a href="playground/">Playground</a>
-          <a href="os/">OMG-OS</a>
+          <a href="demos/">Demos</a>
+          <a href="os/">OMG OS</a>
           <a href="internals/">How it works</a>
           <a href="big-picture/">The big picture</a>
+          <a href="whats-new/">What's new</a>
           <a href="https://github.com/sentrychris/omglang">GitHub</a>
         </span>
       </div>
     </footer>
 
     <script src="assets/site.js"></script>
+    <script src="assets/film.js"></script>
+    <script src="assets/omg-app.js"></script>
   </body>
 </html>

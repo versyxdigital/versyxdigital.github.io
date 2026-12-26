@@ -71,6 +71,12 @@
     'audio_open', 'audio_write', 'audio_played', 'audio_pause', 'audio_close',
     'ffi_open', 'ffi_sym', 'ffi_call', 'ffi_close', 'ffi_alloc', 'ffi_free', 'ffi_read', 'ffi_write',
     'ffi_callback', 'ffi_callback_free',
+    'value_to_bytes', 'bytes_to_value',
+    'process_start', 'process_wait', 'process_stop', 'process_kill', 'process_event', 'process_signal',
+    'signal_action', 'signals_seen', 'terminal_group', 'terminal_size', 'user_ids',
+    'clock_ms', 'time_set', 'tcp_pair', 'tcp_local', 'tcp_peer_user',
+    'open_dir', 'remove_dir', 'file_info', 'file_set_mtime', 'file_set_owner', 'link_target', 'make_link',
+    'disk_space', 'umask',
   ]);
 
   const LANGVARS = new Set(['args', 'module_file', 'current_dir']);

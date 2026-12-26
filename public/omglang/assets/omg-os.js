@@ -121,6 +121,142 @@ function omg_to_bytes(x) {
     return new OmgBytes(a, x.length);
 }
 
+// === Values as bytes =======================================================
+//
+// value_to_bytes and bytes_to_value. The format is described in
+// src/runtime/x64/builtins.omg; it is the same on every back end.
+
+const _OMG_PK_DEPTH = 1000;
+
+function _omg_pk_known(v) {
+    if (v === undefined) return [];
+    if (!Array.isArray(v) || !v.every(omg_is_dict)) {
+        omg_panic('TypeError', 'the second argument is a list of classes');
+    }
+    return v;
+}
+
+function omg_value_to_bytes(value, classes) {
+    const known = _omg_pk_known(classes);
+    let a = new Uint8Array(64), n = 0;
+    const text = new TextEncoder();
+    function room(k) {
+        if (n + k <= a.length) return;
+        const na = new Uint8Array(Math.max(a.length * 2, n + k));
+        na.set(a);
+        a = na;
+    }
+    function byte(c) { room(1); a[n++] = c; }
+    function num(u) {                       // a Number, or a BigInt when it may be large
+        if (typeof u === 'bigint') {
+            for (; u > 0xffffffffn; u >>= 7n) byte(Number(u & 127n) | 128);
+            u = Number(u);
+        }
+        for (; u > 127; u = Math.floor(u / 128)) byte((u % 128) | 128);
+        byte(u);
+    }
+    function bytes(b, k) { num(k); room(k); a.set(b.subarray(0, k), n); n += k; }
+    function str(s) { const b = text.encode(s); bytes(b, b.length); }
+    function put(v, depth) {
+        if (v === null || v === undefined) return byte(0);
+        if (typeof v === 'boolean') return byte(v ? 2 : 1);
+        if (typeof v === 'bigint') { byte(3); return num(v < 0n ? (-1n - v) * 2n + 1n : v * 2n); }
+        if (typeof v === 'number') {
+            byte(4);
+            room(8);
+            new DataView(a.buffer).setFloat64(n, v, true);
+            n += 8;
+            return;
+        }
+        if (typeof v === 'string') { byte(5); return str(v); }
+        if (v instanceof OmgBytes) { byte(7); return bytes(v.a, v.n); }
+        const place = known.indexOf(v);
+        if (place >= 0) { byte(10); return num(place); }
+        if (!Array.isArray(v) && !omg_is_dict(v)) {
+            omg_panic('TypeError', 'value_to_bytes: a proc cannot be bytes, nor a class or an object of one that is not among the second argument');
+        }
+        if (depth === _OMG_PK_DEPTH) {
+            omg_panic('ValueError', 'value_to_bytes: more than 1000 lists and dicts in each other, or one that contains itself');
+        }
+        if (Array.isArray(v)) {
+            byte(6);
+            num(v.length);
+            for (const x of v) put(x, depth + 1);
+            return;
+        }
+        byte(v.__omg_frozen ? 9 : 8);
+        num(v.size);
+        for (const [k, x] of v) { str(k); put(x, depth + 1); }
+    }
+    put(value, 0);
+    return new OmgBytes(a, n);
+}
+
+function omg_bytes_to_value(v, classes) {
+    const known = _omg_pk_known(classes);
+    if (!Array.isArray(v) && !(v instanceof OmgBytes)) omg_panic('TypeError', 'bytes_to_value() expects a byte list');
+    const b = v instanceof OmgBytes ? v : omg_to_bytes(v);
+    const a = b.a, end = b.n, text = new TextDecoder('utf-8', { ignoreBOM: true });
+    let at = 0;
+    function broken() { omg_panic('ValueError', 'bytes_to_value: these are not the bytes of a value'); }
+    function num() {                        // a Number, or a BigInt when it is large
+        let u = 0;
+        for (let i = 0; i < 7 && at < end; i++) {
+            const c = a[at++];
+            u += (c & 127) * 2 ** (7 * i);
+            if (c < 128) return u;
+        }
+        u = BigInt(u);
+        for (let shift = 49n; shift < 64n && at < end; shift += 7n) {
+            const c = a[at++];
+            if (shift === 63n && c > 1) break;
+            u |= BigInt(c & 127) << shift;
+            if (c < 128) return u;
+        }
+        return broken();
+    }
+    function len() {
+        const n = num();
+        if (n > end - at) broken();
+        return Number(n);
+    }
+    function str() { const n = len(); at += n; return text.decode(a.subarray(at - n, at)); }
+    function get(depth) {
+        const what = at < end ? a[at++] : 255;
+        if (what === 3) {
+            const u = num();
+            if (typeof u === 'number') return BigInt(u % 2 ? -1 - (u - 1) / 2 : u / 2);
+            return u & 1n ? -1n - (u >> 1n) : u >> 1n;
+        }
+        if (what === 5) return str();
+        if (what === 0) return null;
+        if (what === 1 || what === 2) return what === 2;
+        if (what === 4 && end - at >= 8) {
+            at += 8;
+            return new DataView(a.buffer, a.byteOffset).getFloat64(at - 8, true);
+        }
+        if (what === 7) { const n = len(); at += n; return new OmgBytes(a.slice(at - n, at), n); }
+        if (what === 10) {
+            const i = Number(num());
+            if (i < known.length) return known[i];
+        }
+        if ((what !== 6 && what !== 8 && what !== 9) || depth === _OMG_PK_DEPTH) broken();
+        let n = len();
+        if (what === 6) {
+            const l = [];
+            while (n-- > 0) l.push(get(depth + 1));
+            return l;
+        }
+        const d = new Map();
+        while (n-- > 0) { const k = str(); d.set(k, get(depth + 1)); }
+        if (what === 9) d.__omg_frozen = true;
+        return d;
+    }
+    const out = get(0);
+    if (at !== end) broken();
+    return out;
+}
+
 // === Coercion (mirror of omg_as_int / omg_as_double in omg_rt.h) ==========
 
 const OMG_I64_MIN = -9223372036854775808n;
@@ -150,6 +286,13 @@ function _omg_str_cmp(a, b) {
         j += cb > 0xFFFF ? 2 : 1;
     }
     return i < la ? 1 : (j < lb ? -1 : 0);
+}
+
+// An Int as it is; anything else is a TypeError with this message. For
+// what does not convert its arguments.
+function omg_want_int(v, message) {
+    if (typeof v !== 'bigint') omg_panic('TypeError', message);
+    return v;
 }
 
 function omg_as_int(v) {
@@ -196,17 +339,27 @@ function omg_as_int(v) {
     throw new OmgError('TypeError', 'cannot convert value to int');
 }
 
+// The number a string spells, or null. Number() and parseFloat() both
+// take more than OMG does, so the form is checked first.
+function omg_parse_float(s) {
+    if (/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s)) return parseFloat(s);
+    const word = /^([+-]?)(inf|infinity|nan)$/i.exec(s);
+    if (!word) return null;
+    if (word[2].toLowerCase() === 'nan') return NaN;
+    return word[1] === '-' ? -Infinity : Infinity;
+}
+
 function omg_as_float(v) {
     if (typeof v === 'number') return v;
     if (typeof v === 'bigint') return Number(v);
     if (typeof v === 'boolean') return v ? 1 : 0;
     if (typeof v === 'string') {
-        const trimmed = v;
-        if (!/^-?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(trimmed)) {
+        const f = omg_parse_float(v);
+        if (f === null) {
             throw new OmgError('TypeError',
                 "Invalid literal for float(): '" + v + "'");
         }
-        return parseFloat(trimmed);
+        return f;
     }
     if (Array.isArray(v) || v instanceof OmgBytes) {
         throw new OmgError('TypeError', 'cannot convert list to float');
@@ -272,26 +425,27 @@ function omg_strip_mod_prefix(name) {
 // Python-style traceback. Matches the layout produced by the Rust
 // runtime / AOT path / OMG VM byte-for-byte — a uniform error UX
 // across every implementation.
+//
+// Line 0 is in a proc that the compiler wrote, as for `x is C`.
+function omg_trace_line(file, line, name) {
+    if (Number(line) === 0) return '';
+    return '  File "' + omg_lookup_file(file) + '", line ' + line + ', in ' + name + '\n';
+}
+
 function omg_format_traceback(fullmsg) {
     let out = 'Traceback (most recent call last):\n';
     if (omg_frame_stack.length > 0) {
         const first = omg_frame_stack[0];
-        out += '  File "' + omg_lookup_file(first.file_idx)
-            +  '", line ' + first.line
-            +  ', in <top-level>\n';
+        out += omg_trace_line(first.file_idx, first.line, '<top-level>');
     }
     for (let i = 1; i < omg_frame_stack.length; i++) {
         const f = omg_frame_stack[i];
-        out += '  File "' + omg_lookup_file(f.file_idx)
-            +  '", line ' + f.line
-            +  ', in ' + omg_frame_stack[i - 1].name + '\n';
+        out += omg_trace_line(f.file_idx, f.line, omg_frame_stack[i - 1].name);
     }
     const cur_fn = omg_frame_stack.length > 0
         ? omg_frame_stack[omg_frame_stack.length - 1].name
         : '<top-level>';
-    out += '  File "' + omg_lookup_file(omg_current_file_idx)
-        +  '", line ' + omg_current_line
-        +  ', in ' + cur_fn + '\n';
+    out += omg_trace_line(omg_current_file_idx, omg_current_line, cur_fn);
     out += fullmsg;
     return out;
 }
@@ -337,6 +491,22 @@ function omg_cell_store(cell, name, v) {
 
 // === to_string + emit ======================================================
 
+// The text of a Float: the fewest digits that read back as the same
+// number, in plain decimal from 0.0001 up to (not including) 10^17, and
+// outside of that with an exponent. JavaScript finds the same digits, but
+// draws the lines elsewhere and spells some of it differently.
+function omg_float_text(v) {
+    if (v !== v) return 'nan';
+    if (v === 0) return Object.is(v, -0) ? '-0.0' : '0.0';
+    const mag = Math.abs(v);
+    if (mag === Infinity) return v < 0 ? '-inf' : 'inf';
+    if (mag >= 1e-4 && mag < 1e17) {
+        const s = v.toString();
+        return s.includes('.') ? s : s + '.0';
+    }
+    return v.toExponential().replace(/e([+-])(\d)$/, 'e$10$2');
+}
+
 // Mirrors omg_rt.h's omg_value_to_cstr / omg_print_value. Used by
 // `emit` and by string concatenation when one side is non-string.
 function omg_to_string(v, seen) {
@@ -345,12 +515,7 @@ function omg_to_string(v, seen) {
     if (typeof v === 'string') return v;
     if (typeof v === 'bigint') return v.toString();
     if (typeof v === 'number') {
-        // Match OMG's float printing: integer-valued floats print
-        // with a trailing ".0", scientific for very small/large.
-        if (Number.isFinite(v) && Number.isInteger(v) && Math.abs(v) < 1e16) {
-            return v.toFixed(1);
-        }
-        return v.toString();
+        return omg_float_text(v);
     }
     if (Array.isArray(v)) {
         // `seen` holds the containers on the current path, so a list
@@ -390,6 +555,25 @@ function omg_print(v) {
         omg_panic('TypeError', 'print() expects a string');
     }
     _omg_print_raw(v);
+}
+
+// Writing to a pipe in node returns before the pipe has taken everything,
+// and process.exit throws the rest away. Make a write wait instead, so
+// that a slow reader gets all a program said before it ended.
+if (typeof process !== 'undefined') {
+    for (const stream of [process.stdout, process.stderr]) {
+        const handle = stream && stream._handle;
+        if (handle && typeof handle.setBlocking === 'function') handle.setBlocking(true);
+    }
+    // Output that does not fit where it should go is no success. Node
+    // tells of it later, so this is not an error that a program can catch.
+    if (process.stdout && typeof process.stdout.on === 'function') {
+        process.stdout.on('error', (e) => {
+            if (process.exitCode || !['ENOSPC', 'EDQUOT', 'EFBIG'].includes(e && e.code)) return;
+            process.exitCode = 1;
+            process.stderr.write('ValueError: cannot write the output: ' + e.message + '\n');
+        });
+    }
 }
 
 // === Stack helper for compound emit ========================================
@@ -441,16 +625,33 @@ function omg_mul(a, b) {
 // and the Rust VM. BigInt operands are widened. Use `//` (omg_floor_div)
 // for integer division.
 function omg_div(a, b) {
-    const bd = omg_as_float(b);
+    // Both operands have to be numbers before a zero counts.
+    const ad = omg_as_float(a), bd = omg_as_float(b);
     if (bd === 0) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
-    return omg_as_float(a) / bd;
+    return ad / bd;
+}
+
+// The largest whole Float not above the true quotient. The rounded one
+// has the same, unless it is whole itself: then the true one may be just
+// below, which only the remainder tells. From 2^53 on every Float is
+// whole, and the nearest one is the answer. With exactly half of b left,
+// the quotient was rounded to the even neighbour, up if b goes an odd
+// number of times.
+function _omg_f64_floor_div(a, b) {
+    const d = a / b, f = Math.floor(d);
+    if (d !== f || Math.abs(d) >= 9007199254740992) return f;
+    const x = Math.abs(a), y = Math.abs(b), r = x % y;
+    if (r === 0) return d;
+    let more = r + r > y || (r + r === y && x % (y + y) >= y);
+    if ((a < 0) !== (b < 0)) more = !more;
+    return more ? d - 1 : d;
 }
 
 function omg_floor_div(a, b) {
     if (typeof a === 'number' || typeof b === 'number') {
-        const bd = omg_as_float(b);
+        const ad = omg_as_float(a), bd = omg_as_float(b);
         if (bd === 0) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
-        return Math.floor(omg_as_float(a) / bd);
+        return _omg_f64_floor_div(ad, bd);
     }
     const x = omg_as_int(a), y = omg_as_int(b);
     if (y === 0n) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
@@ -461,10 +662,12 @@ function omg_floor_div(a, b) {
 
 function omg_mod(a, b) {
     if (typeof a === 'number' || typeof b === 'number') {
-        const bd = omg_as_float(b);
+        const ad = omg_as_float(a), bd = omg_as_float(b);
         if (bd === 0) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
-        const ad = omg_as_float(a);
-        return ad - Math.floor(ad / bd) * bd;
+        // The remainder with the sign of the divisor. A zero is 0.0.
+        const r = ad % bd;
+        if (r === 0) return 0;
+        return (r < 0) !== (bd < 0) ? r + bd : r;
     }
     const x = omg_as_int(a), y = omg_as_int(b);
     if (y === 0n) omg_panic('ZeroDivisionError', 'integer division or modulo by zero');
@@ -507,6 +710,7 @@ function omg_values_equal(a, b) {
     if (typeof a !== typeof b && !(Array.isArray(a) && Array.isArray(b)) && !(a instanceof Map && b instanceof Map)) {
         return false;
     }
+    if (a === b) return true;
     if (Array.isArray(a) && Array.isArray(b)) {
         if (a.length !== b.length) return false;
         for (let i = 0; i < a.length; i++) {
@@ -522,7 +726,9 @@ function omg_values_equal(a, b) {
         }
         return true;
     }
-    return a === b;
+    // The same method of equal objects.
+    return typeof a === 'function' && typeof b === 'function' && a.__omg_method !== undefined &&
+        a.__omg_method === b.__omg_method && omg_values_equal(a.__omg_self, b.__omg_self);
 }
 
 function omg_eq(a, b) { return omg_values_equal(a, b); }
@@ -611,8 +817,7 @@ function omg_index(base, idx) {
     }
     if (base instanceof Map) {
         const key = (typeof idx === 'string') ? idx : omg_to_string(idx);
-        if (!base.has(key)) omg_panic('KeyError', "Key '" + key + "' not found");
-        return base.get(key);
+        return omg_dict_get(base, key);
     }
     // Same wording as the Rust VM.
     omg_panic('TypeError', omg_to_string(base) + ' is not indexable');
@@ -658,8 +863,8 @@ function omg_slice(base, start_v, end_v) {
         omg_panic('TypeError', 'cannot slice value');
     }
 
-    let start = (start_v === null) ? 0 : Number(omg_as_int(start_v));
-    let end   = (end_v   === null) ? n : Number(omg_as_int(end_v));
+    let start = (start_v === null) ? 0 : Number(omg_want_int(start_v, 'slice bounds must be integers'));
+    let end   = (end_v   === null) ? n : Number(omg_want_int(end_v, 'slice bounds must be integers'));
     if (start < 0) start += n;
     if (end   < 0) end   += n;
     if (start < 0) start = 0;
@@ -672,11 +877,55 @@ function omg_slice(base, start_v, end_v) {
     return base.slice(start, end);
 }
 
+// === Classes ===============================================================
+//
+// An instance is a Map with its fields and, under "__class__", its class: a
+// Map whose "__methods__" has every method by name. A method takes the
+// object as its first argument. A field comes before a method of the same
+// name.
+
+// The method `name` of an object, or null.
+function omg_method_of(d, name) {
+    const cls = d.get('__class__');
+    if (!(cls instanceof Map)) return null;
+    const methods = cls.get('__methods__');
+    if (!(methods instanceof Map)) return null;
+    const m = methods.get(name);
+    return (typeof m === 'function') ? m : null;
+}
+
+// The method m of the object d as a value.
+function omg_bind(d, m) {
+    const bound = (...args) => m(d, ...args);
+    bound.__omg_name = m.__omg_name;
+    bound.__omg_self = d;
+    bound.__omg_method = m;
+    return bound;
+}
+
+// method_self(p): the object of a method that was taken from one, or
+// none. Only for call_builtin: the VM asks.
+function omg_method_self(p) {
+    return (typeof p === 'function' && p.__omg_self) || null;
+}
+
+// d[key] for a string key.
+function omg_dict_get(d, key) {
+    const v = d.get(key);
+    if (v !== undefined || d.has(key)) return v;
+    const m = omg_method_of(d, key);
+    if (m !== null) return omg_bind(d, m);
+    omg_panic('KeyError', "Key '" + key + "' not found");
+}
+
+// What `base.name(...)` calls with base as its first argument, or null
+// when it is not a method (then the value of the field is called).
+function omg_find_method(base, name) {
+    return (base instanceof Map && !base.has(name)) ? omg_method_of(base, name) : null;
+}
+
 function omg_attr(base, name) {
-    if (base instanceof Map) {
-        if (!base.has(name)) omg_panic('KeyError', "Key '" + name + "' not found");
-        return base.get(name);
-    }
+    if (base instanceof Map) return omg_dict_get(base, name);
     omg_panic('TypeError', 'cannot read attribute of value');
 }
 
@@ -801,7 +1050,10 @@ function omg_pow(a, b) {
         }
         return res;
     }
-    return Math.pow(omg_as_float(a), omg_as_float(b));
+    const x = omg_as_float(a), y = omg_as_float(b);
+    /* C's pow() gives 1 here, JavaScript's gives NaN. */
+    if (x === 1 || (x === -1 && Math.abs(y) === Infinity)) return 1;
+    return Math.pow(x, y);
 }
 function omg_log(v) {
     const x = omg_as_float(v);
@@ -813,12 +1065,12 @@ function omg_cos(v) { return Math.cos(omg_as_float(v)); }
 function omg_tan(v) { return Math.tan(omg_as_float(v)); }
 
 function omg_hex(n) {
-    let i = omg_as_int(n);
+    const i = omg_want_int(n, 'hex() expects one integer');
     if (i < 0n) return '-' + (-i).toString(16);
     return i.toString(16);
 }
 function omg_binary(n, w) {
-    const i = omg_as_int(n);
+    const i = omg_want_int(n, 'binary() expects one or two integers');
     if (w === undefined) {
         return i < 0n ? '-' + (-i).toString(2) : i.toString(2);
     }
@@ -826,16 +1078,18 @@ function omg_binary(n, w) {
     // `width` and zero-padded — binary(-1, 8) is "11111111" and
     // binary(300, 8) is "00101100". Values are 64-bit, so widths past
     // 64 only add leading zeros.
-    const width = Number(omg_as_int(w));
+    const width = Number(omg_want_int(w, 'binary() expects one or two integers'));
     if (width <= 0) omg_panic('ValueError', 'binary() width must be positive');
     if (width > 4096) omg_panic('ValueError', 'binary() width ' + width + ' is too large (max 4096)');
     return BigInt.asUintN(Math.min(width, 64), i).toString(2).padStart(width, '0');
 }
 
+// freeze(d): a copy of the dict that cannot be changed.
 function omg_freeze(d) {
     if (!(d instanceof Map)) omg_panic('TypeError', 'freeze() expects a dict');
-    d.__omg_frozen = true;
-    return d;
+    const out = new Map(d);
+    out.__omg_frozen = true;
+    return out;
 }
 
 function omg_dict_keys(d) {
@@ -846,13 +1100,12 @@ function omg_dict_keys(d) {
 // has_key(d, k) -> bool. Non-throwing key probe; the OMG-on-OMG VM's
 // lookup hot path used to call `try { d[k] }` per access. The key is
 // stringified (matching OMG's d[i] dict-index behaviour for int keys),
-// and non-dict containers cleanly return false so `is_vm_none` /
-// `is_vm_closure` can probe arbitrary values without a try/except
-// wrapper.
+// and non-dict containers cleanly return false, so that any value can
+// be asked without a try/except around it.
 function omg_has_key(d, k) {
     if (!(d instanceof Map)) return false;
     const key_str = (typeof k === 'string') ? k : omg_to_string(k);
-    return d.has(key_str);
+    return d.has(key_str) || omg_method_of(d, key_str) !== null;
 }
 
 function omg_dict_delete(d, k) {
@@ -1044,13 +1297,14 @@ function omg_bytes_to_string(bs) {
 
 function omg_float_bits(s) {
     if (typeof s !== 'string') omg_panic('TypeError', 'float_bits() expects a string');
-    const f = parseFloat(s);
+    const f = omg_parse_float(s.replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, ''));
+    if (f === null) omg_panic('ValueError', "float_bits(): invalid literal '" + s + "'");
     const buf = new ArrayBuffer(8);
     new DataView(buf).setFloat64(0, f, true);
     return new DataView(buf).getBigInt64(0, true);
 }
 function omg_bits_to_float(i) {
-    const bi = omg_as_int(i);
+    const bi = omg_want_int(i, 'bits_to_float() expects one integer');
     const buf = new ArrayBuffer(8);
     new DataView(buf).setBigInt64(0, bi, true);
     return new DataView(buf).getFloat64(0, true);
@@ -1089,10 +1343,73 @@ function _need_fs(name) {
     }
 }
 
+// (A page has no `process`.)
+const _omg_on_windows = typeof process !== 'undefined' && process.platform === 'win32';
+const _omg_separator = _omg_on_windows ? '\\' : '/';
+
+// What a program gives for a path: a text, or [folder, name] for a name in a
+// folder that is open. `at` is the path for the calls of the system, and
+// `held` whether it is such a name, of which a link is not followed.
+function _omg_path_arg(path, expects) {
+    if (typeof path === 'string') return { at: path, held: false };
+    if (!Array.isArray(path) || path.length !== 2 || typeof path[0] !== 'bigint' || typeof path[1] !== 'string') {
+        omg_panic('TypeError', expects);
+    }
+    const h = _omg_handles.get(Number(path[0])), name = path[1];
+    if (!h || h.folder === undefined) omg_panic('ValueError', '[folder, name]: the first is no open folder');
+    if (_omg_names_nothing(name) || name === '..' || name.includes('/') || name.includes(_omg_separator)) {
+        omg_panic('ValueError', '[folder, name]: the second is not the name of something in a folder');
+    }
+    return { at: h.folder + _omg_separator + name, held: true };
+}
+
+// What is at a path of that sort, by lstat or stat.
+function _omg_look(p, options) {
+    return p.held ? _omg_fs.lstatSync(p.at, options) : _omg_fs.statSync(p.at, options);
+}
+
+// For calls that would follow a link: an error if there is one.
+function _omg_no_link(p) {
+    if (p.held && _omg_fs.lstatSync(p.at).isSymbolicLink()) throw new Error('it is a link');
+    return p.at;
+}
+
+// open_dir(path): a handle for [folder, name], closed with file_close. Node
+// has no calls that start from an open folder. On Linux /proc has a name for
+// every open one, which leads to it wherever it is moved. Elsewhere this
+// keeps the path, and does not notice when the folder is moved.
+function omg_open_dir(path) {
+    _need_fs('open_dir');
+    const p = _omg_path_arg(path, 'open_dir() expects a path');
+    const h = { path: p.at, folder: '', made: undefined };
+    try {
+        if (!_omg_look(p).isDirectory()) throw new Error('not a directory');
+        const c = _omg_fs.constants;
+        if (process.platform === 'linux' && _omg_fs.existsSync('/proc/self/fd')) {
+            const O_PATH = 0o10000000;
+            h.made = _omg_fs.openSync(p.at, O_PATH | c.O_DIRECTORY | (p.held ? c.O_NOFOLLOW : 0));
+            h.folder = '/proc/self/fd/' + h.made;
+        } else {
+            h.folder = _omg_fs.realpathSync(p.at);
+        }
+    } catch (e) { omg_panic('ValueError', "cannot open the folder '" + p.at + "': " + ((e && e.message) || 'error')); }
+    const fd = _omg_next_fd++;
+    _omg_handles.set(fd, h);
+    return BigInt(fd);
+}
+
+// An empty path names nothing, and neither does one with a zero byte.
+function _omg_names_nothing(path) {
+    return path === '' || path.includes('\0');
+}
+
 function omg_read_file(path) {
     _need_fs('read_file');
+    const p = _omg_path_arg(path, 'read_file() expects a file path');
+    path = p.at;
     try {
-        return _omg_fs.readFileSync(path, 'utf8');
+        if (_omg_on_windows) _omg_no_link(p);       // it has no O_NOFOLLOW
+        return _omg_fs.readFileSync(path, { encoding: 'utf8', flag: p.held ? _omg_fs.constants.O_NOFOLLOW | 0 : 'r' });
     } catch (e) {
         // A missing or unreadable file raises, as it does on the Rust VM
         // and in the C runtime; this used to return `false`.
@@ -1103,55 +1420,78 @@ function omg_read_file(path) {
 
 function omg_file_exists(path) {
     _need_fs('file_exists');
-    return _omg_fs.existsSync(path);
+    const p = _omg_path_arg(path, 'file_exists() expects a path');
+    try { _omg_look(p); return true; } catch (_e) { return false; }
 }
 
 function omg_is_dir(path) {
     _need_fs('is_dir');
-    try { return _omg_fs.statSync(path).isDirectory(); } catch (_e) { return false; }
+    const p = _omg_path_arg(path, 'is_dir() expects a path');
+    try { return _omg_look(p).isDirectory(); } catch (_e) { return false; }
 }
 
 function omg_read_dir(path) {
     _need_fs('read_dir');
+    const p = _omg_path_arg(path, 'read_dir() expects a directory path');
     try {
-        return _omg_fs.readdirSync(path).sort().filter(n => n !== '.' && n !== '..');
-    } catch (_e) {
-        return [];
+        return _omg_fs.readdirSync(_omg_no_link(p)).sort().filter(n => n !== '.' && n !== '..');
+    } catch (e) {
+        omg_panic('ValueError', "cannot read the directory '" + p.at + "': " + ((e && e.message) || 'error'));
     }
 }
 
 function omg_make_dir(path) {
     _need_fs('make_dir');
-    try { _omg_fs.mkdirSync(path, { recursive: true }); return true; }
-    catch (_e) { return false; }
+    const p = _omg_path_arg(path, 'make_dir() expects a path');
+    if (p.held) {
+        try { _omg_fs.mkdirSync(p.at); }
+        catch (_e) { /* the same */ }
+        if (!omg_is_dir(path)) omg_panic('ValueError', "cannot make the directory '" + path[1] + "'");
+        return true;
+    }
+    if (_omg_names_nothing(path)) omg_panic('ValueError', 'make_dir(): invalid path');
+    // Not with { recursive: true }: that never ends where nothing can be
+    // made, such as in /proc.
+    for (let at = 1; at <= path.length; at++) {
+        if (at < path.length && path[at] !== '/' && path[at] !== _omg_separator) continue;
+        try { _omg_fs.mkdirSync(path.slice(0, at)); }
+        catch (_e) { /* it may be there already, which is seen at the end */ }
+    }
+    if (!omg_is_dir(path)) omg_panic('ValueError', "cannot make the directory '" + path + "'");
+    return true;
 }
 
 // chmod(path, mode): set a file's permission bits.
 function omg_chmod(path, mode) {
     _need_fs('chmod');
-    if (typeof path !== 'string' || typeof mode !== 'bigint') {
-        omg_panic('TypeError', 'chmod() expects (path, int)');
-    }
-    try { _omg_fs.chmodSync(path, Number(mode)); }
-    catch (e) { omg_panic('ValueError', "cannot chmod '" + path + "': " + e.message); }
+    if (typeof mode !== 'bigint') omg_panic('TypeError', 'chmod() expects (path, int)');
+    const p = _omg_path_arg(path, 'chmod() expects (path, int)');
+    try { _omg_fs.chmodSync(_omg_no_link(p), Number(mode)); }
+    catch (e) { omg_panic('ValueError', "cannot chmod '" + p.at + "': " + e.message); }
     return true;
 }
 
+// file_remove(path) takes away a file or a link, whatever that leads to,
+// and remove_dir(path) a directory with nothing in it.
 function omg_file_remove(path) {
-    if (arguments.length !== 1) {
-        omg_panic('TypeError', 'file_remove() expects 1 argument');
+    return _omg_remove(path, 'file_remove', arguments.length, (fs, p) => fs.unlinkSync(p.at));
+}
+
+function omg_remove_dir(path) {
+    return _omg_remove(path, 'remove_dir', arguments.length, (fs, p) => fs.rmdirSync(_omg_no_link(p)));
+}
+
+function _omg_remove(path, what, argc, remove) {
+    if (argc !== 1) {
+        omg_panic('TypeError', what + '() expects 1 argument');
     }
-    if (typeof path !== 'string') {
-        omg_panic('TypeError', 'file_remove() expects a path');
-    }
-    if (path.length === 0 || path.includes('\0')) {
-        omg_panic('ValueError', 'file_remove(): invalid path');
-    }
+    const p = _omg_path_arg(path, what + '() expects a path'), at = p.at;
+    if (_omg_names_nothing(at)) omg_panic('ValueError', what + '(): invalid path');
     if (typeof _omg_fs === 'undefined' || !_omg_fs || typeof _omg_fs.unlinkSync !== 'function') {
-        omg_panic('ValueError', 'file_remove() requires file I/O (node-only)');
+        omg_panic('ValueError', what + '() requires file I/O (node-only)');
     }
-    try { _omg_fs.unlinkSync(path); }
-    catch (e) { omg_panic('ValueError', "cannot remove '" + path + "': " + ((e && e.message) || 'error')); }
+    try { remove(_omg_fs, p); }
+    catch (e) { omg_panic('ValueError', "cannot remove '" + at + "': " + ((e && e.message) || 'error')); }
     return null;
 }
 
@@ -1159,11 +1499,9 @@ function omg_file_rename(old_path, new_path) {
     if (arguments.length !== 2) {
         omg_panic('TypeError', 'file_rename() expects 2 arguments');
     }
-    if (typeof old_path !== 'string' || typeof new_path !== 'string') {
-        omg_panic('TypeError', 'file_rename() expects (old_path, new_path)');
-    }
-    if (old_path.length === 0 || new_path.length === 0 ||
-        old_path.includes('\0') || new_path.includes('\0')) {
+    old_path = _omg_path_arg(old_path, 'file_rename() expects (old_path, new_path)').at;
+    new_path = _omg_path_arg(new_path, 'file_rename() expects (old_path, new_path)').at;
+    if (_omg_names_nothing(old_path) || _omg_names_nothing(new_path)) {
         omg_panic('ValueError', 'file_rename(): invalid path');
     }
     if (typeof _omg_fs === 'undefined' || !_omg_fs || typeof _omg_fs.renameSync !== 'function') {
@@ -1180,20 +1518,60 @@ function omg_file_rename(old_path, new_path) {
 const _omg_handles = new Map();
 let _omg_next_fd = 1;
 
-function omg_file_open(path, mode) {
+// file_open(path, mode, permissions): the third says who may do what with
+// the file if this makes one, less what umask holds back.
+function omg_file_open(path, mode, allowed) {
     _need_fs('file_open');
-    if (typeof path !== 'string' || typeof mode !== 'string') {
-        omg_panic('TypeError', 'file_open() expects path and mode');
+    if (allowed === undefined) allowed = 0o666n;
+    if (typeof mode !== 'string' || typeof allowed !== 'bigint') {
+        omg_panic('TypeError', 'file_open() expects (path: str, mode: str, permissions: int)');
     }
+    const p = _omg_path_arg(path, 'file_open() expects (path: str, mode: str, permissions: int)');
+    path = p.at;
+    if (allowed < 0n || allowed > 0o7777n) omg_panic('ValueError', 'file_open: permissions are 0 to 0o7777');
+    const perms = Number(allowed);
     const binary = mode.includes('b');
+    const given = /^\/dev\/fd\/([0-9]{1,6})$/.exec(path);
+    const own = given ? Number(given[1]) : ['/dev/stdin', '/dev/stdout', '/dev/stderr'].indexOf(path);
+    if (own >= 0 && mode.startsWith('x')) omg_panic('ValueError', "cannot open '" + path + "': it is there");
+    if (own >= 0 && ['r', 'rb', 'w', 'wb', 'a', 'ab', 'rb+', 'wb+'].includes(mode)) {
+        return _omg_own_stream(own, path, mode, binary);
+    }
     const fd = _omg_next_fd++;
-    let buf;
-    if (mode === 'r' || mode === 'rb' || mode === 'rb+') {
+    let buf, made;
+    if (p.held && ['r', 'rb', 'w', 'wb', 'a', 'ab', 'rb+', 'wb+'].includes(mode)) {
+        // It stays open, because the folder can be closed before the file.
+        const c = _omg_fs.constants;
+        const how = mode === 'r' || mode === 'rb' ? c.O_RDONLY : mode === 'rb+' ? c.O_RDWR
+            : c.O_RDWR | c.O_CREAT | (mode.startsWith('w') ? c.O_TRUNC : 0);
+        try {
+            if (_omg_on_windows) {
+                try { _omg_no_link(p); } catch (e) { if (!e || e.code !== 'ENOENT') throw e; }
+            }
+            made = _omg_fs.openSync(path, how | (c.O_NOFOLLOW | 0), perms);
+            buf = _omg_fs.readFileSync(made);
+        } catch (_e) {
+            omg_panic('ValueError', "cannot open '" + path + "': " + _e.message);
+        }
+    } else if (mode === 'r' || mode === 'rb' || mode === 'rb+') {
         try {
             buf = _omg_fs.readFileSync(path);
         } catch (_e) {
             omg_panic('ValueError', "cannot open '" + path + "': " + _e.message);
         }
+    } else if (mode === 'x' || mode === 'xb' || mode === 'xb+') {
+        // A file that must not be there yet. It stays open, because its
+        // permissions may not let this program open it again. From here
+        // on it is one that is written.
+        try {
+            // Windows would make the file that a link leads to.
+            if (_omg_on_windows && _omg_fs.lstatSync(path, { throwIfNoEntry: false })) throw new Error('it is there');
+            made = _omg_fs.openSync(path, 'wx', perms);
+        } catch (_e) {
+            omg_panic('ValueError', "cannot open '" + path + "': " + _e.message);
+        }
+        mode = 'w' + mode.slice(1);
+        buf = Buffer.alloc(0);
     } else if (mode === 'w' || mode === 'wb' || mode === 'wb+') {
         // Eagerly create (and truncate) the file so a bad path fails
         // at file_open time, matching Rust's fopen(path, "w") which
@@ -1201,7 +1579,7 @@ function omg_file_open(path, mode) {
         // exist. Subsequent file_close will overwrite this empty
         // initial content with whatever was actually written.
         try {
-            _omg_fs.writeFileSync(path, '');
+            _omg_fs.writeFileSync(path, '', { mode: perms });
         } catch (_e) {
             omg_panic('ValueError', "cannot open '" + path + "': " + _e.message);
         }
@@ -1211,7 +1589,7 @@ function omg_file_open(path, mode) {
         // file_open time, matching Rust's fopen(path, "a"). If the
         // file already exists, this is a no-op append of zero bytes.
         try {
-            _omg_fs.writeFileSync(path, '', { flag: 'a' });
+            _omg_fs.writeFileSync(path, '', { flag: 'a', mode: perms });
         } catch (_e) {
             omg_panic('ValueError', "cannot open '" + path + "': " + _e.message);
         }
@@ -1219,15 +1597,45 @@ function omg_file_open(path, mode) {
     } else {
         omg_panic('ValueError', 'invalid file mode');
     }
-    _omg_handles.set(fd, { path, mode, binary, buf, pos: (mode === 'a' || mode === 'ab') ? buf.length : 0 });
+    _omg_handles.set(fd, { path, mode, binary, buf, made, pos: (mode === 'a' || mode === 'ab') ? buf.length : 0 });
     return BigInt(fd);
+}
+
+function _omg_is_open(fd) {
+    try { _omg_fs.fstatSync(fd); return true; } catch (_e) { return false; }
+}
+
+// A stream of the program itself, under the name it has on every
+// system; from 3 on one that whoever started the program gave it. What
+// is read of it is read at once, as with every file here;
+// what is written goes out at once, after what `emit` wrote.
+function _omg_own_stream(own, path, mode, binary) {
+    if (own < 3 ? (own === 0) !== mode.startsWith('r') : !_omg_is_open(own)) {
+        omg_panic('ValueError', "cannot open '" + path + "': " +
+            (own < 3 ? 'it goes the other way' : 'Bad file descriptor (os error 9)'));
+    }
+    const h = { path, mode, binary, buf: Buffer.alloc(0), pos: 0, own };
+    if (mode.startsWith('r')) {
+        try { h.buf = _omg_fs.readFileSync(own); } catch (_e) { /* closed: nothing to read */ }
+    }
+    const fd = _omg_next_fd++;
+    _omg_handles.set(fd, h);
+    return BigInt(fd);
+}
+
+// The open file of a handle.
+function _omg_file_of(handle, name) {
+    if (typeof handle !== 'bigint') omg_panic('TypeError', name + '() expects a file handle');
+    const h = _omg_handles.get(Number(handle));
+    if (!h || (h.folder !== undefined && name !== 'file_close')) omg_panic('ValueError', 'invalid file handle');
+    return h;
 }
 
 // file_read(handle) reads everything that remains; file_read(handle,
 // max) at most max bytes, fewer only when the file ends first.
 function omg_file_read(handle, max) {
-    const h = _omg_handles.get(Number(omg_as_int(handle)));
-    if (!h) omg_panic('ValueError', 'invalid file handle');
+    const h = _omg_file_of(handle, 'file_read');
+    if (!h.mode.startsWith('r') && !h.mode.endsWith('+')) omg_panic('ValueError', 'file_read: the file was not opened to read');
     let end = h.buf.length;
     if (max !== undefined) {
         if (typeof max !== 'bigint') omg_panic('TypeError', 'file_read() expects (handle: int, max_bytes: int)');
@@ -1244,9 +1652,9 @@ function omg_file_read(handle, max) {
 // write in milliseconds since 1970.
 function _omg_stat(path, what) {
     _need_fs(what);
-    if (typeof path !== 'string') omg_panic('TypeError', what + '() expects a path');
-    try { return _omg_fs.statSync(path); }
-    catch (e) { omg_panic('ValueError', "cannot stat '" + path + "': " + ((e && e.code) || 'error')); }
+    const p = _omg_path_arg(path, what + '() expects a path');
+    try { return _omg_look(p); }
+    catch (e) { omg_panic('ValueError', "cannot stat '" + p.at + "': " + ((e && e.code) || 'error')); }
 }
 
 function omg_file_size(path) {
@@ -1257,9 +1665,161 @@ function omg_file_mtime(path) {
     return BigInt(Math.floor(_omg_stat(path, 'file_mtime').mtimeMs));
 }
 
+// file_info(path): what is at a path, or null when there is nothing. A
+// link is a link; with a true `follow` it is what it leads to.
+function omg_file_info(path, follow) {
+    _need_fs('file_info');
+    if (follow === undefined) follow = false;
+    if (typeof follow !== 'boolean') omg_panic('TypeError', 'file_info() expects (path: str, follow: bool)');
+    path = _omg_path_arg(path, 'file_info() expects (path: str, follow: bool)').at;
+    if (_omg_names_nothing(path)) return null;
+    let st;
+    const exact = { bigint: true };
+    try { st = follow ? _omg_fs.statSync(path, exact) : _omg_fs.lstatSync(path, exact); }
+    catch (e) {
+        if (e && (e.code === 'ENOENT' || e.code === 'ENOTDIR')) return null;
+        omg_panic('ValueError', "cannot stat '" + path + "': " + ((e && e.code) || 'error'));
+    }
+    const out = new Map();
+    out.set('kind', st.isFile() ? 'file' : st.isDirectory() ? 'dir' : st.isSymbolicLink() ? 'link' : 'other');
+    out.set('size', st.size);
+    out.set('mtime', st.mtimeMs);
+    out.set('mode', st.mode & 0o7777n);
+    out.set('uid', st.uid);
+    out.set('gid', st.gid);
+    out.set('links', st.nlink);
+    out.set('dev', st.dev);
+    out.set('inode', BigInt.asIntN(64, st.ino));
+    out.set('blocks', st.blocks);
+    out.set('atime', st.atimeMs);
+    out.set('ctime', st.ctimeMs);
+    out.set('special', st.isCharacterDevice() ? 'char' : st.isBlockDevice() ? 'block'
+        : st.isFIFO() ? 'pipe' : st.isSocket() ? 'socket' : '');
+    out.set('rdev', st.rdev);
+    out.set('block_size', st.blksize);
+    return out;
+}
+
+// link_target(path): where a symbolic link leads, as it is written there.
+function omg_link_target(path) {
+    _need_fs('link_target');
+    path = _omg_path_arg(path, 'link_target() expects a path string').at;
+    try { return _omg_fs.readlinkSync(path); }
+    catch (e) { omg_panic('ValueError', "cannot read the link '" + path + "': " + ((e && e.code) || 'error')); }
+}
+
+// make_link(target, path): a symbolic link at `path` that leads to
+// `target`, which need not exist and is taken from the link's place.
+function omg_make_link(target, path) {
+    _need_fs('make_link');
+    if (typeof target !== 'string') omg_panic('TypeError', 'make_link() expects (target: str, path: str)');
+    path = _omg_path_arg(path, 'make_link() expects (target: str, path: str)').at;
+    if (_omg_names_nothing(target)) omg_panic('ValueError', 'make_link: a link has to lead somewhere');
+    try { _omg_fs.symlinkSync(target, path); }
+    catch (e) { omg_panic('ValueError', "cannot make the link '" + path + "': " + ((e && e.code) || 'error')); }
+    return null;
+}
+
+// file_set_mtime(path, ms): when a file was written last, in ms since
+// 1970, as file_mtime gives it.
+function omg_file_set_mtime(path, ms) {
+    _need_fs('file_set_mtime');
+    if (typeof ms !== 'bigint') omg_panic('TypeError', 'file_set_mtime() expects (path: str, ms: int)');
+    const p = _omg_path_arg(path, 'file_set_mtime() expects (path: str, ms: int)');
+    // From 1601, where Windows begins to count, to the end of 9999.
+    if (ms < -11644473600000n || ms > 253402300799999n) {
+        omg_panic('ValueError', 'file_set_mtime: that is no time for a file');
+    }
+    try { (p.held ? _omg_fs.lutimesSync : _omg_fs.utimesSync)(p.at, _omg_look(p).atime, new Date(Number(ms))); }
+    catch (e) { omg_panic('ValueError', "cannot set the time of '" + p.at + "': " + ((e && e.code) || 'error')); }
+    return null;
+}
+
+// terminal_size(n): [rows, columns] of the terminal that stream n of the
+// program is (0 its input, 1 its output, 2 its errors), or null when it
+// is something else.
+function omg_terminal_size(n) {
+    if (typeof n !== 'bigint') omg_panic('TypeError', 'terminal_size() expects 0, 1 or 2');
+    if (n < 0n || n > 2n) omg_panic('ValueError', 'terminal_size() expects 0, 1 or 2');
+    if (typeof process === 'undefined' || !process.stdout) return null;
+    try {
+        const tty = require('tty');
+        if (!tty.isatty(Number(n))) return null;
+        const s = n === 1n ? process.stdout : n === 2n ? process.stderr : new tty.WriteStream(0);
+        const [cols, rows] = s.getWindowSize();
+        return [BigInt(rows), BigInt(cols)];
+    } catch (_e) { return null; }
+}
+
+// disk_space(path): how large the disk is that a path is on, how much of
+// it is in use, and how much this user can still write, in bytes; then how
+// many files it can hold and can still take, and the size of its blocks.
+function omg_disk_space(path) {
+    _need_fs('disk_space');
+    const p = _omg_path_arg(path, 'disk_space() expects a path string');
+    if (!_omg_fs.statfsSync) omg_panic('RuntimeError', 'disk_space needs Node 18.15 or later');
+    let at;
+    try { at = _omg_fs.statfsSync(_omg_no_link(p), { bigint: true }); }
+    catch (e) { omg_panic('ValueError', "cannot tell the space at '" + p.at + "': " + ((e && e.message) || 'error')); }
+    const unit = at.frsize || at.bsize;
+    const out = new Map();
+    out.set('total', at.blocks * unit);
+    out.set('used', (at.blocks - at.bfree) * unit);
+    out.set('free', at.bavail * unit);
+    out.set('files', at.files);
+    out.set('files_free', at.ffree);
+    out.set('block_size', unit);
+    return out;
+}
+
+// user_ids(): the numbers of the user this program runs as and of the
+// groups it is in, as the system looks at them when it opens something.
+function omg_user_ids() {
+    if (typeof process === 'undefined' || !process.geteuid) {
+        omg_panic('ValueError', 'user_ids: users have no numbers here');
+    }
+    const out = new Map();
+    out.set('uid', BigInt(process.geteuid()));
+    out.set('gid', BigInt(process.getegid()));
+    out.set('groups', process.getgroups().map(BigInt));
+    return out;
+}
+
+// file_set_owner(path, uid, gid): whom a file belongs to. -1 leaves the
+// user or the group as it is. A link is given away itself, not what it
+// points to.
+function omg_file_set_owner(path, uid, gid) {
+    _need_fs('file_set_owner');
+    if (typeof uid !== 'bigint' || typeof gid !== 'bigint') {
+        omg_panic('TypeError', 'file_set_owner() expects (path: str, uid: int, gid: int)');
+    }
+    path = _omg_path_arg(path, 'file_set_owner() expects (path: str, uid: int, gid: int)').at;
+    if (uid < -1n || gid < -1n || uid >= 0xFFFFFFFFn || gid >= 0xFFFFFFFFn) {
+        omg_panic('ValueError', 'file_set_owner: there is no such user or group');
+    }
+    if (_omg_on_windows) omg_panic('ValueError', 'file_set_owner: not on Windows');
+    try { _omg_fs.lchownSync(path, Number(uid), Number(gid)); }
+    catch (e) { omg_panic('ValueError', "cannot set the owner of '" + path + "': " + ((e && e.code) || 'error')); }
+    return null;
+}
+
+// umask(): the permissions that a new file does not get, and
+// umask(mask), which sets them and returns the ones before.
+function omg_umask(mask) {
+    if (mask !== undefined) {
+        if (typeof mask !== 'bigint') omg_panic('TypeError', 'umask() expects an integer');
+        if (mask < 0n || mask > 0o777n) omg_panic('ValueError', 'umask: the mask is a number from 0 to 0o777');
+    }
+    if (typeof process === 'undefined' || !process.umask) return 0n;
+    if (mask !== undefined) return BigInt(process.umask(Number(mask)));
+    const now = process.umask(0);
+    process.umask(now);
+    return BigInt(now);
+}
+
 function omg_file_write(handle, data) {
-    const h = _omg_handles.get(Number(omg_as_int(handle)));
-    if (!h) omg_panic('ValueError', 'invalid file handle');
+    const h = _omg_file_of(handle, 'file_write');
+    if (h.mode === 'r' || h.mode === 'rb') omg_panic('ValueError', 'file_write: the file was not opened to write');
     let chunk;
     if (h.binary) {
         if (data instanceof OmgBytes) {
@@ -1277,7 +1837,10 @@ function omg_file_write(handle, data) {
         if (typeof data !== 'string') omg_panic('TypeError', 'file_write() text handle expects string');
         chunk = Buffer.from(data, 'utf8');
     }
-    if (h.pos < h.buf.length) {
+    if (h.own) {
+        if (h.own > 2) _omg_fs.writeSync(h.own, chunk);
+        else (h.own === 1 ? process.stdout : process.stderr).write(chunk);
+    } else if (h.pos < h.buf.length) {
         // Overwrite in place, growing if needed.
         const need = h.pos + chunk.length;
         if (need > h.buf.length) {
@@ -1293,30 +1856,37 @@ function omg_file_write(handle, data) {
     return BigInt(chunk.length);
 }
 
+// Put `buf` into an open file, in place of what is there.
+function _omg_rewrite(fd, buf) {
+    if (_omg_fs.fstatSync(fd).isFile()) _omg_fs.ftruncateSync(fd, 0);
+    let at = 0;
+    while (at < buf.length) at += _omg_fs.writeSync(fd, buf, at, buf.length - at, at);
+}
+
 function omg_file_close(handle) {
-    const fd = Number(omg_as_int(handle));
-    const h = _omg_handles.get(fd);
-    if (!h) omg_panic('ValueError', 'invalid file handle');
-    if (h.mode !== 'r' && h.mode !== 'rb') {
-        try { _omg_fs.writeFileSync(h.path, h.buf); }
-        catch (_e) { omg_panic('ValueError', 'cannot write ' + h.path + ': ' + _e.message); }
+    const h = _omg_file_of(handle, 'file_close');
+    if (h.folder === undefined && h.mode !== 'r' && h.mode !== 'rb' && h.own === undefined) {
+        try {
+            if (h.made === undefined) _omg_fs.writeFileSync(h.path, h.buf);
+            else _omg_rewrite(h.made, h.buf);
+        } catch (_e) { omg_panic('ValueError', 'cannot write ' + h.path + ': ' + _e.message); }
     }
-    _omg_handles.delete(fd);
+    if (h.made !== undefined) _omg_fs.closeSync(h.made);
+    _omg_handles.delete(Number(handle));
     return null;
 }
 
 function omg_file_seek(handle, offset) {
-    const h = _omg_handles.get(Number(omg_as_int(handle)));
-    if (!h) omg_panic('ValueError', 'invalid file handle');
-    const off = Number(omg_as_int(offset));
+    const h = _omg_file_of(handle, 'file_seek');
+    if (typeof offset !== 'bigint') omg_panic('TypeError', 'file_seek() expects (handle: int, offset: int)');
+    const off = Number(offset);
     if (off < 0) omg_panic('ValueError', 'file_seek() expects a non-negative offset');
     h.pos = off;
     return BigInt(off);
 }
 
 function omg_file_tell(handle) {
-    const h = _omg_handles.get(Number(omg_as_int(handle)));
-    if (!h) omg_panic('ValueError', 'invalid file handle');
+    const h = _omg_file_of(handle, 'file_tell');
     return BigInt(h.pos);
 }
 
@@ -1363,7 +1933,13 @@ function omg_subprocess(argv) {
         omg_panic('TypeError', 'subprocess() requires node');
     }
     const { spawnSync } = require('child_process');
-    if (!Array.isArray(argv)) omg_panic('TypeError', 'subprocess() expects a list');
+    if (!Array.isArray(argv) || argv.some(a => typeof a !== 'string')) {
+        omg_panic('TypeError', 'subprocess() expects a list of strings');
+    }
+    if (argv.length === 0) omg_panic('ValueError', 'subprocess() needs at least the command');
+    if (argv.some(a => a.includes('\0'))) {
+        omg_panic('ValueError', 'subprocess(): a zero byte cannot be passed on');
+    }
     const cmd = argv[0];
     const args = argv.slice(1);
     const r = spawnSync(cmd, args, { stdio: 'inherit' });
@@ -1447,6 +2023,15 @@ const _omg_builtins = {
     file_read: omg_file_read,
     file_size: omg_file_size,
     file_mtime: omg_file_mtime,
+    file_info: omg_file_info,
+    disk_space: omg_disk_space,
+    link_target: omg_link_target,
+    make_link: omg_make_link,
+    file_set_mtime: omg_file_set_mtime,
+    file_set_owner: omg_file_set_owner,
+    user_ids: omg_user_ids,
+    terminal_size: omg_terminal_size,
+    umask: omg_umask,
     file_write: omg_file_write,
     file_close: omg_file_close,
     file_seek: omg_file_seek,
@@ -1455,6 +2040,8 @@ const _omg_builtins = {
     is_dir: omg_is_dir,
     read_dir: omg_read_dir,
     make_dir: omg_make_dir,
+    remove_dir: omg_remove_dir,
+    open_dir: omg_open_dir,
     file_remove: omg_file_remove,
     file_rename: omg_file_rename,
     stdin_readline: omg_stdin_readline,
@@ -1463,24 +2050,40 @@ const _omg_builtins = {
     stdin_read_key: omg_stdin_read_key,
     stdin_set_raw: omg_stdin_set_raw,
     time_ms: omg_time_ms,
+    clock_ms: omg_clock_ms,
+    time_set: omg_time_set,
     sleep_ms: omg_sleep_ms,
     pty_spawn: omg_pty_spawn,
     pty_read: omg_pty_read,
     pty_write: omg_pty_write,
     pty_close: omg_pty_close,
     pty_resize: omg_pty_resize,
+    value_to_bytes: omg_value_to_bytes,
+    bytes_to_value: omg_bytes_to_value,
     subprocess: omg_subprocess,
+    process_start: omg_process_start,
+    process_wait: omg_process_wait,
+    process_stop: omg_process_stop,
+    process_kill: omg_process_kill,
+    process_event: omg_process_event,
+    process_signal: omg_process_signal,
+    signal_action: omg_signal_action,
+    signals_seen: omg_signals_seen,
+    terminal_group: omg_terminal_group,
     getpid: omg_getpid,
     executable_path: omg_executable_path,
     env_get: omg_env_get,
     tcp_listen: omg_tcp_listen,
     tcp_accept: omg_tcp_accept,
     tcp_connect: omg_tcp_connect,
+    tcp_pair: omg_tcp_pair,
     tcp_read: omg_tcp_read,
     tcp_write: omg_tcp_write,
     tcp_close: omg_tcp_close,
     tcp_nonblocking: omg_tcp_nonblocking,
     tcp_peer: omg_tcp_peer,
+    tcp_local: omg_tcp_local,
+    tcp_peer_user: omg_tcp_peer_user,
     tcp_poll: omg_tcp_poll,
     interrupted: omg_interrupted,
     window_open: omg_window_open,
@@ -1508,6 +2111,8 @@ const _omg_builtins = {
     ffi_write: omg_ffi_write,
     ffi_callback: omg_ffi_callback,
     ffi_callback_free: omg_ffi_callback_free,
+    fork: omg_fork,
+    method_self: omg_method_self,
 };
 
 // === Real-time terminal I/O (Node) =======================================
@@ -1519,6 +2124,19 @@ const _omg_builtins = {
 
 function omg_time_ms() {
     return BigInt(Date.now());
+}
+
+// time_set(ms): JavaScript has no way to set the clock.
+function omg_time_set(ms) {
+    if (typeof ms !== 'bigint') omg_panic('TypeError', 'time_set() expects milliseconds since 1970');
+    if (ms < 0n || ms > 253402300799999n) omg_panic('ValueError', 'time_set: the time is from 1970 to the end of 9999');
+    omg_panic('RuntimeError', 'time_set is not supported in the JS runtime');
+}
+
+// clock_ms(): milliseconds on a clock that nobody sets, from a moment that
+// means nothing.
+function omg_clock_ms() {
+    return BigInt(Math.floor(performance.now()));
 }
 
 function omg_sleep_ms(n) {
@@ -1564,13 +2182,99 @@ function omg_stdin_read_key() {
 // its turn, and an OMG program is one straight run. These exist so
 // that a program which mentions them still translates; calling one is
 // an error the program can catch.
+function omg_process_start(_argv, _options) {
+    omg_panic('RuntimeError', 'process_start is not supported in the JS runtime');
+}
+function omg_process_wait(_p, _timeout) {
+    omg_panic('RuntimeError', 'process_wait is not supported in the JS runtime');
+}
+function omg_process_stop(_p, _force) {
+    omg_panic('RuntimeError', 'process_stop is not supported in the JS runtime');
+}
+function omg_process_event(p, timeout) {
+    if (typeof p !== 'bigint' || typeof timeout !== 'bigint') {
+        omg_panic('TypeError', 'process_event() expects (process: int, timeout_ms: int)');
+    }
+    omg_panic('RuntimeError', 'process_event is not supported in the JS runtime');
+}
+
+// The signal of that name, without SIG in front, or of that number as a
+// text; the number 0 is none.
+function _omg_signal_number(name, what) {
+    const known = require('os').constants.signals;
+    if (Object.prototype.hasOwnProperty.call(known, 'SIG' + name)) return known['SIG' + name];
+    if (/^([0-9]|[1-5][0-9]|6[0-4])$/.test(name)) return Number(name);
+    omg_panic('ValueError', what + ': there is no signal ' + name);
+}
+
+function _omg_send_signal(pid, sig, what) {
+    if (pid === 0n || pid === -1n) omg_panic('ValueError', what + ': 0 and -1 are no processes');
+    if (pid > 0x7fffffffn || pid < -0x7fffffffn) return false;
+    try { process.kill(Number(pid), sig); }
+    catch (e) {
+        if (e && e.code === 'ESRCH') return false;
+        omg_panic('ValueError', what + ': ' + ((e && e.code) || 'error'));
+    }
+    return true;
+}
+
+// process_kill(pid, force): ask any process to end, or with a true
+// `force` end it. Returns whether there was one.
+function omg_process_kill(pid, force) {
+    if (typeof pid !== 'bigint') omg_panic('TypeError', 'process_kill() expects (pid: int, force: bool)');
+    if (typeof process === 'undefined' || !process.kill) omg_panic('RuntimeError', 'process_kill is not supported here');
+    return _omg_send_signal(pid, omg_truthy(force) ? 9 : 15, 'process_kill');
+}
+
+// process_signal(pid, name): send any signal to any process.
+function omg_process_signal(pid, name) {
+    if (typeof pid !== 'bigint' || typeof name !== 'string') {
+        omg_panic('TypeError', 'process_signal() expects (pid: int, signal: str)');
+    }
+    if (typeof process === 'undefined' || !process.kill) omg_panic('RuntimeError', 'process_signal is not supported here');
+    return _omg_send_signal(pid, _omg_signal_number(name, 'process_signal'), 'process_signal');
+}
+
+// Node hands signals to a program between its turns, and an OMG program is
+// one straight run: nothing here can have one ignored or counted.
+function omg_signal_action(name, how) {
+    if (typeof name !== 'string' || (how !== undefined && typeof how !== 'string')) {
+        omg_panic('TypeError', 'signal_action() expects (signal: str, how: str)');
+    }
+    if (typeof process !== 'undefined' && process.kill) {
+        const sig = _omg_signal_number(name, 'signal_action');
+        if (sig === 0 || sig > 31) omg_panic('ValueError', 'signal_action: only signals with a name can be treated');
+    }
+    if (how !== undefined && !['default', 'ignore', 'count'].includes(how)) {
+        omg_panic('ValueError', 'signal_action: how is "default", "ignore" or "count"');
+    }
+    if (how !== undefined && how !== 'default') {
+        omg_panic('RuntimeError', 'signal_action can change nothing in the JS runtime');
+    }
+    return 'default';
+}
+
+function omg_signals_seen() {
+    return [];
+}
+
+// terminal_group(): none, as for a program without a terminal.
+function omg_terminal_group(group) {
+    if (group === undefined) return null;
+    if (typeof group !== 'bigint') omg_panic('TypeError', 'terminal_group() expects a process group');
+    if (group < 0n || group > 0x7fffffffn) omg_panic('ValueError', 'terminal_group: there is no such process group');
+    return null;
+}
 function omg_tcp_listen(_host, _port) {
     omg_panic('RuntimeError', 'tcp_listen is not supported in the JS runtime');
 }
 function omg_tcp_accept(_h) {
     omg_panic('RuntimeError', 'tcp_accept is not supported in the JS runtime');
 }
-function omg_tcp_connect(_host, _port) {
+function omg_tcp_pair() {
+    omg_panic('RuntimeError', 'tcp_pair is not supported in the JS runtime');
+}
+function omg_tcp_connect(_host, _port, _ms) {
     omg_panic('RuntimeError', 'tcp_connect is not supported in the JS runtime');
 }
 function omg_tcp_read(_h, _max) {
@@ -1585,8 +2289,14 @@ function omg_tcp_close(_h) {
 function omg_tcp_nonblocking(_h, _on) {
     omg_panic('RuntimeError', 'tcp_nonblocking is not supported in the JS runtime');
 }
+function omg_tcp_peer_user(_h) {
+    omg_panic('RuntimeError', 'tcp_peer_user is not supported in the JS runtime');
+}
 function omg_tcp_peer(_h) {
     omg_panic('RuntimeError', 'tcp_peer is not supported in the JS runtime');
+}
+function omg_tcp_local(_h) {
+    omg_panic('RuntimeError', 'tcp_local is not supported in the JS runtime');
 }
 function omg_tcp_poll(_reads, _writes, _timeout) {
     omg_panic('RuntimeError', 'tcp_poll is not supported in the JS runtime');
@@ -1640,6 +2350,14 @@ function omg_type_of(v) {
     if (Array.isArray(v) || v instanceof OmgBytes) return 5n;
     if (v instanceof Map) return 6n;
     return 7n;
+}
+
+// A type that is written in the program: v has to be of one of the kinds,
+// which are bits with the numbers of type_of.
+const _omg_kinds = ['None', 'Bool', 'Int', 'Float', 'String', 'List', 'Dict', 'Proc'];
+function omg_expect(v, kinds, what) {
+    const kind = Number(omg_type_of(v));
+    if (((kinds >> kind) & 1) === 0) omg_panic('TypeError', what + ', not ' + _omg_kinds[kind]);
 }
 
 // random_bytes(n): n bytes nobody can guess, from the engine's own
@@ -1705,6 +2423,9 @@ function omg_ffi_write(_ptr, _kind, _offset, _val) {
 function omg_ffi_callback(_sig, _fn) {
     omg_panic('ValueError', 'ffi_callback is not supported in the JS runtime');
 }
+function omg_fork() {
+    omg_panic('RuntimeError', 'fork is not supported in the JS runtime');
+}
 function omg_ffi_callback_free(_ptr) {
     omg_panic('ValueError', 'ffi_callback_free is not supported in the JS runtime');
 }
@@ -1731,9 +2452,17 @@ function omg_call_builtin(name, args) {
     }
     const fn = Object.prototype.hasOwnProperty.call(_omg_builtins, name) ? _omg_builtins[name] : null;
     if (!fn) omg_panic('TypeError', 'unknown builtin: ' + name);
+    // The functions say how many arguments they take; these take one
+    // more when it is given.
+    const spare = _omg_builtins_spare.has(name) ? 1 : 0;
+    const most = fn.length;
+    if (args.length > most || args.length < most - spare) {
+        omg_panic('TypeError', name + '() does not take ' + args.length + ' argument(s)');
+    }
     return fn(...args);
 }
 _omg_builtins.call_builtin = omg_call_builtin;
+const _omg_builtins_spare = new Set(['binary', 'bytes_to_value', 'file_info', 'file_open', 'file_read', 'list_pop', 'str_find', 'tcp_connect', 'tcp_write', 'umask', 'value_to_bytes']);
 
 // === Closure helper =======================================================
 
@@ -1760,9 +2489,15 @@ function omg_unwrap_callable(v) {
     let hops = 0;
     while (v instanceof Map) {
         if (hops >= 16) omg_panic('TypeError', '__call__ chain too deep');
-        if (!v.has('__call__')) omg_panic('TypeError', 'cannot call non-function value');
-        v = v.get('__call__');
         hops++;
+        if (v.has('__call__')) {
+            v = v.get('__call__');
+            continue;
+        }
+        // A method of the object, or what makes instances of the class.
+        const m = omg_method_of(v, '__call__') || v.get('__new__');
+        if (typeof m !== 'function') omg_panic('TypeError', 'cannot call non-function value');
+        return omg_bind(v, m);
     }
     return v;
 }
@@ -83563,7 +84298,7 @@ try {
             }
             // fall through to 473
             case 473: {
-                omg_current_line = 274;
+                omg_current_line = 272;
     {
         const _cap = new Map();
         v_imin = omg_closure(omg_p37, _cap, "imin");
@@ -83571,7 +84306,7 @@ try {
             }
             // fall through to 474
             case 474: {
-                omg_current_line = 279;
+                omg_current_line = 277;
     {
         const _cap = new Map();
         v_imax = omg_closure(omg_p36, _cap, "imax");
@@ -83579,7 +84314,7 @@ try {
             }
             // fall through to 475
             case 475: {
-                omg_current_line = 285;
+                omg_current_line = 282;
     {
         const _cap = new Map();
         v_iclamp = omg_closure(omg_p35, _cap, "iclamp");
@@ -83587,7 +84322,7 @@ try {
             }
             // fall through to 476
             case 476: {
-                omg_current_line = 300;
+                omg_current_line = 288;
     {
         const _cap = new Map();
         v_str_trim = omg_closure(omg_p106, _cap, "str_trim");
@@ -83595,7 +84330,7 @@ try {
             }
             // fall through to 477
             case 477: {
-                omg_current_line = 314;
+                omg_current_line = 303;
     {
         const _cap = new Map();
         v_str_lower = omg_closure(omg_p103, _cap, "str_lower");
@@ -83603,7 +84338,7 @@ try {
             }
             // fall through to 478
             case 478: {
-                omg_current_line = 339;
+                omg_current_line = 317;
     {
         const _cap = new Map();
         v_str_split_lines = omg_closure(omg_p104, _cap, "str_split_lines");
@@ -83611,7 +84346,7 @@ try {
             }
             // fall through to 479
             case 479: {
-                omg_current_line = 354;
+                omg_current_line = 342;
     {
         const _cap = new Map();
         v_str_split_space = omg_closure(omg_p105, _cap, "str_split_space");
@@ -83619,7 +84354,7 @@ try {
             }
             // fall through to 480
             case 480: {
-                omg_current_line = 359;
+                omg_current_line = 357;
     {
         const _cap = new Map();
         v_pad2 = omg_closure(omg_p72, _cap, "pad2");
@@ -83627,7 +84362,7 @@ try {
             }
             // fall through to 481
             case 481: {
-                omg_current_line = 365;
+                omg_current_line = 362;
     {
         const _cap = new Map();
         v_pad3 = omg_closure(omg_p73, _cap, "pad3");
@@ -83635,7 +84370,7 @@ try {
             }
             // fall through to 482
             case 482: {
-                omg_current_line = 369;
+                omg_current_line = 368;
     {
         const _cap = new Map();
         v_rgb_pack = omg_closure(omg_p96, _cap, "rgb_pack");
@@ -83643,7 +84378,7 @@ try {
             }
             // fall through to 483
             case 483: {
-                omg_current_line = 383;
+                omg_current_line = 372;
     {
         const _cap = new Map();
         v_rgb_lerp = omg_closure(omg_p95, _cap, "rgb_lerp");
@@ -83651,7 +84386,7 @@ try {
             }
             // fall through to 484
             case 484: {
-                omg_current_line = 387;
+                omg_current_line = 386;
     {
         const _cap = new Map();
         v_point_in = omg_closure(omg_p77, _cap, "point_in");
@@ -83659,7 +84394,7 @@ try {
             }
             // fall through to 485
             case 485: {
-                omg_current_line = 399;
+                omg_current_line = 394;
     {
         const _cap = new Map();
         v_set_clip = omg_closure(omg_p97, _cap, "set_clip");
@@ -83667,7 +84402,7 @@ try {
             }
             // fall through to 486
             case 486: {
-                omg_current_line = 407;
+                omg_current_line = 402;
     {
         const _cap = new Map();
         v_reset_clip = omg_closure(omg_p94, _cap, "reset_clip");
@@ -83675,7 +84410,7 @@ try {
             }
             // fall through to 487
             case 487: {
-                omg_current_line = 425;
+                omg_current_line = 410;
     {
         const _cap = new Map();
         v_get_row = omg_closure(omg_p26, _cap, "get_row");
@@ -83683,7 +84418,7 @@ try {
             }
             // fall through to 488
             case 488: {
-                omg_current_line = 444;
+                omg_current_line = 428;
     {
         const _cap = new Map();
         v_fill_rect_buf = omg_closure(omg_p24, _cap, "fill_rect_buf");
@@ -83691,7 +84426,7 @@ try {
             }
             // fall through to 489
             case 489: {
-                omg_current_line = 463;
+                omg_current_line = 447;
     {
         const _cap = new Map();
         v_fill_rect = omg_closure(omg_p23, _cap, "fill_rect");
@@ -83699,7 +84434,7 @@ try {
             }
             // fall through to 490
             case 490: {
-                omg_current_line = 472;
+                omg_current_line = 466;
     {
         const _cap = new Map();
         v_draw_outline = omg_closure(omg_p11, _cap, "draw_outline");
@@ -83707,7 +84442,7 @@ try {
             }
             // fall through to 491
             case 491: {
-                omg_current_line = 481;
+                omg_current_line = 475;
     {
         const _cap = new Map();
         v_put_px = omg_closure(omg_p78, _cap, "put_px");
@@ -83715,7 +84450,7 @@ try {
             }
             // fall through to 492
             case 492: {
-                omg_current_line = 490;
+                omg_current_line = 484;
     {
         const _cap = new Map();
         v_put_px_buf = omg_closure(omg_p79, _cap, "put_px_buf");
@@ -83723,7 +84458,7 @@ try {
             }
             // fall through to 493
             case 493: {
-                omg_current_line = 536;
+                omg_current_line = 493;
     {
         const _cap = new Map();
         v_draw_line = omg_closure(omg_p9, _cap, "draw_line");
@@ -83731,7 +84466,7 @@ try {
             }
             // fall through to 494
             case 494: {
-                omg_current_line = 572;
+                omg_current_line = 539;
     {
         const _cap = new Map();
         v_draw_line_buf = omg_closure(omg_p10, _cap, "draw_line_buf");
@@ -83739,7 +84474,7 @@ try {
             }
             // fall through to 495
             case 495: {
-                omg_current_line = 587;
+                omg_current_line = 575;
     {
         const _cap = new Map();
         v_fill_circle = omg_closure(omg_p21, _cap, "fill_circle");
@@ -83747,7 +84482,7 @@ try {
             }
             // fall through to 496
             case 496: {
-                omg_current_line = 610;
+                omg_current_line = 590;
     {
         const _cap = new Map();
         v_fill_ellipse_buf = omg_closure(omg_p22, _cap, "fill_ellipse_buf");
@@ -83755,7 +84490,7 @@ try {
             }
             // fall through to 497
             case 497: {
-                omg_current_line = 621;
+                omg_current_line = 617;
     {
         const _cap = new Map();
         v_hex_nib = omg_closure(omg_p34, _cap, "hex_nib");
@@ -83763,7 +84498,7 @@ try {
             }
             // fall through to 498
             case 498: {
-                omg_current_line = 635;
+                omg_current_line = 624;
     {
         const _cap = new Map();
         v_font_load_chunk = omg_closure(omg_p25, _cap, "font_load_chunk");
@@ -83771,7 +84506,7 @@ try {
             }
             // fall through to 499
             case 499: {
-                omg_current_line = 684;
+                omg_current_line = 638;
     {
         const _cap = new Map();
         v_init_font = omg_closure(omg_p38, _cap, "init_font");
@@ -83779,7 +84514,7 @@ try {
             }
             // fall through to 500
             case 500: {
-                omg_current_line = 714;
+                omg_current_line = 687;
     {
         const _cap = new Map();
         v_draw_glyph_clipped = omg_closure(omg_p8, _cap, "draw_glyph_clipped");
@@ -83787,7 +84522,7 @@ try {
             }
             // fall through to 501
             case 501: {
-                omg_current_line = 739;
+                omg_current_line = 717;
     {
         const _cap = new Map();
         v_draw_text_buf = omg_closure(omg_p16, _cap, "draw_text_buf");
@@ -83795,7 +84530,7 @@ try {
             }
             // fall through to 502
             case 502: {
-                omg_current_line = 772;
+                omg_current_line = 742;
     {
         const _cap = new Map();
         v_draw_text = omg_closure(omg_p14, _cap, "draw_text");
@@ -83803,7 +84538,7 @@ try {
             }
             // fall through to 503
             case 503: {
-                omg_current_line = 802;
+                omg_current_line = 775;
     {
         const _cap = new Map();
         v_draw_text_2x = omg_closure(omg_p15, _cap, "draw_text_2x");
@@ -83811,7 +84546,7 @@ try {
             }
             // fall through to 504
             case 504: {
-                omg_current_line = 905;
+                omg_current_line = 809;
     {
         const _cap = new Map();
         v_init_tables = omg_closure(omg_p41, _cap, "init_tables");
@@ -83819,7 +84554,7 @@ try {
             }
             // fall through to 505
             case 505: {
-                omg_current_line = 921;
+                omg_current_line = 912;
     {
         const _cap = new Map();
         v_draw_glow_orb_buf = omg_closure(omg_p7, _cap, "draw_glow_orb_buf");
@@ -83827,7 +84562,7 @@ try {
             }
             // fall through to 506
             case 506: {
-                omg_current_line = 1079;
+                omg_current_line = 924;
     {
         const _cap = new Map();
         v_build_wallpaper = omg_closure(omg_p2, _cap, "build_wallpaper");
@@ -83835,7 +84570,7 @@ try {
             }
             // fall through to 507
             case 507: {
-                omg_current_line = 1108;
+                omg_current_line = 1082;
     {
         const _cap = new Map();
         v_draw_twinkling_stars = omg_closure(omg_p17, _cap, "draw_twinkling_stars");
@@ -83843,7 +84578,7 @@ try {
             }
             // fall through to 508
             case 508: {
-                omg_current_line = 1140;
+                omg_current_line = 1115;
     {
         const _cap = new Map();
         v_synth_trigger = omg_closure(omg_p108, _cap, "synth_trigger");
@@ -83851,7 +84586,7 @@ try {
             }
             // fall through to 509
             case 509: {
-                omg_current_line = 1151;
+                omg_current_line = 1143;
     {
         const _cap = new Map();
         v_synth_queue_chime = omg_closure(omg_p107, _cap, "synth_queue_chime");
@@ -83859,7 +84594,7 @@ try {
             }
             // fall through to 510
             case 510: {
-                omg_current_line = 1157;
+                omg_current_line = 1154;
     {
         const _cap = new Map();
         v_sfx_eat = omg_closure(omg_p99, _cap, "sfx_eat");
@@ -83867,7 +84602,7 @@ try {
             }
             // fall through to 511
             case 511: {
-                omg_current_line = 1163;
+                omg_current_line = 1160;
     {
         const _cap = new Map();
         v_sfx_crash = omg_closure(omg_p98, _cap, "sfx_crash");
@@ -83875,7 +84610,7 @@ try {
             }
             // fall through to 512
             case 512: {
-                omg_current_line = 1178;
+                omg_current_line = 1166;
     {
         const _cap = new Map();
         v_get_song_notes = omg_closure(omg_p28, _cap, "get_song_notes");
@@ -83883,7 +84618,7 @@ try {
             }
             // fall through to 513
             case 513: {
-                omg_current_line = 1185;
+                omg_current_line = 1181;
     {
         const _cap = new Map();
         v_get_song_name = omg_closure(omg_p27, _cap, "get_song_name");
@@ -83891,7 +84626,7 @@ try {
             }
             // fall through to 514
             case 514: {
-                omg_current_line = 1308;
+                omg_current_line = 1188;
     {
         const _cap = new Map();
         v_audio_update = omg_closure(omg_p0, _cap, "audio_update");
@@ -83899,7 +84634,7 @@ try {
             }
             // fall through to 515
             case 515: {
-                omg_current_line = 1323;
+                omg_current_line = 1315;
     {
         const _cap = new Map();
         v_init_fs = omg_closure(omg_p39, _cap, "init_fs");
@@ -83907,7 +84642,7 @@ try {
             }
             // fall through to 516
             case 516: {
-                omg_current_line = 1331;
+                omg_current_line = 1330;
     {
         const _cap = new Map();
         v_is_alpha = omg_closure(omg_p63, _cap, "is_alpha");
@@ -83915,7 +84650,7 @@ try {
             }
             // fall through to 517
             case 517: {
-                omg_current_line = 1335;
+                omg_current_line = 1334;
     {
         const _cap = new Map();
         v_is_digit = omg_closure(omg_p64, _cap, "is_digit");
@@ -83923,7 +84658,7 @@ try {
             }
             // fall through to 518
             case 518: {
-                omg_current_line = 1431;
+                omg_current_line = 1338;
     {
         const _cap = new Map();
         v_ip_tokenize = omg_closure(omg_p62, _cap, "ip_tokenize");
@@ -83931,7 +84666,7 @@ try {
             }
             // fall through to 519
             case 519: {
-                omg_current_line = 1436;
+                omg_current_line = 1434;
     {
         const _cap = new Map();
         v_ip_peek = omg_closure(omg_p60, _cap, "ip_peek");
@@ -83939,7 +84674,7 @@ try {
             }
             // fall through to 520
             case 520: {
-                omg_current_line = 1441;
+                omg_current_line = 1439;
     {
         const _cap = new Map();
         v_ip_at = omg_closure(omg_p46, _cap, "ip_at");
@@ -83947,7 +84682,7 @@ try {
             }
             // fall through to 521
             case 521: {
-                omg_current_line = 1447;
+                omg_current_line = 1444;
     {
         const _cap = new Map();
         v_ip_next = omg_closure(omg_p50, _cap, "ip_next");
@@ -83955,7 +84690,7 @@ try {
             }
             // fall through to 522
             case 522: {
-                omg_current_line = 1462;
+                omg_current_line = 1450;
     {
         const _cap = new Map();
         v_ip_skip_block = omg_closure(omg_p61, _cap, "ip_skip_block");
@@ -83963,7 +84698,7 @@ try {
             }
             // fall through to 523
             case 523: {
-                omg_current_line = 1466;
+                omg_current_line = 1465;
     {
         const _cap = new Map();
         v_ip_parse_expr = omg_closure(omg_p54, _cap, "ip_parse_expr");
@@ -83971,7 +84706,7 @@ try {
             }
             // fall through to 524
             case 524: {
-                omg_current_line = 1476;
+                omg_current_line = 1469;
     {
         const _cap = new Map();
         v_ip_parse_or = omg_closure(omg_p57, _cap, "ip_parse_or");
@@ -83979,7 +84714,7 @@ try {
             }
             // fall through to 525
             case 525: {
-                omg_current_line = 1486;
+                omg_current_line = 1479;
     {
         const _cap = new Map();
         v_ip_parse_and = omg_closure(omg_p52, _cap, "ip_parse_and");
@@ -83987,7 +84722,7 @@ try {
             }
             // fall through to 526
             case 526: {
-                omg_current_line = 1494;
+                omg_current_line = 1489;
     {
         const _cap = new Map();
         v_ip_parse_not = omg_closure(omg_p56, _cap, "ip_parse_not");
@@ -83995,7 +84730,7 @@ try {
             }
             // fall through to 527
             case 527: {
-                omg_current_line = 1512;
+                omg_current_line = 1497;
     {
         const _cap = new Map();
         v_ip_parse_cmp = omg_closure(omg_p53, _cap, "ip_parse_cmp");
@@ -84003,7 +84738,7 @@ try {
             }
             // fall through to 528
             case 528: {
-                omg_current_line = 1527;
+                omg_current_line = 1515;
     {
         const _cap = new Map();
         v_ip_parse_add = omg_closure(omg_p51, _cap, "ip_parse_add");
@@ -84011,7 +84746,7 @@ try {
             }
             // fall through to 529
             case 529: {
-                omg_current_line = 1549;
+                omg_current_line = 1530;
     {
         const _cap = new Map();
         v_ip_parse_mul = omg_closure(omg_p55, _cap, "ip_parse_mul");
@@ -84019,7 +84754,7 @@ try {
             }
             // fall through to 530
             case 530: {
-                omg_current_line = 1561;
+                omg_current_line = 1552;
     {
         const _cap = new Map();
         v_ip_parse_unary = omg_closure(omg_p59, _cap, "ip_parse_unary");
@@ -84027,7 +84762,7 @@ try {
             }
             // fall through to 531
             case 531: {
-                omg_current_line = 1619;
+                omg_current_line = 1564;
     {
         const _cap = new Map();
         v_ip_call_builtin_or_proc = omg_closure(omg_p47, _cap, "ip_call_builtin_or_proc");
@@ -84035,7 +84770,7 @@ try {
             }
             // fall through to 532
             case 532: {
-                omg_current_line = 1697;
+                omg_current_line = 1622;
     {
         const _cap = new Map();
         v_ip_parse_postfix = omg_closure(omg_p58, _cap, "ip_parse_postfix");
@@ -84043,7 +84778,7 @@ try {
             }
             // fall through to 533
             case 533: {
-                omg_current_line = 1859;
+                omg_current_line = 1700;
     {
         const _cap = new Map();
         v_ip_exec_stmt = omg_closure(omg_p49, _cap, "ip_exec_stmt");
@@ -84051,7 +84786,7 @@ try {
             }
             // fall through to 534
             case 534: {
-                omg_current_line = 1883;
+                omg_current_line = 1862;
     {
         const _cap = new Map();
         v_ip_exec_block = omg_closure(omg_p48, _cap, "ip_exec_block");
@@ -84059,7 +84794,7 @@ try {
             }
             // fall through to 535
             case 535: {
-                omg_current_line = 1909;
+                omg_current_line = 1886;
     {
         const _cap = new Map();
         v_interp_run = omg_closure(omg_p45, _cap, "interp_run");
@@ -84067,7 +84802,7 @@ try {
             }
             // fall through to 536
             case 536: {
-                omg_current_line = 1927;
+                omg_current_line = 1912;
     {
         const _cap = new Map();
         v_interp_eval = omg_closure(omg_p44, _cap, "interp_eval");
@@ -84075,7 +84810,7 @@ try {
             }
             // fall through to 537
             case 537: {
-                omg_current_line = 1944;
+                omg_current_line = 1934;
     {
         const _cap = new Map();
         v_make_win = omg_closure(omg_p65, _cap, "make_win");
@@ -84083,7 +84818,7 @@ try {
             }
             // fall through to 538
             case 538: {
-                omg_current_line = 1962;
+                omg_current_line = 1948;
     {
         const _cap = new Map();
         v_init_windows = omg_closure(omg_p43, _cap, "init_windows");
@@ -84091,7 +84826,7 @@ try {
             }
             // fall through to 539
             case 539: {
-                omg_current_line = 1981;
+                omg_current_line = 1965;
     {
         const _cap = new Map();
         v_wm_focus = omg_closure(omg_p112, _cap, "wm_focus");
@@ -84099,7 +84834,7 @@ try {
             }
             // fall through to 540
             case 540: {
-                omg_current_line = 2004;
+                omg_current_line = 1984;
     {
         const _cap = new Map();
         v_wm_close = omg_closure(omg_p111, _cap, "wm_close");
@@ -84107,7 +84842,7 @@ try {
             }
             // fall through to 541
             case 541: {
-                omg_current_line = 2022;
+                omg_current_line = 2007;
     {
         const _cap = new Map();
         v_wm_minimize = omg_closure(omg_p113, _cap, "wm_minimize");
@@ -84115,7 +84850,7 @@ try {
             }
             // fall through to 542
             case 542: {
-                omg_current_line = 2049;
+                omg_current_line = 2029;
     {
         const _cap = new Map();
         v_term_print = omg_closure(omg_p110, _cap, "term_print");
@@ -84123,7 +84858,7 @@ try {
             }
             // fall through to 543
             case 543: {
-                omg_current_line = 2063;
+                omg_current_line = 2052;
     {
         const _cap = new Map();
         v_init_terminal = omg_closure(omg_p42, _cap, "init_terminal");
@@ -84131,7 +84866,7 @@ try {
             }
             // fall through to 544
             case 544: {
-                omg_current_line = 2218;
+                omg_current_line = 2066;
     {
         const _cap = new Map();
         v_term_exec_cmd = omg_closure(omg_p109, _cap, "term_exec_cmd");
@@ -84139,7 +84874,7 @@ try {
             }
             // fall through to 545
             case 545: {
-                omg_current_line = 2238;
+                omg_current_line = 2225;
     {
         const _cap = new Map();
         v_edit_load_file = omg_closure(omg_p19, _cap, "edit_load_file");
@@ -84147,7 +84882,7 @@ try {
             }
             // fall through to 546
             case 546: {
-                omg_current_line = 2245;
+                omg_current_line = 2241;
     {
         const _cap = new Map();
         v_edit_save_file = omg_closure(omg_p20, _cap, "edit_save_file");
@@ -84155,7 +84890,7 @@ try {
             }
             // fall through to 547
             case 547: {
-                omg_current_line = 2334;
+                omg_current_line = 2248;
     {
         const _cap = new Map();
         v_edit_handle_key = omg_closure(omg_p18, _cap, "edit_handle_key");
@@ -84163,7 +84898,7 @@ try {
             }
             // fall through to 548
             case 548: {
-                omg_current_line = 2358;
+                omg_current_line = 2341;
     {
         const _cap = new Map();
         v_paint_clear = omg_closure(omg_p74, _cap, "paint_clear");
@@ -84171,7 +84906,7 @@ try {
             }
             // fall through to 549
             case 549: {
-                omg_current_line = 2386;
+                omg_current_line = 2361;
     {
         const _cap = new Map();
         v_paint_stamp = omg_closure(omg_p75, _cap, "paint_stamp");
@@ -84179,7 +84914,7 @@ try {
             }
             // fall through to 550
             case 550: {
-                omg_current_line = 2405;
+                omg_current_line = 2389;
     {
         const _cap = new Map();
         v_paint_stroke = omg_closure(omg_p76, _cap, "paint_stroke");
@@ -84187,7 +84922,7 @@ try {
             }
             // fall through to 551
             case 551: {
-                omg_current_line = 2416;
+                omg_current_line = 2408;
     {
         const _cap = new Map();
         v_init_paint = omg_closure(omg_p40, _cap, "init_paint");
@@ -84195,7 +84930,7 @@ try {
             }
             // fall through to 552
             case 552: {
-                omg_current_line = 2446;
+                omg_current_line = 2423;
     {
         const _cap = new Map();
         v_snake_place_food = omg_closure(omg_p100, _cap, "snake_place_food");
@@ -84203,7 +84938,7 @@ try {
             }
             // fall through to 553
             case 553: {
-                omg_current_line = 2459;
+                omg_current_line = 2449;
     {
         const _cap = new Map();
         v_snake_reset = omg_closure(omg_p101, _cap, "snake_reset");
@@ -84211,7 +84946,7 @@ try {
             }
             // fall through to 554
             case 554: {
-                omg_current_line = 2514;
+                omg_current_line = 2462;
     {
         const _cap = new Map();
         v_snake_update = omg_closure(omg_p102, _cap, "snake_update");
@@ -84219,7 +84954,7 @@ try {
             }
             // fall through to 555
             case 555: {
-                omg_current_line = 2527;
+                omg_current_line = 2521;
     {
         const _cap = new Map();
         v_calc_fmt = omg_closure(omg_p3, _cap, "calc_fmt");
@@ -84227,7 +84962,7 @@ try {
             }
             // fall through to 556
             case 556: {
-                omg_current_line = 2627;
+                omg_current_line = 2530;
     {
         const _cap = new Map();
         v_calc_press = omg_closure(omg_p4, _cap, "calc_press");
@@ -84235,7 +84970,7 @@ try {
             }
             // fall through to 557
             case 557: {
-                omg_current_line = 2843;
+                omg_current_line = 2634;
     {
         const _cap = new Map();
         v_handle_app_click = omg_closure(omg_p29, _cap, "handle_app_click");
@@ -84243,7 +84978,7 @@ try {
             }
             // fall through to 558
             case 558: {
-                omg_current_line = 2971;
+                omg_current_line = 2846;
     {
         const _cap = new Map();
         v_handle_mouse_down = omg_closure(omg_p31, _cap, "handle_mouse_down");
@@ -84251,7 +84986,7 @@ try {
             }
             // fall through to 559
             case 559: {
-                omg_current_line = 3015;
+                omg_current_line = 2974;
     {
         const _cap = new Map();
         v_handle_mouse_move = omg_closure(omg_p32, _cap, "handle_mouse_move");
@@ -84259,7 +84994,7 @@ try {
             }
             // fall through to 560
             case 560: {
-                omg_current_line = 3027;
+                omg_current_line = 3018;
     {
         const _cap = new Map();
         v_handle_mouse_up = omg_closure(omg_p33, _cap, "handle_mouse_up");
@@ -84267,7 +85002,7 @@ try {
             }
             // fall through to 561
             case 561: {
-                omg_current_line = 3133;
+                omg_current_line = 3030;
     {
         const _cap = new Map();
         v_handle_key_down = omg_closure(omg_p30, _cap, "handle_key_down");
@@ -84275,7 +85010,7 @@ try {
             }
             // fall through to 562
             case 562: {
-                omg_current_line = 3197;
+                omg_current_line = 3140;
     {
         const _cap = new Map();
         v_render_boot = omg_closure(omg_p81, _cap, "render_boot");
@@ -84283,7 +85018,7 @@ try {
             }
             // fall through to 563
             case 563: {
-                omg_current_line = 3209;
+                omg_current_line = 3204;
     {
         const _cap = new Map();
         v_draw_outline_buf = omg_closure(omg_p12, _cap, "draw_outline_buf");
@@ -84291,7 +85026,7 @@ try {
             }
             // fall through to 564
             case 564: {
-                omg_current_line = 3260;
+                omg_current_line = 3212;
     {
         const _cap = new Map();
         v_draw_app_icon_buf = omg_closure(omg_p5, _cap, "draw_app_icon_buf");
@@ -84299,7 +85034,7 @@ try {
             }
             // fall through to 565
             case 565: {
-                omg_current_line = 3275;
+                omg_current_line = 3263;
     {
         const _cap = new Map();
         v_render_desktop_icons = omg_closure(omg_p83, _cap, "render_desktop_icons");
@@ -84307,7 +85042,7 @@ try {
             }
             // fall through to 566
             case 566: {
-                omg_current_line = 3334;
+                omg_current_line = 3278;
     {
         const _cap = new Map();
         v_render_taskbar = omg_closure(omg_p91, _cap, "render_taskbar");
@@ -84315,7 +85050,7 @@ try {
             }
             // fall through to 567
             case 567: {
-                omg_current_line = 3378;
+                omg_current_line = 3337;
     {
         const _cap = new Map();
         v_render_start_menu = omg_closure(omg_p88, _cap, "render_start_menu");
@@ -84323,7 +85058,7 @@ try {
             }
             // fall through to 568
             case 568: {
-                omg_current_line = 3391;
+                omg_current_line = 3385;
     {
         const _cap = new Map();
         v_draw_button = omg_closure(omg_p6, _cap, "draw_button");
@@ -84331,7 +85066,7 @@ try {
             }
             // fall through to 569
             case 569: {
-                omg_current_line = 3413;
+                omg_current_line = 3394;
     {
         const _cap = new Map();
         v_render_terminal = omg_closure(omg_p92, _cap, "render_terminal");
@@ -84339,7 +85074,7 @@ try {
             }
             // fall through to 570
             case 570: {
-                omg_current_line = 3471;
+                omg_current_line = 3416;
     {
         const _cap = new Map();
         v_build_syntax_spans = omg_closure(omg_p1, _cap, "build_syntax_spans");
@@ -84347,7 +85082,7 @@ try {
             }
             // fall through to 571
             case 571: {
-                omg_current_line = 3490;
+                omg_current_line = 3474;
     {
         const _cap = new Map();
         v_draw_syntax_line = omg_closure(omg_p13, _cap, "draw_syntax_line");
@@ -84355,7 +85090,7 @@ try {
             }
             // fall through to 572
             case 572: {
-                omg_current_line = 3529;
+                omg_current_line = 3493;
     {
         const _cap = new Map();
         v_render_editor = omg_closure(omg_p84, _cap, "render_editor");
@@ -84363,7 +85098,7 @@ try {
             }
             // fall through to 573
             case 573: {
-                omg_current_line = 3575;
+                omg_current_line = 3532;
     {
         const _cap = new Map();
         v_render_files = omg_closure(omg_p85, _cap, "render_files");
@@ -84371,7 +85106,7 @@ try {
             }
             // fall through to 574
             case 574: {
-                omg_current_line = 3655;
+                omg_current_line = 3578;
     {
         const _cap = new Map();
         v_render_synth = omg_closure(omg_p89, _cap, "render_synth");
@@ -84379,7 +85114,7 @@ try {
             }
             // fall through to 575
             case 575: {
-                omg_current_line = 3764;
+                omg_current_line = 3658;
     {
         const _cap = new Map();
         v_render_3d = omg_closure(omg_p80, _cap, "render_3d");
@@ -84387,7 +85122,7 @@ try {
             }
             // fall through to 576
             case 576: {
-                omg_current_line = 3816;
+                omg_current_line = 3767;
     {
         const _cap = new Map();
         v_render_paint = omg_closure(omg_p86, _cap, "render_paint");
@@ -84395,7 +85130,7 @@ try {
             }
             // fall through to 577
             case 577: {
-                omg_current_line = 3870;
+                omg_current_line = 3819;
     {
         const _cap = new Map();
         v_render_snake = omg_closure(omg_p87, _cap, "render_snake");
@@ -84403,7 +85138,7 @@ try {
             }
             // fall through to 578
             case 578: {
-                omg_current_line = 3921;
+                omg_current_line = 3873;
     {
         const _cap = new Map();
         v_render_calc = omg_closure(omg_p82, _cap, "render_calc");
@@ -84411,7 +85146,7 @@ try {
             }
             // fall through to 579
             case 579: {
-                omg_current_line = 3966;
+                omg_current_line = 3924;
     {
         const _cap = new Map();
         v_render_sysmon = omg_closure(omg_p90, _cap, "render_sysmon");
@@ -84419,7 +85154,7 @@ try {
             }
             // fall through to 580
             case 580: {
-                omg_current_line = 4025;
+                omg_current_line = 3969;
     {
         const _cap = new Map();
         v_render_window = omg_closure(omg_p93, _cap, "render_window");
@@ -84427,7 +85162,7 @@ try {
             }
             // fall through to 581
             case 581: {
-                omg_current_line = 4075;
+                omg_current_line = 4032;
     {
         const _cap = new Map();
         v_os_init = omg_closure(omg_p67, _cap, "os_init");
@@ -84435,7 +85170,7 @@ try {
             }
             // fall through to 582
             case 582: {
-                omg_current_line = 4087;
+                omg_current_line = 4078;
     {
         const _cap = new Map();
         v_os_reset = omg_closure(omg_p69, _cap, "os_reset");
@@ -84443,7 +85178,7 @@ try {
             }
             // fall through to 583
             case 583: {
-                omg_current_line = 4103;
+                omg_current_line = 4090;
     {
         const _cap = new Map();
         v_os_open_app = omg_closure(omg_p68, _cap, "os_open_app");
@@ -84451,7 +85186,7 @@ try {
             }
             // fall through to 584
             case 584: {
-                omg_current_line = 4108;
+                omg_current_line = 4106;
     {
         const _cap = new Map();
         v_os_set_audio = omg_closure(omg_p70, _cap, "os_set_audio");
@@ -84459,7 +85194,7 @@ try {
             }
             // fall through to 585
             case 585: {
-                omg_current_line = 4112;
+                omg_current_line = 4111;
     {
         const _cap = new Map();
         v_os_get_audio = omg_closure(omg_p66, _cap, "os_get_audio");
@@ -84467,7 +85202,7 @@ try {
             }
             // fall through to 586
             case 586: {
-                omg_current_line = 4238;
+                omg_current_line = 4115;
     {
         const _cap = new Map();
         v_os_tick = omg_closure(omg_p71, _cap, "os_tick");

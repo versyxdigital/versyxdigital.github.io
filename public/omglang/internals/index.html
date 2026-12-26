@@ -14,7 +14,10 @@
     <meta property="og:description" content="Type OMG code and watch the lexer, parser and compiler work on it live." />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://versyx.digital/omglang/internals/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e0d14" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 
@@ -48,9 +51,11 @@
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="../learn/">Learn</a>
           <a class="nav-link" href="../playground/">Playground</a>
-          <a class="nav-link" href="../os/">OMG-OS</a>
+          <a class="nav-link" href="../demos/">Demos</a>
+          <a class="nav-link" href="../os/">OMG OS</a>
           <a class="nav-link" href="./" aria-current="page">How it works</a>
           <a class="nav-link" href="../big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
+          <a class="nav-link" href="../whats-new/">What's new</a>
         </nav>
         <div class="nav-end">
           <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
@@ -142,7 +147,8 @@ Emit</code>
           <p style="margin-top: 1.2em">
             The first three steps together are what people mean by "the compiler". The last one is the virtual
             machine, or VM: a program that pretends to be a very simple computer. The rest of this page takes the
-            steps one at a time.
+            steps one at a time. (The bytecode is drawn in full here. For a sum of plain numbers the real compiler
+            takes a shortcut, which section 04 shows.)
           </p>
         </section>
 
@@ -235,14 +241,17 @@ emit 1 + 2 * 3
 
           <div class="lab" data-stages="bytecode,ast">
             <textarea aria-label="OMG source to compile to bytecode">
-emit 1 + 2 * 3
+alloc n := 1
+emit n + 2 * n
 </textarea>
           </div>
 
           <p>
-            So <code>1 + 2 * 3</code> becomes: push 1, push 2, push 3, multiply, add. The operators come after their
+            So <code>n + 2 * n</code> becomes: load n, push 2, load n again, multiply, add. The operators come after their
             operands, and the multiply comes before the add, which is exactly the order the work has to happen in.
-            Put brackets round <code>1 + 2</code> again and watch <code>Add</code> move ahead of <code>Mul</code>.
+            Put brackets round <code>n + 2</code> and watch <code>Add</code> move ahead of <code>Mul</code>. Then try
+            <code>emit 1 + 2 * 3</code>: nothing in it can change, so the compiler does the sum itself and only
+            <code>PushInt(7)</code> is left.
           </p>
           <p>
             The whole instruction set is small, about fifty instructions. Most of them do one obvious thing: push a
@@ -253,8 +262,7 @@ emit 1 + 2 * 3
             <code>|&gt;</code>, <code>**</code>, list and dict comprehensions, spreads, step slices, destructuring,
             <code>match</code>/<code>case</code>, <code>try</code>/<code>finally</code>, and first-class classes
             (<code>class</code>, <code>extends</code>, <code>super</code>, <code>self</code>, <code>static</code>,
-            <code>is</code>) — lowers right here to those exact same opcodes with <strong>zero new bytecode
-            instructions</strong>. Classes and callable objects plug into all four runtimes (VM, x86-64, C and JS)
+            <code>is</code>) — becomes those same few instructions. Classes and callable objects plug into all four runtimes (VM, x86-64, C and JS)
             through a single shared <code>"__call__"</code> protocol on <code>CALL_VALUE</code>.
           </p>
 
@@ -293,7 +301,7 @@ emit 1 + 2 * 3
             is a stack: a pile of values where you can only add to the top or take from the top. An instruction like
             <code>Add</code> takes the top two values off and puts their sum back.
           </p>
-          <p>Step through the bytecode from above and watch the stack.</p>
+          <p>Here is <code>emit 1 + 2 * 3</code> without the compiler's shortcut. Step through it and watch the stack.</p>
 
           <div class="stepper" id="stepper">
             <div class="stepper-grid">
@@ -395,19 +403,26 @@ try {
         <section id="self-hosting">
           <h2><span class="num">07</span>A compiler in its own language</h2>
           <p>
-            Here is the part that makes OMG more than an exercise. The compiler is written in OMG. The lexer, the
-            parser, the zero-opcode lowering passes, the peephole optimizer and the bytecode writer are about 8,900
-            lines in a single file, <code>compiler.omg</code>. It is an ordinary OMG program that reads source text and
-            writes bytecode. The virtual machine is an OMG program too (<code>vm.omg</code>), and so is the
-            <code>omg</code> command that ties them together. Running <code>omg hello.omg</code> does this:
+            Here is the part that makes OMG more than an exercise. The compiler is written in OMG. The lexer, the parser, the
+            code generator and the part that writes bytecode are about 10,000 lines in a single file,
+            <code>compiler.omg</code>. It is an ordinary OMG program that reads source text and writes bytecode. The back end
+            that makes machine code is an OMG program too, and so are the virtual machine and the <code>omg</code> command
+            that ties them together. Running <code>omg hello.omg</code> does this:
           </p>
 
           <div class="layers">
             <div class="layer"><b>1</b><span>The OMG compiler reads <code>hello.omg</code> and writes bytecode.</span></div>
             <div class="layers-arrow">▼</div>
-            <div class="layer"><b>2</b><span>The OMG virtual machine runs that bytecode. This is your program.</span></div>
+            <div class="layer"><b>2</b><span>The machine-code backend turns it into x86-64 instructions in memory.</span></div>
+            <div class="layers-arrow">▼</div>
+            <div class="layer"><b>3</b><span>The processor runs them. This is your program.</span></div>
           </div>
 
+          <p>
+            For a small program all of that takes about three thousandths of a second. The virtual machine from section 05
+            does the last step for the interactive prompt, for <code>omg --vm</code>, on processors that OMG makes no machine
+            code for, and in this page.
+          </p>
           <p>
             So every program is compiled by a compiler written in the language being compiled. A language that can
             do this is called self-hosting.
@@ -468,57 +483,47 @@ try {
               <strong>The machine-code backend</strong> turns bytecode into x86-64 instructions, the ones the
               processor itself runs, and writes the finished executable: an ELF file for Linux or a
               <code>.exe</code> for Windows. No C compiler, assembler or linker takes part. Either system can build
-              for the other. Alongside inline 64-bit integer arithmetic, <code>native-x64.omg</code> tracks
-              float-typed locals and loops and emits <strong>inline SSE2 float machine code</strong>
-              (<code>ADDSD</code>, <code>SUBSD</code>, <code>MULSD</code>, <code>DIVSD</code>, <code>UCOMISD</code>,
-              <code>CVTSI2SD</code>, <code>SQRTSD</code>) directly in <code>xmm</code> registers — making native
-              floating-point loops roughly <strong>8× faster</strong> with zero C compiler. It also includes a
-              <strong>bare-metal mode</strong> (<code>generate_bare</code>) that compiles raw-mode OMG straight into a
-              flat 64-bit kernel binary with no operating system or runtime underneath — which is how
-              <a href="../os/">OMG-OS 2.0</a> builds its bootable x86-64 disk images.
+              for the other. Whole numbers and floats are worked out in the processor's registers, and each
+              <code>proc</code> gets a fast version for the kinds of values it usually sees. A
+              <strong>raw mode</strong> leaves the runtime out and gives a program the bare machine, which is how the kernel
+              of <a href="../os/">OMG OS</a> is built.
             </li>
             <li>
-              <strong>The optimizing C backend</strong> (<code>native-c.omg</code>) goes far beyond translating one
-              opcode at a time. It runs whole-program fixed-point type inference (tracking integers, booleans,
-              <strong>unboxed <code>double</code> floats</strong>, byte lists, integer lists,
-              <strong>homogeneous float lists (<code>TY_FLOAT_LIST</code>)</strong> and general lists), emits
-              direct-arity C functions (<code>omg_d0</code>, <code>omg_d1</code>, …) with unboxed
-              <code>int64_t</code>, <code>double</code> and boolean locals, parameters and globals alongside closure
-              wrappers, replaces the generic operand stack with depth-indexed scalar temporaries, and borrows byte,
-              integer and float list storage without reference-counting overhead. Compiled with GCC or Clang, the
-              result runs <strong>~30× faster on float-heavy code</strong> and <strong>80×–130× faster</strong> on
-              integer/emulator workloads than the earlier interpreter-style C — fast enough to emulate Game Boy Advance
-              at full 60 FPS on an ARM handheld (<code>tools/rg35xxsp/</code>). It is also how OMG reaches macOS and
-              ARM.
+              <strong>The C backend</strong> (<code>native-c.omg</code>) looks at the whole program first and works out which
+              variables only ever hold whole numbers, floats, or lists of one kind. Those become plain C variables, and
+              calls become plain C calls, so GCC or Clang can do their best. It is how OMG reaches macOS and ARM, and how the
+              games on the <a href="../demos/">demos page</a> got into the browser.
             </li>
             <li>
               <strong>The JavaScript backend</strong> translates bytecode into JavaScript, which is what lets OMG —
-              the compiler, the VM, the explorer, and the browser edition of OMG-OS — run directly in a web page.
+              the compiler, the VM, the explorer and the little desktop — run directly in a web page.
             </li>
           </ul>
           <p>
             A built program still needs help while it runs. Something has to join strings, grow lists, hand out
             memory, open files and print. That is the runtime. For machine code it is written in OMG as well, and it
-            talks to the operating system directly: system calls on Linux, <code>kernel32</code> on Windows. Native
-            Windows x86-64 and <code>--target c</code> builds also expose the C FFI built-ins
-            (<code>ffi_open</code>, <code>ffi_sym</code>, <code>ffi_call</code> and friends) for calling shared
-            libraries directly. Only the parts a program uses are put into its executable.
+            talks to the operating system directly: system calls on Linux, <code>kernel32</code> on Windows. Programs can
+            also call C libraries, on Linux without a C compiler too. Only the parts a program uses are put into its
+            executable.
           </p>
           <p>
             The <code>omg</code> command is built the same way. It is a single program holding the compiler, the VM
-            and all three backends. Given its own source it writes a new copy of itself in a few seconds, and on
+            and all three backends. Given its own source it writes a new copy of itself in about a second and a half, and on
             Linux and Windows nothing but OMG is involved from the first step to the last. It is the file
             <code>bin/omg</code> in the repository:
           </p>
 
           <pre class="code">omg -e 'emit [x ** 2 for x in 1..=5]'              <span class="tok-comment"># evaluate an inline snippet</span>
-omg --check hello.omg                             <span class="tok-comment"># static undefined-name &amp; arity check</span>
-omg --fmt [--check] hello.omg                     <span class="tok-comment"># deterministic source formatter</span>
+omg --check hello.omg                             <span class="tok-comment"># find mistakes without running it</span>
+omg --profile hello.omg                           <span class="tok-comment"># run it, and say what took the time</span>
+omg --vm hello.omg                                <span class="tok-comment"># run it on the virtual machine</span>
+omg --fmt [--check] hello.omg                     <span class="tok-comment"># tidy the source</span>
 omg --test [path...]                              <span class="tok-comment"># discover and run *_test.omg suites</span>
 omg --build hello.omg hello                       <span class="tok-comment"># a stand-alone native executable</span>
 omg --build hello.omg hello --target windows-x64  <span class="tok-comment"># hello.exe, from any system</span>
-omg --build hello.omg hello --target c            <span class="tok-comment"># optimizing C backend + cc</span>
-omg --emit-c hello.omg hello.c                    <span class="tok-comment"># or stop at the optimized C</span>
+omg --build --debug hello.omg hello               <span class="tok-comment"># with what gdb and perf need</span>
+omg --build hello.omg hello --target c            <span class="tok-comment"># through a C compiler</span>
+omg --emit-c hello.omg hello.c                    <span class="tok-comment"># or stop at the C</span>
 omg --emit-js hello.omg hello.js                  <span class="tok-comment"># or produce JavaScript</span></pre>
 
           <p>
@@ -582,9 +587,10 @@ emit add(1, 2 * 3)
             is roughly a hundredfold. Both engines must give the same answers; only the route differs.
           </p>
           <p>
-            The same pipeline also builds the browser edition of <a href="../os/">OMG-OS</a>:
-            <code>src/browser/omg-os.omg</code> is compiled to JavaScript by <code>native-js.omg</code> and drives an
-            HTML canvas and Web Audio directly from pure OMG.
+            The same pipeline builds the <a href="../os/#web">little desktop</a> on the OMG OS page:
+            <code>src/browser/omg-os.omg</code> becomes JavaScript and draws on an HTML canvas. The games and the language
+            model on the <a href="../demos/">demos page</a> take another road, because they have more to compute: OMG writes
+            them as C, and Emscripten turns the C into WebAssembly. A small header stands in for the window and the sound card.
           </p>
         </section>
 
@@ -592,28 +598,31 @@ emit add(1, 2 * 3)
         <section id="source">
           <h2><span class="num">10</span>Read the source</h2>
           <p>
-            Everything described on this page is a file you can open. None of them is long.
+            Everything described on this page is a file you can open. Most of them are short enough to read in an evening.
           </p>
 
           <div class="table-wrap">
             <table>
               <tbody>
                 <tr><th colspan="2">The OMG toolchain, in OMG</th></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/omg.omg"><code>omg.omg</code></a></td><td>The <code>omg</code> command: runner, REPL, <code>-e</code> eval, <code>--check</code>, <code>--fmt</code>, <code>--test</code>, <code>--build</code>, <code>--emit-c</code> and <code>--emit-js</code>.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/compiler.omg"><code>compiler.omg</code></a></td><td>Lexer, parser, zero-opcode lowering (Wave 5/6 &amp; OOP), constant folding, bytecode peephole optimizer, <code>--check</code> and <code>.omgb</code> writer.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/omg.omg"><code>omg.omg</code></a></td><td>The <code>omg</code> command: runner, REPL, <code>-e</code> eval, <code>--check</code>, <code>--fmt</code>, <code>--test</code>, <code>--profile</code>, <code>--build</code>, <code>--emit-c</code> and <code>--emit-js</code>.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/compiler.omg"><code>compiler.omg</code></a></td><td>Lexer, parser, code generator, and the writer of <code>.omgb</code> files.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/types.omg"><code>types.omg</code></a></td><td>Finds values of a wrong kind for <code>--check</code>, from types that are written and from what is stored where.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/diagnostics.omg"><code>diagnostics.omg</code></a></td><td>Shows a syntax error with its line, a marker and a hint.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/vm.omg"><code>vm.omg</code></a></td><td>The virtual machine.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg"><code>native-x64.omg</code></a></td><td>The machine-code backend: x86-64 instructions with inline SSE2 floats, ELF and PE writers, and bare-metal flat-binary generation (<code>generate_bare</code>).</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg"><code>native-c.omg</code></a></td><td>The whole-program type-specializing optimizing C backend (unboxed <code>int64_t</code>/<code>double</code>/<code>bool</code>, direct calls, borrowed byte/int/float list indexing).</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg"><code>native-x64.omg</code></a></td><td>The machine-code backend: x86-64 instructions, and the files that Linux and Windows start.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg"><code>native-c.omg</code></a></td><td>The C backend.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-js.omg"><code>native-js.omg</code></a></td><td>The JavaScript backend.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/backend.omg"><code>backend.omg</code></a></td><td>What the three backends share: working out where each name in a program lives.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/runtime/x64"><code>runtime/x64/</code></a></td><td>The runtime for machine code: values, memory, strings, numbers, files, sockets, windows, sound and native C FFI, with one file each for Linux and Windows.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/src/browser"><code>src/browser/</code></a></td><td>Entry points for the browser bundles: <code>omg-web.omg</code>, <code>omg-explorer.omg</code> and <code>omg-os.omg</code>.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/std"><code>std/</code></a></td><td>17 pure-OMG standard library modules: <code>str</code>, <code>list</code>, <code>dict</code>, <code>math</code>, <code>path</code>, <code>test</code>, <code>json</code>, <code>bytes</code>, <code>crypto</code>, <code>csv</code>, <code>regex</code>, <code>cli</code>, <code>heap</code>, <code>set</code>, <code>url</code>, <code>toml</code> and <code>ffi</code>.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/std"><code>std/</code></a></td><td>The standard library: 20 modules, from text and JSON to processes and C libraries.</td></tr>
 
-                <tr><th colspan="2">Flagship programs written in OMG</th></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/os"><code>tools/os/</code></a></td><td>OMG-OS 2.0: bare-metal 64-bit x86-64 operating system, BIOS+VBE bootloader, OMGFS, in-kernel OMG-VM and 10 GUI apps.</td></tr>
+                <tr><th colspan="2">Large programs written in OMG</th></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/os"><code>tools/os/</code></a></td><td>OMG OS: the kernel, the drivers, the file system, the network, and the program that puts it all on a disk.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/desktop"><code>tools/desktop/</code></a></td><td>Its desktop: the window server, the bar and the launcher, the sound server. They run on Linux too.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/gb"><code>tools/gb/</code></a></td><td>OMG Boy: Game Boy, Game Boy Color &amp; Game Boy Advance emulator + original games <em>STAR BOY</em> and <em>HYPER STAR ADVANCE</em>.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/rg35xxsp"><code>tools/rg35xxsp/</code></a></td><td>OMG-OS Handheld Edition for the Anbernic RG35XXSP (ARM64 Linux via <code>--emit-c</code> + SDL2 HAL).</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/rg35xxsp"><code>tools/rg35xxsp/</code></a></td><td>The emulator and its launcher for the Anbernic RG35XXSP, a handheld console.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/browser"><code>tools/browser/</code></a></td><td>Web browser: HTTP/HTTPS with TLS 1.3/1.2, HTML/CSS layout, TrueType fonts, images and its own JavaScript engine.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/tools/video"><code>tools/video/</code></a></td><td>MP4, H.264 video and AAC-LC stereo audio player.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/tools/nano.omg"><code>tools/nano.omg</code></a></td><td>Full-screen terminal text editor with undo/redo and a sidebar.</td></tr>
@@ -627,7 +636,7 @@ emit add(1, 2 * 3)
 
                 <tr><th colspan="2">Further reading</th></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/docs/toolchain.md">What each part is for</a></td><td>One page on the <code>omg</code> command, the VM and the backends, and which one you want.</td></tr>
-                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/docs/compilation-pipeline.md">Compilation pipeline</a></td><td>How <code>omg foo.omg</code> runs a script, in more detail.</td></tr>
+                <tr><td><a href="https://github.com/sentrychris/omglang/blob/main/docs/04-pipeline.md">Compilation pipeline</a></td><td>How <code>omg foo.omg</code> runs a script, in more detail.</td></tr>
                 <tr><td><a href="https://github.com/sentrychris/omglang/tree/main/docs">The manual</a></td><td>Quickstart, language tour, and the path from OMG source to machine code.</td></tr>
               </tbody>
             </table>
@@ -658,8 +667,11 @@ emit add(1, 2 * 3)
           <a href="../">Home</a>
           <a href="../learn/">Learn</a>
           <a href="../playground/">Playground</a>
-          <a href="../os/">OMG-OS</a>
+          <a href="../demos/">Demos</a>
+          <a href="../os/">OMG OS</a>
+          <a href="./">How it works</a>
           <a href="../big-picture/">The big picture</a>
+          <a href="../whats-new/">What's new</a>
           <a href="https://github.com/sentrychris/omglang">GitHub</a>
         </span>
       </div>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What's new in OMG</title>
+    <meta name="description" content="What changed lately in the OMG language and in OMG OS, and what is coming next." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/whats-new/" />
+    <meta property="og:title" content="What's new in OMG" />
+    <meta property="og:description" content="What changed lately in the OMG language and in OMG OS, and what is coming next." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://versyx.digital/omglang/whats-new/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../learn/">Learn</a>
+          <a class="nav-link" href="../playground/">Playground</a>
+          <a class="nav-link" href="../demos/">Demos</a>
+          <a class="nav-link" href="../os/">OMG OS</a>
+          <a class="nav-link" href="../internals/">How it works</a>
+          <a class="nav-link" href="../big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
+          <a class="nav-link" href="./" aria-current="page">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-head">
+        <div class="wrap">
+          <div class="kicker">;;;omg // what's new</div>
+          <h1>What changed lately.</h1>
+          <p class="lede">
+            OMG changes every day. This page has what a visitor would notice; the
+            <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
+            about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
+          </p>
+          <p class="as-of">State of the main version on 26 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/ee959fc7a1e82c361510422c2ec09c72a210ce86"><code>ee959fc</code></a>.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap news-grid">
+          <div>
+            <div class="kicker"># you can have it now</div>
+          <h2 class="news-day">25 December 2026</h2>
+          <ol class="news">
+            <li>
+              <h3>A file system that notices damage</h3>
+              <p>OMGFS 3 keeps a checksum for every block, so a program gets an error and never wrong contents. Names may have 255 bytes, disks 55 TiB, and starting takes the same time however many files there are.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/173">#173</a></span>
+            </li>
+            <li>
+              <h3>OMG OS runs Ubuntu's own programs</h3>
+              <p>Threads, shared libraries, files in memory and event loops arrived in the kernel, with room for 1,024 tasks. The Python, git, Perl and bash that Ubuntu ships ran the same scripts as on Linux and printed the same; that was tried by hand.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/172">#172</a></span>
+            </li>
+            <li>
+              <h3>Encrypted disks, and updates that undo themselves</h3>
+              <p>A disk can be locked with a password, in the format Linux uses. A signed update gets one start on trial, and if it fails the machine goes back to the system it had.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/170">#170</a></span>
+            </li>
+            <li>
+              <h3>Job control and 16 more commands</h3>
+              <p><code>Ctrl-Z</code>, <code>fg</code> and <code>bg</code>, and commands such as <code>bc</code>, <code>ed</code>, <code>dd</code> and <code>file</code>. That makes more than 120.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/169">#169</a></span>
+            </li>
+            <li>
+              <h3>IPv6, a firewall, and drivers for network cards</h3>
+              <p>The sockets of OMG OS answer as Linux’s do, and <code>ping</code>, <code>ip</code> and <code>traceroute</code> of BusyBox run on it unchanged. A new system lets nobody in until a port is opened.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/168">#168</a></span>
+            </li>
+            <li>
+              <h3>Types, if you want them</h3>
+              <p><code>proc add(a: Int, b: Int): Int</code> now means what it says on every back end, and <code>omg --check</code> finds values of a wrong kind in any program. Work can be spread over all cores with <code>std/workers</code>, and values that hold each other are given back.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/158">#158</a></span>
+            </li>
+            <li>
+              <h3>A browser that keeps sites apart</h3>
+              <p>Pages can no longer read what belongs to others, and certificates that were taken back are refused. Its cryptography was checked against 6,320 questions of Project Wycheproof.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/161">#161</a></span>
+            </li>
+            <li>
+              <h3>A desktop made of programs</h3>
+              <p>OMG OS starts into a desktop on which each window is an ordinary OMG program: files, terminal, editor, settings, monitor, pictures, calculator. It has users, a login screen, sound and an installer, and it builds itself.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/156">#156</a></span>
+            </li>
+            <li>
+              <h3>Up to 16 processor cores</h3>
+              <p>And a program that sleeps for a millisecond gets up after about one, not ten.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/157">#157</a></span>
+            </li>
+            <li>
+              <h3><code>omg</code> runs machine code</h3>
+              <p><code>omg foo.omg</code> compiles to x86-64 in memory and runs that: <code>fib(30)</code> takes 8 ms instead of 2.2 seconds. New beside it: a profiler, debug information for gdb, and syntax errors that show the line and a hint.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/154">#154</a></span>
+            </li>
+            <li>
+              <h3>Programs, files and modern hardware for OMG OS</h3>
+              <p>The kernel runs programs built for Linux in memory of their own, and drives NVMe and SATA disks, USB, and sound.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/149">#149</a> <a href="https://github.com/sentrychris/omglang/pull/142">#142</a></span>
+            </li>
+          </ol>
+          </div>
+          <aside>
+            <div class="kicker"># coming</div>
+            <h2 class="news-day">Not in the main version yet</h2>
+            <ul class="news news-coming">
+            <li>
+              <h3>Faster programs, and more to write with</h3>
+              <p>Compiled programs gain up to a half, and the playground more than ten times. Expressions may go over several lines, <code>f"{price:.2}"</code> lays numbers out, and parameters can have default values.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/167">#167</a></span>
+            </li>
+            <li>
+              <h3>Text from right to left, and a screen reader</h3>
+              <p>Arabic and Hebrew in every program, a voice of its own, high contrast, a magnifier, and the whole desktop without a mouse.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/162">#162</a></span>
+            </li>
+            <li>
+              <h3>OMG OS on a handheld console</h3>
+              <p>Its kernel has run on an Anbernic RG35XXSP and played Game Boy Advance games there at full speed. <a href="../os/#handheld">More about that</a>.</p>
+              
+            </li>
+            <li>
+              <h3>The desktop in 17 more languages</h3>
+              <p>Translated by Claude, and not yet read by anybody who speaks them every day.</p>
+              
+            </li>
+            <li>
+              <h3>SSH, printing, and folders of other computers</h3>
+              <p>Written and tested in QEMU, waiting for their turn.</p>
+              
+            </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../">Home</a>
+          <a href="../learn/">Learn</a>
+          <a href="../playground/">Playground</a>
+          <a href="../demos/">Demos</a>
+          <a href="../os/">OMG OS</a>
+          <a href="../internals/">How it works</a>
+          <a href="../big-picture/">The big picture</a>
+          <a href="./">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../assets/site.js"></script>
+  </body>
+</html>

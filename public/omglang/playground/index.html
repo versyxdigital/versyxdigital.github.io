@@ -14,7 +14,10 @@
     <meta property="og:description" content="Write OMG and run it in your browser, and see every stage of the compiler at work on your code." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://versyx.digital/omglang/playground/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e0d14" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 
@@ -38,7 +41,7 @@
   </head>
   <body class="pg">
     <header class="nav">
-      <div class="nav-inner">
+      <div class="wrap nav-inner">
         <a class="brand" href="../" aria-label="OMG home">
           <span class="brand-mark" aria-hidden="true">;;;</span>
           <span class="brand-name">OMG</span>
@@ -46,9 +49,11 @@
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="../learn/">Learn</a>
           <a class="nav-link" href="./" aria-current="page">Playground</a>
-          <a class="nav-link" href="../os/">OMG-OS</a>
+          <a class="nav-link" href="../demos/">Demos</a>
+          <a class="nav-link" href="../os/">OMG OS</a>
           <a class="nav-link" href="../internals/">How it works</a>
           <a class="nav-link" href="../big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
+          <a class="nav-link" href="../whats-new/">What's new</a>
         </nav>
         <div class="nav-end">
           <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
@@ -66,7 +71,7 @@
       <select id="example" class="select" aria-label="Load an example"></select>
 
       <div class="seg" role="group" aria-label="Engine">
-        <button type="button" data-engine="vm" aria-pressed="true" title="Compile to bytecode and run it on the OMG virtual machine. This is how OMG normally runs.">VM</button>
+        <button type="button" data-engine="vm" aria-pressed="true" title="Compile to bytecode and run it on the OMG virtual machine.">VM</button>
         <button type="button" data-engine="js" aria-pressed="false" title="Compile to JavaScript with OMG's JavaScript backend and run that. Much faster.">JS</button>
       </div>
 
@@ -251,7 +256,7 @@ alloc h := file_open("out.txt", "w")
 file_write(h, "saved in memory\n")
 file_close(h)
 emit read_file("out.txt")        # raises ModuleImportError if missing
-# Locally: import "std/json" as json (17 pure-OMG std/ modules, incl. std/ffi)</pre>
+# Locally: import "std/json" as json (20 modules, all in OMG)</pre>
           </div>
           <div class="ref-item">
             <b>Native &amp; VM only</b>
