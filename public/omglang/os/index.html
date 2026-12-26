@@ -537,6 +537,10 @@ bin/omg tools/os/build_system.omg omgos
 
 <span class="tok-comment"># on Linux with KVM, much faster</span>
 ./tools/os/run-qemu.sh omgos.img -m 1G -enable-kvm</pre>
+            <p class="muted" style="margin-top: 16px">
+              Or take it ready built: <a href="https://github.com/sentrychris/omglang/releases/download/v0.2.0/omg-os-0.2.0.zip">omg-os-0.2.0.zip</a> (195 MB) has the whole system on
+              one disk image, and scripts that start it in QEMU and in VirtualBox. The first start asks who will use it.
+            </p>
           </div>
           <div>
             <div class="kicker"># what to know first</div>
@@ -545,7 +549,7 @@ bin/omg tools/os/build_system.omg omgos
               <li><strong>Nobody has started it on a real PC yet.</strong> Everything on this page but the handheld was seen in QEMU. Do not put it on a disk that you need.</li>
               <li><strong>Nobody outside the project has reviewed its security</strong> or its cryptography.</li>
               <li>It has no graphics acceleration and shows one screen. Wi-Fi is a first step for one kind of USB adapter, and no radio was ever used. Sleep works in QEMU, but the desktop does not offer it yet.</li>
-              <li>There is no release yet. What you build is the state of the day.</li>
+              <li><a href="https://github.com/sentrychris/omglang/releases/tag/v0.2.0">Version 0.2.0</a> is the first that is published. What you build yourself is the state of the day.</li>
             </ul>
             <p class="muted">
               <a href="https://github.com/sentrychris/omglang/blob/main/STATUS.md">STATUS.md</a> rates every part of it and
