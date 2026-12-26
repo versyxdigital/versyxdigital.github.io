@@ -238,7 +238,8 @@
     ui.says.textContent = 'Fetching the program…';
     setButton(true);
     // A program is the main one when its file is; web.omg imports omggpt.omg.
-    worker.postMessage({ type: 'start', app: 'gpt', program: 'web.omg', args: [ui.data.value, String(STEPS)] });
+    // Its files are not called gpt: ad blockers stop every gpt.js, as Google's advertisements have one.
+    worker.postMessage({ type: 'start', app: 'transformer', program: 'web.omg', args: [ui.data.value, String(STEPS)] });
   });
   ui.start.disabled = false;
 })();

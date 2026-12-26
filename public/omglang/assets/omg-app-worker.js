@@ -58,7 +58,7 @@ function pause(on) {
 
 // The two files of a program belong together. Change this with every new build,
 // so that no browser pairs a new one with one that it kept.
-const BUILD = '2026-12-26d';
+const BUILD = '2026-12-26e';
 const fileOf = (name) => new URL('apps/' + name + '?v=' + BUILD, self.location.href);
 
 async function load(app) {
@@ -74,7 +74,12 @@ async function load(app) {
 async function start(m) {
   self.postMessage({ type: 'loading' });
   const wasmBinary = await load(m.app);
-  importScripts(fileOf(m.app + '.js'));
+  try {
+    importScripts(fileOf(m.app + '.js'));
+  } catch (err) {
+    // It is there, or the one above would not have been either.
+    throw new Error('The browser did not load ' + m.app + '.js. An ad blocker may hold it back. (' + err.message + ')');
+  }
   self.postMessage({ type: 'starting' });
   await self.OmgApp({
     wasmBinary,
