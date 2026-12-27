@@ -356,7 +356,7 @@ export const projects: Project[] = [
     achievements: [
       'Measured cold launch at ~0.30 seconds (295.4 ms median), idle host tray memory at 18.5 MB (2.9 MB headless), and 0.0% idle tray CPU on Windows 11.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser engine, extra runtime, or third-party VNC server required.',
-      'Verified by 610 automated tests and a built-in Windows 11 Sandbox covering QUIC and TCP streaming, Direct RDP parity, responsive multi-session tabs, threaded multi-agent AI safety, file transfers, remote shell isolation, Security Vault locking, and local MCP endpoints.',
+      'Verified by 616 automated tests and a built-in Windows 11 Sandbox covering QUIC and TCP streaming, Direct RDP parity, responsive multi-session tabs, threaded multi-agent AI safety, file transfers, remote shell isolation, Security Vault locking, and local MCP endpoints.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -368,7 +368,7 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.34', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.35', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [

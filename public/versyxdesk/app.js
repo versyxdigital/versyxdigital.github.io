@@ -373,7 +373,7 @@
     const defaultMilestone =
       nodes.find((n) => n.classList.contains("is-active"))?.dataset.rmNode ||
       nodes[0]?.dataset.rmNode ||
-      "m18";
+      "m19";
 
     const state = {
       mode: "timeline",
