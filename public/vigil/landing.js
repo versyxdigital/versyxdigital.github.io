@@ -274,9 +274,14 @@
       web: 'web-dashboard',
     };
 
+    const defaultMilestone =
+      nodes.find(n => n.classList.contains('is-active'))?.dataset.rmNode ||
+      nodes[0]?.dataset.rmNode ||
+      'm13';
+
     const state = {
       mode: 'timeline',
-      milestone: 'm13',
+      milestone: defaultMilestone,
       status: 'all',
       track: 'all',
       layer: null,
@@ -369,6 +374,7 @@
           eyebrowEl.textContent = node.dataset.rmEyebrow || '';
           eyebrowEl.classList.toggle('is-next', node.classList.contains('is-next'));
           eyebrowEl.classList.toggle('is-planned', node.classList.contains('is-planned'));
+          eyebrowEl.classList.toggle('is-backlog', node.classList.contains('is-backlog'));
         }
         if (titleEl) titleEl.textContent = node.dataset.rmTitle || '';
         if (summaryEl) summaryEl.textContent = node.dataset.rmSummary || '';
@@ -400,7 +406,7 @@
 
         if (eyebrowEl) {
           eyebrowEl.textContent = `ALL CAPABILITIES · ${cards.length} SHIPPED`;
-          eyebrowEl.classList.remove('is-next', 'is-planned');
+          eyebrowEl.classList.remove('is-next', 'is-planned', 'is-backlog');
         }
         if (titleEl) titleEl.textContent = 'All Shipped Vigil Capabilities';
         if (summaryEl) {
@@ -486,7 +492,7 @@
 
     nodes.forEach(btn => {
       btn.addEventListener('click', () => {
-        state.milestone = btn.dataset.rmNode || 'm13';
+        state.milestone = btn.dataset.rmNode || defaultMilestone;
         state.track = 'all';
         state.layer = null;
         state.hoverLayers = null;
@@ -513,7 +519,7 @@
         else if (event.key === 'End') target = nodes[nodes.length - 1];
         if (target) {
           event.preventDefault();
-          state.milestone = target.dataset.rmNode || 'm13';
+          state.milestone = target.dataset.rmNode || defaultMilestone;
           state.track = 'all';
           state.layer = null;
           updateRoadmap();
@@ -537,7 +543,7 @@
       nextBtn.addEventListener('click', () => {
         const idx = Number(activeNode()?.dataset.rmIndex || 0);
         if (idx < nodes.length - 1) {
-          state.milestone = nodes[idx + 1].dataset.rmNode || 'm13';
+          state.milestone = nodes[idx + 1].dataset.rmNode || defaultMilestone;
           state.track = 'all';
           state.layer = null;
           updateRoadmap();

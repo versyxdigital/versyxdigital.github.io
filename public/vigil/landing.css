@@ -572,6 +572,9 @@ h2 { font-size: clamp(1.95rem, 3.4vw, 3.15rem); }
   --rm-live-border: rgba(52, 211, 153, 0.34);
   --rm-next-soft: rgba(167, 139, 250, 0.12);
   --rm-next-border: rgba(167, 139, 250, 0.42);
+  --rm-backlog: var(--warning);
+  --rm-backlog-soft: rgba(234, 181, 79, 0.1);
+  --rm-backlog-border: rgba(234, 181, 79, 0.36);
 }
 
 .rm-section-rule {
@@ -808,29 +811,28 @@ h2 { font-size: clamp(1.95rem, 3.4vw, 3.15rem); }
   background: var(--canvas);
 }
 
-/* Interactive Two-Row Flightpath Rail */
+.rm-dot.is-backlog {
+  border: 1px dashed var(--rm-backlog);
+  background: var(--rm-backlog-soft);
+}
+
+/* Interactive Unified Schematic Flightpath Rail */
 .roadmap-rail-wrap {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  padding: 1.3rem 1.3rem 1.15rem;
+  gap: .9rem;
+  padding: 1.25rem 1.35rem;
   border-block-end: 1px solid var(--border);
   background:
-    radial-gradient(60% 100% at 50% 0%, rgba(139, 92, 246, 0.06), transparent 72%),
+    radial-gradient(60% 100% at 50% 0%, rgba(52, 211, 153, 0.045), transparent 72%),
     var(--canvas);
 }
 
-.roadmap-rail-phase + .roadmap-rail-phase {
-  padding-block-start: 1rem;
-  border-block-start: 1px dashed var(--rm-line-soft);
-}
-
-.roadmap-phase-label {
+.roadmap-timeline-label {
   display: flex;
   align-items: center;
   gap: .5rem;
-  margin-block-end: .75rem;
   font-size: .68rem;
   letter-spacing: .1em;
   color: var(--rm-muted);
@@ -872,7 +874,7 @@ h2 { font-size: clamp(1.95rem, 3.4vw, 3.15rem); }
   block-size: 4px;
   inline-size: var(--active-pct, 0%);
   border-radius: 2px;
-  background: linear-gradient(90deg, rgba(139, 92, 246, 0.15) 0%, var(--highlight) 100%);
+  background: linear-gradient(90deg, transparent 70%, rgba(228, 228, 231, 0.6) 100%);
   transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
 }
 
@@ -982,6 +984,31 @@ h2 { font-size: clamp(1.95rem, 3.4vw, 3.15rem); }
 
 .rm-node.is-planned.is-active .rm-node-pin::after { border-color: var(--highlight); }
 
+.rm-node.is-backlog .rm-node-pin {
+  border-style: dashed;
+  border-color: var(--rm-backlog-border);
+  background: var(--canvas);
+}
+
+.rm-node.is-backlog .rm-node-pin::after {
+  content: "";
+  inline-size: 8px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--rm-backlog);
+  opacity: .75;
+}
+
+.rm-node.is-backlog.is-active .rm-node-pin {
+  border-style: solid;
+  border-color: var(--rm-backlog);
+  background: var(--rm-backlog-soft);
+  box-shadow: 0 0 0 4px rgba(234, 181, 79, 0.14);
+  transform: scale(1.08);
+}
+
+.rm-node.is-backlog.is-active .rm-node-pin::after { opacity: 1; }
+
 .rm-node-tag {
   font-size: .68rem;
   letter-spacing: .07em;
@@ -990,6 +1017,10 @@ h2 { font-size: clamp(1.95rem, 3.4vw, 3.15rem); }
 
 .rm-node.is-shipped .rm-node-tag { color: var(--rm-live); }
 .rm-node.is-next .rm-node-tag { color: var(--highlight); }
+.rm-node.is-backlog .rm-node-tag { color: var(--rm-backlog); }
+.rm-node.is-backlog .rm-node-name { color: var(--secondary); }
+.rm-node.is-backlog:hover .rm-node-name,
+.rm-node.is-backlog.is-active .rm-node-name { color: var(--text); }
 
 .rm-node-name {
   font-size: .82rem;
@@ -1084,6 +1115,7 @@ h2 { font-size: clamp(1.95rem, 3.4vw, 3.15rem); }
 
 .rm-stage-eyebrow.is-next { color: var(--highlight); }
 .rm-stage-eyebrow.is-planned { color: var(--rm-muted); }
+.rm-stage-eyebrow.is-backlog { color: var(--rm-backlog); }
 
 .rm-stage-release {
   display: inline-flex;
@@ -1348,6 +1380,19 @@ h2 { font-size: clamp(1.95rem, 3.4vw, 3.15rem); }
   border-color: var(--rm-next-border);
   background: var(--rm-next-soft);
   color: var(--highlight);
+}
+
+.rm-badge.is-planned {
+  border-color: var(--rm-line-strong);
+  background: var(--canvas);
+  color: var(--secondary);
+}
+
+.rm-badge.is-backlog {
+  border-color: var(--rm-backlog-border);
+  border-style: dashed;
+  background: var(--rm-backlog-soft);
+  color: var(--rm-backlog);
 }
 
 .rm-track-tag { color: var(--rm-muted); }
