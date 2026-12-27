@@ -354,7 +354,7 @@ export const projects: Project[] = [
       'GitHub Actions runs linting, automated tests, and release builds, publishing standalone Windows executables alongside SHA256SUMS.txt manifests checked by the in-app updaters.',
     ],
     achievements: [
-      'Measured cold launch at ~0.25 seconds (251.5 ms median), idle host tray memory at 17.8 MB (2.8 MB headless), and 0.0% idle tray CPU on Windows 11.',
+      'Measured cold launch at ~0.30 seconds (295.4 ms median), idle host tray memory at 18.5 MB (2.9 MB headless), and 0.0% idle tray CPU on Windows 11.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser engine, extra runtime, or third-party VNC server required.',
       'Verified by 610 automated tests and a built-in Windows 11 Sandbox covering QUIC and TCP streaming, Direct RDP parity, responsive multi-session tabs, threaded multi-agent AI safety, file transfers, remote shell isolation, Security Vault locking, and local MCP endpoints.',
     ],
