@@ -54,8 +54,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.1.34" />
-  <script src="./app.js?v=0.1.34" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.1.34-2" />
+  <script src="./app.js?v=0.1.34-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -1342,14 +1342,14 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta">17 OF 19 MILESTONES SHIPPED</span>
+          <span class="rule-meta">18 OF 22 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
           <h2>Shipped in the open. <span>Built in milestones.</span></h2>
           <p class="section-lead">
             Every release is tracked publicly from start to finish. Click any milestone below to
-            see what shipped, check what is coming next, or filter all 54 capabilities.
+            see what shipped, check what is coming next, or filter all 57 capabilities.
           </p>
         </div>
 
@@ -1358,25 +1358,25 @@
           <div class="rm-metric">
             <dt class="mono">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">18 / 20</strong>
+              <strong class="mono tabular">18 / 22</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 90%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 82%;"></span>
               </div>
-              <span>M1–M18 shipped · M19–M20 backlog</span>
+              <span>M1–M18 shipped · 2 upcoming · 2 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">50 <span class="rm-metric-dim">/ 54</span></strong>
-              <span>50 shipped · 4 backlog</span>
+              <strong class="mono tabular">50 <span class="rm-metric-dim">/ 57</span></strong>
+              <span>50 shipped · 3 upcoming · 4 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
-            <dt class="mono">BACKLOG HORIZON</dt>
+            <dt class="mono">NEXT UP</dt>
             <dd>
               <strong>Milestone 19</strong>
-              <span>Windows Installer, Code Signing &amp; Distribution (3)</span>
+              <span>Agent Chat &amp; File Transfer Fixes (2)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1416,30 +1416,29 @@
                 aria-selected="false"
                 data-rm-mode="matrix"
               >
-                All Capabilities (54)
+                All Capabilities (57)
               </button>
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend">
               <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span>Shipped (50)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span>Next Up (2)</span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span>Planned (1)</span>
               <span class="rm-legend-item"><span class="rm-dot is-backlog" aria-hidden="true"></span>Backlog (4)</span>
             </div>
           </div>
 
-          <!-- Interactive Dual-Phase Schematic Flightpath Rail (M1-M18 Shipped + M19-M20 Backlog) -->
-          <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk release milestones">
-            <div class="roadmap-rail-phase">
-              <div class="roadmap-phase-label mono">
-                <span class="rm-dot is-shipped" aria-hidden="true"></span>
-                <span>PHASE 01 · SHIPPED RELEASES (v0.1.7 – v0.1.34)</span>
-              </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 9;">
-                <div class="roadmap-track" aria-hidden="true">
-                  <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
-                  <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
-                </div>
+          <!-- Interactive Unified Schematic Flightpath Rail (M1–M22) -->
+          <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk roadmap milestones">
+            <div class="roadmap-timeline-label mono">ROADMAP</div>
 
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M1 to M9)">
+            <div class="roadmap-rail-row" style="--rail-cols: 8;">
+              <div class="roadmap-track" aria-hidden="true">
+                <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
+                <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
+              </div>
+
+              <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M1 to M8">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1623,7 +1622,16 @@
                     <span class="rm-node-name">Files, Power &amp; Polish</span>
                     <span class="rm-node-sub mono">4 shipped</span>
                   </button>
+                </div>
+              </div>
 
+              <div class="roadmap-rail-row" style="--rail-cols: 8;">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
+                </div>
+
+                <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M9 to M16">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1646,16 +1654,6 @@
                     <span class="rm-node-name">Display, Privacy &amp; Codec</span>
                     <span class="rm-node-sub mono">4 shipped</span>
                   </button>
-                </div>
-              </div>
-
-              <div class="roadmap-rail-row" style="--rail-cols: 9; margin-top: 14px;">
-                <div class="roadmap-track" aria-hidden="true">
-                  <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
-                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 100%; opacity: 1;"></div>
-                </div>
-
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 01: Shipped releases (M10 to M18)">
 
                   <button
                     class="rm-node is-shipped"
@@ -1817,7 +1815,16 @@
                     <span class="rm-node-name">QUIC &amp; RDP Parity</span>
                     <span class="rm-node-sub mono">2 shipped</span>
                   </button>
+                </div>
+              </div>
 
+              <div class="roadmap-rail-row" style="--rail-cols: 6;">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-shipped" style="--shipped-pct: 20%;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="2" style="--active-pct: 20%; opacity: 1;"></div>
+                </div>
+
+                <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M17 to M22">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1863,38 +1870,66 @@
                     <span class="rm-node-name">Responsive Chrome</span>
                     <span class="rm-node-sub mono">1 shipped · Latest</span>
                   </button>
-                </div>
-              </div>
-            </div>
 
-            <div class="roadmap-rail-phase">
-              <div class="roadmap-phase-label mono">
-                <span class="rm-dot is-backlog" aria-hidden="true"></span>
-                <span>PHASE 02 · BACKLOG (M19 – M20)</span>
-              </div>
-              <div class="roadmap-rail-row" style="--rail-cols: 2;">
-                <div class="roadmap-track" aria-hidden="true">
-                  <div class="roadmap-track-active" data-rm-track-active="2" style="--active-pct: 0%; opacity: 0;"></div>
-                </div>
-
-                <div class="roadmap-rail" role="tablist" aria-label="Phase 02: Backlog (M19 to M20)">
                   <button
-                    class="rm-node is-backlog"
+                    class="rm-node is-next"
                     type="button"
                     role="tab"
                     aria-selected="false"
                     data-rm-node="m19"
                     data-rm-index="18"
-                    data-rm-short="M19 · Installer &amp; Signing"
+                    data-rm-short="M19 · Chat &amp; File Fixes"
+                    data-rm-title="Agent Chat &amp; File Transfer Fixes"
+                    data-rm-eyebrow="MILESTONE 19 · NEXT UP"
+                    data-rm-summary="Scroll wide tables cleanly inside Agent Chat and clear finished file transfers from the Controls sidebar without starting a new session."
+                    data-rm-crates="core,app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                  >
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono">M19 · NEXT UP</span>
+                    <span class="rm-node-name">Chat &amp; File Fixes</span>
+                    <span class="rm-node-sub mono">2 next up</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m20"
+                    data-rm-index="19"
+                    data-rm-short="M20 · Help Guides Link"
+                    data-rm-title="Help Guides Link in the Title Bar"
+                    data-rm-eyebrow="MILESTONE 20 · PLANNED"
+                    data-rm-summary="Open the online Help Guides straight from the question-mark Help menu in the title bar whenever you want setup or troubleshooting steps."
+                    data-rm-crates="app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                  >
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono">M20 · PLANNED</span>
+                    <span class="rm-node-name">Help Guides Link</span>
+                    <span class="rm-node-sub mono">1 planned</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-backlog"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m21"
+                    data-rm-index="20"
+                    data-rm-short="M21 · Installer &amp; Signing"
                     data-rm-title="Windows Installer, Code Signing &amp; Distribution"
-                    data-rm-eyebrow="MILESTONE 19 · BACKLOG"
+                    data-rm-eyebrow="MILESTONE 21 · BACKLOG"
                     data-rm-summary="Add a standard Windows installer alongside portable builds, register pairing links with Windows, sign all binaries for SmartScreen trust, and publish to WinGet."
                     data-rm-crates="core,host,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M19 · BACKLOG</span>
+                    <span class="rm-node-tag mono">M21 · BACKLOG</span>
                     <span class="rm-node-name">Installer &amp; Signing</span>
                     <span class="rm-node-sub mono">3 backlog</span>
                   </button>
@@ -1904,32 +1939,33 @@
                     type="button"
                     role="tab"
                     aria-selected="false"
-                    data-rm-node="m20"
-                    data-rm-index="19"
-                    data-rm-short="M20 · Cross-Platform Client"
+                    data-rm-node="m22"
+                    data-rm-index="21"
+                    data-rm-short="M22 · Cross-Platform Client"
                     data-rm-title="macOS &amp; Linux Desktop Client"
-                    data-rm-eyebrow="MILESTONE 20 · BACKLOG"
+                    data-rm-eyebrow="MILESTONE 22 · BACKLOG"
                     data-rm-summary="Bring the native VersyxDesk desktop app to macOS and Linux so you can control your Windows PCs from any workstation."
                     data-rm-crates="core,app"
                     data-rm-release=""
                     data-rm-release-label=""
                   >
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono">M20 · BACKLOG</span>
+                    <span class="rm-node-tag mono">M22 · BACKLOG</span>
                     <span class="rm-node-name">macOS &amp; Linux Client</span>
                     <span class="rm-node-sub mono">1 backlog</span>
                   </button>
                 </div>
               </div>
-            </div>
           </div>
 
           <!-- Filter Controls (shown in Matrix Mode) -->
           <div class="roadmap-filters" data-rm-filters hidden>
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status">
               <span class="rm-filter-label mono">STATUS</span>
-              <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (54)</button>
+              <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all">All (57)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped">Shipped (50)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next">Next Up (2)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned">Planned (1)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="backlog">Backlog (4)</button>
             </div>
 
@@ -1989,7 +2025,7 @@
                   </button>
                   <span class="rm-crate-wire is-lit" aria-hidden="true" data-rm-wire="core-host"></span>
                   <button
-                    class="rm-crate-box is-lit"
+                    class="rm-crate-box"
                     type="button"
                     aria-pressed="false"
                     data-rm-crate="host"
@@ -2017,20 +2053,20 @@
 
             <!-- Milestone Navigation Strip (Timeline Mode) / Result Count (Matrix Mode) -->
             <div class="rm-stage-bar">
-              <span class="rm-count mono" data-rm-count>Showing 1 capability in Milestone 17</span>
+              <span class="rm-count mono" data-rm-count>Showing 1 capability in Milestone 18</span>
               <div class="rm-stepper" data-rm-stepper>
                 <button class="rm-step-btn mono" type="button" data-rm-prev>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-left" /></svg>
-                  <span data-rm-prev-label>M16 · QUIC &amp; RDP Parity</span>
+                  <span data-rm-prev-label>M17 · Agent Threads</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M18 · Installer &amp; Signing</span>
+                  <span data-rm-next-label>M19 · Chat &amp; File Fixes</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
             </div>
 
-            <!-- All 53 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
+            <!-- All 57 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
             <div class="rm-items-grid" data-rm-grid>
               <!-- M1 (v0.1.7) -->
               <article class="rm-card" data-rm-milestone="m1" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
@@ -2815,10 +2851,58 @@
                 </div>
               </article>
 
-              <!-- M19 (Backlog) -->
-              <article class="rm-card" data-rm-milestone="m19" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <!-- M19 (Next Up) -->
+              <article class="rm-card" data-rm-milestone="m19" data-rm-status="next" data-rm-track="ux" data-rm-crates="app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog">BACKLOG · M19</span>
+                  <span class="rm-badge is-next">NEXT UP · M19</span>
+                  <span class="rm-track-tag">WORKBENCH UX</span>
+                </div>
+                <h4>Horizontal Scrollbar for Chat Tables</h4>
+                <p>
+                  Show a clear horizontal scrollbar under wide tables in Agent Chat so you can read
+                  every column without text getting cut off at the edge.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m19" data-rm-status="next" data-rm-track="ux" data-rm-crates="core,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-next">NEXT UP · M19</span>
+                  <span class="rm-track-tag">WORKBENCH UX</span>
+                </div>
+                <h4>Dismiss &amp; Clear Finished File Transfers</h4>
+                <p>
+                  Dismiss finished file transfers individually or clear them together in the
+                  Controls sidebar, with completed uploads clearing automatically after a short
+                  confirmation.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <!-- M20 (Planned) -->
+              <article class="rm-card" data-rm-milestone="m20" data-rm-status="planned" data-rm-track="ux" data-rm-crates="app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned">PLANNED · M20</span>
+                  <span class="rm-track-tag">WORKBENCH UX</span>
+                </div>
+                <h4>Online Help Guides in the Help Menu</h4>
+                <p>
+                  Add a Help Guides link with an external-link icon to the title bar Help menu and
+                  <kbd>Ctrl+K</kbd> palette so you can jump straight to the online guides.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <!-- M21 (Backlog) -->
+              <article class="rm-card" data-rm-milestone="m21" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-backlog">BACKLOG · M21</span>
                   <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>Unified Windows Installer &amp; OS Integration</h4>
@@ -2832,9 +2916,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m19" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m21" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog">BACKLOG · M19</span>
+                  <span class="rm-badge is-backlog">BACKLOG · M21</span>
                   <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>Installer-Aware Self-Updates</h4>
@@ -2847,9 +2931,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m19" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m21" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog">BACKLOG · M19</span>
+                  <span class="rm-badge is-backlog">BACKLOG · M21</span>
                   <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>Code Signing &amp; WinGet Publishing</h4>
@@ -2862,10 +2946,10 @@
                 </div>
               </article>
 
-              <!-- M20 (Backlog) -->
-              <article class="rm-card" data-rm-milestone="m20" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
+              <!-- M22 (Backlog) -->
+              <article class="rm-card" data-rm-milestone="m22" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog">BACKLOG · M20</span>
+                  <span class="rm-badge is-backlog">BACKLOG · M22</span>
                   <span class="rm-track-tag">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4>macOS &amp; Linux Desktop Client</h4>

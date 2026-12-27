@@ -370,9 +370,14 @@
     const emptyEl = roadmapRoot.querySelector("[data-rm-empty]");
     const resetBtn = roadmapRoot.querySelector("[data-rm-reset]");
 
+    const defaultMilestone =
+      nodes.find((n) => n.classList.contains("is-active"))?.dataset.rmNode ||
+      nodes[0]?.dataset.rmNode ||
+      "m18";
+
     const state = {
       mode: "timeline",
-      milestone: "m17",
+      milestone: defaultMilestone,
       status: "all",
       track: "all",
       crate: null,
@@ -499,7 +504,7 @@
           eyebrowEl.textContent = `ALL CAPABILITIES · ${cards.length} TRACKED`;
           eyebrowEl.classList.remove("is-next", "is-planned", "is-backlog");
         }
-        if (titleEl) titleEl.textContent = "All Shipped & Backlogged Capabilities";
+        if (titleEl) titleEl.textContent = "All Tracked Capabilities";
         if (summaryEl) {
           summaryEl.textContent =
             "Filter every shipped and planned feature by release status, category, or app component.";
@@ -586,7 +591,7 @@
 
     nodes.forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.milestone = btn.dataset.rmNode || "m17";
+        state.milestone = btn.dataset.rmNode || defaultMilestone;
         state.track = "all";
         state.crate = null;
         state.hoverCrates = null;
@@ -613,7 +618,7 @@
         else if (event.key === "End") target = nodes[nodes.length - 1];
         if (target) {
           event.preventDefault();
-          state.milestone = target.dataset.rmNode || "m17";
+          state.milestone = target.dataset.rmNode || defaultMilestone;
           state.track = "all";
           state.crate = null;
           updateRoadmap();
@@ -637,7 +642,7 @@
       nextBtn.addEventListener("click", () => {
         const idx = Number(activeNode()?.dataset.rmIndex || 0);
         if (idx < nodes.length - 1) {
-          state.milestone = nodes[idx + 1].dataset.rmNode || "m17";
+          state.milestone = nodes[idx + 1].dataset.rmNode || defaultMilestone;
           state.track = "all";
           state.crate = null;
           updateRoadmap();
