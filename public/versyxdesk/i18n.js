@@ -613,6 +613,22 @@
   const mobileLangCurrent = document.querySelector("[data-mobile-lang-current]");
   const mobileLangList = document.querySelector("[data-mobile-lang-list]");
 
+  function createFlagGraphic(localeCode, emoji) {
+    const wrap = document.createElement("span");
+    wrap.className = "lang-flag";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.dataset.flagEmoji = emoji || "";
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "lang-flag-svg");
+    svg.setAttribute("viewBox", "0 0 24 16");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", `#flag-${localeCode}`);
+    svg.appendChild(use);
+    wrap.appendChild(svg);
+    return wrap;
+  }
+
   function buildOptionButton(option) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -620,13 +636,11 @@
     btn.setAttribute("role", "menuitemradio");
     btn.setAttribute("aria-checked", String(option.checked));
     btn.dataset.langChoice = option.choice;
+    btn.dataset.flagEmoji = option.flag;
     if (option.checked) btn.classList.add("is-selected");
     if (option.isAuto) btn.classList.add("is-auto");
 
-    const flagSpan = document.createElement("span");
-    flagSpan.className = "lang-flag";
-    flagSpan.setAttribute("aria-hidden", "true");
-    flagSpan.textContent = option.flag;
+    const flagSpan = createFlagGraphic(option.flagCode, option.flag);
 
     const labelSpan = document.createElement("span");
     labelSpan.className = "lang-label";
@@ -658,6 +672,7 @@
       (LOCALIZED_NAMES[activeLocale] || LOCALIZED_NAMES.en)[detectedLocale] || detectedLoc.native;
     const autoBtn = buildOptionButton({
       choice: "auto",
+      flagCode: detectedLoc.code,
       flag: detectedLoc.flag,
       label: t("ui.language_auto", { language: detectedLocalizedName }),
       checked: mode === "auto",
@@ -675,6 +690,7 @@
       const isSelected = mode === "manual" && activeLocale === loc.code;
       const btn = buildOptionButton({
         choice: loc.code,
+        flagCode: loc.code,
         flag: loc.flag,
         label: formatPickerLabel(loc.code, activeLocale),
         checked: isSelected,
@@ -711,7 +727,17 @@
 
   function renderLanguagePickers() {
     const loc = LOCALE_MAP.get(activeLocale) || LOCALES[0];
-    if (triggerFlagEl) triggerFlagEl.textContent = loc.flag;
+    if (triggerFlagEl) {
+      triggerFlagEl.dataset.flagEmoji = loc.flag;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "lang-flag-svg");
+      svg.setAttribute("viewBox", "0 0 24 16");
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      use.setAttribute("href", `#flag-${loc.code}`);
+      svg.appendChild(use);
+      triggerFlagEl.replaceChildren(svg);
+    }
     if (triggerCodeEl) triggerCodeEl.textContent = loc.short;
     if (triggerBtn) {
       triggerBtn.setAttribute("title", t("ui.language_change_title"));
@@ -721,7 +747,10 @@
       );
     }
     if (mobileLangCurrent) {
-      mobileLangCurrent.textContent = `${loc.flag} ${loc.native}`;
+      const flagNode = createFlagGraphic(loc.code, loc.flag);
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = loc.native;
+      mobileLangCurrent.replaceChildren(flagNode, nameSpan);
     }
 
     populateMenuContainer(desktopMenuEl, (choice) => {
