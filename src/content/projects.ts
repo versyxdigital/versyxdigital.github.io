@@ -351,12 +351,12 @@ export const projects: Project[] = [
       'Security stays local by default: saved credentials are encrypted with Windows DPAPI, with optional Windows Hello or Master Passphrase unlock, scoped and expiring guest tokens, encrypted .vxdbackup migration files, and built-in SSH jump-host tunnels that open no local ports.',
       'Two-way file and folder transfers support files up to 2 GB with automatic resume after disconnects. Sensitive tools — including the integrated PowerShell drawer, Remote File Browser, Privacy Curtain, and remote power controls — stay off by default and strictly human-only.',
       'The optional AI sidebar organises work into separate conversation threads per task and remote PC, with quoted replies, thread branching, and dedicated Chat, Activity, Board, and Playbooks views. It works with Anthropic Claude, OpenAI / ChatGPT, Google Gemini, OpenAI-compatible services, local coding CLIs, and offline Ollama models, letting up to 8 helpers collaborate with turn-taking, live previews, recorded Playbooks, and a local 25-tool MCP server.',
-      'GitHub Actions runs linting, automated tests, and release builds, publishing standalone Windows executables alongside SHA256SUMS.txt manifests checked by the in-app updaters.',
+      'GitHub Actions runs linting, licence compliance checks, automated tests, and release builds, publishing standalone Windows executables alongside licence notices and SHA256SUMS.txt manifests checked by the in-app updaters.',
     ],
     achievements: [
       'Measured cold launch at ~0.30 seconds (295.4 ms median), idle host tray memory at 18.5 MB (2.9 MB headless), and 0.0% idle tray CPU on Windows 11.',
       'Ships as two standalone Windows executables (VersyxDesk.exe and VersyxDesk-Host.exe) with no browser engine, extra runtime, or third-party VNC server required.',
-      'Verified by 621 automated tests and a built-in Windows 11 Sandbox covering QUIC and TCP streaming, Direct RDP parity, responsive multi-session tabs, threaded multi-agent AI safety, file transfers, remote shell isolation, Security Vault locking, and local MCP endpoints.',
+      'Verified by 625 automated tests and a built-in Windows 11 Sandbox covering QUIC and TCP streaming, Direct RDP parity, responsive multi-session tabs, threaded multi-agent AI safety, file transfers, remote shell isolation, Security Vault locking, and local MCP endpoints.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },
@@ -368,7 +368,7 @@ export const projects: Project[] = [
     services: ['apis', 'ai'],
     links: [
       { label: 'Project site', href: 'https://versyx.digital/versyxdesk/', kind: 'live' },
-      { label: 'Download · v0.1.36', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
+      { label: 'Download · v0.1.37', href: 'https://github.com/versyxdigital/versyxdesk/releases/latest', kind: 'live' },
       { label: 'Source', href: 'https://github.com/versyxdigital/versyxdesk', kind: 'source' },
     ],
     images: [
