@@ -179,11 +179,12 @@ async function desktop(browser) {
   // The director records the field's current behaviour on the document element.
   const mode = () => page.evaluate(() => document.documentElement.dataset.mode ?? '');
   const heroMode = await mode();
-  await page.locator('header nav a', { hasText: 'Technologies' }).click();
+  const hasTech = (await page.locator('header nav a', { hasText: 'Technologies' }).count()) > 0;
+  await page.locator('header nav a', { hasText: hasTech ? 'Technologies' : 'Projects' }).click();
   await page.waitForTimeout(2600);
-  const techMode = await mode();
-  check('navigation: section link scrolls and the field changes mode', heroMode !== techMode, `${heroMode} → ${techMode}`);
-  check('navigation: active link is marked', (await page.locator('header nav a[aria-current="true"]').innerText()).includes('Technologies'));
+  const nextMode = await mode();
+  check('navigation: section link scrolls and the field changes mode', heroMode !== nextMode, `${heroMode} → ${nextMode}`);
+  check('navigation: active link is marked', (await page.locator('header nav a[aria-current="true"]').innerText()).includes(hasTech ? 'Technologies' : 'Projects'));
 
   // ── Studio ──────────────────────────────────────────────────────────
   await goTo(page, 'about');
@@ -193,130 +194,82 @@ async function desktop(browser) {
   const record = await page.locator('#about [aria-live="polite"]').innerText();
   check('studio: selecting a service shows its name and description', record.includes('APIs') && record.replace(/\s+/g, ' ').trim().length > 'Service 02 APIs'.length + 10, record.replace(/\s+/g, ' ').slice(0, 80));
   check('studio: an undescribed service shows no placeholder to visitors', !record.toLowerCase().includes('pending'));
-  await page.locator('header nav a', { hasText: 'Technologies' }).click();
-  await page.waitForTimeout(2600);
 
-  // ── Constellation ───────────────────────────────────────────────────
-  const [lx, ly] = await centre(page, "[aria-label='Laravel, Backend']");
-  await page.mouse.move(lx - 40, ly - 40);
-  await page.mouse.move(lx, ly, { steps: 5 });
-  await page.waitForTimeout(600);
-  check('constellation: hover shows the technology record', (await page.locator('aside[aria-label="Technology detail"] h3').innerText()) === 'Laravel');
-  check('constellation: related nodes are lit', (await page.locator("[aria-label='PHP, Languages']").getAttribute('data-state')) === 'lit');
-  check('constellation: unrelated nodes recede', (await page.locator("[aria-label='Sass, Frontend']").getAttribute('data-state')) === 'dim');
-  check('constellation: hover lists the projects using it', (await page.locator('aside[aria-label="Technology detail"]').innerText()).includes('ED:CS'));
-  await page.screenshot({ path: 'qa-screens/e2e-desktop-tech-hover.png' });
+  // ── Constellation (only when Technologies section is enabled) ───────
+  if (hasTech) {
+    await page.locator('header nav a', { hasText: 'Technologies' }).click();
+    await page.waitForTimeout(2600);
+    const [lx, ly] = await centre(page, "[aria-label='Python, Languages']");
+    await page.mouse.move(lx - 40, ly - 40);
+    await page.mouse.move(lx, ly, { steps: 5 });
+    await page.waitForTimeout(600);
+    check('constellation: hover shows the technology record', (await page.locator('aside[aria-label="Technology detail"] h3').innerText()) === 'Python');
+    check('constellation: hover lists the projects using it', (await page.locator('aside[aria-label="Technology detail"]').innerText()).includes('Wssh'));
+    await page.mouse.click(lx, ly);
+    await page.waitForTimeout(1800);
+    check('constellation: selection changes the field mode', (await mode()) === 'focus:tech', await mode());
+    await page.locator('aside[aria-label="Technology detail"] button', { hasText: 'Close' }).click();
+    await page.waitForTimeout(600);
+  }
 
-  await page.mouse.click(lx, ly);
-  await page.waitForTimeout(1800);
-  check('constellation: selecting focuses the node', (await page.locator("[aria-label='Laravel, Backend']").getAttribute('aria-pressed')) === 'true');
-  check('constellation: selection changes the field mode', (await mode()) === 'focus:tech', await mode());
-  await page.screenshot({ path: 'qa-screens/e2e-desktop-tech-focus.png' });
-  await page.locator('aside[aria-label="Technology detail"] button', { hasText: 'Close' }).click();
-  await page.waitForTimeout(600);
-
-  // Keyboard model: the graph is one tab stop and the arrow keys walk it.
-  check('constellation: is a single tab stop', (await page.locator('svg[aria-label^="Map of technologies"] [role="button"][tabindex="0"]').count()) === 1);
-  await page.locator("[aria-label='TypeScript, Languages']").focus();
-  await page.keyboard.press('ArrowRight');
-  await page.waitForTimeout(250);
-  const moved = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
-  check('constellation: arrow keys move focus between nodes', moved !== '' && moved !== 'TypeScript, Languages', moved);
-  check('constellation: keyboard focus shows the record too', (await page.locator('aside[aria-label="Technology detail"] h3').innerText()) === moved.split(',')[0]);
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(900);
-  check('constellation: Enter focuses the node', await page.evaluate(() => document.activeElement?.getAttribute('aria-pressed') === 'true'));
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(700);
-  await page.evaluate(() => document.activeElement?.blur());
-
-  // Scoped to the filter row: other buttons on the page also contain the word "data".
-  const filters = page.locator('#tech [aria-label="Filter by category"] button');
-  await filters.filter({ hasText: 'Data' }).click();
-  await page.waitForTimeout(1500);
-  check('constellation: category filter applies', (await page.locator("[aria-label='Redis, Data']").getAttribute('data-emphasis')) === 'ring');
-  check('constellation: filtered-out nodes move away', (await page.locator("[aria-label='React, Frontend']").getAttribute('data-emphasis')) === 'away');
-  await page.screenshot({ path: 'qa-screens/e2e-desktop-tech-filter.png' });
-  await filters.filter({ hasText: /^All/ }).click();
-
-  // ── Project explorer ────────────────────────────────────────────────
+  // ── Project showcase ────────────────────────────────────────────────
   await goTo(page, 'projects');
-  await page.evaluate(() => window.scrollBy(0, 200));
   await page.waitForTimeout(600);
-  check('explorer: before a project is chosen, the first project is on display', (await page.locator('#inspection-bay h3').first().innerText()) === 'MKEditor');
+  check('projects: before a project is chosen, MKEditor is on display', (await page.locator('#inspection-bay h3').first().innerText()) === 'MKEditor');
   const projectsText = await page.locator('#projects').innerText();
-  check('projects: plain wording, no explorer or catalogue jargon', /Projects\s+we.ve built/i.test(projectsText.replace(/\s+/g, ' ')) && !/system explorer|inspection bay|standing by|catalogue|SYS-/i.test(projectsText));
+  check(
+    'projects: section heading removed and copy is clean',
+    !/Projects\s+we.ve built/i.test(projectsText) && !/system explorer|inspection bay|standing by|catalogue|SYS-|ED:CS|OMG/i.test(projectsText),
+  );
   const catalogue = [
     ['MKEditor', 'project:scan'],
-    ['Vigil', 'project:rings'],
     ['VersyxDesk', 'project:blocks'],
-    ['ED:CS', 'project:stars'],
-    ['OMG', 'project:steps'],
+    ['Vigil', 'project:rings'],
     ['Wssh', 'project:rings'],
   ];
-  const entries = await page.locator('[data-project-index] button').allTextContents();
-  check('explorer: the catalogue lists the six projects in order', entries.length === catalogue.length && catalogue.every(([name], i) => entries[i].includes(name)));
-  await page.locator('[data-project-index] button', { hasText: 'Wssh' }).click();
-  await page.waitForTimeout(2200);
-  check('explorer: selecting a project opens the inspector', (await page.locator('#inspection-bay h3').first().innerText()) === 'Wssh');
-  check('explorer: field adopts the project signature', (await mode()) === 'project:rings', await mode());
-  check('explorer: focus moves into the inspector', await page.evaluate(() => document.activeElement?.id === 'inspect-wssh'));
-  await page.screenshot({ path: 'qa-screens/e2e-desktop-project.png' });
+  const entries = await page.locator('[data-project-index] button[role="tab"]').allTextContents();
+  check('projects: selector lists the four projects in exact order', entries.length === catalogue.length && catalogue.every(([name], i) => entries[i].includes(name)), entries.join(' | '));
 
-  const [sx, sy] = await centre(page, '#inspection-bay svg [aria-label^="SSH client"]');
-  await page.mouse.click(sx, sy);
-  await page.waitForTimeout(500);
-  check('explorer: a diagram stage can be inspected', (await page.locator('#inspection-bay [aria-live="polite"]').innerText()).includes('holds the SSH connection'));
-
-  await page.locator('[role="tab"]', { hasText: 'How it was built' }).click();
-  await page.waitForTimeout(400);
-  check('explorer: tabs disclose engineering notes', (await page.locator('[role="tabpanel"]').innerText()).toLowerCase().includes('implementation'));
-  check('explorer: undocumented fields show no placeholder to visitors', !/pending|outcomes/i.test(await page.locator('[role="tabpanel"]').innerText()));
-  await page.locator('[role="tab"]', { hasText: 'Technology' }).click();
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: 'qa-screens/e2e-desktop-project-stack.png' });
-
-  // A technology chip in the inspector drives the shared highlight.
-  // The chip can sit below the fold once a stage is open: bring it into view before pointing at it.
-  await page.locator('[role="tabpanel"] button:has-text("Paramiko")').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
-  const [cx, cy] = await centre(page, '[role="tabpanel"] button:has-text("Paramiko")');
-  await page.mouse.move(cx, cy, { steps: 4 });
-  await page.waitForTimeout(400);
-  check('system: hovering a technology in the inspector lights its project in the catalogue', (await page.locator('[data-project-index] button', { hasText: 'Wssh' }).getAttribute('data-lit')) === 'true');
-  await page.mouse.move(10, 400);
-
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(900);
-  check('explorer: Escape returns to the first project', (await page.locator('#inspection-bay h3').first().innerText()) === 'MKEditor');
-  check('explorer: focus returns to the catalogue entry', await page.evaluate(() => document.activeElement?.textContent?.includes('Wssh') ?? false));
-  check('explorer: field returns to the section mode', (await mode()) === 'section:projects', await mode());
-
-  // Every catalogued system opens, takes its assigned field behaviour and draws its diagram.
   for (const [name, signature] of catalogue) {
-    await page.locator('[data-project-index] button', { hasText: name }).click();
-    await page.waitForTimeout(1900);
+    await page.locator('[data-project-index] button[role="tab"]', { hasText: name }).click();
+    await page.waitForTimeout(900);
     const title = await page.locator('#inspection-bay h3').first().innerText();
     const currentMode = await mode();
-    check(`explorer: ${name} uses its assigned field behaviour`, currentMode === signature, currentMode);
-    // A project with a screenshot opens on its overview, image first; the rest open on their diagram.
-    const shot = page.locator('#inspection-bay [role="tabpanel"] figure a img');
-    if ((await shot.count()) > 0) {
-      const loaded = await shot.evaluate((img) => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 200 && img.alt.length > 20);
-      const over = await page.locator('#inspection-bay [role="tabpanel"]').evaluate((panel) => panel.scrollHeight - panel.clientHeight);
-      const fits = over <= 2;
-      check(`explorer: ${name} opens on its screenshot`, title === name && loaded);
-      check(`explorer: ${name} overview fits without scrolling`, fits, `${over} px over`);
-      await page.screenshot({ path: 'qa-screens/e2e-desktop-project-image.png' });
-      await page.locator('[role="tab"]', { hasText: 'How it works' }).click();
-      await page.waitForTimeout(500);
-    }
-    const stages = await page.locator('#inspection-bay svg [role="button"]').count();
-    check(`explorer: ${name} has an architecture diagram`, title === name && stages >= 6, `${stages} stages`);
+    check(`projects: ${name} activates its showcase and field behaviour`, title === name && currentMode === signature, `${title} · ${currentMode}`);
+    const shot = page.locator('#inspection-bay figure a img').first();
+    const loaded = await shot.evaluate((img) => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 200 && img.alt.length > 20);
+    check(`projects: ${name} renders its lead screenshot`, loaded);
+    const specCount = await page.locator('#inspection-bay dl dt').count();
+    check(`projects: ${name} renders four technical specifications`, specCount === 4, `${specCount} specs`);
+    const buttonLabels = await page.locator('#inspection-bay header a').allInnerTexts();
+    check(
+      `projects: ${name} uses uniform Project Site / Source actions only`,
+      buttonLabels.every((label) => label.includes('Project Site') || label.includes('Source')) && !buttonLabels.some((label) => /Download|Language/i.test(label)),
+      buttonLabels.join(', '),
+    );
   }
-  await page.screenshot({ path: 'qa-screens/e2e-desktop-project-last.png' });
+
+  // Test gallery navigation, lightbox expand, and accordion toggle on VersyxDesk.
+  await page.locator('[data-project-index] button[role="tab"]', { hasText: 'VersyxDesk' }).click();
+  await page.waitForTimeout(700);
+  await page.locator('#inspection-bay button[aria-label="Next screenshot"]').click();
+  await page.waitForTimeout(300);
+  check('projects: gallery arrows advance the screenshot counter', (await page.locator('#inspection-bay').innerText()).includes('02 / 05'));
+  await page.locator('#inspection-bay button[aria-label^="Expand "]').click();
+  await page.waitForTimeout(300);
+  check('projects: expand opens the fullscreen lightbox', await page.locator('#inspection-bay dialog').evaluate((d) => d.open));
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(300);
+  check('projects: Escape closes the lightbox', (await page.locator('#inspection-bay dialog').count()) === 0);
+
+  const howItWorks = page.locator('#inspection-bay button[aria-expanded]', { hasText: 'How it works' });
+  check('projects: implementation details start expanded', (await howItWorks.getAttribute('aria-expanded')) === 'true');
+  await howItWorks.click();
+  await page.waitForTimeout(250);
+  check('projects: implementation details toggle cleanly', (await howItWorks.getAttribute('aria-expanded')) === 'false');
+  await howItWorks.click();
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: 'qa-screens/e2e-desktop-project.png' });
 
   // ── Contact ─────────────────────────────────────────────────────────
   await goTo(page, 'contact');
@@ -346,16 +299,17 @@ async function tablet(browser) {
   console.log('\nTablet 820×1180');
   const { page, context, errors } = await open(browser, { width: 820, height: 1180, mobile: true });
   await page.screenshot({ path: 'qa-screens/e2e-tablet-hero.png' });
-  for (const id of ['about', 'tech', 'projects', 'contact']) {
-    await goTo(page, id, 1800);
+  for (const id of ['about', 'projects', 'clients', 'contact']) {
+    if ((await page.locator(`#${id}`).count()) === 0) continue;
+    await goTo(page, id, 1500);
     check(`layout: no horizontal overflow in ${id}`, await noOverflow(page));
     await page.screenshot({ path: `qa-screens/e2e-tablet-${id}.png` });
   }
   await goTo(page, 'projects', 1200);
-  await page.locator('[data-project-index] button', { hasText: 'MKEditor' }).tap();
-  await page.waitForTimeout(2400);
-  check('explorer: inspector opens on tablet', (await page.locator('#inspection-bay h3').first().innerText()) === 'MKEditor');
-  check('explorer: inspector is scrolled into view', await page.evaluate(() => document.getElementById('inspection-bay').getBoundingClientRect().top < window.innerHeight * 0.6));
+  await page.locator('[data-project-index] button[role="tab"]', { hasText: 'VersyxDesk' }).tap();
+  await page.waitForTimeout(900);
+  check('projects: selector switches project on tablet', (await page.locator('#inspection-bay h3').first().innerText()) === 'VersyxDesk');
+  check('projects: showcase is visible on tablet', await page.evaluate(() => document.getElementById('inspection-bay').getBoundingClientRect().top < window.innerHeight * 0.6));
   await page.screenshot({ path: 'qa-screens/e2e-tablet-project.png' });
   check('console: no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await context.close();
@@ -371,9 +325,9 @@ async function mobile(browser) {
   await page.waitForTimeout(500);
   check('menu: opens', await page.locator('#menu').isVisible());
   await page.screenshot({ path: 'qa-screens/e2e-mobile-menu.png' });
-  await page.locator('#menu a', { hasText: 'Technologies' }).tap();
-  await page.waitForTimeout(2600);
-  check('menu: navigates and closes', !(await page.locator('#menu').isVisible()) && (await page.evaluate(() => Math.abs(document.getElementById('tech').getBoundingClientRect().top) < 80)));
+  await page.locator('#menu a', { hasText: 'Projects' }).tap();
+  await page.waitForTimeout(1800);
+  check('menu: navigates and closes', !(await page.locator('#menu').isVisible()) && (await page.evaluate(() => Math.abs(document.getElementById('projects').getBoundingClientRect().top) < 80)));
 
   // Studio on a phone: a service's record opens directly under the service tapped.
   await goTo(page, 'about', 1500);
@@ -390,39 +344,20 @@ async function mobile(browser) {
   check('studio: the tapped service and its record are on screen', placed.rowTop >= 56 && placed.recordTop < placed.screen, `row at ${placed.rowTop} px`);
   check('studio: only one record is open', (await page.locator('#about [aria-live="polite"]').count()) === 1);
   await page.screenshot({ path: 'qa-screens/e2e-mobile-services.png' });
-  await goTo(page, 'tech', 1500);
 
-  check('stack view: phones get the layered stack, not the graph', (await page.locator('svg[aria-label^="Map of technologies"]').count()) === 0);
-  check('stack view: every technology is named', (await page.locator('#tech button[aria-pressed]').count()) === 49);
-  const targets = await page.evaluate(() => Math.min(...[...document.querySelectorAll('#tech button[aria-pressed]')].map((b) => b.getBoundingClientRect().height)));
-  check('stack view: every technology is a comfortable touch target', targets >= 40, `${targets.toFixed(0)} px minimum height`);
-  const [tx, ty] = await centre(page, "[aria-label='TypeScript, Languages']");
-  await page.touchscreen.tap(tx, ty);
-  await page.waitForTimeout(1500);
-  check('stack view: tap selects a technology', (await page.locator("[aria-label='TypeScript, Languages']").getAttribute('aria-pressed')) === 'true');
-  check('stack view: its record opens in place', (await page.locator('aside[aria-label="Technology detail"] h3').innerText()) === 'TypeScript');
-  check('stack view: connected technologies light up in other layers', (await page.locator("[aria-label='Next.js, Frontend']").getAttribute('data-state')) === 'lit');
-  check('stack view: unrelated technologies recede', (await page.locator("[aria-label='PostgreSQL, Data']").getAttribute('data-state')) === 'dim');
-  check('stack view: the rail energises between the layers involved', (await page.locator('#tech section[data-through="true"]').count()) >= 1);
-  check('stack view: the record is on screen', await page.evaluate(() => {
-    const r = document.querySelector('aside[aria-label="Technology detail"]').getBoundingClientRect();
-    return r.top >= 0 && r.top < window.innerHeight;
-  }));
-  check('layout: no horizontal overflow in the stack view', await noOverflow(page));
-  await page.screenshot({ path: 'qa-screens/e2e-mobile-tech-focus.png' });
-
-  for (const id of ['about', 'projects', 'contact']) {
-    await goTo(page, id, 1800);
+  for (const id of ['about', 'projects', 'clients', 'contact']) {
+    if ((await page.locator(`#${id}`).count()) === 0) continue;
+    await goTo(page, id, 1400);
     check(`layout: no horizontal overflow in ${id}`, await noOverflow(page));
     await page.screenshot({ path: `qa-screens/e2e-mobile-${id}.png` });
   }
 
   await goTo(page, 'projects', 1200);
-  await page.locator('[data-project-index] button', { hasText: 'ED:CS' }).tap();
-  await page.waitForTimeout(2600);
-  check('explorer: inspector opens on mobile', (await page.locator('#inspection-bay h3').first().innerText()) === 'ED:CS');
-  check('explorer: the project screenshot shows on mobile', await page.locator('#inspection-bay [role="tabpanel"] figure a img').evaluate((img) => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 200));
-  check('layout: no horizontal overflow with the inspector open', await noOverflow(page));
+  await page.locator('[data-project-index] button[role="tab"]', { hasText: 'Vigil' }).tap();
+  await page.waitForTimeout(900);
+  check('projects: selector switches project on mobile', (await page.locator('#inspection-bay h3').first().innerText()) === 'Vigil');
+  check('projects: the project screenshot shows on mobile', await page.locator('#inspection-bay figure a img').first().evaluate((img) => img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().width > 200));
+  check('layout: no horizontal overflow with Vigil open on mobile', await noOverflow(page));
   await page.screenshot({ path: 'qa-screens/e2e-mobile-project.png' });
   check('console: no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await context.close();
@@ -437,9 +372,9 @@ async function reducedMotion(browser) {
   check('reduced motion: field holds still', stats !== null && stats.changed < 0.01, stats ? `${(stats.changed * 100).toFixed(1)}% of sampled pixels changed` : '');
   check('reduced motion: content is visible without scroll reveals', await page.evaluate(() => getComputedStyle(document.querySelector('#about h2')).opacity === '1'));
   await goTo(page, 'projects', 800);
-  await page.locator('[data-project-index] button', { hasText: 'Vigil' }).click();
+  await page.locator('[data-project-index] button[role="tab"]', { hasText: 'Vigil' }).click();
   await page.waitForTimeout(600);
-  check('reduced motion: explorer still works', (await page.locator('#inspection-bay h3').first().innerText()) === 'Vigil');
+  check('reduced motion: project selector still works', (await page.locator('#inspection-bay h3').first().innerText()) === 'Vigil');
   await page.screenshot({ path: 'qa-screens/e2e-reduced-project.png' });
   check('console: no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await context.close();
@@ -452,15 +387,10 @@ async function noWebgl(browser) {
   check('fallback: static field is drawn', (await page.locator('[class*="fallback"] svg path').count()) > 500);
   check('fallback: hero content is intact', (await page.locator('#hero').innerText()).includes('Design and development agency'));
   await page.screenshot({ path: 'qa-screens/e2e-nowebgl-hero.png' });
-  await goTo(page, 'tech', 1000);
-  const [x, y] = await centre(page, "[aria-label='Python, Languages']");
-  await page.mouse.click(x, y);
-  await page.waitForTimeout(1200);
-  check('fallback: constellation still works', (await page.locator('aside[aria-label="Technology detail"] h3').innerText()) === 'Python');
   await goTo(page, 'projects', 800);
-  await page.locator('[data-project-index] button', { hasText: 'MKEditor' }).click();
+  await page.locator('[data-project-index] button[role="tab"]', { hasText: 'VersyxDesk' }).click();
   await page.waitForTimeout(900);
-  check('fallback: explorer still works', (await page.locator('#inspection-bay h3').first().innerText()) === 'MKEditor');
+  check('fallback: project selector still works', (await page.locator('#inspection-bay h3').first().innerText()) === 'VersyxDesk');
   check('console: no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await context.close();
 }

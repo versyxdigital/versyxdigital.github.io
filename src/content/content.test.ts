@@ -55,15 +55,20 @@ describe('content integrity', () => {
     }
   });
 
-  it('shows the six catalogue projects in order', () => {
-    expect(projects.map((p) => p.id)).toEqual(['mkeditor', 'vigil', 'versyxdesk', 'edcs', 'omg', 'wssh']);
+  it('shows the four studio projects in order', () => {
+    expect(projects.map((p) => p.id)).toEqual(['mkeditor', 'versyxdesk', 'vigil', 'wssh']);
   });
 
-  it('gives every project at least one link and one verified fact', () => {
+  it('gives every project uniform links, four specs, and plain-language details', () => {
     for (const project of projects) {
       expect(project.links.length, project.id).toBeGreaterThan(0);
-      expect(project.facts.length, project.id).toBeGreaterThan(0);
-      for (const link of project.links) expect(link.href.startsWith('https://'), link.href).toBe(true);
+      expect(project.links.length, project.id).toBeLessThanOrEqual(2);
+      expect(project.facts.length, project.id).toBe(4);
+      expect(project.details.length, project.id).toBeGreaterThanOrEqual(2);
+      for (const link of project.links) {
+        expect(link.href.startsWith('https://'), link.href).toBe(true);
+        expect(['Project Site', 'Source']).toContain(link.label);
+      }
     }
   });
 
@@ -82,16 +87,16 @@ describe('content integrity', () => {
 
 describe('derived relationship graph', () => {
   it('derives project usage from project data', () => {
-    expect(projectsUsing('typescript').sort()).toEqual(['edcs', 'mkeditor', 'omg', 'vigil']);
+    expect(projectsUsing('typescript').sort()).toEqual(['mkeditor', 'vigil']);
     expect(projectsUsing('godot')).toEqual([]);
     expect(projectsUsing('postgresql')).toEqual([]);
   });
 
   it('derives which projects exemplify a service, and their technologies', () => {
-    expect(projectsOfService('apis')).toEqual(['vigil', 'versyxdesk', 'edcs']);
+    expect(projectsOfService('apis')).toEqual(['versyxdesk', 'vigil']);
     expect(projectsOfService('ai')).toEqual(['mkeditor', 'versyxdesk']);
     expect(projectsOfService('consulting')).toEqual([]);
-    expect(techsOfService('apis')).toContain('laravel');
+    expect(techsOfService('apis')).toContain('rust');
     expect(techsOfService('consulting')).toEqual([]);
   });
 
@@ -107,9 +112,9 @@ describe('derived relationship graph', () => {
   });
 
   it('weights an edge by structure plus shared projects', () => {
-    const edge = techEdges.find((e) => e.id === 'laravel|php');
+    const edge = techEdges.find((e) => e.id === 'paramiko|python');
     expect(edge?.structural).toBe(true);
-    expect(edge?.projects).toEqual(['edcs']);
+    expect(edge?.projects).toEqual(['wssh']);
     expect(edge?.weight).toBe(2);
   });
 

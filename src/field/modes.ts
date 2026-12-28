@@ -73,7 +73,7 @@ export const fieldModes: Record<VisualMode, FieldMode> = {
     dim: 0.3,
     glow: 0.5,
   },
-  'section:projects': { ...base, label: 'Standing by', travel: 0.7, interf: 0.45, amp: 1.0, freq: 0.85, speed: 0.75, dim: 0.42, glow: 0.45 },
+  'section:projects': { ...base, label: 'Standing by', travel: 0.7, interf: 0.45, amp: 1.15, freq: 0.85, speed: 0.75, dim: 0.68, glow: 0.92 },
   'section:contact': {
     ...base,
     label: 'Settled lattice',

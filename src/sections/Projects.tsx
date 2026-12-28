@@ -1,163 +1,167 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sectionMeta } from '../components/Nav';
 import { Section } from '../components/Section';
 import { projectById, projects, type Project } from '../content';
 import { Inspector } from '../projects/Inspector';
-import { pulse, registry, useAnchor, useConnections } from '../schematic/registry';
 import { selectHighlight, useSystem } from '../state/store';
-import { useMediaQuery } from '../system/useMediaQuery';
-import { widerThan } from '../system/viewport';
 import styles from './Projects.module.css';
 
-/** `shown` marks the project on display when none has been chosen yet. */
-function IndexItem({ project, shown }: { project: Project; shown: boolean }) {
-  const selected = useSystem((s) => s.selectedProject === project.id);
-  const hovered = useSystem((s) => s.hoveredProject === project.id);
-  // Lit when a technology elsewhere on the page is in focus and this project uses it.
+interface TraceGeometry {
+  width: number;
+  startX: number;
+  endX: number;
+}
+
+const TRACE_HEIGHT = 40;
+const TRACE_MID_Y = 18;
+const TRACE_END_Y = 35;
+
+function buildTracePath(startX: number, endX: number): string {
+  const dx = endX - startX;
+  if (Math.abs(dx) < 2) {
+    return `M ${endX.toFixed(1)} 0 L ${endX.toFixed(1)} ${TRACE_END_Y}`;
+  }
+  const dir = dx > 0 ? 1 : -1;
+  const r = Math.min(7, Math.abs(dx) / 2, 10);
+  return [
+    `M ${startX.toFixed(1)} 0`,
+    `L ${startX.toFixed(1)} ${(TRACE_MID_Y - r).toFixed(1)}`,
+    `Q ${startX.toFixed(1)} ${TRACE_MID_Y} ${(startX + dir * r).toFixed(1)} ${TRACE_MID_Y}`,
+    `L ${(endX - dir * r).toFixed(1)} ${TRACE_MID_Y}`,
+    `Q ${endX.toFixed(1)} ${TRACE_MID_Y} ${endX.toFixed(1)} ${(TRACE_MID_Y + r).toFixed(1)}`,
+    `L ${endX.toFixed(1)} ${TRACE_END_Y}`,
+  ].join(' ');
+}
+
+function SelectorTab({
+  project,
+  active,
+  index,
+  tabRef,
+  onSelect,
+  onKeyDown,
+}: {
+  project: Project;
+  active: boolean;
+  index: number;
+  tabRef: (el: HTMLButtonElement | null) => void;
+  onSelect: () => void;
+  onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => void;
+}) {
   const lit = useSystem((s) => {
     const h = selectHighlight(s);
     return h.primaryTech !== null && h.projects.has(project.id);
   });
-  const selectProject = useSystem((s) => s.selectProject);
   const hoverProject = useSystem((s) => s.hoverProject);
-  const anchor = useAnchor<HTMLButtonElement>(`project:${project.id}`);
-  // The bullet at the end of the row: the line to the project panel leaves from it.
-  const dot = useAnchor<HTMLSpanElement>(`project-dot:${project.id}`);
 
   return (
-    <li>
-      <button
-        ref={anchor}
-        type="button"
-        className={styles.item}
-        data-hue={Number(project.ref)}
-        data-tone={project.tone}
-        data-selected={selected || shown}
-        data-hovered={hovered}
-        data-lit={lit}
-        aria-pressed={selected || shown}
-        aria-controls="inspection-bay"
-        onClick={() => selectProject(selected ? null : project.id)}
-        onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse') hoverProject(project.id);
-        }}
-        onPointerLeave={() => hoverProject(null)}
-        onFocus={() => hoverProject(project.id)}
-        onBlur={() => hoverProject(null)}
-      >
-        <span className={`mono ${styles.itemRef}`}>{project.ref}</span>
-        <span className={styles.itemBody}>
-          <span className={styles.itemName}>{project.name}</span>
-          <span className={styles.itemKind}>{project.kind}</span>
-        </span>
-        <span ref={dot} className={styles.itemState} aria-hidden="true" />
-      </button>
-    </li>
+    <button
+      ref={tabRef}
+      id={`tab-${project.id}`}
+      type="button"
+      role="tab"
+      aria-selected={active}
+      aria-controls={`panel-${project.id}`}
+      tabIndex={active ? 0 : -1}
+      className={styles.tab}
+      data-hue={Number(project.ref)}
+      data-tone={project.tone}
+      data-selected={active}
+      data-lit={lit}
+      onClick={onSelect}
+      onKeyDown={(event) => onKeyDown(event, index)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') hoverProject(project.id);
+      }}
+      onPointerLeave={() => hoverProject(null)}
+      onFocus={() => hoverProject(project.id)}
+      onBlur={() => hoverProject(null)}
+    >
+      <span className={`mono ${styles.tabRef}`}>{project.ref}</span>
+      <span className={styles.tabName}>{project.name}</span>
+    </button>
   );
 }
 
 export function Projects() {
   const selectedId = useSystem((s) => s.selectedProject);
-  const hoveredId = useSystem((s) => s.hoveredProject);
   const selectProject = useSystem((s) => s.selectProject);
   const selected = selectedId ? projectById.get(selectedId) : undefined;
-  // There is always a project on display: the chosen one, or the first until one is chosen.
+  // Always display a project: the chosen one, or the first by default.
   const shown = selected ?? projects[0]!;
-  const bay = useAnchor<HTMLDivElement>('bay');
-  const bayRef = useRef<HTMLDivElement | null>(null);
-  // In one column (phones and small tablets) the open project sits directly
-  // under its row in the list, so choosing another never means scrolling back up.
-  const stacked = useMediaQuery('(max-width: 980px)');
-
-  const linked = selectedId ?? hoveredId;
-  const tone = (linked && projectById.get(linked)?.tone) || 'cyan';
-
-  // Index entry → bay, and bay → field. The second trace ends in a via, so its
-  // pulses surface as ripples under the inspector.
-  useConnections(
-    () => [
-      ...(linked
-        ? [
-            {
-              id: 'projects:index-link',
-              // Straight out of the row's bullet, with no connector circle.
-              from: { kind: 'anchor' as const, id: `project-dot:${linked}`, side: 'r' as const, gap: 0 },
-              plainStart: true,
-              to: { kind: 'anchor' as const, id: 'bay', side: 'l' as const, at: 0.07, gap: 0 },
-              route: 'hvh' as const,
-              bend: 0.5,
-              tone,
-              // Only while catalogue and bay sit side by side (see the 980px breakpoint in the styles).
-              level: (s: { activeSection: string; selectedProject: string | null }) =>
-                s.activeSection === 'projects' && widerThan(980) ? (s.selectedProject ? 1 : 0.5) : 0,
-              ambient: 4,
-            },
-          ]
-        : []),
-      {
-        id: 'projects:bay-field',
-        from: { kind: 'anchor', id: 'bay', side: 'b', at: 0.92, gap: 0 },
-        to: { kind: 'via', dx: 34, dy: 46 },
-        route: 'vh',
-        tone,
-        // Side by side only: on phones and small tablets the panel sits in the list, with no line out of it.
-        level: (s) => (s.activeSection === 'projects' && widerThan(980) ? (s.selectedProject ? 0.9 : 0.3) : 0),
-        ambient: selectedId ? 3.5 : 9,
-        ripple: selectedId ? 0.7 : 0.4,
-      },
-    ],
-    [linked, selectedId, tone],
+  const activeIndex = Math.max(
+    0,
+    projects.findIndex((p) => p.id === shown.id),
   );
 
-  useEffect(() => {
-    if (!selectedId) return;
-    pulse('projects:index-link', { delay: 0.08 });
-    pulse('projects:bay-field', { delay: 0.5, ripple: 0.9 });
-    if (!stacked) return;
-    // Opening one project closes another above it, which moves everything up.
-    // Keep the row that was just tapped at the top, under the navigation bar.
-    const frame = requestAnimationFrame(() => {
-      const row = registry.anchors.get(`project:${selectedId}`);
-      if (!(row instanceof HTMLElement)) return;
-      const top = row.getBoundingClientRect().top;
-      if (top < 64 || top > window.innerHeight * 0.35) {
-        row.scrollIntoView({ behavior: useSystem.getState().reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [selectedId, stacked]);
+  const navWrapRef = useRef<HTMLDivElement>(null);
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [trace, setTrace] = useState<TraceGeometry>({ width: 928, startX: 116, endX: 464 });
 
-  const close = (): void => {
-    // Return focus to the entry that opened the inspector.
-    const origin = selectedId ? registry.anchors.get(`project:${selectedId}`) : undefined;
-    selectProject(null);
-    if (origin instanceof HTMLElement) origin.focus({ preventScroll: true });
-    // The page gets much shorter when the inspector closes. Without this the
-    // browser clamps the scroll position and the visitor lands in the next section.
-    requestAnimationFrame(() => {
-      const explorer = bayRef.current?.parentElement;
-      if (!explorer) return;
-      const rect = explorer.getBoundingClientRect();
-      if (rect.top < 0 || rect.bottom < window.innerHeight * 0.5) {
-        explorer.scrollIntoView({ behavior: 'auto', block: 'start' });
-      }
+  const measureTrace = useCallback(() => {
+    const wrap = navWrapRef.current;
+    const activeTab = tabRefs.current[activeIndex];
+    if (!wrap || !activeTab) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const tabRect = activeTab.getBoundingClientRect();
+    if (wrapRect.width <= 0) return;
+    const rawStartX = tabRect.left - wrapRect.left + tabRect.width / 2;
+    const clampedStartX = Math.max(6, Math.min(wrapRect.width - 6, rawStartX));
+    setTrace({
+      width: wrapRect.width,
+      startX: clampedStartX,
+      endX: wrapRect.width / 2,
     });
+  }, [activeIndex]);
+
+  useLayoutEffect(() => {
+    measureTrace();
+    const wrap = navWrapRef.current;
+    const tabList = tabListRef.current;
+    const observer = wrap ? new ResizeObserver(measureTrace) : null;
+    if (wrap && observer) observer.observe(wrap);
+    if (tabList) tabList.addEventListener('scroll', measureTrace, { passive: true });
+    window.addEventListener('resize', measureTrace);
+    return () => {
+      observer?.disconnect();
+      if (tabList) tabList.removeEventListener('scroll', measureTrace);
+      window.removeEventListener('resize', measureTrace);
+    };
+  }, [measureTrace]);
+
+  // On narrow viewports where the selector scrolls horizontally, keep the active tab in view.
+  useEffect(() => {
+    const tabList = tabListRef.current;
+    const activeTab = tabRefs.current[activeIndex];
+    if (!tabList || !activeTab) return;
+    if (tabList.scrollWidth <= tabList.clientWidth + 2) return;
+    const targetLeft = activeTab.offsetLeft + activeTab.offsetWidth / 2 - tabList.clientWidth / 2;
+    tabList.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: useSystem.getState().reducedMotion ? 'auto' : 'smooth',
+    });
+  }, [activeIndex]);
+
+  const choose = (projectId: string): void => {
+    selectProject(projectId);
   };
 
-  const panel = (
-    <div
-      id="inspection-bay"
-      ref={(el) => {
-        bay(el);
-        bayRef.current = el;
-      }}
-      className={styles.bay}
-      data-reveal={stacked ? undefined : true}
-      style={{ '--i': 1 } as React.CSSProperties}
-    >
-      <Inspector key={shown.id} project={shown} onClose={close} focusOnOpen={selected !== undefined} />
-    </div>
-  );
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number): void => {
+    let nextIndex = -1;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % projects.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + projects.length) % projects.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = projects.length - 1;
+    if (nextIndex === -1) return;
+    event.preventDefault();
+    const nextProject = projects[nextIndex];
+    if (!nextProject) return;
+    choose(nextProject.id);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
+  const tracePath = buildTracePath(trace.startX, trace.endX);
 
   return (
     <Section
@@ -165,27 +169,53 @@ export function Projects() {
       index={sectionMeta.projects.index}
       label="Projects"
       meta={`${projects.length} projects`}
+      className={styles.section}
     >
-      <div className={styles.explorer} data-inspecting={selected !== undefined}>
-        <div className={styles.index} data-reveal>
-          {/* The heading sits above the list, so the project panel starts right under the rule. */}
-          <h2 id="projects-title" className={styles.title}>
-            Projects <em>we've built.</em>
-          </h2>
-          <p className={`mono ${styles.indexHead}`}>
-            <span>Select a project</span>
-          </p>
-          <ul data-project-index>
-            {projects.map((project) => (
-              <Fragment key={project.id}>
-                <IndexItem project={project} shown={selected === undefined && project.id === shown.id} />
-                {stacked && project.id === shown.id && <li className={styles.inline}>{panel}</li>}
-              </Fragment>
+      {/* Accessible section heading; visually removed to keep one clean hierarchy. */}
+      <h2 id="projects-title" className="visually-hidden">
+        Projects
+      </h2>
+
+      <div className={styles.container}>
+        <div ref={navWrapRef} className={styles.selectorWrap} data-reveal>
+          <div ref={tabListRef} className={styles.selector} role="tablist" aria-label="Projects" data-project-index>
+            {projects.map((project, index) => (
+              <SelectorTab
+                key={project.id}
+                project={project}
+                active={project.id === shown.id}
+                index={index}
+                tabRef={(el) => {
+                  tabRefs.current[index] = el;
+                }}
+                onSelect={() => choose(project.id)}
+                onKeyDown={onTabKeyDown}
+              />
             ))}
-          </ul>
+          </div>
+
+          <div className={styles.traceWrap} aria-hidden="true">
+            <svg
+              className={styles.traceSvg}
+              viewBox={`0 0 ${trace.width.toFixed(1)} ${TRACE_HEIGHT}`}
+              width="100%"
+              height={TRACE_HEIGHT}
+              preserveAspectRatio="none"
+            >
+              <g key={shown.id}>
+                <path className={styles.tracePath} d={tracePath} pathLength={1} />
+                <path className={styles.tracePulse} d={tracePath} pathLength={1} />
+                <circle className={styles.traceOriginHalo} cx={trace.startX} cy={0} r={6.5} />
+                <circle className={styles.traceOrigin} cx={trace.startX} cy={0} r={2.6} />
+                <circle className={styles.traceEnd} cx={trace.endX} cy={TRACE_END_Y} r={3.2} />
+              </g>
+            </svg>
+          </div>
         </div>
 
-        {!stacked && panel}
+        <div id="inspection-bay" className={styles.bay} data-reveal style={{ '--i': 1 } as React.CSSProperties}>
+          <Inspector key={shown.id} project={shown} focusOnOpen={false} />
+        </div>
       </div>
     </Section>
   );

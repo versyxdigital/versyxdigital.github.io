@@ -109,29 +109,45 @@ function innerScrollerWants(target: EventTarget | null, deltaY: number): boolean
 }
 
 /**
- * One movement of the wheel goes to the next or previous section. CSS snapping
- * alone pulls a short scroll back to where it started, which feels stuck.
+ * One movement of the wheel goes to the next or previous section on single-screen
+ * sections. Taller sections (such as Projects) scroll naturally until the visitor
+ * reaches their top or bottom edge, then step cleanly to the adjacent section.
  */
 function onWheel(event: WheelEvent): void {
   if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
   if (!window.matchMedia(FIT).matches || document.body.style.overflow === 'hidden') return;
   if (innerScrollerWants(event.target, event.deltaY)) return;
-  event.preventDefault();
-  const now = performance.now();
-  if (now < wheelLockedUntil || Math.abs(event.deltaY) < 4) return;
 
-  // The section currently filling the screen is the one whose top is nearest the top edge.
+  const vh = window.innerHeight || 1;
   let current = 0;
   let nearest = Infinity;
+  let covering = -1;
   sectionOrder.forEach((id, i) => {
     const el = document.getElementById(id);
     if (!el) return;
-    const distance = Math.abs(el.getBoundingClientRect().top);
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= 4 && rect.bottom >= vh - 4) covering = i;
+    const distance = Math.abs(rect.top);
     if (distance < nearest) {
       nearest = distance;
       current = i;
     }
   });
+  if (covering !== -1) current = covering;
+
+  const activeEl = document.getElementById(sectionOrder[current]!);
+  if (activeEl) {
+    const rect = activeEl.getBoundingClientRect();
+    if (rect.height > vh + 4) {
+      if (event.deltaY > 0 && rect.bottom > vh + 4) return;
+      if (event.deltaY < 0 && rect.top < -4) return;
+    }
+  }
+
+  event.preventDefault();
+  const now = performance.now();
+  if (now < wheelLockedUntil || Math.abs(event.deltaY) < 4) return;
+
   const next = sectionOrder[current + (event.deltaY > 0 ? 1 : -1)];
   // Long enough to swallow the tail of a trackpad swipe.
   wheelLockedUntil = now + 1000;

@@ -1,460 +1,225 @@
-.explorer {
-  scroll-margin-top: calc(var(--nav-h) + 1.5rem);
-  display: grid;
-  grid-template-columns: clamp(14.5rem, 21vw, 22rem) minmax(0, 1fr);
-  gap: clamp(2rem, 4.5vw, 5rem);
-  align-items: start;
+/* Projects section: full breathing room and isometric cube framing on both sides. */
+.section {
+  height: auto !important;
+  min-height: 100svh;
+  padding-bottom: clamp(4.5rem, 10vh, 7.5rem) !important;
 }
 
-/* ── Catalogue ──────────────────────────────────────────────── */
-.index {
-  position: sticky;
-  top: calc(var(--nav-h) + 1.5rem);
-  isolation: isolate;
+/* Soft centre corridor scrim: high legibility in the middle while letting the
+   isometric cube fields frame the left and right edges. */
+.section::before {
+  background:
+    radial-gradient(ellipse 60% 82% at 50% 48%, rgba(6, 6, 6, 0.9), rgba(6, 6, 6, 0.72) 56%, rgba(6, 6, 6, 0.16) 86%, rgba(6, 6, 6, 0) 100%),
+    linear-gradient(to bottom, rgba(6, 6, 6, 0), rgba(6, 6, 6, 0.32) 6rem, rgba(6, 6, 6, 0.32) calc(100% - 6rem), rgba(6, 6, 6, 0)) !important;
 }
 
-/* A quiet plate behind the catalogue, so entries stay legible over an active field. */
-.index::before {
-  content: '';
-  position: absolute;
-  inset: -1.25rem -1.5rem -1.25rem calc(var(--gutter) * -1);
-  z-index: -1;
-  background: linear-gradient(to right, rgba(6, 6, 6, 0.9), rgba(6, 6, 6, 0.72) 70%, rgba(6, 6, 6, 0));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  mask-image: linear-gradient(to right, #000 78%, transparent);
-  -webkit-mask-image: linear-gradient(to right, #000 78%, transparent);
-  pointer-events: none;
-}
-
-.indexHead {
+.container {
+  width: 100%;
+  max-width: 66rem;
+  margin: 0 auto;
   display: flex;
-  justify-content: space-between;
-  padding-bottom: 0.7rem;
-  border-bottom: 1px solid var(--line);
-  color: var(--text-3);
+  flex-direction: column;
+  align-items: center;
 }
 
-.item,
-.sealed {
-  --tone: var(--cyan);
+/* ── Horizontal Project Selector ────────────────────────────── */
+.selectorWrap {
   position: relative;
   width: 100%;
+  max-width: 62rem;
+}
+
+.selector {
   display: grid;
-  grid-template-columns: 3.6rem 1fr auto;
-  align-items: start;
-  gap: 0.5rem;
-  padding: 0.85rem 0.5rem 0.85rem 0;
-  border-bottom: 1px solid var(--line-soft);
-  text-align: left;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0.95rem 1.25rem;
+  color: rgba(255, 255, 255, 0.54);
+  white-space: nowrap;
   transition:
-    padding var(--t-med) var(--ease-out),
-    background-color var(--t-med) ease;
+    color var(--t-fast) ease,
+    background var(--t-med) var(--ease-out);
 }
 
-.item[data-tone='blue'] {
-  --tone: #5c97ff;
-}
-.item[data-tone='violet'] {
-  --tone: #a08df0;
-}
-
-/* The selection marker is a trace along the entry's leading edge. */
-.item::before {
+.tab::after {
   content: '';
   position: absolute;
   left: 0;
-  top: -1px;
+  right: 0;
   bottom: -1px;
-  width: 2px;
-  background: var(--tone);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform var(--t-med) var(--ease-out);
-}
-
-.itemRef {
-  padding-top: 0.42rem;
-  color: var(--text-3);
-  transition: color var(--t-fast) ease;
-}
-
-.itemBody {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.itemName {
-  font-size: clamp(1.25rem, 1rem + 0.7vw, 1.6rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  color: var(--text-2);
-  transition: color var(--t-fast) ease;
-}
-
-.itemKind {
-  font-size: var(--fs-small);
-  color: var(--text-3);
-}
-
-.itemStack {
-  margin-top: 0.45rem;
-  font-size: 0.6875rem;
-  color: var(--text-3);
-  line-height: 1.6;
-}
-
-.itemState {
-  align-self: center;
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--text-3);
+  height: 1.5px;
+  background: #ececec;
+  transform: scaleX(0);
+  transform-origin: center;
   transition:
-    background-color var(--t-fast) ease,
-    border-color var(--t-fast) ease,
     transform var(--t-med) var(--ease-out),
-    box-shadow var(--t-med) ease;
+    opacity var(--t-fast) ease;
+  opacity: 0;
 }
 
-.item:hover,
-.item:focus-visible,
-.item[data-selected='true'],
-.item[data-lit='true'] {
-  padding-left: 1rem;
+.tabRef {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.34);
+  transition: color var(--t-fast) ease;
 }
 
-.item:hover::before,
-.item:focus-visible::before,
-.item[data-selected='true']::before,
-.item[data-lit='true']::before {
-  transform: scaleY(1);
-}
-
-.item:hover .itemName,
-.item:focus-visible .itemName,
-.item[data-selected='true'] .itemName,
-.item[data-lit='true'] .itemName {
-  color: var(--text);
-}
-
-.item:hover .itemRef,
-.item[data-selected='true'] .itemRef,
-.item[data-lit='true'] .itemRef {
-  color: var(--tone);
-}
-
-.item[data-selected='true'] {
-  background: linear-gradient(to right, rgba(24, 24, 25, 0.9), rgba(24, 24, 25, 0));
-}
-
-.item[data-selected='true'] .itemState {
-  background: var(--tone);
-  border-color: var(--tone);
-  transform: rotate(45deg);
-  box-shadow: 0 0 10px var(--tone);
-}
-
-.item[data-lit='true'] .itemState {
-  border-color: var(--tone);
-}
-
-/* When one system is open the others recede. */
-.explorer[data-inspecting='true'] .item[data-selected='false']:not(:hover):not(:focus-visible):not([data-lit='true']) {
-  opacity: 0.62;
-}
-
-.sealed {
-  border-bottom: 0;
-  opacity: 0.75;
-}
-
-.sealed .itemName {
-  font-size: 1.0625rem;
+.tabName {
+  font-size: 0.95rem;
+  font-weight: 450;
   letter-spacing: -0.015em;
 }
 
-.sealed .itemRef {
-  color: var(--violet);
+.tab:hover,
+.tab:focus-visible {
+  color: rgba(255, 255, 255, 0.85);
 }
 
-/* ── Bay ────────────────────────────────────────────────────── */
-.bay {
-  min-width: 0;
-  scroll-margin-top: calc(var(--nav-h) + 1rem);
+.tab:hover .tabRef,
+.tab:focus-visible .tabRef {
+  color: rgba(255, 255, 255, 0.54);
 }
 
-.standby {
-  position: relative;
-  border: 1px dashed var(--line);
-  padding: clamp(1.25rem, 2.4vw, 2rem);
-  background: rgba(12, 12, 13, 0.86);
+.tab[data-selected='true'] {
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.065) 100%);
 }
 
-.standbyHead {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  color: var(--text-3);
-  margin-bottom: 1rem;
+.tab[data-selected='true'] .tabRef {
+  color: rgba(255, 255, 255, 0.62);
 }
 
-.standbyHead span:last-child {
-  color: var(--text-2);
-}
-
-.standbyCanvas {
-  max-width: 880px;
-  margin: 0 auto;
-  animation: swap 500ms var(--ease-out);
-}
-
-@keyframes swap {
-  from {
-    opacity: 0;
-    transform: translate3d(8px, 0, 0);
-  }
-}
-
-.standbyImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-}
-
-.standbyText {
-  margin-top: 1.25rem;
-  max-width: 40rem;
-  font-size: 0.9375rem;
-  color: var(--text-2);
-}
-
-.standbyText strong {
-  font-weight: 500;
-  color: var(--text);
-}
-
-@media (max-width: 980px) {
-  .explorer {
-    grid-template-columns: 1fr;
-  }
-  .index {
-    position: relative;
-    top: 0;
-  }
-  /* Single column: the plate must stop at the page edge, not overhang it. */
-  .index::before {
-    right: calc(var(--gutter) * -1);
-    mask-image: none;
-    -webkit-mask-image: none;
-    background: rgba(6, 6, 6, 0.72);
-  }
-}
-
-@media (max-width: 640px) {
-  /* The wireframe preview needs width to read; small screens keep the prompt only. */
-  .standbyCanvas {
-    display: none;
-  }
-  .standbyHead {
-    margin-bottom: 0.75rem;
-  }
-  .standbyText {
-    margin-top: 0;
-  }
-  .itemStack {
-    display: none;
-  }
-}
-
-/* Fit mode: catalogue and bay share one screen; the bay fills the height. */
-@media (min-width: 1081px) and (min-height: 760px) {
-  .explorer {
-    flex: 1;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-    align-items: stretch;
-  }
-  .index {
-    position: relative;
-    top: 0;
-    align-self: start;
-  }
-  .item {
-    grid-template-columns: 3.3rem 1fr auto;
-    padding-block: clamp(0.5rem, 1.4vh, 0.9rem);
-  }
-  .itemName {
-    font-size: clamp(1.1rem, 2.7vh, 1.6rem);
-    white-space: nowrap;
-  }
-  .itemKind {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .bay {
-    height: 100%;
-    min-height: 0;
-  }
-  .standby {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-  .standbyCanvas {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-  }
-  .standbyCanvas svg {
-    height: 100%;
-  }
-  /* The screenshot keeps its shape and takes whatever height is free. */
-  .standbyCanvas[data-image='true'] {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .standbyImage {
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 100%;
-  }
-}
-
-/* The section heading, placed above the project list. */
-.title {
-  /* Sized to the list column, so it always sets in two lines. */
-  font-size: min(var(--fs-h2), calc(clamp(14.5rem, 21vw, 22rem) / 5.9));
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-  margin-bottom: clamp(1.25rem, 3vh, 2rem);
-}
-
-.title em {
-  font-style: normal;
-  color: var(--text-2);
-}
-
-/* Colour: the heading's second line in the palette sweep; each project's number in its own colour. */
-.title em {
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-.itemRef {
-  color: var(--tone);
-  opacity: 0.7;
-}
-
-.item:hover .itemRef,
-.item[data-selected='true'] .itemRef {
+.tab[data-selected='true']::after {
+  transform: scaleX(1);
   opacity: 1;
 }
 
-.item[data-selected='true'] {
-  background: linear-gradient(to right, rgba(var(--tone-rgb), 0.16), rgba(var(--tone-rgb), 0));
+.tab[data-lit='true']:not([data-selected='true']) {
+  color: #e6e6e6;
 }
 
-.itemState {
-  border-color: var(--tone);
+/* ── Animated Schematic Trace ───────────────────────────────── */
+.traceWrap {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  pointer-events: none;
 }
 
-/* The plate behind the project list is lighter, so the background reads through it. */
-.index::before {
-  background: linear-gradient(to right, rgba(6, 6, 6, 0.55), rgba(6, 6, 6, 0.4) 70%, rgba(6, 6, 6, 0));
+.traceSvg {
+  display: block;
+  width: 100%;
+  height: 40px;
+  overflow: visible;
 }
 
-.item[data-selected='true'] {
-  border-radius: 0 12px 12px 0;
+.tracePath {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: traceDraw 420ms var(--ease-out) both;
 }
 
-/* No plate behind the project list: it showed as a box with hard edges. */
-.index::before {
-  display: none;
+.tracePulse {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.22 1.2;
+  stroke-dashoffset: 0.22;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.85));
+  animation: tracePulse 680ms var(--ease-out) 100ms both;
 }
 
-/* One column: the open project sits in the list, directly under its row. */
-.inline {
-  padding: 0.75rem 0 1.5rem;
+.traceOriginHalo {
+  fill: rgba(255, 255, 255, 0.22);
 }
 
-@media (max-width: 980px) {
-  .item {
-    scroll-margin-top: calc(var(--nav-h) + 0.5rem);
+.traceOrigin {
+  fill: #ffffff;
+}
+
+.traceEnd {
+  fill: #060606;
+  stroke: rgba(255, 255, 255, 0.68);
+  stroke-width: 1.25;
+  animation: nodeWake 380ms var(--ease-out) 220ms both;
+}
+
+@keyframes traceDraw {
+  from {
+    stroke-dashoffset: 1;
   }
-  /* Keep the open project to the width of the screen: without these the
-     panel grows to fit its widest content (the tabs and the thumbnail row). */
-  .explorer {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .index,
-  .index ul,
-  .inline,
-  .inline .bay {
-    min-width: 0;
-    max-width: 100%;
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
-/* A dash of colour: each project's bullet takes its own colour with a soft
-   glow, in the same run as the service dots and technology pills. */
-.item[data-hue='1'] {
-  --dot: 245, 245, 245;
-}
-.item[data-hue='2'] {
-  --dot: 221, 221, 221;
-}
-.item[data-hue='3'] {
-  --dot: 197, 197, 197;
-}
-.item[data-hue='4'] {
-  --dot: 172, 172, 172;
-}
-.item[data-hue='5'] {
-  --dot: 147, 147, 147;
-}
-.item[data-hue='6'] {
-  --dot: 124, 124, 124;
+@keyframes tracePulse {
+  0% {
+    stroke-dashoffset: 0.22;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -1.1;
+    opacity: 0;
+  }
 }
 
-.item[data-hue] .itemState {
-  border-color: rgb(var(--dot));
-  background: color-mix(in srgb, rgb(var(--dot)) 30%, var(--bg));
-  box-shadow: 0 0 8px 1px rgba(var(--dot), 0.7);
+@keyframes nodeWake {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.item[data-hue]:hover .itemState,
-.item[data-hue]:focus-visible .itemState {
-  box-shadow: 0 0 12px 2px rgba(var(--dot), 0.9);
+/* ── Open Showcase Bay ──────────────────────────────────────── */
+.bay {
+  width: 100%;
+  min-width: 0;
 }
 
-.item[data-hue][data-selected='true'] .itemState {
-  background: rgb(var(--dot));
-  border-color: rgb(var(--dot));
-  box-shadow: 0 0 12px 2px rgba(var(--dot), 0.85);
-}
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 680px) {
+  .selector {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
 
-/* The row's number and the bar down its leading edge take the bullet's colour too. */
-.item[data-hue] .itemRef {
-  color: rgb(var(--dot));
-}
+  .selector::-webkit-scrollbar {
+    display: none;
+  }
 
-.item[data-hue]::before {
-  background: rgb(var(--dot));
-  box-shadow: 0 0 8px rgba(var(--dot), 0.6);
-}
+  .tab {
+    flex: 1 0 auto;
+    padding: 0.85rem 1.05rem;
+  }
 
-.item[data-hue='7'] {
-  --dot: 112, 112, 112;
+  .tabName {
+    font-size: 0.88rem;
+  }
 }

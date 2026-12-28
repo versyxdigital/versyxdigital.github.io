@@ -95,6 +95,12 @@ export interface ProjectLink {
   kind: 'live' | 'source' | 'docs';
 }
 
+export interface ProjectDetailSection {
+  id: string;
+  title: string;
+  body: string;
+}
+
 export type DiagramNodeKind = 'source' | 'process' | 'store' | 'transport' | 'surface' | 'external';
 
 export interface DiagramNode {
@@ -176,8 +182,10 @@ export interface Project {
   challenges: Maybe<string[]>;
   implementation: Maybe<string[]>;
   achievements: Maybe<string[]>;
-  /** Short verified facts shown as a data sheet. */
+  /** Short verified facts shown as a horizontal specification strip. */
   facts: { label: string; value: string }[];
+  /** Expandable plain-language notes shown beneath the specifications. */
+  details: ProjectDetailSection[];
   technologies: TechId[];
   /** Services this project is a clear example of. */
   services: ServiceId[];

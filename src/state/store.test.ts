@@ -19,10 +19,8 @@ describe('visual mode', () => {
   it('adopts a project’s field signature while it is inspected in the projects section', () => {
     const expected = {
       mkeditor: 'project:scan',
-      vigil: 'project:rings',
       versyxdesk: 'project:blocks',
-      edcs: 'project:stars',
-      omg: 'project:steps',
+      vigil: 'project:rings',
       wssh: 'project:rings',
     } as const;
     for (const [project, mode] of Object.entries(expected)) {
@@ -40,7 +38,7 @@ describe('visual mode', () => {
 
   it('always resolves to a mode the field knows', () => {
     for (const section of ['hero', 'about', 'tech', 'projects', 'contact'] as const) {
-      for (const selectedProject of [null, 'mkeditor', 'vigil', 'versyxdesk', 'edcs', 'omg', 'wssh', 'missing']) {
+      for (const selectedProject of [null, 'mkeditor', 'versyxdesk', 'vigil', 'wssh', 'missing']) {
         for (const selectedTech of [null, 'python']) {
           expect(fieldModes[resolveVisualMode({ activeSection: section, selectedProject, selectedTech })]).toBeDefined();
         }
@@ -80,8 +78,8 @@ describe('highlight', () => {
   it('lights the projects that exemplify a hovered service, and their technologies', () => {
     const h = resolveHighlight({ ...intent, hoveredService: 'apis' });
     expect(h.active).toBe(true);
-    expect([...h.projects]).toEqual(['vigil', 'versyxdesk', 'edcs']);
-    expect(h.techs.has('laravel')).toBe(true);
+    expect([...h.projects]).toEqual(['versyxdesk', 'vigil']);
+    expect(h.techs.has('rust')).toBe(true);
   });
 
   it('stays quiet for a service with nothing in the public catalogue', () => {

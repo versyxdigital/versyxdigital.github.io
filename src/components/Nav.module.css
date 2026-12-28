@@ -171,6 +171,7 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-end;
+  pointer-events: none;
 }
 
 .railTrack {
@@ -194,11 +195,13 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  justify-content: flex-end;
+  width: 1.5rem;
   height: 1px;
   padding: 0.6rem 0;
   box-sizing: content-box;
   margin: -0.6rem 0;
+  pointer-events: auto;
 }
 
 .railTick {
@@ -211,9 +214,12 @@
 }
 
 .railLabel {
+  position: absolute;
+  right: calc(100% + 0.55rem);
   color: var(--text-2);
   opacity: 0;
   transform: translateX(6px);
+  pointer-events: none;
   transition:
     opacity var(--t-fast) ease,
     transform var(--t-med) var(--ease-out);

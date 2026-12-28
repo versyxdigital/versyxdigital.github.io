@@ -1,437 +1,349 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pending } from '../components/Pending';
-import { TechChip } from '../components/TechChip';
-import { contentConfig, isPending, type Maybe, type Project } from '../content';
+import type { Project, ProjectLink } from '../content';
 import { useAnchor } from '../schematic/registry';
 import { useSystem } from '../state/store';
-import { Diagram, diagramWidth } from './Diagram';
 import styles from './Inspector.module.css';
 
-type Tab = 'architecture' | 'overview' | 'engineering' | 'stack';
-const tabs: { id: Tab; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'architecture', label: 'How it works' },
-  { id: 'engineering', label: 'How it was built' },
-  { id: 'stack', label: 'Technology & links' },
-];
+const pad2 = (n: number): string => String(n).padStart(2, '0');
 
-const linkGlyph = { live: '↗', source: '</>', docs: '§' } as const;
+function GlobeIcon() {
+  return (
+    <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9" cy="9" r="7" />
+      <path d="M2.4 9h13.2" />
+      <path d="M9 2c1.9 2 3 4.4 3 7s-1.1 5-3 7c-1.9-2-3-4.4-3-7s1.1-5 3-7Z" />
+    </svg>
+  );
+}
 
-/** A project with a screenshot opens on it; one without opens on its diagram. */
-const firstTab = (project: Project): Tab => (project.images?.length ? 'overview' : 'architecture');
+function CodeIcon() {
+  return (
+    <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6.2 5.4 2.8 9l3.4 3.6" />
+      <path d="M11.8 5.4 15.2 9l-3.4 3.6" />
+      <path d="m10.2 4.2-2.4 9.6" />
+    </svg>
+  );
+}
+
+function ChevronIcon({ dir }: { dir: 'left' | 'right' }) {
+  return (
+    <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {dir === 'left' ? <path d="M11.25 4.5 6.75 9l4.5 4.5" /> : <path d="M6.75 4.5 11.25 9l-4.5 4.5" />}
+    </svg>
+  );
+}
+
+function ExpandIcon() {
+  return (
+    <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6.5 3H3v3.5" />
+      <path d="M11.5 3H15v3.5" />
+      <path d="M15 11.5V15h-3.5" />
+      <path d="M3 11.5V15h3.5" />
+    </svg>
+  );
+}
+
+function LinkIcon({ kind }: { kind: ProjectLink['kind'] }) {
+  return kind === 'live' ? <GlobeIcon /> : <CodeIcon />;
+}
 
 /**
- * The showcase on a project's overview: one screenshot at a time, with small
- * buttons underneath to switch between them when there are several. A video
- * is the last of those buttons; its player loads only when it is chosen.
+ * Large, centred interactive screenshot gallery with flanking navigation arrows,
+ * zero-padded slide metadata, progress bars, and a full-resolution lightbox.
  */
-function Media({ project }: { project: Project }) {
+function Gallery({ project }: { project: Project }) {
   const images = project.images ?? [];
   const [index, setIndex] = useState(0);
-  const image = images[index];
-  const count = images.length + (project.video ? 1 : 0);
-
-  // The lightbox: the image opens large over the page, with no navigation away.
   const [zoomed, setZoomed] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  const image = images[index];
+  const hasMultiple = images.length > 1;
+
+  const step = (by: number): void => {
+    if (images.length <= 1) return;
+    setIndex((i) => (i + by + images.length) % images.length);
+  };
+
+  const openLightbox = (trigger?: HTMLElement | null): void => {
+    returnFocusRef.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    setZoomed(true);
+  };
+
+  const closeLightbox = (): void => {
+    setZoomed(false);
+    requestAnimationFrame(() => {
+      returnFocusRef.current?.focus({ preventScroll: true });
+    });
+  };
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !zoomed) return;
     if (!dialog.open) dialog.showModal();
-    // Hold the page still behind it (the section scrolling checks for this too).
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = '';
       if (dialog.open) dialog.close();
     };
   }, [zoomed]);
-  const step = (by: number): void => {
-    if (images.length > 1) setIndex((i) => (Math.min(i, images.length - 1) + by + images.length) % images.length);
-  };
+
+  if (!image) return null;
 
   return (
     <>
-    <figure className={styles.shot}>
-      {image ? (
-        <a
-          href={image.src}
-          onClick={(event) => {
-            // A plain link without JavaScript; with it, the image opens in the lightbox instead.
+      <div
+        className={styles.gallery}
+        onKeyDown={(event) => {
+          if (zoomed || !hasMultiple) return;
+          if (event.key === 'ArrowRight') {
             event.preventDefault();
-            setZoomed(true);
-          }}
-        >
-          <img key={image.src} src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
-          <span className="visually-hidden"> (opens a larger view)</span>
-        </a>
-      ) : (
-        project.video && (
-          <div className={styles.video}>
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${project.video.youtubeId}`}
-              title={project.video.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
-          </div>
-        )
-      )}
-      <figcaption className={styles.shotCaption}>
-        <span>{image ? image.caption : project.video?.title}</span>
-        {image && (
-          <span className="mono" aria-hidden="true">
-            Select to enlarge
-          </span>
-        )}
-      </figcaption>
-      {count > 1 && (
-        <div className={styles.thumbs} role="group" aria-label="Screenshots and video">
-          {images.map((item, i) => (
+            step(1);
+          } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            step(-1);
+          }
+        }}
+      >
+        <div className={styles.stageRow}>
+          {hasMultiple && (
             <button
-              key={item.src}
               type="button"
-              className={styles.thumb}
-              aria-pressed={index === i}
-              aria-label={`Screenshot ${i + 1}${item.caption ? `: ${item.caption}` : ''}`}
-              onClick={() => setIndex(i)}
+              className={`${styles.navArrow} ${styles.navPrev}`}
+              onClick={() => step(-1)}
+              aria-label="Previous screenshot"
             >
-              <img src={item.thumb ?? item.src} alt="" width={item.width} height={item.height} loading="lazy" decoding="async" />
+              <ChevronIcon dir="left" />
             </button>
-          ))}
-          {project.video && (
+          )}
+
+          <figure className={styles.stageFigure}>
+            <a
+              className={styles.stageLink}
+              href={image.src}
+              onClick={(event) => {
+                event.preventDefault();
+                openLightbox(event.currentTarget);
+              }}
+            >
+              <img
+                key={image.src}
+                className={styles.stageImage}
+                src={image.src}
+                alt={image.alt}
+                width={image.width}
+                height={image.height}
+                decoding="async"
+              />
+              <span className="visually-hidden"> (open larger view)</span>
+            </a>
+          </figure>
+
+          {hasMultiple && (
             <button
               type="button"
-              className={`mono ${styles.thumb}`}
-              aria-pressed={index === images.length}
-              aria-label={`Video: ${project.video.title}`}
-              onClick={() => setIndex(images.length)}
+              className={`${styles.navArrow} ${styles.navNext}`}
+              onClick={() => step(1)}
+              aria-label="Next screenshot"
             >
-              <span aria-hidden="true">▶ Video</span>
+              <ChevronIcon dir="right" />
             </button>
           )}
         </div>
-      )}
-    </figure>
 
-    {zoomed && image && (
-      <dialog
-        ref={dialogRef}
-        className={styles.lightbox}
-        aria-label={`${project.name} screenshot`}
-        onClose={() => setZoomed(false)}
-        onClick={(event) => {
-          // A click on the dark surround, not on the image or a control, closes it.
-          if (event.target === event.currentTarget) setZoomed(false);
-        }}
-        onKeyDown={(event) => {
-          // Keep keys inside the lightbox: Escape must not also close the project behind it.
-          event.stopPropagation();
-          if (event.key === 'ArrowRight') step(1);
-          if (event.key === 'ArrowLeft') step(-1);
-        }}
-      >
-        <figure className={styles.lightboxFigure}>
-          <img key={image.src} src={image.src} alt={image.alt} width={image.width} height={image.height} />
-          <figcaption className={styles.lightboxBar}>
-            <span>{image.caption}</span>
-            <span className={styles.lightboxControls}>
-              {images.length > 1 && (
-                <>
-                  <button type="button" className="mono" onClick={() => step(-1)} aria-label="Previous image">
-                    ←
-                  </button>
-                  <span className="mono" aria-live="polite">
-                    {index + 1} / {images.length}
-                  </span>
-                  <button type="button" className="mono" onClick={() => step(1)} aria-label="Next image">
-                    →
-                  </button>
-                </>
-              )}
-              <button type="button" className="mono" onClick={() => setZoomed(false)}>
-                Close ×
-              </button>
+        <div className={styles.galleryMeta}>
+          <div className={styles.captionGroup}>
+            <span className={`mono ${styles.counter}`} aria-live="polite">
+              {pad2(index + 1)} <span aria-hidden="true">/</span> {pad2(images.length)}
             </span>
-          </figcaption>
-        </figure>
-      </dialog>
-    )}
+            {image.caption && <p className={styles.caption}>{image.caption}</p>}
+          </div>
+
+          <div className={styles.galleryControls}>
+            {hasMultiple && (
+              <div className={styles.indicators} role="group" aria-label="Choose a screenshot">
+                {images.map((item, i) => (
+                  <button
+                    key={item.src}
+                    type="button"
+                    className={styles.indicator}
+                    aria-pressed={index === i}
+                    aria-label={`Screenshot ${i + 1} of ${images.length}${item.caption ? `: ${item.caption}` : ''}`}
+                    onClick={() => setIndex(i)}
+                  >
+                    <span className={styles.indicatorBar} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              className={styles.expandButton}
+              onClick={(event) => openLightbox(event.currentTarget)}
+              aria-label={`Expand ${project.name} screenshot`}
+              title="Expand screenshot"
+            >
+              <ExpandIcon />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {zoomed && (
+        <dialog
+          ref={dialogRef}
+          className={styles.lightbox}
+          aria-label={`${project.name} screenshot viewer`}
+          onClose={closeLightbox}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeLightbox();
+          }}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === 'ArrowRight') step(1);
+            if (event.key === 'ArrowLeft') step(-1);
+          }}
+        >
+          <figure className={styles.lightboxFigure}>
+            <div className={styles.lightboxFrame}>
+              <img key={image.src} src={image.src} alt={image.alt} width={image.width} height={image.height} />
+            </div>
+            <figcaption className={styles.lightboxBar}>
+              <div className={styles.lightboxCaptionGroup}>
+                <span className={`mono ${styles.counter}`}>
+                  {pad2(index + 1)} / {pad2(images.length)}
+                </span>
+                {image.caption && <span>{image.caption}</span>}
+              </div>
+              <span className={styles.lightboxControls}>
+                {hasMultiple && (
+                  <>
+                    <button type="button" className={styles.lightboxIconBtn} onClick={() => step(-1)} aria-label="Previous screenshot">
+                      <ChevronIcon dir="left" />
+                    </button>
+                    <button type="button" className={styles.lightboxIconBtn} onClick={() => step(1)} aria-label="Next screenshot">
+                      <ChevronIcon dir="right" />
+                    </button>
+                  </>
+                )}
+                <button type="button" className={`mono ${styles.lightboxClose}`} onClick={closeLightbox}>
+                  Close
+                </button>
+              </span>
+            </figcaption>
+          </figure>
+        </dialog>
+      )}
     </>
   );
 }
 
-/** True when a field has content to show: written, or a placeholder that is switched on. */
-const shown = (value: Maybe<unknown>): boolean => !isPending(value) || contentConfig.showPendingFields;
-
-function ListOrPending({ value, label }: { value: Maybe<string[]>; label: string }) {
-  if (isPending(value)) return <Pending value={value} label={label} />;
-  return (
-    <ul className={styles.list}>
-      {value.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
-
 /**
- * The project inspector: the open state of the projects section.
- *
- * It is one panel sized to the space it is given, so on desktop a project
- * never runs off the screen. The header says what the project is; the tabs
- * hold everything else. A project with a screenshot opens on its overview,
- * image first; one without opens on its diagram. Only the tab body scrolls,
- * and only when a tab has more to say than fits.
+ * Miniature product landing page for the active project:
+ * centred header & actions, open interactive gallery, horizontal specifications,
+ * and expandable plain-language implementation details.
  */
-export function Inspector({ project, onClose, focusOnOpen = true }: { project: Project; onClose: () => void; focusOnOpen?: boolean }) {
-  const [tab, setTab] = useState<Tab>(() => firstTab(project));
-  const [stage, setStage] = useState<string | null>(null);
+export function Inspector({ project, focusOnOpen = false }: { project: Project; focusOnOpen?: boolean }) {
   const transition = useSystem((s) => s.transition);
   const anchor = useAnchor<HTMLElement>('inspector');
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set(project.details.map((d) => d.id)));
 
   useEffect(() => {
-    setTab(firstTab(project));
-    setStage(null);
-    // Move focus into the inspector so keyboard and screen-reader users land on it.
-    // Not for the project shown by default on page load: that would pull focus down the page.
+    setOpenIds(new Set(project.details.map((d) => d.id)));
     if (focusOnOpen) headingRef.current?.focus({ preventScroll: true });
-    // Keyed on the id: the project object itself is stable content.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project.id]);
 
-  const activeStage = project.diagram.nodes.find((n) => n.id === stage);
-  const lead = project.images?.[0];
-
-  const onTabKey = (event: React.KeyboardEvent, index: number): void => {
-    const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-    if (delta === 0) return;
-    event.preventDefault();
-    const next = (index + delta + tabs.length) % tabs.length;
-    setTab(tabs[next]!.id);
-    tabRefs.current[next]?.focus();
+  const toggleDetail = (id: string): void => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
+
+  const hasLiveLink = project.links.some((link) => link.kind === 'live');
 
   return (
     <article
       ref={anchor}
-      className={styles.inspector}
+      className={styles.showcase}
       data-hue={Number(project.ref)}
       data-tone={project.tone}
       data-phase={transition}
-      aria-labelledby={`inspect-${project.id}`}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') onClose();
-      }}
+      role="tabpanel"
+      id={`panel-${project.id}`}
+      aria-labelledby={`tab-${project.id}`}
     >
-      <header className={styles.head}>
-        <div>
-          <p className={`mono ${styles.ref}`}>
-            {project.ref} <span>· {project.kind}</span>
-          </p>
-          <h3 id={`inspect-${project.id}`} ref={headingRef} tabIndex={-1} className={styles.name}>
-            {project.name}
-          </h3>
-          <p className={styles.tagline}>{project.tagline}</p>
-        </div>
-        <div className={styles.headActions}>
-          {project.links.map((link) => (
-            <a key={link.href} className={`mono ${styles.link}`} href={link.href} target="_blank" rel="noreferrer noopener">
-              <span aria-hidden="true">{linkGlyph[link.kind]}</span>
-              {link.label}
-              <span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          ))}
+      <header className={styles.hero}>
+        <p className={`mono ${styles.eyebrow}`}>{project.kind}</p>
+        <h3 id={`inspect-${project.id}`} ref={headingRef} tabIndex={-1} className={styles.name}>
+          {project.name}
+        </h3>
+        <p className={styles.summary}>{project.tagline}</p>
+
+        <div className={styles.actions}>
+          {project.links.map((link) => {
+            const isPrimary = link.kind === 'live' || (!hasLiveLink && link.kind === 'source');
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className={`${styles.action} ${isPrimary ? styles.actionPrimary : styles.actionSecondary}`}
+              >
+                <LinkIcon kind={link.kind} />
+                <span>{link.label}</span>
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            );
+          })}
         </div>
       </header>
 
-      <div className={styles.tabs} role="tablist" aria-label={`${project.name} detail`}>
-        {tabs.map((t, i) => (
-          <button
-            key={t.id}
-            ref={(el) => {
-              tabRefs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`tab-${project.id}-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls={`panel-${project.id}-${t.id}`}
-            tabIndex={tab === t.id ? 0 : -1}
-            className={`mono ${styles.tab}`}
-            onClick={() => setTab(t.id)}
-            onKeyDown={(event) => onTabKey(event, i)}
-          >
-            <span className={styles.tabIndex}>{String(i + 1).padStart(2, '0')}</span>
-            {t.label}
-          </button>
+      <Gallery key={project.id} project={project} />
+
+      <dl className={styles.specs} aria-label={`${project.name} technical specifications`}>
+        {project.facts.map((fact) => (
+          <div key={fact.label} className={styles.spec}>
+            <dt className={`mono ${styles.specLabel}`}>{fact.label}</dt>
+            <dd className={styles.specValue}>{fact.value}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
-      <div
-        key={tab}
-        className={styles.panel}
-        data-tab={tab}
-        role="tabpanel"
-        id={`panel-${project.id}-${tab}`}
-        aria-labelledby={`tab-${project.id}-${tab}`}
-        tabIndex={0}
-      >
-        {tab === 'architecture' && (
-          <div className={styles.architecture}>
-            <figure className={styles.figure}>
-              <div className={styles.scroller} tabIndex={0} role="group" aria-label={`${project.name} architecture diagram`}>
-                <div className={styles.canvas} style={{ '--natural': `${diagramWidth(project.diagram)}px` } as React.CSSProperties}>
-                  <Diagram diagram={project.diagram} tone={project.tone} id={`d-${project.id}`} activeStage={stage} onStage={setStage} />
+      <div className={styles.details}>
+        {project.details.map((section) => {
+          const isOpen = openIds.has(section.id);
+          const panelId = `detail-${project.id}-${section.id}`;
+          return (
+            <div key={section.id} className={styles.detailItem} data-open={isOpen}>
+              <h4 className={styles.detailHeading}>
+                <button
+                  type="button"
+                  className={styles.detailTrigger}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => toggleDetail(section.id)}
+                >
+                  <span>{section.title}</span>
+                  <span className={styles.detailIcon} aria-hidden="true" />
+                </button>
+              </h4>
+              <div id={panelId} className={styles.detailCollapse} aria-hidden={!isOpen}>
+                <div className={styles.detailInner}>
+                  <p className={styles.detailBody}>{section.body}</p>
                 </div>
               </div>
-              <figcaption className={styles.caption}>
-                <span className="mono">Fig. {project.ref}</span>
-                {project.diagram.caption}
-                <span className={`mono ${styles.pan}`} aria-hidden="true">
-                  ↔ Pan
-                </span>
-              </figcaption>
-            </figure>
-
-            {/* Small screens: every stage as a button, so nothing depends on panning the drawing. */}
-            <div className={styles.stageList} role="group" aria-label="Diagram stages">
-              {[...project.diagram.nodes]
-                .sort((a, b) => a.col - b.col || a.row - b.row)
-                .map((node) => (
-                  <button
-                    key={node.id}
-                    type="button"
-                    className={`mono ${styles.stageButton}`}
-                    aria-pressed={stage === node.id}
-                    onClick={() => setStage(stage === node.id ? null : node.id)}
-                  >
-                    {node.label}
-                  </button>
-                ))}
             </div>
-
-            <div className={styles.stage} aria-live="polite" data-open={activeStage !== undefined}>
-              {activeStage ? (
-                <div key={activeStage.id} className={styles.stageBody}>
-                  <div>
-                    <p className={styles.stageTitle}>
-                      <span className={`mono ${styles.stageKind}`}>{activeStage.kind}</span>
-                      {activeStage.label}
-                      {activeStage.sub && <span> — {activeStage.sub}</span>}
-                    </p>
-                    <p className={styles.stageText}>{activeStage.detail}</p>
-                  </div>
-                  {activeStage.tech && activeStage.tech.length > 0 && (
-                    <div className={styles.chips}>
-                      {activeStage.tech.map((id) => (
-                        <TechChip key={id} id={id} />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <p className={styles.stageHint}>
-                  {/* In fit mode the figure caption moves here, so the drawing gets its height. */}
-                  <span className={styles.hintCaption}>
-                    <span className="mono">Fig. {project.ref}</span>
-                    {project.diagram.caption}
-                  </span>
-                  <span className="mono">Select a part of the diagram to read about it</span>
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {tab === 'overview' && (
-          <div
-            className={styles.overview}
-            data-image={lead !== undefined}
-            data-multi={(project.images?.length ?? 0) + (project.video ? 1 : 0) > 1}
-            style={lead ? ({ '--ratio': lead.width / lead.height } as React.CSSProperties) : undefined}
-          >
-            {lead && <Media project={project} />}
-            <div className={styles.prose}>
-              <p>{project.description}</p>
-              {shown(project.purpose) && (
-                <>
-                  <h4 className="mono">Purpose</h4>
-                  {isPending(project.purpose) ? <Pending value={project.purpose} label="purpose" /> : <p>{project.purpose}</p>}
-                </>
-              )}
-            </div>
-            <dl className={styles.facts}>
-              {project.facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt className="mono">{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
-
-        {tab === 'engineering' && (
-          <div className={styles.columns} data-single={!shown(project.challenges) && !shown(project.achievements)}>
-            <div className={styles.prose}>
-              <h4 className="mono">Implementation</h4>
-              <ListOrPending value={project.implementation} label="implementation" />
-            </div>
-            {(shown(project.challenges) || shown(project.achievements)) && (
-              <div className={styles.prose}>
-                {shown(project.challenges) && (
-                  <>
-                    <h4 className="mono">Challenges</h4>
-                    <ListOrPending value={project.challenges} label="challenges" />
-                  </>
-                )}
-                {shown(project.achievements) && (
-                  <>
-                    <h4 className="mono">Outcomes</h4>
-                    <ListOrPending value={project.achievements} label="outcomes" />
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {tab === 'stack' && (
-          <div className={styles.columns}>
-            <div className={styles.prose}>
-              <h4 className="mono">Technologies</h4>
-              <div className={styles.chips}>
-                {project.technologies.map((id) => (
-                  <TechChip key={id} id={id} anchor />
-                ))}
-              </div>
-              {contentConfig.showTechnologies && <p className={styles.fine}>Select a technology to see it in the Technologies section.</p>}
-            </div>
-            <div className={styles.prose}>
-              <h4 className="mono">Links</h4>
-              <ul className={styles.links}>
-                {project.links.map((link) => (
-                  <li key={link.href}>
-                    <a href={link.href} target="_blank" rel="noreferrer noopener">
-                      <span className="mono">{link.label}</span>
-                      <span className={styles.url}>{link.href.replace(/^https?:\/\//, '')}</span>
-                      <span className="visually-hidden"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <h4 className="mono">Sources</h4>
-              <p className={styles.fine}>
-                Details taken from {project.sources.includes('site') ? 'the project’s own site' : ''}
-                {project.sources.includes('site') && project.sources.includes('repository') ? ' and ' : ''}
-                {project.sources.includes('repository') ? 'the public repository documentation' : ''}.
-              </p>
-            </div>
-          </div>
-        )}
+          );
+        })}
       </div>
     </article>
   );
