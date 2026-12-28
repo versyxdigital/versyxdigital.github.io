@@ -1,6 +1,29 @@
 (() => {
   "use strict";
 
+  const i18n = () => window.VersyxI18n || null;
+  const tr = (key, fallback, params) => {
+    const api = i18n();
+    if (api && typeof api.t === "function") {
+      return api.t(key, params);
+    }
+    if (!params) return fallback;
+    return fallback.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) =>
+      Object.prototype.hasOwnProperty.call(params, k) ? String(params[k]) : m
+    );
+  };
+  const trPlural = (baseKey, n, fallbackOne, fallbackOther, params) => {
+    const api = i18n();
+    if (api && typeof api.tPlural === "function") {
+      return api.tPlural(baseKey, n, params);
+    }
+    const tpl = n === 1 ? fallbackOne : fallbackOther;
+    const merged = { ...(params || {}), n };
+    return tpl.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) =>
+      Object.prototype.hasOwnProperty.call(merged, k) ? String(merged[k]) : m
+    );
+  };
+
   // 1. Mobile navigation drawer
   const mobileToggle = document.querySelector("[data-mobile-toggle]");
   const mobileNav = document.getElementById("mobile-nav");
@@ -154,7 +177,10 @@
   let activeTourData = null;
 
   if (tourTabs.length && tourImg && tourLabel && tourCaption) {
+    let currentTourTab = tourTabs[0];
+
     const applyTab = (tab, animate) => {
+      currentTourTab = tab;
       tourTabs.forEach((btn) => {
         const isCurrent = btn === tab;
         btn.classList.toggle("is-active", isCurrent);
@@ -191,6 +217,10 @@
 
     tourTabs.forEach((tab) => {
       tab.addEventListener("click", () => applyTab(tab, true));
+    });
+
+    window.addEventListener("versyxdesk:langchange", () => {
+      if (currentTourTab) applyTab(currentTourTab, false);
     });
   }
 
@@ -240,35 +270,41 @@
 
   // Build deduplicated ordered list of all product screenshots
   const rawTriggers = Array.from(document.querySelectorAll("[data-lightbox-trigger]"));
-  const slides = [];
-  const srcToIndex = new Map();
+  let slides = [];
+  let srcToIndex = new Map();
 
-  const registerSlide = (item) => {
-    if (!item.src) return;
-    if (!srcToIndex.has(item.src)) {
-      srcToIndex.set(item.src, slides.length);
-      slides.push(item);
-    }
+  const rebuildSlides = () => {
+    slides = [];
+    srcToIndex = new Map();
+    const registerSlide = (item) => {
+      if (!item.src) return;
+      if (!srcToIndex.has(item.src)) {
+        srcToIndex.set(item.src, slides.length);
+        slides.push(item);
+      }
+    };
+
+    tourTabs.forEach((tab) => {
+      registerSlide({
+        src: tab.dataset.img || "",
+        alt: tab.dataset.alt || "",
+        title: tab.dataset.label || "",
+        caption: tab.dataset.caption || "",
+      });
+    });
+
+    rawTriggers.forEach((btn) => {
+      const imgEl = btn.querySelector("img");
+      registerSlide({
+        src: btn.dataset.img || (imgEl ? imgEl.getAttribute("src") : "") || "",
+        alt: imgEl ? imgEl.getAttribute("alt") || "" : "",
+        title: btn.dataset.title || "",
+        caption: btn.dataset.caption || "",
+      });
+    });
   };
 
-  tourTabs.forEach((tab) => {
-    registerSlide({
-      src: tab.dataset.img || "",
-      alt: tab.dataset.alt || "",
-      title: tab.dataset.label || "",
-      caption: tab.dataset.caption || "",
-    });
-  });
-
-  rawTriggers.forEach((btn) => {
-    const imgEl = btn.querySelector("img");
-    registerSlide({
-      src: btn.dataset.img || (imgEl ? imgEl.getAttribute("src") : "") || "",
-      alt: imgEl ? imgEl.getAttribute("alt") || "" : "",
-      title: btn.dataset.title || "",
-      caption: btn.dataset.caption || "",
-    });
-  });
+  rebuildSlides();
 
   let currentSlide = 0;
   let lastFocused = null;
@@ -283,6 +319,13 @@
     lbCaption.textContent = item.caption;
     lbCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
   };
+
+  window.addEventListener("versyxdesk:langchange", () => {
+    rebuildSlides();
+    if (lightbox && !lightbox.hidden) {
+      renderSlide(currentSlide);
+    }
+  });
 
   const openLightbox = (src, triggerEl) => {
     if (!lightbox || !slides.length) return;
@@ -416,13 +459,19 @@
 
       if (crateHintEl) {
         if (state.hoverLabel) {
-          crateHintEl.textContent = `Showing: ${state.hoverLabel}`;
+          crateHintEl.textContent = tr("ui.rm_crate_showing", "Showing: {label}", {
+            label: state.hoverLabel,
+          });
         } else if (state.crate) {
-          crateHintEl.textContent = `Filtered to versyxdesk-${state.crate} (click to clear)`;
+          crateHintEl.textContent = tr(
+            "ui.rm_crate_filtered",
+            "Filtered to versyxdesk-{crate} (click to clear)",
+            { crate: state.crate }
+          );
         } else if (state.mode === "matrix") {
-          crateHintEl.textContent = "Click any component to filter";
+          crateHintEl.textContent = tr("ui.rm_crate_click", "Click any component to filter");
         } else {
-          crateHintEl.textContent = "Hover any card to highlight";
+          crateHintEl.textContent = tr("ui.rm_crate_hover", "Hover any card to highlight");
         }
       }
     };
@@ -480,7 +529,8 @@
           if (href) {
             releaseLinkEl.hidden = false;
             releaseLinkEl.setAttribute("href", href);
-            releaseTextEl.textContent = node.dataset.rmReleaseLabel || "View release";
+            releaseTextEl.textContent =
+              node.dataset.rmReleaseLabel || tr("ui.rm_view_release", "View release");
           } else {
             releaseLinkEl.hidden = true;
           }
@@ -489,25 +539,37 @@
         if (prevBtn && prevLabel) {
           const prevNode = idx > 0 ? nodes[idx - 1] : null;
           prevBtn.disabled = !prevNode;
-          prevLabel.textContent = prevNode ? prevNode.dataset.rmShort || "Previous" : "Start";
+          prevLabel.textContent = prevNode
+            ? prevNode.dataset.rmShort || tr("ui.previous", "Previous")
+            : tr("ui.start", "Start");
         }
         if (nextBtn && nextLabel) {
           const nextNode = idx < nodes.length - 1 ? nodes[idx + 1] : null;
           nextBtn.disabled = !nextNode;
-          nextLabel.textContent = nextNode ? nextNode.dataset.rmShort || "Next" : "End";
+          nextLabel.textContent = nextNode
+            ? nextNode.dataset.rmShort || tr("ui.next", "Next")
+            : tr("ui.end", "End");
         }
       } else {
         if (filtersEl) filtersEl.hidden = false;
         if (statusGroup) statusGroup.hidden = false;
 
         if (eyebrowEl) {
-          eyebrowEl.textContent = `ALL CAPABILITIES · ${cards.length} TRACKED`;
+          eyebrowEl.textContent = tr(
+            "ui.rm_matrix_eyebrow",
+            "ALL CAPABILITIES · {total} TRACKED",
+            { total: cards.length }
+          );
           eyebrowEl.classList.remove("is-next", "is-planned", "is-backlog");
         }
-        if (titleEl) titleEl.textContent = "All Tracked Capabilities";
+        if (titleEl) {
+          titleEl.textContent = tr("ui.rm_matrix_title", "All Tracked Capabilities");
+        }
         if (summaryEl) {
-          summaryEl.textContent =
-            "Filter every shipped and planned feature by release status, category, or app component.";
+          summaryEl.textContent = tr(
+            "ui.rm_matrix_summary",
+            "Filter every shipped and planned feature by release status, category, or app component."
+          );
         }
         if (releaseLinkEl) releaseLinkEl.hidden = true;
       }
@@ -557,12 +619,21 @@
         emptyEl.hidden = visibleCount > 0;
       }
       if (countEl) {
-        const noun = visibleCount === 1 ? "capability" : "capabilities";
         if (isTimeline && node) {
           const msNum = String(idx + 1).padStart(2, "0");
-          countEl.textContent = `Showing ${visibleCount} ${noun} in Milestone ${msNum}`;
+          countEl.textContent = trPlural(
+            "ui.rm_count_timeline",
+            visibleCount,
+            "Showing {n} capability in Milestone {ms}",
+            "Showing {n} capabilities in Milestone {ms}",
+            { ms: msNum }
+          );
         } else {
-          countEl.textContent = `Showing ${visibleCount} of ${cards.length} tracked capabilities`;
+          countEl.textContent = tr(
+            "ui.rm_count_matrix",
+            "Showing {n} of {total} tracked capabilities",
+            { n: visibleCount, total: cards.length }
+          );
         }
       }
 
@@ -740,6 +811,7 @@
     }
 
     updateRoadmap();
+    window.addEventListener("versyxdesk:langchange", () => updateRoadmap());
   }
 
   // 5b. Interactive Help Guides reader & code copy buttons
@@ -780,17 +852,20 @@
       });
 
       if (counterEl) {
-        counterEl.textContent = `Guide ${clamped + 1} of ${guideTabs.length}`;
+        counterEl.textContent = tr("ui.guide_counter", "Guide {current} of {total}", {
+          current: clamped + 1,
+          total: guideTabs.length,
+        });
       }
       if (prevBtn && prevLabel) {
         const prevTab = clamped > 0 ? guideTabs[clamped - 1] : null;
         prevBtn.disabled = !prevTab;
-        prevLabel.textContent = prevTab ? guideTitle(prevTab) : "Start";
+        prevLabel.textContent = prevTab ? guideTitle(prevTab) : tr("ui.start", "Start");
       }
       if (nextBtn && nextLabel) {
         const nextTab = clamped < guideTabs.length - 1 ? guideTabs[clamped + 1] : null;
         nextBtn.disabled = !nextTab;
-        nextLabel.textContent = nextTab ? guideTitle(nextTab) : "End";
+        nextLabel.textContent = nextTab ? guideTitle(nextTab) : tr("ui.end", "End");
       }
 
       if (opts.focus) {
@@ -855,6 +930,9 @@
     selectGuide(0, { instant: true });
     applyGuideHash(false);
     window.addEventListener("hashchange", () => applyGuideHash(true));
+    window.addEventListener("versyxdesk:langchange", () =>
+      selectGuide(activeGuideIndex, { instant: true })
+    );
 
     // Copy buttons inside Help Guides code snippets
     const copyButtons = Array.from(guidesRoot.querySelectorAll("[data-copy-code]"));
@@ -894,11 +972,11 @@
 
         if (copied) {
           const label = btn.querySelector("span");
-          if (label) label.textContent = "Copied";
+          if (label) label.textContent = tr("ui.copied", "Copied");
           btn.classList.add("is-copied");
           if (resetTimer !== null) clearTimeout(resetTimer);
           resetTimer = setTimeout(() => {
-            if (label) label.textContent = "Copy";
+            if (label) label.textContent = tr("ui.copy", "Copy");
             btn.classList.remove("is-copied");
             resetTimer = null;
           }, 1800);
@@ -971,7 +1049,7 @@
     };
 
     const applyRelease = ({ tag, url }) => {
-      releaseTagEls.forEach((el) => {
+      document.querySelectorAll("[data-release-tag]").forEach((el) => {
         el.textContent = tag;
       });
       releaseLinkEls.forEach((el) => {
@@ -983,6 +1061,10 @@
           el.setAttribute("title", template.replace(/\{tag\}/g, () => tag));
         }
       });
+      const api = i18n();
+      if (api && typeof api.setReleaseTag === "function") {
+        api.setReleaseTag(tag);
+      }
     };
 
     const readCachedRelease = () => {

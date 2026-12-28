@@ -4,14 +4,13 @@ import { VersyxMark } from './VersyxMark';
 import styles from './Nav.module.css';
 
 interface NavItem {
-  id: 'services' | 'products' | 'studio';
+  id: 'services' | 'products';
   label: string;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
   { id: 'services', label: 'Services' },
   { id: 'products', label: 'Our products' },
-  { id: 'studio', label: 'Studio' },
 ];
 
 export function Nav() {

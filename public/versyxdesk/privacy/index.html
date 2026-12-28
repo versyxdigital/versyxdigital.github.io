@@ -576,14 +576,19 @@
               self-hosted directly on <code>versyx.digital</code>.
             </li>
             <li>
-              <strong>Live release badge on the landing page:</strong> Visiting the main landing
-              page (<code>https://versyx.digital/versyxdesk/</code>) runs a small script
-              (<code>app.js</code>) that fetches
-              <code>https://api.github.com/repos/versyxdigital/versyxdesk/releases/latest</code>
-              with <code>credentials: "omit"</code> to keep the download version label current, and
-              caches the resulting version string and release link in browser
-              <code>sessionStorage</code> (<code>versyxdesk:latest-release:v1</code>) for
-              15&nbsp;minutes. No cookies or <code>localStorage</code> items are written.
+              <strong>Live release badge &amp; language preference on the landing page:</strong>
+              Visiting the main landing page (<code>https://versyx.digital/versyxdesk/</code>) runs
+              small client scripts (<code>i18n.js</code> and <code>app.js</code>) that detect your
+              browser’s preferred language locally from <code>navigator.languages</code> (fetching
+              the matching static language catalogue hosted on <code>versyx.digital</code>) and
+              fetch <code>https://api.github.com/repos/versyxdigital/versyxdesk/releases/latest</code>
+              with <code>credentials: "omit"</code> to keep the download version label current. The
+              latest release string and link are cached in browser <code>sessionStorage</code>
+              (<code>versyxdesk:latest-release:v1</code>) for 15&nbsp;minutes. If you manually pick
+              a display language from the navbar dropdown, only that language code is saved locally
+              in <code>localStorage</code> (<code>versyxdesk:lang:v1</code>) so your choice persists
+              across visits; selecting automatic browser detection removes it. No cookies or
+              tracking identifiers are written.
             </li>
             <li>
               <strong>GitHub Actions status badges on the landing page:</strong> The main
@@ -661,9 +666,10 @@
               Operating-system backups may retain copies separately.
             </li>
             <li>
-              <strong>Website browser cache:</strong> Close your browser tab or clear site data
-              for <code>versyx.digital</code> to clear the 15-minute <code>sessionStorage</code>
-              release-tag cache.
+              <strong>Website browser cache &amp; language preference:</strong> Close your browser
+              tab or clear site data for <code>versyx.digital</code> to clear the 15-minute
+              <code>sessionStorage</code> release-tag cache and any saved manual display-language
+              choice (<code>versyxdesk:lang:v1</code> in <code>localStorage</code>).
             </li>
             <li>
               <strong>Third-party AI providers and external services:</strong> Deleting local

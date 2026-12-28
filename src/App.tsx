@@ -5,11 +5,10 @@ import { Contact } from './sections/Contact';
 import { Hero } from './sections/Hero';
 import { Projects } from './sections/Projects';
 import { Services } from './sections/Services';
-import { Studio } from './sections/Studio';
 import styles from './App.module.css';
 
 const LEGACY_HASH_MAP: Record<string, string> = {
-  '#about': 'studio',
+  '#about': 'services',
   '#projects': 'products',
 };
 
@@ -35,7 +34,6 @@ export function App() {
         <Clients />
         <Services />
         <Projects />
-        <Studio />
         <Contact />
       </main>
     </div>

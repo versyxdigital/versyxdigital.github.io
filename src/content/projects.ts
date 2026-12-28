@@ -233,7 +233,7 @@ export const projects: Project[] = [
     ],
     achievements: [
       'Opens in under a third of a second and idles quietly in the Windows system tray when nobody is connected.',
-      'Ships as two standalone Windows executables with no browser engine or extra runtime to install.',
+      'Ships as two standalone Windows executables in 12 languages with no browser engine or extra runtime to install.',
     ],
     facts: [
       { label: 'Stack', value: 'Rust · GPUI · Tokio · Axum' },

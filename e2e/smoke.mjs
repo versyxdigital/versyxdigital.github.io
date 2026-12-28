@@ -209,13 +209,6 @@ async function desktop(browser) {
   await page.waitForTimeout(250);
   check('products modal: Escape closes dialog', (await page.locator('#products dialog').count()) === 0);
 
-  // Studio section
-  await scrollToId(page, 'studio');
-  const studioText = await page.locator('#studio').innerText();
-  check('studio: introduces Chris Rowles and founder-led experience', studioText.includes('Chris Rowles') && studioText.includes('2019'));
-  check('nav: Studio link becomes active', (await page.locator('header nav a[aria-current="location"]').innerText()) === 'Studio');
-  await page.screenshot({ path: 'qa-screens/e2e-desktop-studio.png' });
-
   // Contact & Footer
   await scrollToId(page, 'contact');
   const contactText = await page.locator('#contact').innerText();
@@ -320,12 +313,11 @@ async function withoutJavascript(browser) {
   const { page, context, errors } = await open(browser, { width: 1440, height: 900, js: false });
   const bodyText = await page.locator('body').innerText();
   check(
-    'no-JS: all six sections render readable content without JavaScript',
+    'no-JS: all sections render readable content without JavaScript',
     bodyText.includes('We design and build') &&
       bodyText.includes('Milton Keynes City Council') === false && // img alt is checked below
       bodyText.includes('How we can help.') &&
       bodyText.includes('Built at Versyx.') &&
-      bodyText.includes('Chris Rowles') &&
       bodyText.includes('What are you working on?') &&
       bodyText.includes('hello@versyx.digital'),
   );
