@@ -6,7 +6,7 @@
   <title>Privacy Policy — VersyxDesk</title>
   <meta
     name="description"
-    content="How VersyxDesk, VersyxDesk-Host, optional AI and MCP features, and the versyx.digital/versyxdesk website handle your data, credentials, local files, and network connections."
+    content="How VersyxDesk, VersyxDesk-Host, optional AI and MCP features, encrypted local vaults, and the versyx.digital/versyxdesk website handle your data, credentials, local files, and network connections."
   />
   <meta name="author" content="Versyx Digital" />
   <meta name="theme-color" content="#060606" />
@@ -21,7 +21,7 @@
   <meta property="og:title" content="Privacy Policy — VersyxDesk" />
   <meta
     property="og:description"
-    content="How VersyxDesk handles direct remote desktop sessions, local storage, optional AI providers, local MCP access, update checks, and website visits."
+    content="How VersyxDesk handles direct remote desktop sessions, encrypted local storage, optional AI providers, local MCP access, update checks, and website visits."
   />
   <link rel="stylesheet" href="../styles.css" />
   <link rel="stylesheet" href="../legal.css" />
@@ -57,7 +57,7 @@
       <h1>Privacy Policy</h1>
 
       <p class="legal-meta mono">
-        <span>Last updated: <time datetime="2026-12-20">20 December 2026</time></span>
+        <span>Last updated: <time datetime="2026-12-28">28 December 2026</time></span>
         <span class="legal-meta-sep" aria-hidden="true">·</span>
         <span>Published by Versyx Digital (United Kingdom)</span>
       </p>
@@ -73,16 +73,16 @@
       </p>
 
       <p class="legal-lead">
-        VersyxDesk is built to operate directly between your own computers without a Versyx Digital
-        account, cloud relay, analytics tracker, or automatic crash uploader. Optional features —
-        such as cloud AI providers, external MCP agents, automatic update checks via GitHub, and
-        visiting this website — communicate with the services detailed below.
+        VersyxDesk operates directly between your own computers without a Versyx Digital account,
+        cloud relay, analytics tracker, or automatic crash uploader. Optional features — such as
+        cloud AI providers, external MCP agents, automatic update checks via GitHub, and visiting
+        this website — communicate with the services detailed below.
       </p>
 
       <dl class="legal-summary" aria-label="Privacy highlights">
         <div class="legal-summary-item">
           <dt>No cloud relay</dt>
-          <dd><strong>Direct peer-to-peer:</strong> your screen, system audio, input, clipboard, and files travel strictly between your own machines.</dd>
+          <dd><strong>Direct peer-to-peer:</strong> your screen, system audio, input, clipboard, shell, and files travel strictly between your own machines.</dd>
         </div>
         <div class="legal-summary-item">
           <dt>No tracking</dt>
@@ -93,8 +93,8 @@
           <dd><strong>Your choice of provider:</strong> screen captures are sent to an AI provider only when you actively run an AI task or connect an MCP agent.</dd>
         </div>
         <div class="legal-summary-item">
-          <dt>Local storage</dt>
-          <dd><strong>On your PCs:</strong> configs, keys, and logs live on your own Windows disks with owner-only NTFS permissions.</dd>
+          <dt>Encrypted local vault</dt>
+          <dd><strong>On your PCs:</strong> saved credentials and keys stay encrypted locally with Windows DPAPI or your Master Passphrase under owner-only NTFS permissions.</dd>
         </div>
       </dl>
     </header>
@@ -104,7 +104,7 @@
         <h2>On this page</h2>
         <ol>
           <li><a href="#remote-sessions">Remote sessions &amp; connections</a></li>
-          <li><a href="#local-storage">Local storage, credentials &amp; logs</a></li>
+          <li><a href="#local-storage">Local storage, encrypted vault &amp; logs</a></li>
           <li><a href="#ai-providers">Optional AI Co-Pilot &amp; providers</a></li>
           <li><a href="#local-api-mcp">Local HTTP, WebSocket &amp; MCP server</a></li>
           <li><a href="#updates">Update checks &amp; GitHub Releases</a></li>
@@ -119,47 +119,61 @@
           <h2 id="remote-sessions">1. Remote sessions and direct connections</h2>
           <p>
             When you connect <code>VersyxDesk.exe</code> (or <code>VersyxDesk-Server.exe</code>) to
-            a remote computer, desktop video frames, optional remote system audio (48&nbsp;kHz
-            stereo Opus captured via Windows WASAPI loopback — system playback output only, never
-            microphone input), mouse and keyboard input, optional clipboard text (up to
-            1&nbsp;MiB) and images/screenshots (PNG up to 16&nbsp;MiB, decoded RGBA capped at
-            64&nbsp;MiB), optional host-wide CPU and physical RAM metrics, optional on-demand
-            Windows UI Automation snapshots (active window/control labels, roles, bounding boxes,
-            and non-password field text, with fail-closed password/PIN redaction and basename-only
-            process names), and optional transferred
-            files (up to 25&nbsp;MiB per file) travel directly between your client machine and the
-            target host across your local network or your own private VPN (such as Tailscale or
-            WireGuard). Versyx Digital does not operate a relay, broker, or session-recording server
-            and cannot inspect your remote sessions.
+            a remote computer, desktop video frames (H.264, HEVC, or dirty-region tiles across one
+            or more monitors), optional remote system audio (48&nbsp;kHz stereo Opus captured via
+            Windows WASAPI loopback — system playback output only, never microphone input), mouse,
+            keyboard, and Windows Ink pen input, optional clipboard text (up to 1&nbsp;MiB) and
+            images/screenshots (PNG up to 16&nbsp;MiB, decoded RGBA capped at 64&nbsp;MiB), optional
+            host-wide CPU and physical RAM metrics, optional on-demand Windows UI Automation
+            snapshots (active window/control labels, roles, bounding boxes, and non-password field
+            text, with fail-closed password/PIN redaction and basename-only process names), optional
+            attended support annotations and live support chat, optional transferred files and
+            folders (up to 2&nbsp;GiB per file with resumable chunked streaming and SHA-256
+            verification), and opt-in Owner-only Remote Shell or Remote File Browser traffic travel
+            directly between your client machine and the target host across your local network,
+            private VPN (such as Tailscale or WireGuard), or your own SSH jump host. Versyx Digital
+            does not operate a relay, broker, or session-recording server and cannot inspect your
+            remote sessions.
           </p>
           <p>Transport encryption depends on the connection protocol you select:</p>
           <ul>
             <li>
-              <strong>Versyx Native v2 (default port <code>4685</code>):</strong> Enforces strict
-              TLS&nbsp;1.3 encryption (rejecting TLS&nbsp;1.2 and plaintext fallbacks) combined with
-              channel-bound mutual HMAC-SHA256 authentication. Both ends cryptographically bind your
-              shared Access Token (<code>VXD-…</code>) and per-session random nonces to the live
-              TLS leaf certificate’s SHA-256 digest; when paired via a <code>versyxdesk://</code>
-              link (<code>fp=</code>) or saved <code>pinnedCertSha256</code>, the client also
-              enforces constant-time pre-auth certificate pinning before sending
-              <code>ClientAuth</code> and halts without auto-retrying on mismatch. Host metadata
-              (computer name, host version, monitor list, and resolutions) is withheld until
-              authentication succeeds, and repeated invalid attempts trigger an automatic per-IP
-              lockout (5 failed attempts within 5 minutes triggers a 60-second ban).
+              <strong>Versyx Native v2 (default port <code>4685</code> TCP &amp; optional QUIC UDP):</strong>
+              Enforces strict TLS&nbsp;1.3 encryption (rejecting TLS&nbsp;1.2 and plaintext
+              fallbacks) over QUIC or TCP, combined with channel-bound mutual HMAC-SHA256
+              authentication. Both ends cryptographically bind your shared Access Token
+              (<code>VXD-…</code>) — or a scoped/expiring guest token — and per-session random
+              nonces to the live TLS leaf certificate’s SHA-256 digest. When paired via a
+              <code>versyxdesk://</code> link (<code>fp=</code>) or saved
+              <code>pinnedCertSha256</code>, the client enforces constant-time pre-auth certificate
+              pinning before sending <code>ClientAuth</code> and halts without auto-retrying on
+              mismatch. Host metadata (computer name, host version, monitor list, resolutions, and
+              optional MAC address hint for Wake-on-LAN) is withheld until authentication (and any
+              enabled Knock-to-Connect approval) succeeds, and repeated invalid attempts trigger an
+              automatic per-IP lockout (5 failed attempts within 5 minutes triggers a 60-second ban).
+            </li>
+            <li>
+              <strong>SSH Jump-Host Tunnels (optional):</strong> Versyx Native, Direct RDP, and
+              Direct VNC targets can optionally tunnel through an SSH bastion host that you operate.
+              Tunnels run entirely in memory with no local listening TCP port, enforce fail-closed
+              host-key verification (pinned fingerprint or local <code>known_hosts</code>), and
+              encrypt traffic to your SSH server using your configured SSH key or password.
             </li>
             <li>
               <strong>Direct RDP (default port <code>3389</code>):</strong> Connects directly to a
-              Windows Remote Desktop host using Windows SChannel TLS and CredSSP/NLA. Note that new
-              RDP host entries default to ignoring self-signed certificate warnings
-              (<code>ignoreCert</code>) for local-network convenience; you can disable that option
-              when connecting to hosts with trusted certificates.
+              Windows Remote Desktop host using Windows SChannel TLS and CredSSP/NLA, with support
+              for remote audio, image/text clipboard sync, multi-monitor layouts, and an optional
+              local shared folder (<code>\\tsclient\VersyxDesk</code>). Note that new RDP host
+              entries default to ignoring self-signed certificate warnings (<code>ignoreCert</code>)
+              for local-network convenience; you can disable that option when connecting to hosts
+              with trusted certificates.
             </li>
             <li>
               <strong>Direct VNC (default port <code>5900</code>):</strong> Uses standard RFB
               3.3/3.7/3.8 with DES challenge-response authentication (<code>VNCAuth</code>).
               Standard VNC does not encrypt the framebuffer, input, or clipboard stream on the wire;
               use Direct VNC only on trusted private networks or inside an encrypted tunnel such as
-              Tailscale, WireGuard, or SSH port forwarding.
+              Tailscale, WireGuard, or VersyxDesk’s built-in SSH jump-host tunnel.
             </li>
             <li>
               <strong>Built-in Windows 11 Sandbox:</strong> Runs entirely in memory inside your
@@ -168,22 +182,24 @@
           </ul>
           <p>
             On a Versyx Native host, <code>VersyxDesk-Host.exe</code> suspends screen, audio,
-            clipboard, UI Automation, and host CPU/RAM telemetry sampling (0.0% idle capture / 0
-            wakeups/sec when idle) whenever no authenticated client is connected (and suspends
-            audio capture whenever listening clients are muted or audio is disabled; UI Automation
-            runs strictly on demand when queried). Live host controls let the person at the host
-            machine disable remote Input, Clipboard Sync, File Transfer, System Audio (or launch
-            with <code>--no-audio</code>), UI Inspection (or launch with
-            <code>--no-ui-automation</code> or set <code>"allowUiAutomation": false</code> in
-            <code>host.json</code>), or Screen Streaming immediately without dropping the session;
-            host CPU/RAM telemetry can also be disabled with <code>--no-telemetry</code> or
-            <code>"allowTelemetry": false</code> in <code>host.json</code>. On the client side,
-            automatic clipboard sync can be toggled at any time in the Clipboard popover
-            (persisted in <code>config.json</code>). While Windows is showing the Secure Desktop
-            (<code>Winlogon</code> — UAC admin prompts and the Lock/Login screen), host clipboard
-            synchronisation is automatically suppressed, and UI Automation unconditionally
-            suppresses values on all text-entry controls (and omits password/PIN values on every
-            desktop).
+            clipboard, UI Automation, and host CPU/RAM telemetry sampling (0.0% idle capture when
+            no client is connected; audio capture also suspends when clients are muted or audio is
+            disabled; UI Automation runs strictly on demand). Live host controls let the person at
+            the host machine disable remote Input, Clipboard Sync, File Transfer, System Audio, UI
+            Inspection, or Screen Streaming immediately without dropping the session, or create
+            named View-Only, Standard, or expiring guest tokens without sharing the owner token.
+            High-privilege host tools — including <strong>Remote Shell</strong> (ConPTY, zero
+            command/output logging), <strong>Remote File Browser</strong>,
+            <strong>Privacy Curtain</strong>, <strong>Remote Power Actions</strong>,
+            <strong>Dynamic Display Resize</strong>, <strong>Remote Self-Update</strong>, and
+            <strong>Knock to Connect</strong> — remain disabled by default, are scoped exclusively
+            to the primary owner, and are never exposed to guests or AI agents.
+          </p>
+          <p>
+            While Windows is showing the Secure Desktop (<code>Winlogon</code> — UAC admin prompts
+            and the Lock/Login screen), host clipboard synchronisation is automatically suppressed,
+            and UI Automation unconditionally suppresses values on all text-entry controls (and
+            omits password/PIN values on every desktop).
           </p>
           <p>
             <strong>Optional local host discovery &amp; pairing links:</strong> When bound to a
@@ -203,11 +219,11 @@
         </section>
 
         <section aria-labelledby="local-storage">
-          <h2 id="local-storage">2. Local storage, credentials, and logs</h2>
+          <h2 id="local-storage">2. Local storage, encrypted vault, and logs</h2>
           <p>
-            VersyxDesk stores its configuration, keys, staged transfers, and host diagnostics locally
-            on your Windows machines. Nothing in these local directories is uploaded to Versyx
-            Digital.
+            VersyxDesk stores its configuration, encrypted secrets, conversation threads,
+            Playbooks, staged transfers, recordings, and host diagnostics locally on your Windows
+            machines. Nothing in these local directories is uploaded to Versyx Digital.
           </p>
 
           <div class="legal-table-wrap" role="region" aria-label="Where VersyxDesk stores data on Windows" tabindex="0">
@@ -217,77 +233,101 @@
                 <tr>
                   <th scope="col">Component &amp; Location</th>
                   <th scope="col">Files / Data Stored</th>
-                  <th scope="col">Persistence &amp; Access</th>
+                  <th scope="col">Persistence &amp; Protection</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Client config<br /><code>%LOCALAPPDATA%\VersyxDesk\</code></th>
+                  <th scope="row">Client config &amp; vault<br /><code>%LOCALAPPDATA%\VersyxDesk\</code></th>
                   <td>
                     <code>config.json</code> (saved hosts, hostnames/IPs, ports, optional
-                    <code>pinnedCertSha256</code> TLS pins, usernames, domains, saved screen
-                    regions, guardrails, saved host passwords / Access Tokens, AI provider API
-                    keys, ChatGPT/OpenAI OAuth tokens and account labels, Ollama/CLI settings,
-                    update and UI preferences).
+                    <code>pinnedCertSha256</code> pins, MAC/WoL settings, SSH jump-host configs,
+                    saved screen regions, Protected Zones, guardrails, Playbooks, update and UI
+                    preferences, plus encrypted host passwords / Access Tokens, SSH private keys and
+                    passphrases, AI API keys, and ChatGPT/OpenAI OAuth tokens).
                   </td>
                   <td>
                     Persisted until changed or deleted. Owner-only Windows NTFS ACL
-                    (<code>SYSTEM</code>, <code>Administrators</code>, current user).
+                    (<code>SYSTEM</code>, <code>Administrators</code>, current user); saved secrets
+                    are encrypted at rest via Windows DPAPI or your optional Master Passphrase.
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">Client transfers, temp &amp; updates<br /><code>%LOCALAPPDATA%\VersyxDesk\</code></th>
+                  <th scope="row">AI conversation threads<br /><code>%LOCALAPPDATA%\VersyxDesk\</code></th>
                   <td>
-                    <code>transfers\&lt;host-id&gt;\</code> (staged uploads, up to 25&nbsp;MiB each),
-                    <code>tmp\</code> (short-lived CLI harness PNG screenshots and MCP configs),
+                    Per-host AI conversation threads (titles, messages, quoted replies, branches,
+                    and run summaries — screenshots are stripped before saving) stored locally so
+                    you can resume tasks across launches.
+                  </td>
+                  <td>
+                    Persisted locally under owner-only NTFS ACL until you delete individual threads
+                    or wipe the client data folder.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Client transfers, DVR cache, temp &amp; updates<br /><code>%LOCALAPPDATA%\VersyxDesk\</code></th>
+                  <td>
+                    <code>transfers\&lt;host-id&gt;\</code> (staged uploads),
+                    <code>dvr-cache\</code> (ephemeral 1920&nbsp;px JPEG session replay frames),
+                    <code>tmp\</code> (short-lived CLI harness PNG screenshots and MCP configs), and
                     <code>updates\v&lt;version&gt;\</code> (staged update executable and
                     <code>SHA256SUMS.txt</code>).
                   </td>
                   <td>
+                    <code>dvr-cache\</code> clears on Clear, session close, or app exit;
                     <code>tmp\</code> files are removed when each harness step/run completes.
-                    Staged transfers remain until deleted.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Pulled files, recordings &amp; exports<br /><code>Downloads\VersyxDesk\</code> &amp; <code>Videos\VersyxDesk\</code></th>
+                  <td>
+                    Files pulled from remote hosts (<code>%USERPROFILE%\Downloads\VersyxDesk\</code>),
+                    live Session Video Recordings (MP4 / MKV in <code>Videos\VersyxDesk\</code> or
+                    <code>Downloads\</code>), DVR replay exports (WebP, GIF, MP4, redacted Markdown),
+                    sanitised diagnostics bundles, exported licence notices, and encrypted
+                    <code>.vxdbackup</code> archives wherever you choose to save them.
+                  </td>
+                  <td>
+                    Persisted in your user profile folders until you move or delete them.
                   </td>
                 </tr>
                 <tr>
                   <th scope="row">Session memory<br /><em>In-process RAM only</em></th>
                   <td>
-                    Session DVR visual timeline (up to 120 JPEG checkpoints per session), recorded
-                    session actions, active AI run steps, up to 30 recent AI run summaries (with
-                    screenshots stripped), live session telemetry, and live clipboard sync buffer
-                    (text and latest image).
+                    Low-resolution DVR thumbnails (up to 120 frames), live session telemetry, active
+                    co-agent Shared Board notes, local Region Watcher state, and live clipboard sync
+                    buffer.
                   </td>
                   <td>
-                    Never written to disk by VersyxDesk. Cleared when you click Clear, close the
-                    session, or exit <code>VersyxDesk.exe</code>.
+                    Never written to disk by VersyxDesk. Cleared when you close the session or exit
+                    <code>VersyxDesk.exe</code>.
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">Host config &amp; keys<br /><code>%LOCALAPPDATA%\VersyxDesk-Host\</code><br /><em>or</em> <code>C:\ProgramData\VersyxDesk-Host\</code></th>
+                  <th scope="row">Host config, keys &amp; audit ring<br /><code>%LOCALAPPDATA%\VersyxDesk-Host\</code><br /><em>or</em> <code>C:\ProgramData\VersyxDesk-Host\</code></th>
                   <td>
-                    <code>host.json</code> (bind IP, port, <code>VXD-…</code> Access Token, target
-                    FPS, transfers path, <code>allowAudio</code>, <code>allowTelemetry</code>,
-                    <code>allowUiAutomation</code>, <code>allowDiscovery</code>, and
-                    <code>allowRemoteUpdate</code> settings), <code>host-cert.der</code> and
-                    <code>host-key.der</code>
-                    (locally generated self-signed TLS&nbsp;1.3 certificate and private key), and
-                    <code>host.log</code> / <code>host.log.1</code> (rolling diagnostic log, up to
-                    10&nbsp;MiB).
+                    <code>host.json</code> (bind IP, port, encrypted primary <code>VXD-…</code>
+                    Access Token and up to 16 encrypted scoped guest tokens, target FPS, transfers
+                    path, and opt-in permission policies), <code>host-cert.der</code> and
+                    <code>host-key.der</code> (locally generated TLS&nbsp;1.3 certificate and
+                    private key), <code>audit-history.json</code> (bounded ring of the latest 50
+                    session connection events), and <code>host.log</code> / <code>host.log.1</code>
+                    (rolling diagnostic log, up to 10&nbsp;MiB).
                   </td>
                   <td>
                     Owner-only NTFS ACL in user mode; locked strictly to <code>SYSTEM</code> and
-                    <code>Administrators</code> in optional Windows Service mode.
+                    <code>Administrators</code> in optional Windows Service mode. Access Tokens in
+                    <code>host.json</code> are encrypted at rest via Windows DPAPI.
                   </td>
                 </tr>
                 <tr>
-                  <th scope="row">Host UI prefs, updates &amp; log snapshot<br /><code>%LOCALAPPDATA%\VersyxDesk-Host\</code></th>
+                  <th scope="row">Host UI prefs, updates &amp; snapshots<br /><code>%LOCALAPPDATA%\VersyxDesk-Host\</code></th>
                   <td>
-                    <code>ui-prefs.json</code> (Host Card update preferences such as
-                    <code>checkOnLaunch</code> and <code>skippedVersion</code>),
+                    <code>ui-prefs.json</code> (Host Card update preferences),
                     <code>updates\v&lt;version&gt;\</code> (staged update executable and
-                    <code>SHA256SUMS.txt</code>), and <code>service-host.log</code> (a capped
-                    read-only tail retrieved over the local-only Named Pipe
-                    <code>\\.\pipe\VersyxDeskHostControl</code> when you click
-                    <strong>Host log</strong> in Service mode).
+                    <code>SHA256SUMS.txt</code>), <code>service-host.log</code> (capped read-only
+                    tail retrieved over Named Pipe IPC when you click <strong>Host log</strong> in
+                    Service mode), and exported open-source licence text when opened from Help.
                   </td>
                   <td>
                     Stored in your owner-only user directory so <code>ProgramData</code> ACLs stay
@@ -297,9 +337,9 @@
                 <tr>
                   <th scope="row">Host incoming files<br /><code>Desktop\VersyxDesk Transfers\</code></th>
                   <td>
-                    Files dragged onto a Versyx Native session or uploaded via Controls / MCP
-                    (up to 25&nbsp;MiB per file, with filename sanitisation and path-traversal
-                    protection).
+                    Files and folders dropped onto a Versyx Native session or uploaded via Controls
+                    or MCP (up to 2&nbsp;GiB per file, with filename sanitisation and
+                    symlink/junction protection).
                   </td>
                   <td>
                     Persisted in your user Desktop folder (or custom <code>--transfers-dir</code>)
@@ -320,7 +360,7 @@
           <p>
             <strong>Optional Windows <code>SYSTEM</code> Service mode:</strong> Installing
             <code>VersyxDesk-Host.exe --install-service</code> (or clicking
-            <strong>Install service →</strong> or <strong>Settings → Install SYSTEM service…</strong> on the Host Card) copies the host binary to
+            <strong>Install service →</strong> on the Host Card) copies the host binary to
             <code>%ProgramFiles%\VersyxDesk\</code>, migrates your existing host config and TLS
             certificate to <code>C:\ProgramData\VersyxDesk-Host\</code>, registers the
             <code>VersyxDeskHost</code> Windows Service, and enables bit 0 of
@@ -331,21 +371,27 @@
           </p>
 
           <p>
-            <strong>Host diagnostic logs:</strong> <code>host.log</code> records host startup
-            parameters (never raw Access Tokens), client IP addresses on connection/disconnection,
-            failed authentication lockouts, monitor layout changes, and capture or input errors.
-            <code>VersyxDesk.exe</code> writes diagnostic messages only to standard output/error
-            and does not create a persistent log file on disk.
+            <strong>Host diagnostic logs &amp; session audit history:</strong> <code>host.log</code>
+            records host startup parameters (never raw Access Tokens, Remote Shell commands, or
+            shell output), client IP addresses on connection/disconnection, failed authentication
+            lockouts, monitor layout changes, and capture or input errors.
+            <code>audit-history.json</code> stores up to 50 recent session summaries (peer IP,
+            token label/role, duration, file transfer tags, power actions, and rejected auth
+            attempts) for display in the Host Card <strong>Activity</strong> tab.
+            <code>VersyxDesk.exe</code> does not create a persistent debug log file on disk.
           </p>
 
           <div class="legal-callout">
-            <strong>Important note on file protection at rest:</strong> Although VersyxDesk locks
-            its data directories with owner-only Windows NTFS permissions, writes configs
-            atomically, and masks secrets in UI/API summary responses, it does <strong>not</strong>
-            apply separate application-level encryption on top of <code>config.json</code>,
-            <code>host.json</code>, <code>host-key.der</code>, staged transfer files, or
-            <code>host.log</code>. Protection at rest also depends on your Windows account
-            security, full-disk encryption (such as BitLocker), and how you secure backups.
+            <strong>Encrypted local vault &amp; disk security:</strong> VersyxDesk transparently
+            encrypts saved credentials, Access Tokens, SSH private keys, AI API keys, and OAuth
+            tokens at rest in <code>config.json</code> and <code>host.json</code> using Windows
+            DPAPI (<code>vxd-dpapi-v1:</code>) by default, or an optional Master Passphrase
+            (<code>vxd-pass-v1:</code> Argon2id + XChaCha20-Poly1305) with optional Windows Hello
+            quick-unlock and encrypted <code>.vxdbackup</code> migration archives. Non-secret files
+            — including <code>host-key.der</code>, conversation thread text, Playbook text,
+            <code>audit-history.json</code>, <code>host.log</code>, recordings, and transferred
+            files — rely on owner-only (or <code>SYSTEM</code>+<code>Administrators</code>) Windows
+            NTFS ACLs, your Windows account security, and full-disk encryption (such as BitLocker).
           </div>
         </section>
 
@@ -357,15 +403,16 @@
             provider or API key.
           </p>
           <p>
-            When you start an AI run from the sidebar, VersyxDesk sends the following directly to
-            your chosen provider for each step: your goal prompt, the remote desktop resolution, a
-            PNG screenshot of the currently active remote screen (scaled up to
-            <code>screenshotMaxWidth</code>, default 1280&nbsp;px, optionally with a coordinate
-            grid overlay), an optional compact summary of active-window non-password UI elements
-            (and local Windows OCR text when requested, unless you toggle <strong>UI Off</strong>
-            in the composer), and a summary of up to the 8 most recent actions taken in that run.
-            Local OCR fallback uses Windows’ built-in offline <code>Windows.Media.Ocr</code> engine
-            entirely on your client PC and never sends images to Versyx Digital or Microsoft.
+            When you start an AI run from the sidebar (solo or with up to 8 cooperative co-agents),
+            VersyxDesk sends the following directly to your chosen provider for each step: your goal
+            prompt and relevant thread context, the remote desktop resolution, a PNG screenshot of
+            the currently active remote screen (scaled up to <code>screenshotMaxWidth</code>,
+            default 1280&nbsp;px, optionally with a coordinate grid overlay), an optional compact
+            summary of active-window non-password UI elements (and local Windows OCR text when
+            requested, unless you toggle <strong>UI Off</strong>), and a summary of recent actions
+            in that run. Local OCR and Region Watchers run locally on your client PC using Windows’
+            built-in offline <code>Windows.Media.Ocr</code> engine and never send images to Versyx
+            Digital or Microsoft.
           </p>
           <p>
             <strong>Anything visible on the remote desktop screen</strong> — including open
@@ -377,8 +424,7 @@
             <li>
               <strong>Anthropic API:</strong> Authenticates using your Anthropic API key and sends
               requests directly to <code>https://api.anthropic.com</code> (or your custom base
-              URL), including <code>GET /v1/models</code> to discover available models and
-              <code>POST /v1/messages</code> for AI turns. Subject to
+              URL). Subject to
               <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">Anthropic’s Privacy Policy</a>
               and your Anthropic agreement.
             </li>
@@ -387,36 +433,46 @@
               In <em>ChatGPT Subscription</em> mode, sign-in uses browser OAuth&nbsp;2.0 with PKCE
               (via a temporary local callback on <code>http://localhost:1455/auth/callback</code>)
               or Device Code sign-in with <code>https://auth.openai.com</code>. VersyxDesk receives
-              OAuth tokens (never your password), decodes account metadata from the token (account
-              ID, email label, plan type, and expiry) for display, stores the tokens in
-              <code>config.json</code>, and sends requests directly to
-              <code>https://chatgpt.com/backend-api/codex</code> (or your configured Codex URL).
-              Separately, VersyxDesk checks whether a local Codex CLI credential file exists at
-              <code>~/.codex/auth.json</code> (or <code>$CODEX_HOME/auth.json</code>) so you can
-              optionally click <strong>Import from Codex CLI</strong>; tokens are only imported
-              into VersyxDesk when you choose to import them. In <em>OpenAI API Key</em> mode,
-              requests authenticate with your API key and go directly to
-              <code>https://api.openai.com/v1</code> (or your custom base URL). Subject to
+              OAuth tokens (never your password), decodes display metadata (account ID, email label,
+              plan type, and expiry), stores the tokens encrypted in <code>config.json</code>, and
+              sends requests directly to <code>https://chatgpt.com/backend-api/codex</code> (or your
+              configured Codex URL). Separately, VersyxDesk checks whether a local Codex CLI
+              credential file exists at <code>~/.codex/auth.json</code> (or
+              <code>$CODEX_HOME/auth.json</code>) so you can optionally click
+              <strong>Import from Codex CLI</strong>; tokens are imported only when you choose to
+              import them. In <em>OpenAI API Key</em> mode, requests authenticate with your API key
+              and go directly to <code>https://api.openai.com/v1</code> (or your custom base URL).
+              Subject to
               <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer">OpenAI’s Privacy Policy</a>
               and your OpenAI / ChatGPT terms.
             </li>
             <li>
+              <strong>Google Gemini:</strong> Authenticates using your Gemini API key and sends
+              requests directly to <code>https://generativelanguage.googleapis.com</code> (or your
+              custom base URL). Subject to
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google’s Privacy Policy</a>
+              and your Gemini API terms.
+            </li>
+            <li>
+              <strong>OpenAI-Compatible Services:</strong> Connects directly to whichever custom
+              endpoint URL and API key you configure, under that operator’s privacy policy and
+              terms.
+            </li>
+            <li>
               <strong>Local Ollama:</strong> Connects to your configured Ollama endpoint (default
-              <code>http://127.0.0.1:11434</code>), probing <code>/api/tags</code> and
-              <code>/api/show</code> for vision and tool capabilities and sending screenshots and
-              prompts to <code>/api/chat</code>. With a local endpoint, prompts and screenshots
+              <code>http://127.0.0.1:11434</code>). With a local endpoint, prompts and screenshots
               stay on your own machine. If you configure a remote Ollama host, the same data is
               sent to that server’s operator.
             </li>
             <li>
               <strong>Local CLI Harnesses:</strong> When scanning or using local CLI assistants
-              (such as Claude Code, OpenAI Codex CLI, OpenCode, Gemini CLI, GitHub Copilot CLI,
-              Aider, Goose, or a custom command), VersyxDesk inspects your local <code>PATH</code>
-              and checks binary versions (<code>--version</code>). During a task run, VersyxDesk
-              either passes a temporary PNG screenshot file (Vision Loop mode) or connects the CLI
-              tool to your local MCP server (<code>http://127.0.0.1:4680/mcp</code>). That local
-              CLI tool then handles transmission to whichever upstream AI provider you configured
-              within it, under that tool’s and provider’s own policies.
+              (such as Claude Code, OpenAI Codex CLI, Antigravity, OpenCode, Gemini CLI, GitHub
+              Copilot CLI, Aider, Goose, or a custom command), VersyxDesk inspects your local
+              <code>PATH</code> and checks binary versions (<code>--version</code>). During a task
+              run, VersyxDesk either passes a temporary PNG screenshot file (Vision Loop mode) or
+              connects the CLI tool to your local MCP server (<code>http://127.0.0.1:4680/mcp</code>).
+              That local CLI tool then handles transmission to whichever upstream AI provider you
+              configured within it, under that tool’s and provider’s own policies.
             </li>
           </ul>
           <p>
@@ -431,19 +487,23 @@
           <h2 id="local-api-mcp">4. Local HTTP, WebSocket, and MCP control server</h2>
           <p>
             While <code>VersyxDesk.exe</code> or headless <code>VersyxDesk-Server.exe</code> is
-            running, it embeds a local Axum server bound by default to loopback
+            running, it embeds a local server bound by default to loopback
             (<code>127.0.0.1:4680</code>). This server exposes local REST routes
             (<code>/api/*</code>), WebSocket streams (<code>/ws/events</code> and
             <code>/ws/stream</code>), and a Streamable HTTP JSON-RPC 2.0 MCP endpoint at
-            <code>/mcp</code> offering 17 desktop tools.
+            <code>/mcp</code> offering 25 desktop tools, saved Playbooks as MCP Prompts, and live
+            SSE Resources.
           </p>
           <p>
             Built-in security middleware protects the local server against DNS rebinding and
             cross-site browser attacks by restricting the HTTP <code>Host</code> header to
             loopback (unless extended via <code>VERSYXDESK_ALLOWED_HOSTS</code>) and rejecting
             non-loopback <code>Origin</code> headers on mutating requests and WebSocket upgrades.
-            You can also require constant-time bearer authentication on all API, MCP, and WebSocket
-            routes (except <code>/api/health</code>) by setting <code>VERSYXDESK_API_TOKEN</code>.
+            When your Security Vault is locked, all <code>/api/*</code> routes (except
+            <code>/api/health</code>), <code>/mcp</code>, and WebSockets fail closed with
+            <code>423 Locked</code> until you unlock the vault. You can also require constant-time
+            bearer authentication on all API, MCP, and WebSocket routes (except
+            <code>/api/health</code>) by setting <code>VERSYXDESK_API_TOKEN</code>.
           </p>
           <p>
             Any external MCP client or local script that you authorise to connect to
@@ -452,10 +512,12 @@
             read or write the synced remote clipboard, read or write staged files, and send input,
             subject to your session’s <strong>MCP Gate</strong> (<code>Auto</code>,
             <code>Confirm Submits</code>, or <code>Confirm All</code>) and configured host
-            guardrails. Remote host self-update (<code>POST /api/sessions/{id}/update-host</code>)
-            is strictly local-REST-only and is never exposed as an MCP tool to AI agents.
-            Information retrieved by an external MCP client is governed by that client’s own
-            privacy policy.
+            guardrails. Sensitive human-only capabilities — including Remote Host Self-Update,
+            Remote Power Actions &amp; Wake-on-LAN, Privacy Curtain, Knock-to-Connect approval,
+            Remote Shell, Remote File Browser, Fleet Playbooks, Security Vault lock/configuration,
+            <code>.vxdbackup</code> export/import, and SSH bastion probes — are never exposed as MCP
+            tools to AI agents. Information retrieved by an external MCP client is governed by that
+            client’s own privacy policy.
           </p>
         </section>
 
@@ -482,10 +544,10 @@
             before swapping the binary (or applying an elevated Windows <code>SYSTEM</code> Service
             upgrade with automatic rollback). If you explicitly opt in to <strong>Remote
             self-update</strong> on a host (disabled by default; controlled in Host Card Settings
-            <code>⚙</code> or <code>--allow-remote-update</code>), an authenticated Versyx Native
-            v2 client may request a host upgrade, instructing the host itself to download and
-            SHA-256-verify the official GitHub Release directly over HTTPS from those same pinned
-            GitHub hosts before swapping and restarting.
+            <code>⚙</code> or <code>--allow-remote-update</code>), an authenticated Owner-role
+            Versyx Native v2 client may request a host upgrade, instructing the host itself to
+            download and SHA-256-verify the official GitHub Release directly over HTTPS from those
+            same pinned GitHub hosts before swapping and restarting.
           </p>
           <p>
             You can disable launch update checks at any time inside the Update modal or overlay
@@ -548,7 +610,9 @@
               information or use it for advertising. Please note that
               <a href="https://github.com/versyxdigital/versyxdesk/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>
               are public: never post Access Tokens (<code>VXD-…</code>), API keys, OAuth tokens,
-              passwords, private IPs, or unredacted screenshots or logs in public issues.
+              passwords, private IPs, or unredacted screenshots or logs in public issues. Use the
+              built-in <strong>About &amp; Diagnostics</strong> exporter (which strips all secrets
+              and masks hostnames/IPs by default) when sharing diagnostics.
             </li>
           </ul>
         </section>
@@ -561,35 +625,40 @@
           </p>
           <ul>
             <li>
-              <strong>Session DVR, recorded actions, and AI run history:</strong> Held in memory
-              only. Click <strong>Clear</strong> in the DVR tab, close the session, or exit
-              <code>VersyxDesk.exe</code> to discard them immediately.
+              <strong>Session DVR cache &amp; live memory:</strong> Ephemeral DVR replay frames
+              and live session state clear automatically when you click <strong>Clear</strong> in
+              the DVR tab, close the session, or exit <code>VersyxDesk.exe</code>.
             </li>
             <li>
-              <strong>Client hosts, credentials, and staged files:</strong> Delete individual
-              saved hosts, clear API keys, or click <strong>Disconnect</strong> for ChatGPT/OpenAI
-              in the Providers tab. To wipe all client data, close <code>VersyxDesk.exe</code> and
-              delete <code>%LOCALAPPDATA%\VersyxDesk\</code> (and any custom
+              <strong>AI threads, Playbooks, client hosts &amp; credentials:</strong> Delete
+              individual conversation threads, Playbooks, saved hosts, or API keys in-app, or click
+              <strong>Disconnect</strong> for ChatGPT/OpenAI in the Providers tab. To wipe all
+              client data, close <code>VersyxDesk.exe</code> and delete
+              <code>%LOCALAPPDATA%\VersyxDesk\</code> (and any custom
               <code>VERSYXDESK_DATA_DIR</code>). Disconnecting OpenAI in VersyxDesk clears its
               tokens from <code>config.json</code>, but does not delete Codex CLI’s own
               <code>~/.codex/auth.json</code> file or data already held by OpenAI.
             </li>
             <li>
-              <strong>Host token, TLS key, and logs:</strong> Click <strong>Rotate</strong> on the
-              Host Card (or run <code>--reset-token</code>) to replace your Access Token
-              immediately. To remove all host state, exit <code>VersyxDesk-Host.exe</code> (and
-              run <code>VersyxDesk-Host.exe --uninstall-service</code> from an Administrator
-              terminal if Service mode was installed), then delete
-              <code>%LOCALAPPDATA%\VersyxDesk-Host\</code> — plus
-              <code>C:\ProgramData\VersyxDesk-Host\</code> and
+              <strong>Host tokens, TLS key, audit history &amp; logs:</strong> Click
+              <strong>Rotate</strong> on the Host Card (or run <code>--reset-token</code>) to
+              replace your primary Access Token immediately, revoke individual guest tokens in the
+              <strong>Access</strong> tab, clear session history via <strong>Clear History</strong>
+              in <strong>Activity</strong>, or clear logs via <strong>Clear host log</strong>. To
+              remove all host state, exit <code>VersyxDesk-Host.exe</code> (and run
+              <code>VersyxDesk-Host.exe --uninstall-service</code> from an Administrator terminal if
+              Service mode was installed), then delete <code>%LOCALAPPDATA%\VersyxDesk-Host\</code>
+              — plus <code>C:\ProgramData\VersyxDesk-Host\</code> and
               <code>%ProgramFiles%\VersyxDesk\</code> if Service mode was used.
             </li>
             <li>
-              <strong>Transferred files:</strong> Delivered files remain in
-              <code>Desktop\VersyxDesk Transfers</code> (or your custom
-              <code>--transfers-dir</code>) on the host PC, and staged copies remain in
-              <code>%LOCALAPPDATA%\VersyxDesk\transfers\</code> on the client PC, until you delete
-              them. Operating-system backups may retain copies separately.
+              <strong>Transferred files, recordings &amp; backups:</strong> Delivered files remain
+              in <code>Desktop\VersyxDesk Transfers</code> (or your custom
+              <code>--transfers-dir</code>) on the host PC, pulled files in
+              <code>%USERPROFILE%\Downloads\VersyxDesk\</code>, live recordings in
+              <code>Videos\VersyxDesk\</code> (or <code>Downloads\</code>), and encrypted
+              <code>.vxdbackup</code> archives wherever you saved them, until you delete them.
+              Operating-system backups may retain copies separately.
             </li>
             <li>
               <strong>Website browser cache:</strong> Close your browser tab or clear site data
@@ -599,8 +668,9 @@
             <li>
               <strong>Third-party AI providers and external services:</strong> Deleting local
               VersyxDesk data does not delete prompts, screenshots, or metadata already sent to
-              Anthropic, OpenAI, a remote Ollama host, or an external CLI/MCP service. Manage
-              retention and deletion directly under your account with each provider.
+              Anthropic, OpenAI, Google, a custom OpenAI-compatible or remote Ollama host, or an
+              external CLI/MCP service. Manage retention and deletion directly under your account
+              with each provider.
             </li>
             <li>
               <strong>Support correspondence:</strong> We keep support emails only as long as
@@ -614,18 +684,20 @@
         <section aria-labelledby="rights-contact">
           <h2 id="rights-contact">8. Your choices, rights, and contact</h2>
           <p>
-            You decide which computers to connect, which protocol to use, whether to enable
-            Windows <code>SYSTEM</code> Service mode, whether to run launch update checks, and
-            whether to connect any AI provider or external MCP client. Third-party services you
-            choose to connect may process data in countries outside your own under their
-            respective privacy policies and terms.
+            You decide which computers to connect, which protocol to use, whether to enable a
+            Master Passphrase or Windows Hello vault lock, whether to enable Windows
+            <code>SYSTEM</code> Service mode or opt-in host tools, whether to run launch update
+            checks, and whether to connect any AI provider or external MCP client. Third-party
+            services you choose to connect may process data in countries outside your own under
+            their respective privacy policies and terms.
           </p>
           <p>
             Because Versyx Digital does not host your sessions, credentials, or files, we cannot
-            remotely inspect, recover, or erase data stored on your PCs. For personal information
-            that Versyx Digital does hold — such as support emails you have sent us — you may
-            request access, correction, or deletion (and exercise any other rights available under
-            applicable law, including the UK GDPR or EU GDPR) by emailing
+            remotely inspect, recover, or erase data stored on your PCs — nor recover a forgotten
+            Security Vault Master Passphrase or decrypt a <code>.vxdbackup</code> archive. For
+            personal information that Versyx Digital does hold — such as support emails you have
+            sent us — you may request access, correction, or deletion (and exercise any other
+            rights available under applicable law, including the UK GDPR or EU GDPR) by emailing
             <a href="mailto:privacy@versyx.digital">privacy@versyx.digital</a>. Depending on where
             you live, you also have the right to lodge a complaint with your local data-protection
             authority (in the United Kingdom, the Information Commissioner’s Office).
@@ -655,6 +727,7 @@
         <a href="mailto:privacy@versyx.digital">privacy@versyx.digital</a>
         <a href="https://github.com/versyxdigital/versyxdesk" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/versyxdigital/versyxdesk/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0 Licence</a>
+        <a href="https://github.com/versyxdigital/versyxdesk/blob/main/THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener noreferrer">Third-Party Licences</a>
       </nav>
     </div>
   </footer>

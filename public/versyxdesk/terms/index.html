@@ -57,7 +57,7 @@
       <h1>Terms and Conditions</h1>
 
       <p class="legal-meta mono">
-        <span>Last updated: <time datetime="2026-12-20">20 December 2026</time></span>
+        <span>Last updated: <time datetime="2026-12-28">28 December 2026</time></span>
         <span class="legal-meta-sep" aria-hidden="true">·</span>
         <span>Published by Versyx Digital (United Kingdom)</span>
       </p>
@@ -91,7 +91,7 @@
         </div>
         <div class="legal-summary-item">
           <dt>Human oversight</dt>
-          <dd><strong>You stay in command:</strong> supervise AI Co-Pilot and MCP actions; built-in guardrails reduce risk but do not replace human review.</dd>
+          <dd><strong>You stay in command:</strong> supervise AI Co-Pilot, Playbooks, and MCP actions; built-in guardrails reduce risk but do not replace human review.</dd>
         </div>
         <div class="legal-summary-item">
           <dt>Third-party costs</dt>
@@ -104,11 +104,11 @@
       <nav class="legal-toc" aria-label="Terms and conditions contents">
         <h2>On this page</h2>
         <ol>
-          <li><a href="#licence">Open-source licence &amp; trademarks</a></li>
+          <li><a href="#licence">Open-source licence, notices &amp; trademarks</a></li>
           <li><a href="#authorised-access">Authorised remote access &amp; hosts</a></li>
           <li><a href="#ai-automation">AI Co-Pilot, MCP &amp; human oversight</a></li>
           <li><a href="#third-party-services">Third-party providers &amp; costs</a></li>
-          <li><a href="#your-content">Your files, clipboard &amp; backups</a></li>
+          <li><a href="#your-content">Your files, vault, recordings &amp; backups</a></li>
           <li><a href="#acceptable-use">Acceptable use</a></li>
           <li><a href="#local-api-security">Local API server &amp; Sandbox</a></li>
           <li><a href="#privacy">Privacy</a></li>
@@ -120,7 +120,7 @@
 
       <div class="legal-sections">
         <section aria-labelledby="licence">
-          <h2 id="licence">1. Open-source licence and trademarks</h2>
+          <h2 id="licence">1. Open-source licence, third-party notices, and trademarks</h2>
           <p>
             VersyxDesk is released under the
             <a href="https://github.com/versyxdigital/versyxdesk/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License, Version 2.0</a>.
@@ -139,9 +139,19 @@
             customary attribution describing the origin of the software.
           </p>
           <p>
-            Third-party Rust libraries, bundled typefaces (<code>Geist</code> and
-            <code>Geist Mono</code>), and other dependencies remain subject to their respective
-            licences and notices. Retain any required attribution notices when redistributing.
+            Third-party Rust dependencies, bundled typefaces (<code>Geist</code> and
+            <code>Geist Mono</code> under the SIL Open Font License 1.1), bundled icons (Lucide
+            under ISC and Feather-derived icons under MIT), and the unmodified transitive
+            <code>option-ext</code> crate (Mozilla Public License 2.0, combined under MPL-2.0
+            Section&nbsp;3.3 with source available at
+            <a href="https://github.com/soc/option-ext" target="_blank" rel="noopener noreferrer">github.com/soc/option-ext</a>)
+            remain subject to their respective licences. Complete notices are published in
+            <a href="https://github.com/versyxdigital/versyxdesk/blob/main/NOTICE" target="_blank" rel="noopener noreferrer">NOTICE</a>
+            and
+            <a href="https://github.com/versyxdigital/versyxdesk/blob/main/THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener noreferrer">THIRD_PARTY_LICENSES.txt</a>,
+            attached to every official GitHub Release, and embedded inside each executable (viewable
+            in <strong>Help → Licenses</strong>, the Host Card Help menu, or via
+            <code>--licenses</code>). Retain all required notices when redistributing.
           </p>
         </section>
 
@@ -149,31 +159,45 @@
           <h2 id="authorised-access">2. Authorised remote access and host responsibility</h2>
           <p>
             Remote desktop software provides direct interactive control over a computer, including
-            its screen, keyboard, mouse, clipboard, and files.
+            its screen, keyboard, mouse, clipboard, shell, and files.
             <strong>You may only install <code>VersyxDesk-Host.exe</code> on, or connect VersyxDesk
             to, computers and networks that you own or have explicit, lawful authorisation to
             access and control.</strong>
           </p>
           <p>
             You are solely responsible for securing your machines, network topology, and access
-            credentials, including your Versyx Native Access Tokens (<code>VXD-…</code>), RDP and
-            VNC passwords, TLS private keys (<code>host-key.der</code>), Windows Firewall rules,
-            and any private VPN software (such as Tailscale or WireGuard):
+            credentials, including your Versyx Native primary and scoped guest Access Tokens
+            (<code>VXD-…</code>), RDP, VNC, and SSH credentials, TLS private keys
+            (<code>host-key.der</code>), Windows Firewall rules, and any private VPN software (such
+            as Tailscale or WireGuard):
           </p>
           <ul>
             <li>
               <strong>Network exposure:</strong> Do not expose Versyx Native port
-              <code>4685</code>, RDP port <code>3389</code>, or VNC port <code>5900</code> directly
-              to the public internet or untrusted public networks. Use Private network firewall
-              profiles or an encrypted private VPN. Because standard Direct VNC does not encrypt
-              screen or input traffic, always tunnel VNC over a trusted LAN or encrypted VPN.
+              <code>4685</code> (TCP or QUIC UDP), RDP port <code>3389</code>, or VNC port
+              <code>5900</code> directly to the public internet or untrusted public networks. Use
+              Private network firewall profiles, an encrypted private VPN, or an SSH jump host.
+              Because standard Direct VNC does not encrypt screen or input traffic, always tunnel
+              VNC over a trusted LAN, encrypted VPN, or SSH jump host.
             </li>
             <li>
-              <strong>Credential hygiene:</strong> Protect your Access Tokens, copied
-              <code>versyxdesk://</code> pairing links, and saved host credentials, keep Windows
-              account permissions and disk encryption enabled, and click <strong>Rotate</strong>
-              (or run <code>--reset-token</code>) immediately if you believe a host Access Token or
-              pairing link has been disclosed.
+              <strong>Credential &amp; guest token hygiene:</strong> Protect your Access Tokens,
+              scoped guest links, copied <code>versyxdesk://</code> pairing links, and Master
+              Passphrase. Keep Windows account permissions and disk encryption enabled, revoke
+              unused guest tokens in the Host Card <strong>Access</strong> tab, and click
+              <strong>Rotate</strong> (or run <code>--reset-token</code>) immediately if you
+              believe your primary token or pairing link has been disclosed.
+            </li>
+            <li>
+              <strong>Opt-in high-privilege host tools:</strong> Capabilities such as
+              <strong>Remote Shell</strong> (interactive PowerShell/CMD),
+              <strong>Remote File Browser</strong>, <strong>Remote Power Actions</strong>
+              (Lock / Sleep / Restart and Wake-on-LAN), <strong>Privacy Curtain</strong> (which
+              blanks the host’s physical monitors while leaving <kbd>Ctrl+Alt+Esc</kbd> and
+              <kbd>Ctrl+Alt+Del</kbd> available locally), <strong>Dynamic Display Resize</strong>,
+              and <strong>Remote Self-Update</strong> are disabled by default and restricted to the
+              primary owner. Enable them only on machines you lawfully administer and where you
+              accept their operational impact.
             </li>
             <li>
               <strong>Optional Windows <code>SYSTEM</code> Service mode:</strong> Installing
@@ -190,30 +214,32 @@
         <section aria-labelledby="ai-automation">
           <h2 id="ai-automation">3. AI Co-Pilot, MCP automation, and human oversight</h2>
           <p>
-            VersyxDesk includes an optional AI Co-Pilot sidebar and a local MCP server
-            (<code>http://127.0.0.1:4680/mcp</code>) that allow AI models and external agents to
-            inspect live remote screenshots, semantic UI trees, and local OCR text, and execute
-            real mouse clicks, drags, keystrokes, hotkeys, clipboard writes, and file transfers on
-            connected hosts.
+            VersyxDesk includes an optional threaded AI Co-Pilot sidebar (supporting up to 8
+            cooperative co-agents, reusable Playbooks, multi-host Fleet Playbooks, and Region
+            Watchers) and a local MCP server (<code>http://127.0.0.1:4680/mcp</code>) that allow AI
+            models and external agents to inspect live remote screenshots, semantic UI trees, and
+            local OCR text, and execute real mouse clicks, drags, keystrokes, hotkeys, clipboard
+            writes, and file transfers on connected hosts.
           </p>
           <div class="legal-callout">
-            <strong>You remain responsible for every automated action:</strong> AI models and
-            external agents can misinterpret visual interfaces, click unintended buttons, type
-            incorrect commands, alter or delete files, or send confidential on-screen information
-            to external APIs. You are solely responsible for supervising AI runs and for all
-            actions executed under your sessions in <strong>Co-Pilot</strong>,
-            <strong>Auto</strong>, or external <strong>MCP</strong> workflows.
+            <strong>You remain responsible for every automated action:</strong> AI models,
+            recorded Playbooks, and external agents can misinterpret visual interfaces, click
+            unintended buttons, type incorrect commands, alter or delete files, or send
+            confidential on-screen information to external APIs. You are solely responsible for
+            supervising AI runs and Fleet dispatches, and for all actions executed under your
+            sessions in <strong>Co-Pilot</strong>, <strong>Auto</strong>, or external
+            <strong>MCP</strong> workflows.
           </div>
           <p>
-            VersyxDesk’s built-in safeguards — including <strong>Co-Pilot</strong> step approval,
-            <strong>MCP Gates</strong> (<code>Confirm Submits</code> and
-            <code>Confirm All</code>), <strong>Protected Click Zones</strong>,
-            <strong>Blocked Hotkeys</strong> (including <kbd>Win+L</kbd> blocked for AI by
-            default), host-side live permission toggles (Input, Clipboard, Files, System Audio,
-            UI Inspection, Screen), and
-            immediate <kbd>Esc</kbd> stop — are engineering aids to reduce risk, not foolproof
-            guarantees. Do not run autonomous AI agents unattended on safety-critical, medical,
-            industrial, financial, or sensitive production systems.
+            VersyxDesk’s built-in safeguards — including <strong>Co-Pilot</strong> step approval
+            with on-screen <strong>Ghost Action Previews</strong>, <strong>MCP Gates</strong>
+            (<code>Confirm Submits</code> and <code>Confirm All</code>),
+            <strong>Protected Click Zones</strong>, <strong>Blocked Hotkeys</strong> (including
+            <kbd>Win+L</kbd> blocked for AI by default), host-side live permission toggles (Input,
+            Clipboard, Files, System Audio, UI Inspection, Screen), exclusion of high-privilege
+            host controls from MCP, and immediate <kbd>Esc</kbd> stop — are engineering aids to
+            reduce risk, not foolproof guarantees. Do not run autonomous AI agents unattended on
+            safety-critical, medical, industrial, financial, or sensitive production systems.
           </p>
           <p>
             We do not warrant that AI-generated responses, commands, code, or rendered diagrams are
@@ -226,10 +252,11 @@
           <h2 id="third-party-services">4. Third-party AI providers, tools, and costs</h2>
           <p>
             VersyxDesk is free to download and use. Optional external services — including
-            Anthropic, OpenAI / ChatGPT, local CLI agents (such as Claude Code, OpenAI Codex CLI,
-            OpenCode, Gemini CLI, GitHub Copilot CLI, Aider, or Goose), remote Ollama servers,
-            private VPN providers (such as Tailscale), and GitHub — are independent services
-            operated by third parties.
+            Anthropic, OpenAI / ChatGPT, Google Gemini, OpenAI-compatible services, local CLI
+            agents (such as Claude Code, OpenAI Codex CLI, Antigravity, OpenCode, Gemini CLI,
+            GitHub Copilot CLI, Aider, or Goose), remote Ollama servers, private VPN providers
+            (such as Tailscale), SSH bastion hosts, and GitHub — are independent services operated
+            by third parties.
           </p>
           <p>
             Using those services may require a separate account, eligible subscription, or API key,
@@ -246,23 +273,27 @@
         </section>
 
         <section aria-labelledby="your-content">
-          <h2 id="your-content">5. Your files, clipboard data, and backups</h2>
+          <h2 id="your-content">5. Your files, vault passphrases, recordings, and backups</h2>
           <p>
-            You retain all ownership and rights in the files, screen content, clipboard text and
-            images, and other data you access, transfer, or create while using VersyxDesk. Versyx Digital
-            claims no ownership over your material.
+            You retain all ownership and rights in the files, screen content, recordings, clipboard
+            text and images, conversation threads, Playbooks, and other data you access, transfer,
+            or create while using VersyxDesk. Versyx Digital claims no ownership over your material.
           </p>
           <p>
-            You must hold all rights and permissions needed to view, copy, transfer, or transmit
-            any material — including personal, regulated, or confidential information belonging to
-            another person or organisation — across a remote session or to an AI provider.
+            You must hold all rights and permissions needed to view, record, copy, transfer, or
+            transmit any material — including personal, regulated, or confidential information
+            belonging to another person or organisation — across a remote session or to an AI
+            provider.
           </p>
           <p>
-            Maintain independent backups of important data on both client and host machines.
-            In-memory features such as the Session DVR visual timeline (capped at 120 recent
-            frames), action history, and AI run logs are temporary diagnostic aids and are not
-            backups. Inspect any transferred files from untrusted sources before opening or
-            running them.
+            Maintain independent backups of important data on both client and host machines. If you
+            enable a <strong>Security Vault Master Passphrase</strong> or export an encrypted
+            <code>.vxdbackup</code> archive, store your passphrase safely:
+            <strong>Versyx Digital has no access to your vault and cannot recover a forgotten
+            passphrase or decrypt a locked vault or backup file.</strong> Session DVR replay caches
+            (capped at 120 recent frames) and Host Card Activity logs (capped at 50 entries) are
+            temporary diagnostic aids and are not backups. Inspect transferred files from untrusted
+            sources before opening or running them.
           </p>
         </section>
 
@@ -275,8 +306,8 @@
           <ul>
             <li>
               Install <code>VersyxDesk-Host.exe</code> on, or connect to, any computer, account, or
-              network without explicit lawful authorisation, including for covert monitoring or
-              unauthorised remote control.
+              network without explicit lawful authorisation, including for covert monitoring,
+              unauthorised screen blanking, or unauthorised remote control.
             </li>
             <li>
               Use VersyxDesk to distribute malware, commit fraud, unlawfully exfiltrate data, or
@@ -323,11 +354,11 @@
           <h2 id="privacy">8. Privacy</h2>
           <p>
             Our <a href="../privacy/">Privacy Policy</a> explains how VersyxDesk handles direct
-            remote connections, local configuration files and credentials, optional AI providers,
-            local MCP access, automatic GitHub update checks, website hosting, and support
-            correspondence. Connecting a remote machine, external MCP client, or AI provider is
-            your independent choice; these terms do not themselves grant consent to send your
-            screen captures, clipboard, or files to any third party.
+            remote connections, encrypted local vaults, local files and logs, optional AI
+            providers, local MCP access, automatic GitHub update checks, website hosting, and
+            support correspondence. Connecting a remote machine, external MCP client, or AI
+            provider is your independent choice; these terms do not themselves grant consent to
+            send your screen captures, clipboard, or files to any third party.
           </p>
         </section>
 
@@ -343,13 +374,15 @@
           <p>
             Official Windows executables are published on
             <a href="https://github.com/versyxdigital/versyxdesk/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
-            with matching <code>SHA256SUMS.txt</code> checksums. The in-app updaters in
-            <code>VersyxDesk.exe</code> and <code>VersyxDesk-Host.exe</code> (including optional
-            opt-in remote host self-updates, which are disabled by default until enabled on the
-            host) verify those checksums strictly over pinned GitHub HTTPS origins before
-            installing standalone or Windows Service updates; if you download executables manually,
-            verify their source and checksums yourself. You can disable automatic launch update
-            checks at any time via the Update modal or overlay, or by setting
+            alongside <code>LICENSE</code>, <code>NOTICE</code>,
+            <code>THIRD_PARTY_LICENSES.txt</code>, and matching <code>SHA256SUMS.txt</code>
+            checksums. The in-app updaters in <code>VersyxDesk.exe</code> and
+            <code>VersyxDesk-Host.exe</code> (including optional opt-in remote host self-updates,
+            which are disabled by default until enabled on the host) verify those checksums
+            strictly over pinned GitHub HTTPS origins before installing standalone or Windows
+            Service updates; if you download executables manually, verify their source and
+            checksums yourself. You can disable automatic launch update checks at any time via the
+            Update modal or overlay, or by setting
             <code>VERSYXDESK_DISABLE_STARTUP_UPDATE_CHECK=1</code>.
           </p>
           <p>
@@ -374,9 +407,9 @@
           <p>
             To the fullest extent permitted by applicable law, Versyx Digital is not liable for
             indirect, incidental, special, or consequential losses, loss of data or profits,
-            business interruption, system downtime, unauthorised access caused by exposed network
-            ports or disclosed credentials, or actions taken by third-party AI models or autonomous
-            agents.
+            business interruption, system downtime, forgotten Vault or backup passphrases,
+            unauthorised access caused by exposed network ports or disclosed credentials, or
+            actions taken by third-party AI models or autonomous agents.
           </p>
           <p>
             <strong>Mandatory rights preserved:</strong> Nothing in these terms excludes or limits
@@ -408,8 +441,8 @@
             <strong>Contact:</strong> For questions about these terms or VersyxDesk, email
             <a href="mailto:hello@versyx.digital">hello@versyx.digital</a>. For privacy enquiries,
             email <a href="mailto:privacy@versyx.digital">privacy@versyx.digital</a>. Please do not
-            email passwords, Access Tokens, API keys, or confidential files unless specifically
-            requested and agreed.
+            email passwords, Access Tokens, API keys, passphrases, or confidential files unless
+            specifically requested and agreed.
           </p>
         </section>
       </div>
@@ -432,6 +465,7 @@
         <a href="mailto:hello@versyx.digital">hello@versyx.digital</a>
         <a href="https://github.com/versyxdigital/versyxdesk" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/versyxdigital/versyxdesk/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0 Licence</a>
+        <a href="https://github.com/versyxdigital/versyxdesk/blob/main/THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener noreferrer">Third-Party Licences</a>
       </nav>
     </div>
   </footer>
