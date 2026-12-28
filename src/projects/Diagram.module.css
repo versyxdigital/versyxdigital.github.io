@@ -226,27 +226,26 @@
   fill: rgba(30, 30, 31, 0.8);
 }
 
-/* A dash of colour: each box carries a small glowing dot, coloured by what
-   kind of stage it is. */
+/* Monochrome junction dots: brightness communicates stage emphasis. */
 .kindDot {
-  --dot: 125, 127, 255;
+  --dot: 236, 236, 236;
   fill: rgb(var(--dot));
-  filter: drop-shadow(0 0 4px rgba(var(--dot), 0.9));
+  filter: drop-shadow(0 0 3px rgba(var(--dot), 0.65));
 }
 .node[data-kind='source'] .kindDot {
-  --dot: 63, 224, 238;
+  --dot: 255, 255, 255;
 }
 .node[data-kind='process'] .kindDot {
-  --dot: 79, 139, 255;
+  --dot: 220, 220, 220;
 }
 .node[data-kind='transport'] .kindDot {
-  --dot: 169, 123, 255;
+  --dot: 196, 196, 196;
 }
 .node[data-kind='store'] .kindDot {
-  --dot: 221, 111, 232;
+  --dot: 210, 210, 210;
 }
 .node[data-kind='surface'] .kindDot {
-  --dot: 255, 127, 169;
+  --dot: 245, 245, 245;
 }
 .node[data-kind='external'] .kindDot {
   --dot: 150, 150, 150;

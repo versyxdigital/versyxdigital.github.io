@@ -1,20 +1,20 @@
 /**
- * Clients shown in the "Our clients" band above the footer.
+ * Clients shown in the "Selected clients" strip beneath the hero.
  *
- * Real clients only, each named with their permission. The band stays hidden
- * while this list is empty, so add names here and it appears.
+ * Real clients only, each named with their permission. Set `featured: true` to
+ * include a client in the compact homepage strip; Milton Keynes City Council
+ * takes prominent first placement.
  *
  * A client can have an SVG logo: put the file in src/assets/clients/, import it
- * here and pass it as `logo`. Logos are shown in white to match the greyscale
- * theme, whatever colours the file uses. Without a logo the name is set as text.
- *
- *   import exampleLogo from '../assets/clients/example.svg';
- *   export const clients: Client[] = [{ name: 'Example Ltd', logo: exampleLogo }, { name: 'Another Ltd' }];
+ * here and pass it as `logo`. Logos are shown in white to match the monochrome
+ * identity. Without a logo the name is set as a restrained typographic mark.
  */
 import mkccLogo from '../assets/clients/milton-keynes-city-council.svg';
 
 export interface Client {
   name: string;
+  /** Whether to show in the compact homepage "Selected clients" strip. */
+  featured?: boolean;
   /** Imported SVG file: the client's own logo. Replaces the text wordmark. */
   logo?: string;
   /**
@@ -28,16 +28,17 @@ export interface Client {
 
 export type ClientGlyphId = 'wave' | 'roof' | 'grid' | 'block' | 'pivot' | 'infinity' | 'gem' | 'crescent' | 'temptations';
 
-// Names given by Chris Rowles on 2026-11-11.
+// Names given by Chris Rowles on 2026-11-11 and 2026-11-16.
 export const clients: Client[] = [
-  { name: 'Ganges Lounge', mark: 'serif', glyph: 'wave' },
-  { name: 'Amwah Property', mark: 'caps', glyph: 'roof' },
-  // Logo file supplied by Chris Rowles. The logo reads "Milton Keynes City Council".
-  { name: 'Milton Keynes City Council', logo: mkccLogo },
-  { name: 'Korben', mark: 'heavy', glyph: 'block' },
-  { name: 'Pivotal IQ', mark: 'mono', glyph: 'pivot' },
-  { name: 'Miss Infinity Productions', mark: 'light', glyph: 'infinity' },
-  { name: 'Platinum Desires', mark: 'caps', glyph: 'gem' },
-  // Name and SVG logo supplied by Chris Rowles on 2026-11-16.
-  { name: 'Temptations', mark: 'serif', glyph: 'temptations' },
+  // Logo file supplied by Chris Rowles. Prominent first placement.
+  { name: 'Milton Keynes City Council', logo: mkccLogo, featured: true },
+  { name: 'Korben', mark: 'heavy', glyph: 'block', featured: true },
+  { name: 'Ganges Lounge', mark: 'serif', featured: true },
+  { name: 'Amwah Property', mark: 'caps', featured: true },
+  { name: 'Pivotal IQ', mark: 'mono', glyph: 'pivot', featured: false },
+  { name: 'Miss Infinity Productions', mark: 'light', glyph: 'infinity', featured: false },
+  { name: 'Platinum Desires', mark: 'caps', glyph: 'gem', featured: false },
+  { name: 'Temptations', mark: 'serif', glyph: 'temptations', featured: false },
 ];
+
+export const selectedClients: Client[] = clients.filter((client) => client.featured);

@@ -29,7 +29,7 @@ export const projects: Project[] = [
     ref: '01',
     name: 'MKEditor',
     kind: 'Markdown editor',
-    tagline: 'Write Markdown with a live preview on the web or desktop.',
+    tagline: 'Write in Markdown and see the formatted document as you type, on the web or desktop.',
     description:
       'A free, open-source Markdown editor with a split live preview, flexible workspaces, and clean HTML or PDF export on the web and desktop.',
     purpose:
@@ -214,7 +214,7 @@ export const projects: Project[] = [
     ref: '02',
     name: 'VersyxDesk',
     kind: 'Remote desktop workbench',
-    tagline: 'Control a Windows PC remotely with an optional AI co-pilot.',
+    tagline: 'Control a remote Windows PC with an optional AI assistant beside your session.',
     description:
       'A standalone Windows remote desktop viewer and host companion that streams 60 FPS video and audio directly over an encrypted connection, with no cloud relay in the middle.',
     purpose:
@@ -408,7 +408,7 @@ export const projects: Project[] = [
     ref: '03',
     name: 'Vigil',
     kind: 'System monitor',
-    tagline: 'Monitor live hardware health and alerts from one small app.',
+    tagline: 'Track hardware usage and get alerts when a server or desktop needs attention.',
     description:
       'A lightweight system monitor for Windows, Linux, and macOS that packs a live web dashboard, alert engine, and Prometheus exporter into one executable.',
     purpose:
@@ -606,7 +606,7 @@ export const projects: Project[] = [
     ref: '04',
     name: 'Wssh',
     kind: 'Browser SSH client',
-    tagline: 'Open a live SSH terminal in the browser on your own server.',
+    tagline: 'Open a terminal in your browser to reach a remote machine from your own server.',
     description:
       'A small, self-hosted browser terminal connected to a real SSH session, keeping uploaded private keys in memory only while the session is active.',
     purpose: 'Reach remote machines from any browser through a lightweight gateway that you run yourself.',

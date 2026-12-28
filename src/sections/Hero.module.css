@@ -1,396 +1,62 @@
-/* Darkness behind the type column, so the copy never competes with lit cubes. */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 52% 68% at 16% 52%, rgba(6, 6, 6, 0.88), rgba(6, 6, 6, 0) 74%);
-  pointer-events: none;
+.hero {
+  padding-top: clamp(2.5rem, 5vw, 4.75rem);
+  padding-bottom: clamp(3rem, 5.5vw, 5.25rem);
 }
 
-.hero {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: calc(var(--nav-h) + clamp(2rem, 9vh, 6.5rem)) var(--gutter) clamp(4.5rem, 9vh, 6rem);
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.copy {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
 }
 
-.inner {
-  position: relative;
-  width: 100%;
-  max-width: var(--max);
-  margin: 0 auto;
-  /* Scroll-linked exit: the type recedes as the camera leaves the hero pose. */
-  opacity: calc(1 - var(--hero-exit, 0) * 1.25);
-  transform: translate3d(0, calc(var(--hero-exit, 0) * -48px), 0);
-}
-
-.eyebrow {
-  width: fit-content;
-  display: flex;
-  gap: 2.5rem;
-  color: var(--text-2);
-  margin-bottom: clamp(1.25rem, 3.5vh, 2.5rem);
-  animation: rise 900ms var(--ease-out) both;
-}
-
-.eyebrow span:first-child {
-  color: var(--cyan);
-}
-
-.coords {
-  color: var(--text-3);
-}
-
-.name {
-  width: fit-content;
-  font-size: var(--fs-display);
+.headline {
+  margin-top: 1.25rem;
+  font-size: var(--fs-hero);
   font-weight: 500;
-  line-height: 0.86;
-  letter-spacing: -0.055em;
-  margin-left: -0.04em;
-  /* Keep the type legible where it crosses the lit part of the field. */
-  text-shadow: 0 0 40px rgba(6, 6, 6, 0.55);
+  line-height: 1.05;
+  letter-spacing: -0.036em;
+  color: var(--text);
+  max-width: 14ch;
 }
 
-/* Each line rises out of its own clip: a short, single reveal. */
-.line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-}
-
-.line > span {
-  display: inline-block;
-  animation: lineIn 1100ms var(--ease-out) both;
-}
-
-.line:nth-child(2) > span {
-  animation-delay: 90ms;
-}
-
-.role {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: clamp(1.5rem, 4vh, 2.75rem);
-  font-size: clamp(1.125rem, 0.9rem + 1vw, 1.75rem);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  animation: rise 900ms var(--ease-out) 220ms both;
-  cursor: default;
-}
-
-/* The junction the hero's trace leaves from. */
-.roleNode {
-  width: 9px;
-  height: 9px;
-  flex: none;
-  border: 1px solid var(--cyan);
-  border-radius: 50%;
-  background: var(--bg);
-  box-shadow: 0 0 0 4px rgba(var(--cyan-rgb), 0.07);
-  transition: box-shadow var(--t-med) var(--ease-out);
-}
-
-.role:hover .roleNode {
-  box-shadow:
-    0 0 0 4px rgba(var(--cyan-rgb), 0.16),
-    0 0 14px rgba(var(--cyan-rgb), 0.7);
-}
-
-.intro {
-  margin-top: clamp(1.25rem, 3vh, 2rem);
-  max-width: 35rem;
+.lede {
+  margin-top: 1.5rem;
   font-size: var(--fs-lede);
-  line-height: 1.5;
+  line-height: 1.62;
   color: var(--text-2);
-  text-wrap: pretty;
-  text-shadow: 0 0 18px rgba(6, 6, 6, 0.9);
-  animation: rise 900ms var(--ease-out) 320ms both;
+  max-width: 44ch;
 }
 
 .actions {
-  width: fit-content;
+  margin-top: 2.15rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 2.25rem;
-  margin-top: clamp(1.75rem, 4.5vh, 3rem);
-  animation: rise 900ms var(--ease-out) 420ms both;
-}
-
-.action {
-  position: relative;
-  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.55rem 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
+  gap: 0.85rem;
 }
 
-.actionQuiet {
-  color: var(--text-2);
-}
-
-.actionNode {
-  width: 6px;
-  height: 6px;
-  background: var(--cyan);
-  transition: transform var(--t-med) var(--ease-out);
-}
-
-.actionQuiet .actionNode {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--text-2);
-}
-
-.action::after {
-  content: '';
-  position: absolute;
-  left: calc(6px + 0.75rem);
-  right: 0;
-  bottom: 0.15rem;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.35;
-  transform-origin: left;
-  transition:
-    opacity var(--t-fast) ease,
-    background-color var(--t-fast) ease;
-}
-
-.action:hover {
-  color: var(--text);
-}
-
-.action:hover::after {
-  opacity: 1;
-  background: var(--cyan);
-}
-
-.action:hover .actionNode {
-  transform: rotate(45deg) scale(1.25);
-}
-
-/* ── Foot ──────────────────────────────────────────────────── */
-.foot {
-  position: relative;
-  opacity: calc(1 - var(--hero-exit, 0) * 2.2);
-  width: 100%;
-  max-width: var(--max);
-  margin: auto auto 0;
-  padding-top: 3rem;
+.visual {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
-  animation: fade 1400ms ease 900ms both;
-}
-
-.hint {
-  display: inline-flex;
   align-items: center;
-  gap: 0.8rem;
-  color: var(--text-2);
+  justify-content: center;
+  min-width: 0;
 }
 
-.hintIcon {
-  display: inline-flex;
-  color: var(--cyan);
-}
-
-.hint svg {
-  animation: turn 9s linear infinite;
-}
-
-.hintCoarse {
-  display: none;
-}
-
-.telemetry {
-  display: flex;
-  gap: 1.75rem;
-  color: var(--text-3);
-}
-
-.telemetry span span {
-  color: var(--text-2);
-}
-
-@media (hover: none), (pointer: coarse) {
-  .hintFine {
-    display: none;
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
   }
-  .hintCoarse {
-    display: inline;
-  }
-}
 
-/* Wide screens: the name is sized to the height as well as the width, so the
-   whole hero always fits in the first screen. */
-@media (min-width: 901px) {
-  .hero {
-    height: 100svh;
-    padding-top: calc(var(--nav-h) + clamp(1rem, 5vh, 4.5rem));
-    padding-bottom: clamp(1.5rem, 4vh, 3rem);
-    scroll-snap-align: start;
-  }
-  .name {
-    font-size: clamp(3.25rem, min(1.2rem + 9.2vw, 18.5vh), 10.5rem);
-  }
-  .role {
-    margin-top: clamp(1rem, 3.2vh, 2.5rem);
-  }
-  .intro {
-    margin-top: clamp(0.9rem, 2.4vh, 1.75rem);
-  }
-  .actions {
-    margin-top: clamp(1.25rem, 3.6vh, 2.75rem);
-  }
-  .foot {
-    padding-top: 1.25rem;
-  }
-}
-
-@media (max-width: 900px) {
-  /* Single column: the type spans the screen, so the scrim does too. */
-  .hero::before {
-    background: linear-gradient(to bottom, rgba(6, 6, 6, 0.45), rgba(6, 6, 6, 0.7) 45%, rgba(6, 6, 6, 0.25));
-  }
-  .telemetry {
-    display: none;
-  }
-  .coords {
-    display: none;
-  }
-}
-
-@media (max-width: 560px) {
-  .name {
-    line-height: 0.9;
-  }
-  .intro {
-    font-size: 1.0625rem;
-  }
-}
-
-@keyframes lineIn {
-  from {
-    transform: translate3d(0, 105%, 0);
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* The exit is positional, not decorative, but it is still motion: hold it still on request. */
-:global(html[data-motion='reduced']) .inner {
-  transform: none;
-}
-
-/* Colour: the second word of the name carries the palette, over two soft glows. */
-.hero {
-  background-image:
-    radial-gradient(ellipse 46% 56% at 10% 42%, rgba(var(--cat-backend-rgb), 0.2), transparent 70%),
-    radial-gradient(ellipse 30% 30% at 52% 62%, rgba(var(--cat-infra-rgb), 0.1), transparent 70%);
-}
-
-.line:nth-child(2) > span {
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  text-shadow: none;
-  padding-right: 0.06em;
-}
-
-.actionNode {
-  background: var(--grad);
-  box-shadow: 0 0 10px rgba(var(--cat-backend-rgb), 0.8);
-}
-
-.actionQuiet .actionNode {
-  box-shadow: inset 0 0 0 1px var(--cat-backend);
-}
-
-.action:hover::after {
-  background: var(--grad);
-}
-
-/* Room for descenders: the gradient is painted on the letters' box, and the
-   tight line height left the tail of the g outside it. */
-.line {
-  padding-bottom: 0.24em;
-  margin-bottom: -0.24em;
-}
-
-.line:nth-child(2) > span {
-  padding-bottom: 0.24em;
-  margin-bottom: -0.24em;
-}
-
-/* A dash of colour: the dot beside the subtitle is blue with a soft glow, and
-   solid so the line leaves from its edge. */
-.roleNode {
-  --dot: 221, 221, 221;
-  border-color: rgb(var(--dot));
-  background: color-mix(in srgb, rgb(var(--dot)) 30%, var(--bg));
-  box-shadow: 0 0 8px 1px rgba(var(--dot), 0.7);
-}
-
-.role:hover .roleNode {
-  box-shadow: 0 0 12px 2px rgba(var(--dot), 0.9);
-}
-
-/* Optical alignment: sit the dot on the middle of the lowercase letters, which
-   is a touch below the middle of the line. The line follows the dot. */
-.roleNode {
-  position: relative;
-  top: 0.09em;
-}
-
-/* A dash of colour on the two hero links: blue for "See our projects", purple
-   for "Get in touch", in the same style as the dots (tinted fill, soft glow). */
-.actionNode {
-  --dot: 221, 221, 221;
-  border: 1px solid rgb(var(--dot));
-  background: color-mix(in srgb, rgb(var(--dot)) 30%, var(--bg));
-  box-shadow: 0 0 8px 1px rgba(var(--dot), 0.7);
-}
-
-.actionQuiet .actionNode {
-  --dot: 172, 172, 172;
-  background: color-mix(in srgb, rgb(var(--dot)) 30%, var(--bg));
-  box-shadow: 0 0 8px 1px rgba(var(--dot), 0.7);
-}
-
-.action:hover .actionNode {
-  box-shadow: 0 0 12px 2px rgba(var(--dot), 0.9);
-}
-
-/* Phones: no line beside the subtitle, so no dot for it to leave from either. */
-@media (max-width: 720px) {
-  .roleNode {
-    display: none;
+  .headline {
+    max-width: 18ch;
   }
 }

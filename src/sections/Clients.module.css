@@ -1,135 +1,128 @@
-/* The section heading, in the same size and style as About and Projects. */
-.title {
-  font-size: var(--fs-h2);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.035em;
+.section {
+  padding-block: 0;
 }
 
-.title em {
-  font-style: normal;
-  background: var(--grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+.bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+  padding-block: clamp(1.65rem, 2.8vw, 2.25rem);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
-/* Centred rows of logos over a soft glow: no boxes, plenty of air between them. */
-.band {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(2.5rem, 8vh, 6rem) 0;
-  background: radial-gradient(ellipse 58% 62% at 50% 52%, rgba(255, 255, 255, 0.07), transparent 72%);
+.label {
+  color: var(--text-3);
+  font-weight: 400;
+  white-space: nowrap;
 }
 
-.wall {
+.list {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: clamp(2.25rem, 7vh, 4.75rem) clamp(2.5rem, 5.5vw, 6rem);
-  max-width: 78rem;
-  margin: 0 auto;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
 }
 
-.tile {
+.item {
   display: inline-flex;
   align-items: center;
-  gap: 0.8rem;
   color: var(--text);
-  font-size: clamp(1.25rem, 0.85rem + 1.05vw, 2rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  white-space: nowrap;
-  opacity: 0.94;
-  transition: opacity var(--t-med) ease;
+  opacity: 0.82;
+  transition: opacity var(--t-fast) ease;
 }
 
-.tile:hover {
+.item:hover {
   opacity: 1;
 }
 
-/* Mock-up symbol beside a name. */
-.tile svg {
-  flex: none;
-  width: clamp(1.9rem, 4.4vh, 2.9rem);
-  height: clamp(1.9rem, 4.4vh, 2.9rem);
+.itemPrimary {
+  opacity: 0.96;
 }
 
-/* Keep the supplied tall logo's box fitted to its artwork beside the name. */
-.tile svg[data-glyph='temptations'] {
-  width: auto;
-  aspect-ratio: 530 / 1165;
-}
-
-/* A client's own logo: any SVG is flattened to white, so it sits in the greyscale theme. */
-.tile img {
+.logo {
   display: block;
-  height: clamp(3rem, 7.5vh, 5rem);
+  height: clamp(2rem, 2.6vw, 2.5rem);
   width: auto;
   max-width: 100%;
   filter: brightness(0) invert(1);
-  opacity: 0.92;
 }
 
-/* Text wordmarks: each name gets its own type treatment until a logo file is supplied. */
-.tile span[data-mark='serif'] {
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.wordmark svg {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.wordmark span[data-mark='serif'] {
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
   font-style: italic;
   letter-spacing: -0.01em;
-  font-size: 1.12em;
+  font-size: 1.18em;
 }
-.tile span[data-mark='caps'] {
+
+.wordmark span[data-mark='caps'] {
   text-transform: uppercase;
   font-weight: 500;
-  letter-spacing: 0.2em;
-  font-size: 0.72em;
+  letter-spacing: 0.16em;
+  font-size: 0.78em;
 }
-.tile span[data-mark='heavy'] {
+
+.wordmark span[data-mark='heavy'] {
   text-transform: uppercase;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 0.94em;
 }
-.tile span[data-mark='mono'] {
+
+.wordmark span[data-mark='mono'] {
   font-family: var(--font-mono);
   font-weight: 500;
   letter-spacing: -0.02em;
   font-size: 0.92em;
 }
-.tile span[data-mark='light'] {
+
+.wordmark span[data-mark='light'] {
   font-weight: 300;
   letter-spacing: 0.01em;
 }
-.tile span[data-mark='tight'] {
-  font-weight: 700;
-  letter-spacing: -0.05em;
+
+@media (max-width: 900px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.35rem;
+  }
+
+  .list {
+    justify-content: flex-start;
+    gap: 1.25rem 2.25rem;
+  }
 }
 
-@media (max-width: 720px) {
-  /* One client per line. */
-  .wall {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 2rem;
+@media (max-width: 560px) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem 1.25rem;
   }
-  .tile {
+
+  .itemPrimary {
+    grid-column: 1 / -1;
+  }
+
+  .wordmark {
     white-space: normal;
-    text-align: center;
-  }
-  .tile img {
-    height: 2.6rem;
-  }
-}
-
-/* One-screen layouts: the band is centred in the height left under the rule. */
-@media (min-width: 1081px) and (min-height: 760px) {
-  .band {
-    flex: 1;
-    min-height: 0;
-    padding: 0 0 clamp(1rem, 4vh, 3rem);
   }
 }

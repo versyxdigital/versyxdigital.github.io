@@ -1,225 +1,170 @@
-/* Projects section: full breathing room and isometric cube framing on both sides. */
 .section {
-  height: auto !important;
-  min-height: 100svh;
-  padding-bottom: clamp(4.5rem, 10vh, 7.5rem) !important;
+  padding-block: var(--section-py);
+  border-top: 1px solid var(--line-soft);
 }
 
-/* Soft centre corridor scrim: high legibility in the middle while letting the
-   isometric cube fields frame the left and right edges. */
-.section::before {
-  background:
-    radial-gradient(ellipse 60% 82% at 50% 48%, rgba(6, 6, 6, 0.9), rgba(6, 6, 6, 0.72) 56%, rgba(6, 6, 6, 0.16) 86%, rgba(6, 6, 6, 0) 100%),
-    linear-gradient(to bottom, rgba(6, 6, 6, 0), rgba(6, 6, 6, 0.32) 6rem, rgba(6, 6, 6, 0.32) calc(100% - 6rem), rgba(6, 6, 6, 0)) !important;
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: end;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
 }
 
-.container {
-  width: 100%;
-  max-width: 66rem;
-  margin: 0 auto;
+.heading {
+  margin-top: 1rem;
+  font-size: var(--fs-h2);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  color: var(--text);
+}
+
+.intro {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-3);
+  max-width: 40ch;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.5rem, 4vw, 3.75rem) clamp(1.5rem, 2.6vw, 2.25rem);
+}
+
+.card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-}
-
-/* ── Horizontal Project Selector ────────────────────────────── */
-.selectorWrap {
-  position: relative;
-  width: 100%;
-  max-width: 62rem;
-}
-
-.selector {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.tab {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.55rem;
-  min-height: 3.25rem;
-  padding: 0.95rem 1.25rem;
-  color: rgba(255, 255, 255, 0.54);
-  white-space: nowrap;
-  transition:
-    color var(--t-fast) ease,
-    background var(--t-med) var(--ease-out);
-}
-
-.tab::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1.5px;
-  background: #ececec;
-  transform: scaleX(0);
-  transform-origin: center;
-  transition:
-    transform var(--t-med) var(--ease-out),
-    opacity var(--t-fast) ease;
-  opacity: 0;
-}
-
-.tabRef {
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.34);
-  transition: color var(--t-fast) ease;
-}
-
-.tabName {
-  font-size: 0.95rem;
-  font-weight: 450;
-  letter-spacing: -0.015em;
-}
-
-.tab:hover,
-.tab:focus-visible {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.tab:hover .tabRef,
-.tab:focus-visible .tabRef {
-  color: rgba(255, 255, 255, 0.54);
-}
-
-.tab[data-selected='true'] {
-  color: #ffffff;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.065) 100%);
-}
-
-.tab[data-selected='true'] .tabRef {
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.tab[data-selected='true']::after {
-  transform: scaleX(1);
-  opacity: 1;
-}
-
-.tab[data-lit='true']:not([data-selected='true']) {
-  color: #e6e6e6;
-}
-
-/* ── Animated Schematic Trace ───────────────────────────────── */
-.traceWrap {
-  position: relative;
-  width: 100%;
-  height: 40px;
-  pointer-events: none;
-}
-
-.traceSvg {
-  display: block;
-  width: 100%;
-  height: 40px;
-  overflow: visible;
-}
-
-.tracePath {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.34);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: traceDraw 420ms var(--ease-out) both;
-}
-
-.tracePulse {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.92);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 0.22 1.2;
-  stroke-dashoffset: 0.22;
-  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.85));
-  animation: tracePulse 680ms var(--ease-out) 100ms both;
-}
-
-.traceOriginHalo {
-  fill: rgba(255, 255, 255, 0.22);
-}
-
-.traceOrigin {
-  fill: #ffffff;
-}
-
-.traceEnd {
-  fill: #060606;
-  stroke: rgba(255, 255, 255, 0.68);
-  stroke-width: 1.25;
-  animation: nodeWake 380ms var(--ease-out) 220ms both;
-}
-
-@keyframes traceDraw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes tracePulse {
-  0% {
-    stroke-dashoffset: 0.22;
-    opacity: 0;
-  }
-  18% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 0.9;
-  }
-  100% {
-    stroke-dashoffset: -1.1;
-    opacity: 0;
-  }
-}
-
-@keyframes nodeWake {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* ── Open Showcase Bay ──────────────────────────────────────── */
-.bay {
-  width: 100%;
   min-width: 0;
 }
 
-/* ── Responsive ─────────────────────────────────────────────── */
-@media (max-width: 680px) {
-  .selector {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+.mediaButton {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: clamp(0.65rem, 1.25vw, 1rem);
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  overflow: hidden;
+  text-align: left;
+  transition:
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease,
+    transform var(--t-med) var(--ease-out);
+}
+
+.mediaButton:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.screenshot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 420ms var(--ease-out);
+}
+
+.mediaButton:hover .screenshot {
+  transform: scale(1.018);
+}
+
+.inspectBadge {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(14, 14, 14, 0.88);
+  color: var(--text);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease,
+    transform var(--t-fast) var(--ease-out);
+}
+
+.mediaButton:hover .inspectBadge,
+.mediaButton:focus-visible .inspectBadge {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  transform: scale(1.06);
+}
+
+.body {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.name {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  color: var(--text);
+}
+
+.summary {
+  font-size: 0.96875rem;
+  line-height: 1.58;
+  color: var(--text-3);
+  max-width: 48ch;
+}
+
+.links {
+  margin-top: 0.45rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-2);
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--line);
+  transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+
+.link:hover {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
   }
 
-  .selector::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tab {
-    flex: 1 0 auto;
-    padding: 0.85rem 1.05rem;
-  }
-
-  .tabName {
-    font-size: 0.88rem;
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,13 +1,10 @@
-import type { Quality } from '../state/store';
-
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i;
 
 /**
  * True when a hardware-accelerated WebGL context can be created.
  *
- * A software rasteriser technically provides WebGL, but runs a field of this
- * size at a few frames per second, so it is treated the same as no WebGL and
- * gets the static rendering. `?webgl=force` overrides that for testing.
+ * `?nowebgl` forces the static SVG cube sculpture fallback; `?webgl=force`
+ * permits software rasterisers for testing.
  */
 export function detectWebgl(): boolean {
   if (typeof document === 'undefined') return false;
@@ -26,32 +23,6 @@ export function detectWebgl(): boolean {
     return false;
   }
 }
-
-interface NavigatorHints {
-  deviceMemory?: number;
-  hardwareConcurrency?: number;
-}
-
-/** A conservative first guess. The quality governor lowers it further if frames run long. */
-export function initialQuality(): Quality {
-  if (typeof window === 'undefined') return 'medium';
-  const forced = new URLSearchParams(window.location.search).get('quality');
-  if (forced === 'high' || forced === 'medium' || forced === 'low') return forced;
-  const hints = navigator as NavigatorHints;
-  const cores = hints.hardwareConcurrency ?? 8;
-  const memory = hints.deviceMemory ?? 8;
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  const small = Math.min(window.innerWidth, window.innerHeight) < 720;
-  if (cores <= 4 || memory <= 2) return 'low';
-  if (coarse || small || memory <= 4) return 'medium';
-  return 'high';
-}
-
-export const qualitySettings: Record<Quality, { grid: number; dpr: number; neighbours: boolean }> = {
-  high: { grid: 124, dpr: 1.75, neighbours: true },
-  medium: { grid: 92, dpr: 1.5, neighbours: true },
-  low: { grid: 64, dpr: 1.25, neighbours: false },
-};
 
 export const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 

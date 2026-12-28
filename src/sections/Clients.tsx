@@ -1,43 +1,45 @@
-import { sectionMeta } from '../components/Nav';
-import { Section } from '../components/Section';
-import { clients } from '../content';
+import { selectedClients } from '../content';
 import { ClientGlyph } from './ClientGlyph';
 import styles from './Clients.module.css';
 
 /**
- * "Our clients": centred rows of logos, between Projects and Contact.
- * A client with a logo file shows it in white; otherwise its name is set as a
- * text wordmark beside a mock-up symbol (see content/clients.ts).
+ * Compact monochrome credibility strip positioned directly beneath the hero,
+ * giving Milton Keynes City Council prominent first placement.
  */
 export function Clients() {
+  if (selectedClients.length === 0) return null;
+
   return (
-    <Section
-      id="clients"
-      index={sectionMeta.clients.index}
-      label="Clients"
-      meta={`${clients.length} clients`}
-    >
-      {/* Same heading as About and Projects: large, top left, second word in the gradient. */}
-      <h2 id="clients-title" className={styles.title} data-reveal>
-        Our <em>clients.</em>
-      </h2>
-      {/* Centred rows of logos, with no boxes around them. */}
-      <div className={styles.band} data-reveal>
-        <ul className={styles.wall}>
-        {clients.map((client) => (
-          <li key={client.name} className={styles.tile}>
-            {client.logo ? (
-              <img src={client.logo} alt={client.name} loading="lazy" decoding="async" />
-            ) : (
-              <>
-                {client.glyph && <ClientGlyph id={client.glyph} />}
-                <span data-mark={client.mark}>{client.name}</span>
-              </>
-            )}
-          </li>
-        ))}
-        </ul>
+    <section id="clients" className={styles.section} aria-labelledby="clients-title">
+      <div className="container">
+        <div className={styles.bar}>
+          <h2 id="clients-title" className={`mono ${styles.label}`}>
+            Selected clients
+          </h2>
+
+          <ul className={styles.list}>
+            {selectedClients.map((client, index) => (
+              <li key={client.name} className={`${styles.item} ${index === 0 ? styles.itemPrimary : ''}`}>
+                {client.logo ? (
+                  <img
+                    className={styles.logo}
+                    src={client.logo}
+                    alt={client.name}
+                    width="180"
+                    height="45"
+                    decoding="async"
+                  />
+                ) : (
+                  <span className={styles.wordmark}>
+                    {client.glyph && <ClientGlyph id={client.glyph} />}
+                    <span data-mark={client.mark}>{client.name}</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }

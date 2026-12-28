@@ -1,106 +1,49 @@
 :root {
-  /* Surfaces */
-  --bg: #050608;
-  --bg-2: #0b0f14;
-  --surface: #121820;
-  --line: #26313d;
-  --line-soft: #161d26;
-
-  /* Type */
-  --text: #e8eef2;
-  --text-2: #b6c1cb;
-  --text-3: #95a2ae;
-
-  /* Signal tones. Shared with the shaders and the schematic overlay. */
-  --cyan: #27dceb;
-  --blue: #327bff;
-  --violet: #8c73e8;
-  --cyan-rgb: 39, 220, 235;
-  --blue-rgb: 50, 123, 255;
-  --violet-rgb: 140, 115, 232;
-
-  /* Technology groups. A run from cyan through purple to rose, one per group. */
-  --cat-language: #3fe0ee;
-  --cat-language-rgb: 63, 224, 238;
-  --cat-frontend: #4f8bff;
-  --cat-frontend-rgb: 79, 139, 255;
-  --cat-tooling: #7d7fff;
-  --cat-tooling-rgb: 125, 127, 255;
-  --cat-backend: #a97bff;
-  --cat-backend-rgb: 169, 123, 255;
-  --cat-data: #dd6fe8;
-  --cat-data-rgb: 221, 111, 232;
-  --cat-infra: #ff7fa9;
-  --cat-infra-rgb: 255, 127, 169;
-
-  /* Panels: frosted glass with rounded corners, so the background shows through softly. */
-  --panel-radius: 16px;
-  --panel-bg: rgba(15, 15, 16, 0.46);
-  --panel-blur: blur(8px);
-  --panel-line: rgba(255, 255, 255, 0.09);
-
-  /* The same run as one sweep, for headline words and underlines. */
-  --grad: linear-gradient(100deg, #3fe0ee 0%, #6d8cff 36%, #a97bff 64%, #ff7fa9 100%);
-
-  --font-sans: 'Geist Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
-
-  /* Layout */
-  --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
-  --max: 90rem;
-  --nav-h: 4rem;
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --t-fast: 180ms;
-  --t-med: 420ms;
-  --t-slow: 900ms;
-
-  /* Type scale */
-  --fs-label: 0.75rem;
-  --fs-small: 0.8125rem;
-  --fs-body: 1rem;
-  --fs-lede: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem);
-  --fs-h2: clamp(2rem, 1.2rem + 3.2vw, 4.25rem);
-  --fs-display: clamp(3.25rem, 1.2rem + 9.2vw, 10.5rem);
-}
-
-/* ── Greyscale theme (trial) ──
-   Every accent becomes a tone of grey. Remove this block, and the matching
-   ones marked "Greyscale theme" in global.css, Diagram.module.css and
-   field.module.css, to bring the colours back. */
-:root {
-  --cyan: #f2f2f2;
-  --cyan-rgb: 242, 242, 242;
-  --blue: #c0c0c0;
-  --blue-rgb: 192, 192, 192;
-  --violet: #929292;
-  --violet-rgb: 146, 146, 146;
-
-  --cat-language: #f5f5f5;
-  --cat-language-rgb: 245, 245, 245;
-  --cat-frontend: #dddddd;
-  --cat-frontend-rgb: 221, 221, 221;
-  --cat-tooling: #c5c5c5;
-  --cat-tooling-rgb: 197, 197, 197;
-  --cat-backend: #acacac;
-  --cat-backend-rgb: 172, 172, 172;
-  --cat-data: #939393;
-  --cat-data-rgb: 147, 147, 147;
-  --cat-infra: #7c7c7c;
-  --cat-infra-rgb: 124, 124, 124;
-
-  --grad: linear-gradient(100deg, #ffffff 0%, #c9c9c9 48%, #8c8c8c 100%);
-
-  /* Neutral blacks and greys: no blue cast in the surfaces, lines or text. */
+  /* Surfaces — strict monochrome palette */
   --bg: #060606;
   --bg-2: #0e0e0e;
   --surface: #171717;
-  --line: #2f2f2f;
-  --line-soft: #1b1b1b;
+  --surface-hover: #1f1f1f;
+  --line: #292929;
+  --line-soft: #1a1a1a;
+  --line-strong: #424242;
+
+  /* Typography colours — brightness communicates importance */
   --text: #ececec;
   --text-2: #bdbdbd;
   --text-3: #9a9a9a;
-  --panel-bg: rgba(15, 15, 15, 0.5);
+
+  /* Monochrome signal aliases (used by interactive architecture diagrams) */
+  --cyan: #ececec;
+  --cyan-rgb: 236, 236, 236;
+  --blue: #bdbdbd;
+  --blue-rgb: 189, 189, 189;
+  --violet: #9a9a9a;
+  --violet-rgb: 154, 154, 154;
+
+  /* Typography */
+  --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* Type scale */
+  --fs-label: 0.75rem;
+  --fs-small: 0.875rem;
+  --fs-body: 1.0625rem;
+  --fs-lede: clamp(1.0625rem, 0.98rem + 0.35vw, 1.1875rem);
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem);
+  --fs-h2: clamp(2.125rem, 1.45rem + 2.4vw, 3.5rem);
+  --fs-hero: clamp(2.5rem, 1.55rem + 3.4vw, 4.5rem);
+
+  /* Layout grid */
+  --max: 80rem; /* 1280px */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --nav-h: 4.5rem;
+  --section-py: clamp(4.75rem, 7vw, 7.5rem);
+  --panel-radius: 16px;
+  --pill-radius: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
 }

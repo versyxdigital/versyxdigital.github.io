@@ -7,15 +7,12 @@
 }
 
 html {
-  /* Type scales with the screen: 16px on a small laptop, up to 19px on a large
-     display. Everything is sized in rem, so the whole interface follows. The
-     height term stops it growing on wide but short windows. */
-  font-size: clamp(16px, min(0.5vw + 9.6px, 1.1vh + 8.6px), 19px);
+  font-size: 16px;
   background: var(--bg);
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 0;
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
 }
 
 body {
@@ -24,6 +21,7 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--fs-body);
+  font-weight: 400;
   line-height: 1.6;
   font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
@@ -63,33 +61,60 @@ button {
   border: 0;
   padding: 0;
   cursor: pointer;
-  border-radius: 0;
 }
 
-svg {
+svg,
+img {
   display: block;
 }
 
 ::selection {
-  background: rgba(var(--cyan-rgb), 0.28);
-  color: #fff;
+  background: rgba(236, 236, 236, 0.22);
+  color: #ffffff;
 }
 
-/* One focus treatment everywhere: a precise cyan frame. */
 :focus {
   outline: none;
 }
+
 :focus-visible {
-  outline: 1px solid var(--cyan);
-  outline-offset: 4px;
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 
 .mono {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.eyebrow::before {
+  content: '→';
+  display: inline-block;
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--text-3);
 }
 
 .visually-hidden {
@@ -109,39 +134,76 @@ svg {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 100;
-  padding: 0.6rem 0.9rem;
-  background: var(--bg-2);
-  border: 1px solid var(--cyan);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transform: translateY(-200%);
+  z-index: 200;
+  padding: 0.65rem 1rem;
+  border-radius: var(--pill-radius);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  transform: translateY(-220%);
+  transition: transform var(--t-fast) var(--ease-out);
 }
+
 .skip-link:focus-visible {
   transform: none;
 }
 
-/* Scroll-revealed content. Elements opt in with data-reveal; --i staggers them. */
-[data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
+/* Shared button pills */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.35rem;
+  border-radius: var(--pill-radius);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
   transition:
-    opacity var(--t-slow) var(--ease-out),
-    transform var(--t-slow) var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 70ms);
+    background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
 }
-[data-reveal].is-revealed {
-  opacity: 1;
-  transform: none;
+
+.btn-primary {
+  background: var(--text);
+  color: var(--bg);
+  border: 1px solid var(--text);
+}
+
+.btn-primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.btn-secondary {
+  background: rgba(23, 23, 23, 0.72);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+  color: #ffffff;
+}
+
+.btn-primary:active,
+.btn-secondary:active {
+  transform: translateY(1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+
   *,
   *::before,
   *::after {
@@ -150,16 +212,12 @@ svg {
     transition-duration: 0.001ms !important;
     transition-delay: 0ms !important;
   }
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-  }
 }
 
-/* The same switch, for the ?reduced test flag and the in-app preference. */
 html[data-motion='reduced'] {
   scroll-behavior: auto;
 }
+
 html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,
 html[data-motion='reduced'] *::after {
@@ -167,109 +225,4 @@ html[data-motion='reduced'] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
   transition-delay: 0ms !important;
-}
-html[data-motion='reduced'] [data-reveal] {
-  opacity: 1;
-  transform: none;
-}
-
-/* Fit mode: on screens large enough, each section is exactly one screen tall
-   and scrolling always comes to rest on a section, never between two. Smaller
-   screens are left free, because their sections are taller than the screen. */
-@media (min-width: 1081px) and (min-height: 760px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
-}
-
-/* Anything tagged with a technology group takes that group's colour. */
-:root:root [data-cat='language'] {
-  --tone: var(--cat-language);
-  --tone-rgb: var(--cat-language-rgb);
-}
-:root:root [data-cat='frontend'] {
-  --tone: var(--cat-frontend);
-  --tone-rgb: var(--cat-frontend-rgb);
-}
-:root:root [data-cat='tooling'] {
-  --tone: var(--cat-tooling);
-  --tone-rgb: var(--cat-tooling-rgb);
-}
-:root:root [data-cat='backend'] {
-  --tone: var(--cat-backend);
-  --tone-rgb: var(--cat-backend-rgb);
-}
-:root:root [data-cat='data'] {
-  --tone: var(--cat-data);
-  --tone-rgb: var(--cat-data-rgb);
-}
-:root:root [data-cat='infra'] {
-  --tone: var(--cat-infra);
-  --tone-rgb: var(--cat-infra-rgb);
-}
-
-/* Six accent colours by number, for things that come in a list (services, projects). */
-:root:root [data-hue='1'] {
-  --tone: var(--cat-language);
-  --tone-rgb: var(--cat-language-rgb);
-}
-:root:root [data-hue='2'] {
-  --tone: var(--cat-frontend);
-  --tone-rgb: var(--cat-frontend-rgb);
-}
-:root:root [data-hue='3'] {
-  --tone: var(--cat-tooling);
-  --tone-rgb: var(--cat-tooling-rgb);
-}
-:root:root [data-hue='4'] {
-  --tone: var(--cat-backend);
-  --tone-rgb: var(--cat-backend-rgb);
-}
-:root:root [data-hue='5'] {
-  --tone: var(--cat-data);
-  --tone-rgb: var(--cat-data-rgb);
-}
-:root:root [data-hue='6'] {
-  --tone: var(--cat-infra);
-  --tone-rgb: var(--cat-infra-rgb);
-}
-
-/* Each section has two soft patches of colour behind it. */
-#about {
-  --glow-1: 169, 123, 255;
-  --glow-2: 63, 224, 238;
-}
-#clients {
-  --glow-1: 63, 224, 238;
-  --glow-2: 169, 123, 255;
-}
-#projects {
-  --glow-1: 79, 139, 255;
-  --glow-2: 221, 111, 232;
-}
-#tech {
-  --glow-1: 125, 127, 255;
-  --glow-2: 255, 127, 169;
-}
-#contact {
-  --glow-1: 221, 111, 232;
-  --glow-2: 79, 139, 255;
-}
-
-/* ── Greyscale theme (trial) ── the moving background and the drawn lines lose their colour too. */
-/* (The field and the line overlay grey themselves in code; see uGrey in
-   CubeField.tsx and GREYSCALE in SchematicOverlay.tsx.) */
-
-#about,
-#clients,
-#projects,
-#tech,
-#contact {
-  --glow-1: 214, 214, 214;
-  --glow-2: 138, 138, 138;
-}
-
-:root:root [data-hue='7'] {
-  --tone: var(--cat-infra);
-  --tone-rgb: var(--cat-infra-rgb);
 }

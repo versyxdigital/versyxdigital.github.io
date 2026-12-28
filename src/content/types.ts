@@ -79,9 +79,11 @@ export interface Technology {
 export interface Service {
   id: ServiceId;
   name: string;
-  /** Short form used on the schematic. */
+  /** Client-facing editorial heading for the services list. */
+  heading: string;
+  /** Short form used on schematics and tags. */
   short: string;
-  /** Short mono tag, e.g. "API". */
+  /** Short mono tag, e.g. "01". */
   tag: string;
   /** What the service covers. Pending where no source describes it. */
   summary: Maybe<string>;
