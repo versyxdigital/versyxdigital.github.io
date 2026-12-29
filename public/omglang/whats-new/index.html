@@ -76,7 +76,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 26 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/8d1ba893e44015677957c717c7f0d56de1b29977"><code>8d1ba89</code></a>.</p>
+          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/fce21d901fa0a0d0a11c8e245eac91b10af49628"><code>fce21d9</code></a>.</p>
         </div>
       </section>
 
@@ -84,6 +84,44 @@
         <div class="wrap news-grid">
           <div>
             <div class="kicker"># you can have it now</div>
+          <h2 class="news-day">27 December 2026</h2>
+          <ol class="news">
+            <li>
+              <h3>OMG OS runs on a real laptop</h3>
+              <p>An Asus X1500E started it from a USB stick, and since that evening it is installed on the laptop's own disk. Screen, keyboard, touchpad, Wi-Fi and sound work, and so do films, games and the web, says the person who uses it. <a href="../os/#laptop">What was tried, and what was not</a>. It is the only real PC so far.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/197">#197</a></span>
+            </li>
+            <li>
+              <h3>Five mistakes that no emulator had shown</h3>
+              <p>The laptop did not reach the desktop at first. Its screen has its memory above 4 GiB, its old timer runs so slowly that the kernel took the processor for 15 times as fast as it is, and three more mistakes had to do with its second core and its clock, which was a year behind. All five are repaired.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/197">#197</a></span>
+            </li>
+            <li>
+              <h3>Wi-Fi with a real card</h3>
+              <p>A driver for Intel's cards 9461, 9462 and 9560 inside notebooks with an 11th-generation processor, as an ordinary program. A real 9461 heard 67 access points and joined two networks, on 2.4 and on 5 GHz. The other two were only imitated, and nobody has measured the speed.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/197">#197</a></span>
+            </li>
+            <li>
+              <h3>Touchpads: tap, drag, and scroll with two fingers</h3>
+              <p>In newer notebooks the touchpad is on a bus called I2C. One OMG program does all of it, from the controller of that bus to what two fingers mean. It was tested with imitated touchpads, which Linux's own drivers take for real ones, and with one real one, in the laptop.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/197">#197</a></span>
+            </li>
+            <li>
+              <h3>Sleep locks the screen</h3>
+              <p>Sleep stands beside Switch off on the desktop. The windows stay open, and the screen is locked before the computer rests, so waking it shows nothing to anybody without the password. No real notebook has slept yet.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/189">#189</a></span>
+            </li>
+            <li>
+              <h3>A crash comes with its report</h3>
+              <p>When a program crashes on OMG OS, the desktop names it and offers to open its report. Only the owner sees that.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/192">#192</a></span>
+            </li>
+            <li>
+              <h3>Errors in the standard library say what kind they are</h3>
+              <p>Text that is not JSON, CSV, hex or Base64 is a <code>ValueError</code> now, and a read past the end of a byte buffer an <code>IndexError</code>. So <a href="../learn/#error-kinds"><code>except err: ValueError</code></a> takes a broken file and nothing else. A program that waited for <code>RuntimeError</code> there has to change.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/188">#188</a></span>
+            </li>
+          </ol>
           <h2 class="news-day">26 December 2026</h2>
           <ol class="news">
             <li>
@@ -128,7 +166,7 @@
             </li>
             <li>
               <h3>A first step to Wi-Fi</h3>
-              <p>A program that speaks WPA2 and WPA3 and drives one kind of USB adapter. It was tried against the access point software of Linux with an imitated chip. No radio was ever used. Since version 0.2.0 the file that the chip needs from its maker comes with the system.</p>
+              <p>A program that speaks WPA2 and WPA3 and drives one kind of USB adapter. It was tried against the access point software of Linux with an imitated chip, and never with a real adapter. Since version 0.2.0 the file that the chip needs from its maker comes with the system.</p>
               <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/181">#181</a> <a href="https://github.com/sentrychris/omglang/pull/186">#186</a></span>
             </li>
             <li>

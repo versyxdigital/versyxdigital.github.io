@@ -365,6 +365,18 @@
               <p>TCP and UDP over IPv4 and IPv6, names, automatic addresses, and a firewall that lets nobody in until you open a port. With 10,500 connections open it answers in 1.7 ms, where Linux in the same QEMU takes 1.4.</p>
             </div></article>
             <article class="card"><div class="card-body">
+              <h3>Joins Wi-Fi</h3>
+              <p>One program drives the card, speaks 802.11 and does the encryption of WPA2 and WPA3. It knows the cards inside some notebooks with an 11th-generation Intel processor, up to 54 Mbit/s for now. One real card has joined two networks.</p>
+            </div></article>
+            <article class="card"><div class="card-body">
+              <h3>Sleeps, and locks</h3>
+              <p>Closing the lid, or Sleep in the menu, lets the computer rest with its windows open. The screen is locked before it does, if you have a password. That was seen in QEMU; no real notebook has slept yet.</p>
+            </div></article>
+            <article class="card"><div class="card-body">
+              <h3>Tells you what went wrong</h3>
+              <p>When a program crashes, the others go on and the desktop offers its report: what happened, and which procs were running. Only its owner sees it, and nothing is sent anywhere.</p>
+            </div></article>
+            <article class="card"><div class="card-body">
               <h3>Can be installed, and updated</h3>
               <p>On a whole disk, encrypted if you like, or in the free space beside Windows or Linux. Updates are signed, and a new system that does not start gives way to the old one by itself. Backups go to a USB stick.</p>
             </div></article>
@@ -382,7 +394,7 @@
             </div></article>
             <article class="card"><div class="card-body">
               <h3>Knows what is plugged in</h3>
-              <p>Printers and scanners without drivers, cameras, phones, headsets and sticks. All of them were imitated for the tests; no real one was ever connected.</p>
+              <p>Printers and scanners without drivers, cameras, phones, headsets and sticks. All of them were imitated for the tests. Only the stick was ever a real one.</p>
             </div></article>
           </div>
         </div>
@@ -406,11 +418,55 @@
         </div>
       </section>
 
-      <section class="section" id="handheld">
+      <section class="section" id="laptop">
         <div class="wrap">
           <div class="split">
             <div>
               <div class="kicker"># on real hardware</div>
+              <h2>Installed on a laptop</h2>
+              <p class="muted">
+                On 27 December 2026 OMG OS started on a real PC for the first time, an Asus X1500E with an Intel Core
+                i5-1135G7. It ran from a USB stick first. The same evening it was installed on the laptop's own disk, where
+                films, games in the emulator, the other programs and the web work, says the person who uses it.
+              </p>
+              <p class="muted">
+                The <a href="https://github.com/sentrychris/omglang/tree/main/tools/touchpad">touchpad</a> and the
+                <a href="https://github.com/sentrychris/omglang/tree/main/tools/wifi">Wi-Fi card</a> are driven by two
+                ordinary OMG programs and not by the kernel. What comes in from the air or from a finger is read by code
+                that checks every access to memory.
+              </p>
+              <p class="muted">
+                The first start did not reach the desktop. The screen's memory lay above 4 GiB, an old timer ran far too
+                slowly, and the clock of the second core differed from the first one's. No emulator had shown any of that.
+                <a href="https://github.com/sentrychris/omglang/blob/main/docs/handoff/disks-and-devices.md#the-first-laptop">What was tried, part by part</a>.
+              </p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <caption class="sr-only">What was tried on the laptop</caption>
+                <thead><tr><th>Part</th><th>On this laptop</th></tr></thead>
+                <tbody>
+                  <tr><td>Start</td><td>From the stick, the desktop is there after 6 seconds</td></tr>
+                  <tr><td>Processor</td><td>All 8 threads, 15 GiB of memory</td></tr>
+                  <tr><td>Screen</td><td>1920 × 1080, without the graphics card's own speed</td></tr>
+                  <tr><td>Touchpad</td><td>Moves, clicks, drags, scrolls with two fingers</td></tr>
+                  <tr><td>Wi-Fi</td><td>Intel 9461: joined one network on 2.4 GHz and one on 5 GHz, with WPA2</td></tr>
+                  <tr><td>Sound</td><td>Heard, left and right</td></tr>
+                  <tr><td>Battery</td><td>Read. It lost 6% in 8 minutes: too much, and still to do</td></tr>
+                  <tr><td>Camera, Bluetooth</td><td>No driver</td></tr>
+                  <tr><td>Sleep, the lid, updates</td><td>Not tried there</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="handheld">
+        <div class="wrap">
+          <div class="split">
+            <div>
+              <div class="kicker"># and on a smaller one</div>
               <h2>First on a console that fits in a pocket</h2>
               <p class="muted">
                 On 26 December 2026 the kernel of OMG OS ran on a real machine for the first time: an Anbernic
@@ -546,10 +602,10 @@ bin/omg tools/os/build_system.omg omgos
             <div class="kicker"># what to know first</div>
             <h2>Where it stands</h2>
             <ul class="plain">
-              <li><strong>Nobody has started it on a real PC yet.</strong> Everything on this page but the handheld was seen in QEMU. Do not put it on a disk that you need.</li>
+              <li><strong>One real PC has it</strong>, the <a href="#laptop">laptop</a> above, for days and not for months. Everything else on this page but the handheld was seen in QEMU. Do not put it on a disk that you need.</li>
               <li><strong>Nobody outside the project has reviewed its security</strong> or its cryptography.</li>
-              <li>It has no graphics acceleration and shows one screen. Wi-Fi is a first step for one kind of USB adapter, and no radio was ever used. Sleep works in QEMU, but the desktop does not offer it yet.</li>
-              <li><a href="https://github.com/sentrychris/omglang/releases/tag/v0.2.0">Version 0.2.0</a> is the first that is published. What you build yourself is the state of the day.</li>
+              <li>It has no graphics acceleration, shows one screen and does little yet to save a battery. Wi-Fi works with a few Intel cards. A driver for one kind of USB adapter is there too, but no real one was tried.</li>
+              <li><a href="https://github.com/sentrychris/omglang/releases/tag/v0.2.0">Version 0.2.0</a> is the first that is published. It is from the day before the laptop and lacks the drivers for its touchpad and Wi-Fi. What you build yourself is the state of the day.</li>
             </ul>
             <p class="muted">
               <a href="https://github.com/sentrychris/omglang/blob/main/STATUS.md">STATUS.md</a> rates every part of it and
