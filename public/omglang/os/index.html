@@ -597,7 +597,7 @@ bin/omg tools/os/build_system.omg omgos
 <span class="tok-comment"># on Linux with KVM, much faster</span>
 ./tools/os/run-qemu.sh omgos.img -m 1G -enable-kvm</pre>
             <p class="muted" style="margin-top: 16px">
-              Or take it ready built: <a href="https://github.com/sentrychris/omglang/releases/download/v0.2.0/omg-os-0.2.0.zip">omg-os-0.2.0.zip</a> (195 MB) has the whole system on
+              Or take it ready built: <a href="https://github.com/sentrychris/omglang/releases/download/v0.3.0/omg-os-0.3.0.zip">omg-os-0.3.0.zip</a> (203 MB) has the whole system on
               one disk image, and scripts that start it in QEMU and in VirtualBox. The first start asks who will use it.
             </p>
           </div>
@@ -608,7 +608,7 @@ bin/omg tools/os/build_system.omg omgos
               <li><strong>One real PC has it</strong>, the <a href="#laptop">laptop</a> above, for days and not for months. Everything else on this page but the handheld was seen in QEMU. Do not put it on a disk that you need.</li>
               <li><strong>Nobody outside the project has reviewed its security</strong> or its cryptography.</li>
               <li>It has no graphics acceleration, shows one screen and does little yet to save a battery. Wi-Fi works with a few Intel cards. A driver for one kind of USB adapter is there too, but no real one was tried.</li>
-              <li><a href="https://github.com/sentrychris/omglang/releases/tag/v0.2.0">Version 0.2.0</a> is the first that is published. It is from the day before the laptop and lacks the drivers for its touchpad and Wi-Fi. In rare cases it can also damage its own disk while it starts, <a href="https://github.com/sentrychris/omglang/pull/205">which is repaired since</a>. What you build yourself is the state of the day.</li>
+              <li><a href="https://github.com/sentrychris/omglang/releases/tag/v0.3.0">Version 0.3.0</a> is the newest one that is published. <strong>If you have 0.2.0, take it</strong>: the older one can, in rare cases, damage its own disk while it starts. The new one does not mend a disk that has the damage, so keep a copy of what you need. What you build yourself is the state of the day.</li>
             </ul>
             <p class="muted">
               <a href="https://github.com/sentrychris/omglang/blob/main/STATUS.md">STATUS.md</a> rates every part of it and
