@@ -55,7 +55,7 @@
     }
   </script>
   <link rel="stylesheet" href="./styles.css?v=0.2.0" />
-  <script src="./i18n.js?v=0.2.0" defer></script>
+  <script src="./i18n.js?v=0.2.0-r1" defer></script>
   <script src="./app.js?v=0.2.0" defer></script>
 </head>
 <body>
@@ -1443,14 +1443,14 @@
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-label" data-i18n="roadmap.t001">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
-          <span class="rule-meta" data-i18n="roadmap.t002">24 OF 26 MILESTONES SHIPPED</span>
+          <span class="rule-meta" data-i18n="roadmap.t002">24 OF 30 MILESTONES SHIPPED</span>
         </div>
 
         <div class="section-head">
           <h2 data-i18n-html="roadmap.t003">Shipped in the open. <span>Built in milestones.</span></h2>
           <p class="section-lead" data-i18n="roadmap.t004">
             Every release is tracked publicly from start to finish. Click any milestone below to
-            see what shipped, check what is coming next, or filter all 69 capabilities.
+            see what shipped, check what is coming next, or filter all 80 capabilities.
           </p>
         </div>
 
@@ -1459,25 +1459,25 @@
           <div class="rm-metric">
             <dt class="mono" data-i18n="roadmap.t006">ROADMAP MILESTONES</dt>
             <dd>
-              <strong class="mono tabular">24 / 26</strong>
+              <strong class="mono tabular">24 / 30</strong>
               <div class="rm-mini-bar" aria-hidden="true">
-                <span class="rm-mini-fill" style="--rm-pct: 92%;"></span>
+                <span class="rm-mini-fill" style="--rm-pct: 80%;"></span>
               </div>
-              <span data-i18n="roadmap.t007">M1–M24 shipped · 2 backlog</span>
+              <span data-i18n="roadmap.t007">M1–M24 shipped · 4 upcoming · 2 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
             <dt class="mono" data-i18n="roadmap.t008">TRACKED CAPABILITIES</dt>
             <dd>
-              <strong class="mono tabular">65 <span class="rm-metric-dim">/ 69</span></strong>
-              <span data-i18n="roadmap.t009">65 shipped · 4 backlog</span>
+              <strong class="mono tabular">65 <span class="rm-metric-dim">/ 80</span></strong>
+              <span data-i18n="roadmap.t009">65 shipped · 11 upcoming · 4 backlog</span>
             </dd>
           </div>
           <div class="rm-metric">
-            <dt class="mono" data-i18n="roadmap.t010">BACKLOG</dt>
+            <dt class="mono" data-i18n="roadmap.t010">NEXT UP</dt>
             <dd>
               <strong data-i18n="roadmap.t011">Milestone 25</strong>
-              <span data-i18n="roadmap.t012">Installer, Signing &amp; WinGet (3)</span>
+              <span data-i18n="roadmap.t012">Mobile Core &amp; QR Pairing (3)</span>
             </dd>
           </div>
           <div class="rm-metric">
@@ -1517,27 +1517,29 @@
                 aria-selected="false"
                 data-rm-mode="matrix"
                data-i18n="roadmap.t017">
-                All Capabilities (69)
+                All Capabilities (80)
               </button>
             </div>
 
             <div class="roadmap-legend mono" aria-label="Status legend" data-i18n-attr="aria-label:roadmap.t018">
               <span class="rm-legend-item"><span class="rm-dot is-shipped" aria-hidden="true"></span><span data-i18n="roadmap.t019">Shipped (65)</span></span>
+              <span class="rm-legend-item"><span class="rm-dot is-next" aria-hidden="true"></span><span data-i18n="roadmap.t402">Next Up (3)</span></span>
+              <span class="rm-legend-item"><span class="rm-dot is-planned" aria-hidden="true"></span><span data-i18n="roadmap.t403">Planned (8)</span></span>
               <span class="rm-legend-item"><span class="rm-dot is-backlog" aria-hidden="true"></span><span data-i18n="roadmap.t020">Backlog (4)</span></span>
             </div>
           </div>
 
-          <!-- Interactive Unified Schematic Flightpath Rail (M1–M26) -->
+          <!-- Interactive Unified Schematic Flightpath Rail (M1–M30) -->
           <div class="roadmap-rail-wrap" data-rm-rail-wrap role="region" aria-label="VersyxDesk roadmap milestones" data-i18n-attr="aria-label:roadmap.t021">
             <div class="roadmap-timeline-label mono" data-i18n="roadmap.t022">ROADMAP</div>
 
-            <div class="roadmap-rail-row" style="--rail-cols: 9;">
+            <div class="roadmap-rail-row" style="--rail-cols: 8;">
               <div class="roadmap-track" aria-hidden="true">
                 <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
                 <div class="roadmap-track-active" data-rm-track-active="0" style="--active-pct: 0%; opacity: 0;"></div>
               </div>
 
-              <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M1 to M9" data-i18n-attr="aria-label:roadmap.t023">
+              <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M1 to M8" data-i18n-attr="aria-label:roadmap.t023">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -1721,6 +1723,16 @@
                     <span class="rm-node-name" data-i18n="roadmap.t082">Files, Power &amp; Polish</span>
                     <span class="rm-node-sub mono" data-i18n="roadmap.t083">4 shipped</span>
                   </button>
+                </div>
+              </div>
+
+              <div class="roadmap-rail-row" style="--rail-cols: 8;">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
+                </div>
+
+                <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M9 to M16" data-i18n-attr="aria-label:roadmap.t091">
 
                   <button
                     class="rm-node is-shipped"
@@ -1744,16 +1756,6 @@
                     <span class="rm-node-name" data-i18n="roadmap.t090">Display, Privacy &amp; Codec</span>
                     <span class="rm-node-sub mono" data-i18n="roadmap.t083">4 shipped</span>
                   </button>
-                </div>
-              </div>
-
-              <div class="roadmap-rail-row" style="--rail-cols: 9;">
-                <div class="roadmap-track" aria-hidden="true">
-                  <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
-                  <div class="roadmap-track-active" data-rm-track-active="1" style="--active-pct: 0%; opacity: 0;"></div>
-                </div>
-
-                <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M10 to M18" data-i18n-attr="aria-label:roadmap.t091">
 
                   <button
                     class="rm-node is-shipped"
@@ -1915,6 +1917,16 @@
                     <span class="rm-node-name" data-i18n="roadmap.t141">QUIC &amp; RDP Parity</span>
                     <span class="rm-node-sub mono" data-i18n="roadmap.t054">2 shipped</span>
                   </button>
+                </div>
+              </div>
+
+              <div class="roadmap-rail-row" style="--rail-cols: 8;">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-shipped" style="--shipped-pct: 100%;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="2" style="--active-pct: 100%; opacity: 1;"></div>
+                </div>
+
+                <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M17 to M24" data-i18n-attr="aria-label:roadmap.t156">
 
                   <button
                     class="rm-node is-shipped"
@@ -1961,16 +1973,6 @@
                     <span class="rm-node-name" data-i18n="roadmap.t155">Responsive Chrome</span>
                     <span class="rm-node-sub mono" data-i18n="roadmap.t031">1 shipped</span>
                   </button>
-                </div>
-              </div>
-
-              <div class="roadmap-rail-row" style="--rail-cols: 8;">
-                <div class="roadmap-track" aria-hidden="true">
-                  <div class="roadmap-track-shipped" style="--shipped-pct: 71.4%;"></div>
-                  <div class="roadmap-track-active" data-rm-track-active="2" style="--active-pct: 71.4%; opacity: 1;"></div>
-                </div>
-
-                <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M19 to M26" data-i18n-attr="aria-label:roadmap.t156">
                   <button
                     class="rm-node is-shipped"
                     type="button"
@@ -2108,24 +2110,117 @@
                     <span class="rm-node-name" data-i18n="roadmap.t195">East Asian Locales</span>
                     <span class="rm-node-sub mono" data-i18n="roadmap.t196">3 shipped · Latest</span>
                   </button>
+                </div>
+              </div>
+
+              <div class="roadmap-rail-row" style="--rail-cols: 6;">
+                <div class="roadmap-track" aria-hidden="true">
+                  <div class="roadmap-track-shipped" style="--shipped-pct: 0%;"></div>
+                  <div class="roadmap-track-active" data-rm-track-active="3" style="--active-pct: 0%; opacity: 0;"></div>
+                </div>
+
+                <div class="roadmap-rail" role="tablist" aria-label="Roadmap milestones M25 to M30" data-i18n-attr="aria-label:roadmap.t406">
+                  <button
+                    class="rm-node is-next"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m25"
+                    data-rm-index="24"
+                    data-rm-short="M25 · Mobile Core &amp; QR"
+                    data-rm-title="Mobile Core Engine, QR Pairing &amp; Companion Bridge"
+                    data-rm-eyebrow="MILESTONE 25 · NEXT UP"
+                    data-rm-summary="Share VersyxDesk’s encrypted streaming engine with iOS and Android, add one-scan QR pairing to the Host card, and open an opt-in encrypted bridge for mobile AI Co-Pilot approvals."
+                    data-rm-crates="core,host,app"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                   data-i18n-attr="data-rm-short:roadmap.t407,data-rm-title:roadmap.t408,data-rm-eyebrow:roadmap.t409,data-rm-summary:roadmap.t410">
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono" data-i18n="roadmap.t411">M25 · NEXT UP</span>
+                    <span class="rm-node-name" data-i18n="roadmap.t412">Mobile Core &amp; QR</span>
+                    <span class="rm-node-sub mono" data-i18n="roadmap.t413">3 next up</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m26"
+                    data-rm-index="25"
+                    data-rm-short="M26 · iOS &amp; Android Client"
+                    data-rm-title="Native iOS &amp; Android Client, Hardware Video &amp; Touch Input"
+                    data-rm-eyebrow="MILESTONE 26 · PLANNED"
+                    data-rm-summary="Stream your Windows PC smoothly to native iPhone, iPad, and Android apps with hardware video decoding, stereo audio, biometric security, floating virtual mouse controls, and a three-mode keyboard bar."
+                    data-rm-crates="core"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                   data-i18n-attr="data-rm-short:roadmap.t414,data-rm-title:roadmap.t415,data-rm-eyebrow:roadmap.t416,data-rm-summary:roadmap.t417">
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono" data-i18n="roadmap.t418">M26 · PLANNED</span>
+                    <span class="rm-node-name" data-i18n="roadmap.t419">iOS &amp; Android Client</span>
+                    <span class="rm-node-sub mono" data-i18n="roadmap.t420">3 planned</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m27"
+                    data-rm-index="26"
+                    data-rm-short="M27 · Gaming, Tools &amp; AI"
+                    data-rm-title="Gaming Keymaps, Controllers, Power-User Tools &amp; Mobile AI"
+                    data-rm-eyebrow="MILESTONE 27 · PLANNED"
+                    data-rm-summary="Build custom touch keymaps for PC games, connect Bluetooth controllers or styluses, use multi-monitor, files, and remote shell on mobile, and approve AI Co-Pilot runs in all 12 languages."
+                    data-rm-crates="core,host"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                   data-i18n-attr="data-rm-short:roadmap.t421,data-rm-title:roadmap.t422,data-rm-eyebrow:roadmap.t423,data-rm-summary:roadmap.t424">
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono" data-i18n="roadmap.t425">M27 · PLANNED</span>
+                    <span class="rm-node-name" data-i18n="roadmap.t426">Gaming, Tools &amp; AI</span>
+                    <span class="rm-node-sub mono" data-i18n="roadmap.t420">3 planned</span>
+                  </button>
+
+                  <button
+                    class="rm-node is-planned"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    data-rm-node="m28"
+                    data-rm-index="27"
+                    data-rm-short="M28 · Mobile Releases"
+                    data-rm-title="Mobile CI, Store Packaging &amp; Release Distribution"
+                    data-rm-eyebrow="MILESTONE 28 · PLANNED"
+                    data-rm-summary="Automate iOS and Android builds, hardware streaming checks, and licence audits, and ship signed builds to the App Store, TestFlight, Google Play, and GitHub Releases."
+                    data-rm-crates="core"
+                    data-rm-release=""
+                    data-rm-release-label=""
+                   data-i18n-attr="data-rm-short:roadmap.t427,data-rm-title:roadmap.t428,data-rm-eyebrow:roadmap.t429,data-rm-summary:roadmap.t430">
+                    <span class="rm-node-pin" aria-hidden="true"></span>
+                    <span class="rm-node-tag mono" data-i18n="roadmap.t431">M28 · PLANNED</span>
+                    <span class="rm-node-name" data-i18n="roadmap.t432">Mobile Releases</span>
+                    <span class="rm-node-sub mono" data-i18n="roadmap.t433">2 planned</span>
+                  </button>
 
                   <button
                     class="rm-node is-backlog"
                     type="button"
                     role="tab"
                     aria-selected="false"
-                    data-rm-node="m25"
-                    data-rm-index="24"
-                    data-rm-short="M25 · Installer &amp; Signing"
+                    data-rm-node="m29"
+                    data-rm-index="28"
+                    data-rm-short="M29 · Installer &amp; Signing"
                     data-rm-title="Windows Installer, Code Signing &amp; Distribution"
-                    data-rm-eyebrow="MILESTONE 25 · BACKLOG"
+                    data-rm-eyebrow="MILESTONE 29 · BACKLOG"
                     data-rm-summary="Add a standard Windows installer alongside portable builds, register pairing links with Windows, sign all binaries for SmartScreen trust, and publish to WinGet."
                     data-rm-crates="core,host,app"
                     data-rm-release=""
                     data-rm-release-label=""
                    data-i18n-attr="data-rm-short:roadmap.t197,data-rm-title:roadmap.t198,data-rm-eyebrow:roadmap.t199,data-rm-summary:roadmap.t200">
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono" data-i18n="roadmap.t201">M25 · BACKLOG</span>
+                    <span class="rm-node-tag mono" data-i18n="roadmap.t201">M29 · BACKLOG</span>
                     <span class="rm-node-name" data-i18n="roadmap.t202">Installer &amp; Signing</span>
                     <span class="rm-node-sub mono" data-i18n="roadmap.t203">3 backlog</span>
                   </button>
@@ -2135,18 +2230,18 @@
                     type="button"
                     role="tab"
                     aria-selected="false"
-                    data-rm-node="m26"
-                    data-rm-index="25"
-                    data-rm-short="M26 · Cross-Platform Client"
+                    data-rm-node="m30"
+                    data-rm-index="29"
+                    data-rm-short="M30 · Cross-Platform Client"
                     data-rm-title="macOS &amp; Linux Desktop Client"
-                    data-rm-eyebrow="MILESTONE 26 · BACKLOG"
+                    data-rm-eyebrow="MILESTONE 30 · BACKLOG"
                     data-rm-summary="Bring the native VersyxDesk desktop app to macOS and Linux so you can control your Windows PCs from any workstation."
                     data-rm-crates="core,app"
                     data-rm-release=""
                     data-rm-release-label=""
                    data-i18n-attr="data-rm-short:roadmap.t204,data-rm-title:roadmap.t205,data-rm-eyebrow:roadmap.t206,data-rm-summary:roadmap.t207">
                     <span class="rm-node-pin" aria-hidden="true"></span>
-                    <span class="rm-node-tag mono" data-i18n="roadmap.t208">M26 · BACKLOG</span>
+                    <span class="rm-node-tag mono" data-i18n="roadmap.t208">M30 · BACKLOG</span>
                     <span class="rm-node-name" data-i18n="roadmap.t209">macOS &amp; Linux Client</span>
                     <span class="rm-node-sub mono" data-i18n="roadmap.t210">1 backlog</span>
                   </button>
@@ -2158,8 +2253,10 @@
           <div class="roadmap-filters" data-rm-filters hidden>
             <div class="rm-filter-group" data-rm-status-group role="group" aria-label="Filter by status" data-i18n-attr="aria-label:roadmap.t211">
               <span class="rm-filter-label mono" data-i18n="roadmap.t212">STATUS</span>
-              <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all" data-i18n="roadmap.t213">All (69)</button>
+              <button class="rm-chip is-active" type="button" aria-pressed="true" data-rm-status-filter="all" data-i18n="roadmap.t213">All (80)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="shipped" data-i18n="roadmap.t214">Shipped (65)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="next" data-i18n="roadmap.t404">Next Up (3)</button>
+              <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="planned" data-i18n="roadmap.t405">Planned (8)</button>
               <button class="rm-chip" type="button" aria-pressed="false" data-rm-status-filter="backlog" data-i18n="roadmap.t215">Backlog (4)</button>
             </div>
 
@@ -2254,13 +2351,13 @@
                   <span data-rm-prev-label>M23 · European Locales</span>
                 </button>
                 <button class="rm-step-btn mono" type="button" data-rm-next>
-                  <span data-rm-next-label>M25 · Installer &amp; Signing</span>
+                  <span data-rm-next-label>M25 · Mobile Core &amp; QR</span>
                   <svg class="icon" aria-hidden="true"><use href="#ic-chevron-right" /></svg>
                 </button>
               </div>
             </div>
 
-            <!-- All 69 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
+            <!-- All 80 Tracked Capabilities (Semantic Static HTML, Dynamically Filtered) -->
             <div class="rm-items-grid" data-rm-grid>
               <!-- M1 (v0.1.7) -->
               <article class="rm-card" data-rm-milestone="m1" data-rm-status="shipped" data-rm-track="media" data-rm-crates="core,host,app" tabindex="0">
@@ -3290,10 +3387,190 @@
                 </div>
               </article>
 
-              <!-- M25 (Backlog) -->
-              <article class="rm-card" data-rm-milestone="m25" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <!-- M25 (Next Up) -->
+              <article class="rm-card" data-rm-milestone="m25" data-rm-status="next" data-rm-track="media" data-rm-crates="core" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog" data-i18n="roadmap.t389">BACKLOG · M25</span>
+                  <span class="rm-badge is-next" data-i18n="roadmap.t434">NEXT UP · M25</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t233">PROTOCOL &amp; MEDIA</span>
+                </div>
+                <h4 data-i18n="roadmap.t438">Shared Mobile Engine for iOS &amp; Android</h4>
+                <p data-i18n="roadmap.t439">
+                  Bring VersyxDesk’s encrypted QUIC, TCP, RDP, VNC, and SSH engine directly to
+                  iPhone, iPad, and Android. Both mobile apps share the same proven streaming,
+                  audio, Wake-on-LAN, and 12-language core.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-mobile-core</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m25" data-rm-status="next" data-rm-track="platform" data-rm-crates="core,host" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-next" data-i18n="roadmap.t434">NEXT UP · M25</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t390">PLATFORM &amp; PACKAGING</span>
+                </div>
+                <h4 data-i18n="roadmap.t440">Host Card QR Pairing &amp; Mobile Input</h4>
+                <p data-i18n="roadmap.t441">
+                  Show a scannable QR code right on the Windows Host card so phones pair securely
+                  in one scan. Add native multi-touch input, optional virtual gamepads, and
+                  mobile-friendly streaming bitrates.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-host</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m25" data-rm-status="next" data-rm-track="ai" data-rm-crates="core,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-next" data-i18n="roadmap.t434">NEXT UP · M25</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t246">AI &amp; MCP</span>
+                </div>
+                <h4 data-i18n="roadmap.t442">Opt-In Encrypted AI Companion Bridge</h4>
+                <p data-i18n="roadmap.t443">
+                  Keep the local desktop API strictly private while offering an opt-in, TLS
+                  1.3-encrypted companion link paired by QR code. Chat with agents, inspect
+                  previews, and approve actions from your phone.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>versyxdesk-core</span><span>versyxdesk-app</span>
+                </div>
+              </article>
+
+              <!-- M26 (Planned) -->
+              <article class="rm-card" data-rm-milestone="m26" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned" data-i18n="roadmap.t435">PLANNED · M26</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t390">PLATFORM &amp; PACKAGING</span>
+                </div>
+                <h4 data-i18n="roadmap.t444">Native iOS &amp; Android Apps with Biometric Vault</h4>
+                <p data-i18n="roadmap.t445">
+                  Manage saved Windows PCs, scan QR pairing codes, discover hosts on your network
+                  or Tailscale, wake sleeping machines, and protect credentials with Face ID, Touch
+                  ID, or Android biometrics.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>mobile/ios</span><span>mobile/android</span><span>versyxdesk-core</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m26" data-rm-status="planned" data-rm-track="media" data-rm-crates="core" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned" data-i18n="roadmap.t435">PLANNED · M26</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t233">PROTOCOL &amp; MEDIA</span>
+                </div>
+                <h4 data-i18n="roadmap.t446">Hardware-Decoded Video, Audio &amp; Adaptive Viewport</h4>
+                <p data-i18n="roadmap.t447">
+                  Watch smooth 60–120 FPS H.264 and HEVC video decoded directly by your phone’s
+                  hardware alongside sharp text polish, stereo audio, pinch-to-zoom, and automatic
+                  reconnect across Wi-Fi and 5G.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>mobile/ios</span><span>mobile/android</span><span>versyxdesk-core</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m26" data-rm-status="planned" data-rm-track="ux" data-rm-crates="core" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned" data-i18n="roadmap.t435">PLANNED · M26</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t239">WORKBENCH UX</span>
+                </div>
+                <h4 data-i18n="roadmap.t448">Floating Virtual Mouse &amp; Three-Mode Keyboard</h4>
+                <p data-i18n="roadmap.t449">
+                  Switch between trackpad, direct touch, and a floating translucent mouse overlay
+                  with a scroll strip. Type naturally with a bar toggling native mobile input,
+                  quick PC shortcuts, and a full PC keyboard.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>mobile/ios</span><span>mobile/android</span><span>versyxdesk-core</span>
+                </div>
+              </article>
+
+              <!-- M27 (Planned) -->
+              <article class="rm-card" data-rm-milestone="m27" data-rm-status="planned" data-rm-track="ux" data-rm-crates="core,host" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned" data-i18n="roadmap.t436">PLANNED · M27</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t239">WORKBENCH UX</span>
+                </div>
+                <h4 data-i18n="roadmap.t450">Custom Gaming Keymaps &amp; Bluetooth Peripherals</h4>
+                <p data-i18n="roadmap.t451">
+                  Drag, resize, and save translucent WASD sticks and custom PC key buttons for
+                  every game. Pair Bluetooth keyboards, mice, Xbox or PlayStation controllers,
+                  Apple Pencil, or S-Pen with full pressure support.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>mobile/ios</span><span>mobile/android</span><span>versyxdesk-host</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m27" data-rm-status="planned" data-rm-track="admin" data-rm-crates="core" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned" data-i18n="roadmap.t436">PLANNED · M27</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t250">REMOTE ADMIN</span>
+                </div>
+                <h4 data-i18n="roadmap.t452">Full Remote Admin Tools on Mobile</h4>
+                <p data-i18n="roadmap.t453">
+                  Switch monitors, match screen resolution, sync text and photo clipboards,
+                  transfer files up to 2 GB, open the Remote Shell, toggle Privacy Curtain, use
+                  annotations and chat, or lock and restart PCs.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>mobile/ios</span><span>mobile/android</span><span>versyxdesk-core</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m27" data-rm-status="planned" data-rm-track="ai" data-rm-crates="core" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned" data-i18n="roadmap.t436">PLANNED · M27</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t246">AI &amp; MCP</span>
+                </div>
+                <h4 data-i18n="roadmap.t454">Mobile AI Co-Pilot Companion &amp; 12 Languages</h4>
+                <p data-i18n="roadmap.t455">
+                  Follow AI conversation threads, run Playbooks, view pending click previews, and
+                  approve or stop agents from your phone with timely alerts. Every screen ships in
+                  all 12 VersyxDesk languages.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>mobile/ios</span><span>mobile/android</span><span>versyxdesk-core</span>
+                </div>
+              </article>
+
+              <!-- M28 (Planned) -->
+              <article class="rm-card" data-rm-milestone="m28" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned" data-i18n="roadmap.t437">PLANNED · M28</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t390">PLATFORM &amp; PACKAGING</span>
+                </div>
+                <h4 data-i18n="roadmap.t456">Automated Mobile CI &amp; Streaming QA</h4>
+                <p data-i18n="roadmap.t457">
+                  Verify iOS and Android builds, UI tests, open-source licences, and live Host
+                  streaming reliability automatically on every change so mobile releases stay fast
+                  and leak-free.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>mobile/ios</span><span>mobile/android</span><span>versyxdesk-core</span>
+                </div>
+              </article>
+
+              <article class="rm-card" data-rm-milestone="m28" data-rm-status="planned" data-rm-track="platform" data-rm-crates="core" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-planned" data-i18n="roadmap.t437">PLANNED · M28</span>
+                  <span class="rm-track-tag" data-i18n="roadmap.t390">PLATFORM &amp; PACKAGING</span>
+                </div>
+                <h4 data-i18n="roadmap.t458">App Store, Google Play &amp; Signed GitHub APK</h4>
+                <p data-i18n="roadmap.t459">
+                  Publish signed releases through the Apple App Store and TestFlight, Google Play,
+                  and verified direct-install Android APKs on GitHub Releases alongside updated
+                  guides and documentation.
+                </p>
+                <div class="rm-card-crates mono">
+                  <span>mobile/ios</span><span>mobile/android</span>
+                </div>
+              </article>
+
+              <!-- M29 (Backlog) -->
+              <article class="rm-card" data-rm-milestone="m29" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+                <div class="rm-card-top mono">
+                  <span class="rm-badge is-backlog" data-i18n="roadmap.t389">BACKLOG · M29</span>
                   <span class="rm-track-tag" data-i18n="roadmap.t390">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4 data-i18n="roadmap.t391">Unified Windows Installer &amp; OS Integration</h4>
@@ -3307,9 +3584,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m25" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m29" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog" data-i18n="roadmap.t389">BACKLOG · M25</span>
+                  <span class="rm-badge is-backlog" data-i18n="roadmap.t389">BACKLOG · M29</span>
                   <span class="rm-track-tag" data-i18n="roadmap.t390">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4 data-i18n="roadmap.t393">Installer-Aware Self-Updates</h4>
@@ -3322,9 +3599,9 @@
                 </div>
               </article>
 
-              <article class="rm-card" data-rm-milestone="m25" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
+              <article class="rm-card" data-rm-milestone="m29" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,host,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog" data-i18n="roadmap.t389">BACKLOG · M25</span>
+                  <span class="rm-badge is-backlog" data-i18n="roadmap.t389">BACKLOG · M29</span>
                   <span class="rm-track-tag" data-i18n="roadmap.t390">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4 data-i18n="roadmap.t395">Code Signing &amp; WinGet Publishing</h4>
@@ -3337,10 +3614,10 @@
                 </div>
               </article>
 
-              <!-- M26 (Backlog) -->
-              <article class="rm-card" data-rm-milestone="m26" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
+              <!-- M30 (Backlog) -->
+              <article class="rm-card" data-rm-milestone="m30" data-rm-status="backlog" data-rm-track="platform" data-rm-crates="core,app" tabindex="0">
                 <div class="rm-card-top mono">
-                  <span class="rm-badge is-backlog" data-i18n="roadmap.t397">BACKLOG · M26</span>
+                  <span class="rm-badge is-backlog" data-i18n="roadmap.t397">BACKLOG · M30</span>
                   <span class="rm-track-tag" data-i18n="roadmap.t390">PLATFORM &amp; PACKAGING</span>
                 </div>
                 <h4 data-i18n="roadmap.t398">macOS &amp; Linux Desktop Client</h4>
