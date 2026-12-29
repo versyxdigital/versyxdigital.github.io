@@ -79,7 +79,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/c981283b4"><code>c981283</code></a>.</p>
+          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/92fe93295"><code>92fe932</code></a>.</p>
         </div>
       </section>
 
@@ -105,6 +105,16 @@
               <h3>The project tried to break in itself</h3>
               <p>What it found first and what matters most is repaired, in the browser, SSH, Wi-Fi, <code>git</code> and the kernel. Among it: a program without rights could stop the computer, and a Wi-Fi network that had been joined with WPA3 could be joined with less. Most of that is in version 0.2.0 too. Nobody outside the project has looked yet.</p>
               <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/210">#210</a></span>
+            </li>
+            <li>
+              <h3>A web page has no rights</h3>
+              <p>In the browser that is written in OMG each page runs in a process of its own, which can open no file, reach no network and start no program. The part with the window and the cookies checks everything that such a process says. That holds on Linux, macOS and OMG OS. On Windows a page has a process of its own too, but it keeps the rights of the user.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/211">#211</a></span>
+            </li>
+            <li>
+              <h3>Signatures, notes and disks of Windows</h3>
+              <p>The document viewer writes notes on PDF pages, fills in forms that add up, and signs. <code>git</code> signs commits and checks signatures. Films have chapters, and 24 pictures a second of 3840 × 2160 are all shown on four processor cores. OMG OS can change files on disks of Windows once you allow it: Windows found nothing wrong with test disks that were changed at random, and nobody has tried it with a disk that they work with.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/211">#211</a></span>
             </li>
             <li>
               <h3>Windows several times as fast on large screens</h3>
