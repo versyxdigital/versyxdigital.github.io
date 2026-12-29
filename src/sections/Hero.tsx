@@ -11,7 +11,7 @@ export function Hero() {
           <h1 id="hero-title" className={styles.headline}>
             We design and build
             <br />
-            web apps and APIs.
+            applications and APIs.
           </h1>
           <p className={styles.lede}>{profile.intro}</p>
           <div className={styles.actions}>
