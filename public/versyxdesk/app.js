@@ -224,24 +224,7 @@
     });
   }
 
-  // 3. Benchmark view toggle & gentle scroll reveal
-  const benchButtons = Array.from(document.querySelectorAll("[data-bench-view]"));
-  const benchPanels = Array.from(document.querySelectorAll("[data-bench-panel]"));
-
-  benchButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.benchView;
-      benchButtons.forEach((item) => {
-        const active = item === btn;
-        item.classList.toggle("is-active", active);
-        item.setAttribute("aria-selected", String(active));
-      });
-      benchPanels.forEach((panel) => {
-        panel.hidden = panel.dataset.benchPanel !== target;
-      });
-    });
-  });
-
+  // 3. Benchmark gentle scroll reveal
   const benchGrid = document.querySelector('[data-bench-panel="charts"]');
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (benchGrid && !prefersReduced && "IntersectionObserver" in window) {
@@ -256,6 +239,77 @@
       { threshold: 0.2 }
     );
     observer.observe(benchGrid);
+  }
+
+  // 3b. Unified smooth expandable toggles across the entire page (Features, AI, Host, Performance, Security, Roadmap, Download)
+  const allExpandButtons = Array.from(
+    document.querySelectorAll("[data-expand-toggle], [data-rm-toggle]")
+  );
+  if (allExpandButtons.length) {
+    const panelState = new WeakMap();
+
+    const syncToggleLabel = (btn, isOpen) => {
+      const labelEl = btn.querySelector("[data-toggle-label], [data-rm-toggle-label]");
+      if (!labelEl) return;
+      const next = isOpen ? btn.dataset.labelClose : btn.dataset.labelOpen;
+      if (next) labelEl.textContent = next;
+    };
+
+    const setExpanded = (btn, open) => {
+      const panelId = btn.getAttribute("aria-controls");
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
+
+      const prev = panelState.get(panel);
+      if (prev && prev.timer) {
+        clearTimeout(prev.timer);
+      }
+      const seq = (prev ? prev.seq : 0) + 1;
+      const stateEntry = { seq, timer: null };
+      panelState.set(panel, stateEntry);
+
+      btn.setAttribute("aria-expanded", String(open));
+      syncToggleLabel(btn, open);
+
+      if (open) {
+        panel.hidden = false;
+        if (prefersReduced) {
+          panel.classList.add("is-open");
+        } else {
+          // Force style flush so grid-template-rows transitions smoothly from 0fr
+          void panel.offsetHeight;
+          panel.classList.add("is-open");
+        }
+      } else {
+        panel.classList.remove("is-open");
+        if (prefersReduced) {
+          panel.hidden = true;
+        } else {
+          const finishClose = () => {
+            const latest = panelState.get(panel);
+            if (!latest || latest.seq !== seq) return;
+            panel.hidden = true;
+            latest.timer = null;
+          };
+          panel.addEventListener("transitionend", finishClose, { once: true });
+          stateEntry.timer = setTimeout(finishClose, 320);
+        }
+      }
+    };
+
+    allExpandButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isOpen = btn.getAttribute("aria-expanded") === "true";
+        setExpanded(btn, !isOpen);
+      });
+    });
+
+    window.addEventListener("versyxdesk:langchange", () => {
+      allExpandButtons.forEach((btn) => {
+        const isOpen = btn.getAttribute("aria-expanded") === "true";
+        syncToggleLabel(btn, isOpen);
+      });
+    });
   }
 
   // 4. Fullscreen Lightbox for all screenshots (gallery + hero tour + host card)
@@ -379,439 +433,123 @@
     }
   });
 
-  // 5. Interactive Engineering Roadmap (Flightpath + 3-Crate Schematic + Matrix Explorer)
+  // 5. Product Roadmap Showcase (Jump Link & Searchable Release History)
   const roadmapRoot = document.querySelector("[data-roadmap]");
   if (roadmapRoot) {
-    const modeButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-mode]"));
-    const railWrap = roadmapRoot.querySelector("[data-rm-rail-wrap]");
-    const railRows = Array.from(roadmapRoot.querySelectorAll(".roadmap-rail-row")).map((rowEl) => ({
-      nodes: Array.from(rowEl.querySelectorAll("[data-rm-node]")),
-      trackActive: rowEl.querySelector("[data-rm-track-active]"),
-    }));
-    const nodes = Array.from(roadmapRoot.querySelectorAll("[data-rm-node]"));
-    const filtersEl = roadmapRoot.querySelector("[data-rm-filters]");
-    const statusGroup = roadmapRoot.querySelector("[data-rm-status-group]");
-    const statusButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-status-filter]"));
-    const trackButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-track-filter]"));
-    const eyebrowEl = roadmapRoot.querySelector("[data-rm-stage-eyebrow]");
-    const releaseLinkEl = roadmapRoot.querySelector("[data-rm-release-link]");
-    const releaseTextEl = roadmapRoot.querySelector("[data-rm-release-text]");
-    const titleEl = roadmapRoot.querySelector("[data-rm-stage-title]");
-    const summaryEl = roadmapRoot.querySelector("[data-rm-stage-summary]");
-    const crateHintEl = roadmapRoot.querySelector("[data-rm-crate-hint]");
-    const crateButtons = Array.from(roadmapRoot.querySelectorAll("[data-rm-crate]"));
-    const wireCoreHost = roadmapRoot.querySelector('[data-rm-wire="core-host"]');
-    const wireHostApp = roadmapRoot.querySelector('[data-rm-wire="host-app"]');
-    const countEl = roadmapRoot.querySelector("[data-rm-count]");
-    const stepperEl = roadmapRoot.querySelector("[data-rm-stepper]");
-    const prevBtn = roadmapRoot.querySelector("[data-rm-prev]");
-    const nextBtn = roadmapRoot.querySelector("[data-rm-next]");
-    const prevLabel = roadmapRoot.querySelector("[data-rm-prev-label]");
-    const nextLabel = roadmapRoot.querySelector("[data-rm-next-label]");
-    const gridEl = roadmapRoot.querySelector("[data-rm-grid]");
-    const cards = Array.from(roadmapRoot.querySelectorAll(".rm-card"));
-    const emptyEl = roadmapRoot.querySelector("[data-rm-empty]");
-    const resetBtn = roadmapRoot.querySelector("[data-rm-reset]");
-
-    const defaultMilestone =
-      nodes.find((n) => n.classList.contains("is-active"))?.dataset.rmNode ||
-      nodes[0]?.dataset.rmNode ||
-      "m20";
-
-    const state = {
-      mode: "timeline",
-      milestone: defaultMilestone,
-      status: "all",
-      track: "all",
-      crate: null,
-      hoverCrates: null,
-      hoverLabel: null,
-    };
-
-    const parseCrates = (raw) =>
-      new Set(
-        (raw || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-      );
-
-    const activeNode = () => nodes.find((n) => n.dataset.rmNode === state.milestone) || nodes[0];
-
-    const renderCrates = (cratesSet) => {
-      const hasCore = cratesSet.has("core");
-      const hasHost = cratesSet.has("host");
-      const hasApp = cratesSet.has("app");
-
-      crateButtons.forEach((btn) => {
-        const key = btn.dataset.rmCrate || "";
-        const lit = cratesSet.has(key);
-        btn.classList.toggle("is-lit", lit);
-        btn.setAttribute("aria-pressed", String(state.crate === key));
-      });
-
-      if (wireCoreHost) {
-        wireCoreHost.classList.toggle("is-lit", hasCore && (hasHost || hasApp));
-      }
-      if (wireHostApp) {
-        wireHostApp.classList.toggle("is-lit", hasApp && (hasHost || hasCore));
-      }
-
-      if (crateHintEl) {
-        if (state.hoverLabel) {
-          crateHintEl.textContent = tr("ui.rm_crate_showing", "Showing: {label}", {
-            label: state.hoverLabel,
-          });
-        } else if (state.crate) {
-          crateHintEl.textContent = tr(
-            "ui.rm_crate_filtered",
-            "Filtered to versyxdesk-{crate} (click to clear)",
-            { crate: state.crate }
-          );
-        } else if (state.mode === "matrix") {
-          crateHintEl.textContent = tr("ui.rm_crate_click", "Click any component to filter");
-        } else {
-          crateHintEl.textContent = tr("ui.rm_crate_hover", "Hover any card to highlight");
-        }
-      }
-    };
-
-    const updateRoadmap = () => {
-      const isTimeline = state.mode === "timeline";
-      const node = activeNode();
-      const idx = node ? Number(node.dataset.rmIndex || 0) : 0;
-
-      modeButtons.forEach((btn) => {
-        const current = btn.dataset.rmMode === state.mode;
-        btn.classList.toggle("is-active", current);
-        btn.setAttribute("aria-selected", String(current));
-      });
-
-      if (railWrap) railWrap.hidden = !isTimeline;
-      if (stepperEl) stepperEl.hidden = !isTimeline;
-
-      if (isTimeline && node) {
-        nodes.forEach((btn) => {
-          const isCurrent = btn === node;
-          btn.classList.toggle("is-active", isCurrent);
-          btn.setAttribute("aria-selected", String(isCurrent));
-          btn.setAttribute("tabindex", isCurrent ? "0" : "-1");
+    // Smooth jump link from Latest release -> Release history
+    const jumpHistoryBtn = roadmapRoot.querySelector("[data-rm-jump-history]");
+    const historySection = document.getElementById("release-history");
+    if (jumpHistoryBtn && historySection) {
+      jumpHistoryBtn.addEventListener("click", (event) => {
+        event.preventDefault();
+        historySection.scrollIntoView({
+          behavior: prefersReduced ? "auto" : "smooth",
+          block: "start",
         });
-
-        railRows.forEach((row) => {
-          if (!row.trackActive) return;
-          const localIdx = row.nodes.indexOf(node);
-          if (localIdx !== -1) {
-            const denom = Math.max(1, row.nodes.length - 1);
-            const localPct = (localIdx / denom) * 100;
-            row.trackActive.style.opacity = "1";
-            row.trackActive.style.setProperty("--active-pct", `${localPct}%`);
-          } else {
-            row.trackActive.style.opacity = "0";
-            row.trackActive.style.setProperty("--active-pct", "0%");
-          }
-        });
-
-        if (filtersEl) filtersEl.hidden = true;
-        if (statusGroup) statusGroup.hidden = true;
-
-        if (eyebrowEl) {
-          eyebrowEl.textContent = node.dataset.rmEyebrow || "";
-          eyebrowEl.classList.toggle("is-next", node.classList.contains("is-next"));
-          eyebrowEl.classList.toggle("is-planned", node.classList.contains("is-planned"));
-          eyebrowEl.classList.toggle("is-backlog", node.classList.contains("is-backlog"));
-        }
-        if (titleEl) titleEl.textContent = node.dataset.rmTitle || "";
-        if (summaryEl) summaryEl.textContent = node.dataset.rmSummary || "";
-
-        if (releaseLinkEl && releaseTextEl) {
-          const href = node.dataset.rmRelease || "";
-          if (href) {
-            releaseLinkEl.hidden = false;
-            releaseLinkEl.setAttribute("href", href);
-            releaseTextEl.textContent =
-              node.dataset.rmReleaseLabel || tr("ui.rm_view_release", "View release");
-          } else {
-            releaseLinkEl.hidden = true;
-          }
-        }
-
-        if (prevBtn && prevLabel) {
-          const prevNode = idx > 0 ? nodes[idx - 1] : null;
-          prevBtn.disabled = !prevNode;
-          prevLabel.textContent = prevNode
-            ? prevNode.dataset.rmShort || tr("ui.previous", "Previous")
-            : tr("ui.start", "Start");
-        }
-        if (nextBtn && nextLabel) {
-          const nextNode = idx < nodes.length - 1 ? nodes[idx + 1] : null;
-          nextBtn.disabled = !nextNode;
-          nextLabel.textContent = nextNode
-            ? nextNode.dataset.rmShort || tr("ui.next", "Next")
-            : tr("ui.end", "End");
-        }
-      } else {
-        if (filtersEl) filtersEl.hidden = false;
-        if (statusGroup) statusGroup.hidden = false;
-
-        if (eyebrowEl) {
-          eyebrowEl.textContent = tr(
-            "ui.rm_matrix_eyebrow",
-            "ALL CAPABILITIES · {total} TRACKED",
-            { total: cards.length }
-          );
-          eyebrowEl.classList.remove("is-next", "is-planned", "is-backlog");
-        }
-        if (titleEl) {
-          titleEl.textContent = tr("ui.rm_matrix_title", "All Tracked Capabilities");
-        }
-        if (summaryEl) {
-          summaryEl.textContent = tr(
-            "ui.rm_matrix_summary",
-            "Filter every shipped and planned feature by release status, category, or app component."
-          );
-        }
-        if (releaseLinkEl) releaseLinkEl.hidden = true;
-      }
-
-      statusButtons.forEach((btn) => {
-        const active = btn.dataset.rmStatusFilter === state.status;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", String(active));
+        historySection.focus({ preventScroll: true });
       });
-      trackButtons.forEach((btn) => {
-        const active = btn.dataset.rmTrackFilter === state.track;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", String(active));
-      });
+    }
 
-      let visibleCount = 0;
-      const visibleCrates = new Set();
+    // Chronological, searchable Release history
+    const searchInput = roadmapRoot.querySelector("[data-rm-search]");
+    const searchClear = roadmapRoot.querySelector("[data-rm-search-clear]");
+    const searchReset = roadmapRoot.querySelector("[data-rm-search-reset]");
+    const searchStatus = roadmapRoot.querySelector("[data-rm-search-status]");
+    const historyEmpty = roadmapRoot.querySelector("[data-rm-history-empty]");
+    const historyFooter = roadmapRoot.querySelector("[data-rm-history-footer]");
+    const showMoreBtn = roadmapRoot.querySelector("[data-rm-show-more]");
+    const showMoreLabel = roadmapRoot.querySelector("[data-rm-show-more-label]");
+    const relItems = Array.from(roadmapRoot.querySelectorAll("[data-rm-rel-item]"));
 
-      cards.forEach((card) => {
-        const cardMs = card.dataset.rmMilestone || "";
-        const cardStatus = card.dataset.rmStatus || "";
-        const cardTrack = card.dataset.rmTrack || "";
-        const cardCrates = parseCrates(card.dataset.rmCrates);
+    let showAllReleases = false;
 
-        let visible = true;
-        if (isTimeline) {
-          if (cardMs !== state.milestone) visible = false;
-        } else {
-          if (state.status !== "all" && cardStatus !== state.status) visible = false;
-          if (state.track !== "all" && cardTrack !== state.track) visible = false;
-        }
-        if (state.crate && !cardCrates.has(state.crate)) {
-          visible = false;
-        }
-
-        card.hidden = !visible;
-        if (visible) {
-          visibleCount += 1;
-          cardCrates.forEach((c) => visibleCrates.add(c));
-        }
-      });
-
-      if (gridEl) {
-        gridEl.classList.toggle("is-single", visibleCount === 1);
-      }
-      if (emptyEl) {
-        emptyEl.hidden = visibleCount > 0;
-      }
-      if (countEl) {
-        if (isTimeline && node) {
-          const msNum = String(idx + 1).padStart(2, "0");
-          countEl.textContent = trPlural(
-            "ui.rm_count_timeline",
-            visibleCount,
-            "Showing {n} capability in Milestone {ms}",
-            "Showing {n} capabilities in Milestone {ms}",
-            { ms: msNum }
-          );
-        } else {
-          countEl.textContent = tr(
-            "ui.rm_count_matrix",
-            "Showing {n} of {total} tracked capabilities",
-            { n: visibleCount, total: cards.length }
-          );
-        }
-      }
-
-      const defaultCrates =
-        state.hoverCrates ||
-        (state.crate
-          ? new Set([state.crate])
-          : visibleCrates.size
-            ? visibleCrates
-            : parseCrates(node ? node.dataset.rmCrates : "core,host,app"));
-      renderCrates(defaultCrates);
+    const syncShowMoreLabel = () => {
+      if (!showMoreBtn || !showMoreLabel) return;
+      showMoreBtn.setAttribute("aria-expanded", String(showAllReleases));
+      const label = showAllReleases ? showMoreBtn.dataset.labelLess : showMoreBtn.dataset.labelMore;
+      if (label) showMoreLabel.textContent = label;
     };
 
-    modeButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.mode = btn.dataset.rmMode || "timeline";
-        state.hoverCrates = null;
-        state.hoverLabel = null;
-        if (state.mode === "timeline") {
-          state.crate = null;
-          state.track = "all";
+    const updateReleaseHistory = () => {
+      const rawQuery = searchInput ? searchInput.value.trim() : "";
+      const terms = rawQuery
+        ? rawQuery
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean)
+        : [];
+      const isSearching = terms.length > 0;
+
+      if (searchClear) searchClear.hidden = !isSearching;
+
+      let matchCount = 0;
+      relItems.forEach((item) => {
+        const isExtra = item.hasAttribute("data-rm-rel-extra");
+        if (isSearching) {
+          const hay = (item.textContent || "").toLowerCase();
+          const matched = terms.every((term) => hay.includes(term));
+          item.hidden = !matched;
+          if (matched) matchCount += 1;
+        } else {
+          item.hidden = isExtra && !showAllReleases;
+          if (!item.hidden) matchCount += 1;
         }
-        updateRoadmap();
-      });
-    });
-
-    nodes.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.milestone = btn.dataset.rmNode || defaultMilestone;
-        state.track = "all";
-        state.crate = null;
-        state.hoverCrates = null;
-        state.hoverLabel = null;
-        updateRoadmap();
       });
 
-      btn.addEventListener("keydown", (event) => {
-        const idx = Number(btn.dataset.rmIndex || 0);
-        let target = null;
-        if (event.key === "ArrowRight") target = nodes[(idx + 1) % nodes.length];
-        else if (event.key === "ArrowLeft") target = nodes[(idx - 1 + nodes.length) % nodes.length];
-        else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-          const curRowIdx = railRows.findIndex((r) => r.nodes.includes(btn));
-          if (curRowIdx !== -1 && railRows.length > 1) {
-            const colIdx = railRows[curRowIdx].nodes.indexOf(btn);
-            const delta = event.key === "ArrowDown" ? 1 : -1;
-            const nextRow = railRows[(curRowIdx + delta + railRows.length) % railRows.length];
-            if (nextRow && nextRow.nodes.length) {
-              target = nextRow.nodes[Math.min(colIdx, nextRow.nodes.length - 1)];
-            }
-          }
-        } else if (event.key === "Home") target = nodes[0];
-        else if (event.key === "End") target = nodes[nodes.length - 1];
-        if (target) {
+      if (historyFooter) {
+        historyFooter.hidden = isSearching;
+      }
+      if (historyEmpty) {
+        historyEmpty.hidden = !isSearching || matchCount > 0;
+      }
+      if (searchStatus) {
+        if (isSearching) {
+          searchStatus.hidden = false;
+          searchStatus.textContent = trPlural(
+            "ui.rm_search_matches",
+            matchCount,
+            "Showing {n} matching release",
+            "Showing {n} matching releases"
+          );
+        } else {
+          searchStatus.hidden = true;
+          searchStatus.textContent = "";
+        }
+      }
+
+      syncShowMoreLabel();
+    };
+
+    if (searchInput) {
+      searchInput.addEventListener("input", updateReleaseHistory);
+      searchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && searchInput.value) {
           event.preventDefault();
-          state.milestone = target.dataset.rmNode || defaultMilestone;
-          state.track = "all";
-          state.crate = null;
-          updateRoadmap();
-          target.focus();
-        }
-      });
-    });
-
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => {
-        const idx = Number(activeNode()?.dataset.rmIndex || 0);
-        if (idx > 0) {
-          state.milestone = nodes[idx - 1].dataset.rmNode || "m1";
-          state.track = "all";
-          state.crate = null;
-          updateRoadmap();
-        }
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => {
-        const idx = Number(activeNode()?.dataset.rmIndex || 0);
-        if (idx < nodes.length - 1) {
-          state.milestone = nodes[idx + 1].dataset.rmNode || defaultMilestone;
-          state.track = "all";
-          state.crate = null;
-          updateRoadmap();
+          searchInput.value = "";
+          updateReleaseHistory();
         }
       });
     }
 
-    statusButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.status = btn.dataset.rmStatusFilter || "all";
-        updateRoadmap();
-      });
-    });
+    const clearSearch = () => {
+      if (!searchInput) return;
+      searchInput.value = "";
+      updateReleaseHistory();
+      searchInput.focus();
+    };
 
-    trackButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.track = btn.dataset.rmTrackFilter || "all";
-        updateRoadmap();
-      });
-    });
+    if (searchClear) searchClear.addEventListener("click", clearSearch);
+    if (searchReset) searchReset.addEventListener("click", clearSearch);
 
-    crateButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.rmCrate || "";
-        if (state.mode === "timeline") {
-          state.mode = "matrix";
-          state.status = "all";
-          state.track = "all";
-          state.crate = key;
-        } else {
-          state.crate = state.crate === key ? null : key;
-        }
-        state.hoverCrates = null;
-        state.hoverLabel = null;
-        updateRoadmap();
-      });
-    });
-
-    cards.forEach((card) => {
-      const enter = () => {
-        state.hoverCrates = parseCrates(card.dataset.rmCrates);
-        const h4 = card.querySelector("h4");
-        state.hoverLabel = h4 ? (h4.textContent || "").trim() : null;
-        renderCrates(state.hoverCrates);
-      };
-      const leave = () => {
-        state.hoverCrates = null;
-        state.hoverLabel = null;
-        updateRoadmap();
-      };
-      card.addEventListener("mouseenter", enter);
-      card.addEventListener("mouseleave", leave);
-      card.addEventListener("focus", enter);
-      card.addEventListener("blur", leave);
-    });
-
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        state.status = "all";
-        state.track = "all";
-        state.crate = null;
-        updateRoadmap();
+    if (showMoreBtn) {
+      showMoreBtn.addEventListener("click", () => {
+        showAllReleases = !showAllReleases;
+        updateReleaseHistory();
       });
     }
 
-    // Gentle scroll reveal for shipped progress rail & telemetry fill
-    const rmMetrics = document.querySelector("[data-rm-metrics]");
-    if (!prefersReduced && "IntersectionObserver" in window) {
-      if (rmMetrics) {
-        rmMetrics.classList.add("is-awaiting");
-        const mObs = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((e) => e.isIntersecting)) {
-              rmMetrics.classList.remove("is-awaiting");
-              mObs.disconnect();
-            }
-          },
-          { threshold: 0.2 }
-        );
-        mObs.observe(rmMetrics);
-      }
-      if (railWrap) {
-        railWrap.classList.add("is-awaiting");
-        const rObs = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((e) => e.isIntersecting)) {
-              railWrap.classList.remove("is-awaiting");
-              rObs.disconnect();
-            }
-          },
-          { threshold: 0.2 }
-        );
-        rObs.observe(railWrap);
-      }
-    }
-
-    updateRoadmap();
-    window.addEventListener("versyxdesk:langchange", () => updateRoadmap());
+    updateReleaseHistory();
+    window.addEventListener("versyxdesk:langchange", () => updateReleaseHistory());
   }
 
   // 5b. Interactive Help Guides reader & code copy buttons
@@ -871,11 +609,14 @@
       if (opts.focus) {
         currentTab.focus();
       }
-      if (guidesNavEl && guidesNavEl.scrollWidth > guidesNavEl.clientWidth) {
-        currentTab.scrollIntoView({
-          behavior: opts.instant ? "auto" : prefersReduced ? "auto" : "smooth",
-          block: "nearest",
-          inline: "center",
+      if (guidesNavEl && guidesNavEl.scrollWidth > guidesNavEl.clientWidth && !opts.skipNavScroll) {
+        const navRect = guidesNavEl.getBoundingClientRect();
+        const tabRect = currentTab.getBoundingClientRect();
+        const targetLeft =
+          guidesNavEl.scrollLeft + (tabRect.left - navRect.left) - (navRect.width - tabRect.width) / 2;
+        guidesNavEl.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: opts.instant || prefersReduced ? "auto" : "smooth",
         });
       }
       if (opts.scrollIntoView) {

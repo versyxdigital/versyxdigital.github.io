@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "versyxdesk:lang:v1";
-  const CATALOG_VERSION = "0.2.0-r1";
+  const CATALOG_VERSION = "0.2.0-r3";
 
   const LOCALES = [
     { code: "en", htmlLang: "en-GB", flag: "🇬🇧", short: "EN", native: "English" },
@@ -207,20 +207,10 @@
     "ui.previous": "Previous",
     "ui.next": "Next",
     "ui.guide_counter": "Guide {current} of {total}",
-    "ui.rm_view_release": "View release",
-    "ui.rm_matrix_eyebrow": "ALL CAPABILITIES · {total} TRACKED",
-    "ui.rm_matrix_title": "All Tracked Capabilities",
-    "ui.rm_matrix_summary":
-      "Filter every shipped and planned feature by release status, category, or app component.",
-    "ui.rm_crate_showing": "Showing: {label}",
-    "ui.rm_crate_filtered": "Filtered to versyxdesk-{crate} (click to clear)",
-    "ui.rm_crate_click": "Click any component to filter",
-    "ui.rm_crate_hover": "Hover any card to highlight",
-    "ui.rm_count_timeline_one": "Showing {n} capability in Milestone {ms}",
-    "ui.rm_count_timeline_few": "Showing {n} capabilities in Milestone {ms}",
-    "ui.rm_count_timeline_many": "Showing {n} capabilities in Milestone {ms}",
-    "ui.rm_count_timeline_other": "Showing {n} capabilities in Milestone {ms}",
-    "ui.rm_count_matrix": "Showing {n} of {total} tracked capabilities",
+    "ui.rm_search_matches_one": "Showing {n} matching release",
+    "ui.rm_search_matches_few": "Showing {n} matching releases",
+    "ui.rm_search_matches_many": "Showing {n} matching releases",
+    "ui.rm_search_matches_other": "Showing {n} matching releases",
     "ui.release_notes_title": "View {tag} release notes on GitHub",
   };
 
