@@ -76,7 +76,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/fce21d901fa0a0d0a11c8e245eac91b10af49628"><code>fce21d9</code></a>.</p>
+          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/d94cc6ce7369545c0f370c4086bba7f976695c7b"><code>d94cc6c</code></a>.</p>
         </div>
       </section>
 
@@ -84,6 +84,19 @@
         <div class="wrap news-grid">
           <div>
             <div class="kicker"># you can have it now</div>
+          <h2 class="news-day">29 December 2026</h2>
+          <ol class="news">
+            <li>
+              <h3>A rare way to damage the disk is found and repaired</h3>
+              <p>One test run in QEMU had warned that the file system was out of order. While OMG OS started with a wired network card, two parts of the kernel could change the same thing within microseconds. With pauses put in at that place, 8 of 12 starts damaged the disk. With the repair and the same pauses it stays whole. Version 0.2.0 still has this mistake.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/205">#205</a></span>
+            </li>
+            <li>
+              <h3>The installer says what a repair keeps</h3>
+              <p>It can put a new system on a disk and leave the files there alone, and now it says so beside the button. The keyboard that you choose while installing is also the one of the first login, and a repaired disk is started first again.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/206">#206</a></span>
+            </li>
+          </ol>
           <h2 class="news-day">27 December 2026</h2>
           <ol class="news">
             <li>
