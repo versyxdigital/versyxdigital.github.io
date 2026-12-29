@@ -589,6 +589,39 @@ for service, port in ports {
               examples on this page are stopped after ten seconds.
             </p>
           </div>
+
+          <h3 id="asking">Asking somebody</h3>
+          <p>
+            <code>stdin_readline()</code> waits until somebody has typed a line, and gives it as a text. It gives
+            <code>false</code> when nothing more will come. Run this and type your guesses into the output.
+          </p>
+
+          <div class="snippet" data-file="guess.omg">
+            <textarea>
+;;;omg
+
+# Think of a number, and say after each guess where it is.
+alloc secret := random_bytes(1)[0] % 100 + 1
+alloc tries := 0
+emit "I think of a number from 1 to 100."
+
+loop true {
+    print("Your guess? ")
+    alloc typed := stdin_readline()
+    if typed == false or typed == "" { break }     # nobody wants to play
+
+    alloc guess := int(typed)
+    tries += 1
+    if guess == secret {
+        emit f"Yes! You needed {tries}."
+        break
+    }
+    emit guess &lt; secret ? "Higher." : "Lower."
+}
+
+emit f"It was {secret}."
+</textarea>
+          </div>
         </section>
 
         <!-- ───────────── Lists ───────────── -->

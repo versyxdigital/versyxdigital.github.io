@@ -468,6 +468,12 @@
           if (job.timeoutMs) job.timer = setTimeout(() => stop('timeout'), job.timeoutMs);
         } else if (message.type === 'out') {
           job.onOutput(message.text);
+        } else if (message.type === 'ask') {
+          clearTimeout(job.timer);
+          const { id, onAsk } = job;
+          onAsk((line) => {
+            if (job && job.id === id) runWorker.postMessage({ type: 'answer', id, line });
+          });
         } else if (message.type === 'done') {
           finish({ ok: message.ok, error: message.error, exitCode: message.exitCode, files: message.files, ms: message.ms, stopped: false });
         }
@@ -515,6 +521,9 @@
    *   files      { path: text } for the in-memory file system
    *   onOutput   called with each chunk of output as it arrives
    *   onStart    called when the program begins (after any download)
+   *   onAsk      called when it wants a line from the keyboard, with a function
+   *              that takes the line, or null for "nothing more". Without it a
+   *              program finds nothing there
    *   timeoutMs  stop the program after this long
    *
    * Resolves with { ok, error, exitCode, files, ms, stopped }.
@@ -528,6 +537,7 @@
         resolve,
         onOutput: options.onOutput || (() => {}),
         onStart: options.onStart,
+        onAsk: options.onAsk,
         timeoutMs: options.timeoutMs || 0,
         timer: null,
       };
@@ -541,10 +551,10 @@
           }
           if (options.onStages) options.onStages(result);
           const js = result.stages.js.split('"<explorer>"').join('"<playground>"');
-          worker.postMessage({ type: 'run-js', id, js, files: options.files });
+          worker.postMessage({ type: 'run-js', id, js, files: options.files, asks: !!options.onAsk });
         });
       } else {
-        worker.postMessage({ type: 'run', id, source: options.source, files: options.files });
+        worker.postMessage({ type: 'run', id, source: options.source, files: options.files, asks: !!options.onAsk });
       }
     });
   }
@@ -782,7 +792,44 @@
       element.scrollTop = element.scrollHeight;
     }
 
-    return { reset, write, note, element };
+    /**
+     * Lets somebody type a line where the output stands. `answer` gets the line,
+     * or null after Ctrl+D. The program shows the line itself.
+     */
+    function ask(answer) {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        paint();
+      }
+      const input = document.createElement('input');
+      input.className = 'term-ask';
+      input.type = 'text';
+      input.autocapitalize = 'off';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.setAttribute('aria-label', 'The program waits for a line. Type it, then press Enter');
+      const typed = (line) => {
+        input.remove();
+        answer(line);
+      };
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          e.stopPropagation();
+          typed(input.value);
+        } else if (e.key === 'd' && e.ctrlKey && input.value === '') {
+          e.preventDefault();
+          typed(null);
+        }
+      });
+      element.appendChild(input);
+      // Text that comes later goes behind it, so it needs a new place.
+      textNode = null;
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: 'nearest' });
+    }
+
+    return { reset, write, note, ask, element };
   }
 
   // =========================================================================
@@ -934,10 +981,16 @@
   const ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6 10.4 6 3 10.4Z" fill="currentColor"/></svg>';
   const ICON_STOP = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" rx="1.2" fill="currentColor"/></svg>';
 
-  /** Files declared on the page with <pre data-omg-file="name">, for imports. */
+  /**
+   * Files that programs of this page can import or read: those shown with
+   * <pre data-omg-file="name">, and the snippets with a name, as they are now.
+   */
+  const namedSnippets = new Map();
+
   function pageFiles() {
     const files = {};
     for (const el of document.querySelectorAll('[data-omg-file]')) files[el.getAttribute('data-omg-file')] = el.textContent;
+    for (const [name, editor] of namedSnippets) files[name] = editor.value + '\n';
     return files;
   }
 
@@ -1023,6 +1076,10 @@
         engine,
         files: pageFiles(),
         timeoutMs,
+        onAsk: (answer) => {
+          wrote = true;
+          term.ask(answer);
+        },
         onOutput: (text) => {
           wrote = true;
           term.write(text);
@@ -1043,6 +1100,7 @@
         resetBtn.hidden = value === original;
       },
     });
+    if (box.hasAttribute('data-file')) namedSnippets.set(box.getAttribute('data-file'), editor);
 
     runBtn.addEventListener('click', go);
     resetBtn.addEventListener('click', () => {
@@ -1067,6 +1125,32 @@
       });
       seen.observe(box);
     }
+  }
+
+  // --- Examples that can become a snippet: <pre data-try="the whole program">.
+  // --- The button puts an editor in the place of the example, and runs it.
+
+  function initTry(pre) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'try-btn';
+    button.innerHTML = ICON_PLAY + ' Run';
+    button.title = 'Run this example, and change it';
+    const holder = document.createElement('div');
+    holder.className = 'try';
+    pre.replaceWith(holder);
+    holder.append(pre, button);
+    button.addEventListener('click', () => {
+      const box = document.createElement('div');
+      box.className = 'snippet';
+      const textarea = document.createElement('textarea');
+      textarea.setAttribute('aria-label', 'A program you can change and run');
+      textarea.value = pre.getAttribute('data-try');
+      box.append(textarea);
+      holder.replaceWith(box);
+      initSnippet(box);
+      box.querySelector('.snippet-bar .btn').click();
+    });
   }
 
   // --- Labs: an editor with one or more compiler stages shown beneath it,
@@ -1412,6 +1496,7 @@
     for (const box of document.querySelectorAll('[data-tabs]')) initTabs(box);
     for (const el of document.querySelectorAll('pre[data-omg], [data-omg-file$=".omg"]')) el.innerHTML = highlight(el.textContent.replace(/\n$/, ''));
     for (const box of document.querySelectorAll('.snippet')) initSnippet(box);
+    for (const pre of document.querySelectorAll('pre[data-try]')) initTry(pre);
     for (const box of document.querySelectorAll('.lab')) initLab(box);
     initToc();
   }

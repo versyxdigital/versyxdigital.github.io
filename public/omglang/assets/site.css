@@ -1695,6 +1695,102 @@ th.mid {
 }
 
 /* What a program prints, right under it. */
+/* Where a program waits for a line. */
+.term-ask {
+  width: min(24em, 60%);
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--accent);
+  border-radius: 0;
+  outline: 0;
+  background: var(--accent-soft, transparent);
+  color: var(--text);
+  font: inherit;
+  caret-color: var(--accent);
+}
+
+/* An example with a button that makes a whole program of it. */
+.try {
+  position: relative;
+}
+
+.try pre.code {
+  padding-right: 84px;
+}
+
+.try-btn {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--bg-raise);
+  color: var(--text-2);
+  font: 500 0.78rem/1.4 var(--font-body, inherit);
+  cursor: pointer;
+}
+
+.try-btn svg {
+  width: 10px;
+  height: 10px;
+  color: var(--accent);
+}
+
+.try-btn:hover,
+.try-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* How a proc of the library is called. */
+pre.code.call {
+  border-left: 3px solid var(--accent-strong);
+  border-radius: 4px var(--radius) var(--radius) 4px;
+  white-space: pre-wrap;
+}
+
+/* What is typed in a terminal, and what it says. */
+.console {
+  color: var(--text-2);
+}
+
+.console .typed {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.made details {
+  margin: 18px 0;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.made summary {
+  margin: 0 -18px;
+  padding: 11px 18px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.made details[open] summary {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.made p img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px auto;
+  border-radius: 8px;
+}
+
 pre.code.out {
   background: var(--bg);
   font-size: 0.84rem;

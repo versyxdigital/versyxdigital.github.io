@@ -46,6 +46,32 @@ loop i <= 20 {
 `,
     },
     {
+      name: 'Guess the number',
+      source: `;;;omg
+
+# Think of a number, and say after each guess where it is.
+alloc secret := random_bytes(1)[0] % 100 + 1
+alloc tries := 0
+emit "I think of a number from 1 to 100."
+
+loop true {
+    print("Your guess? ")
+    alloc typed := stdin_readline()
+    if typed == false or typed == "" { break }     # nobody wants to play
+
+    alloc guess := int(typed)
+    tries += 1
+    if guess == secret {
+        emit f"Yes! You needed {tries}."
+        break
+    }
+    emit guess < secret ? "Higher." : "Lower."
+}
+
+emit f"It was {secret}."
+`,
+    },
+    {
       name: 'Fibonacci',
       source: `;;;omg
 
@@ -537,6 +563,11 @@ emit f"finally trace: {trace}"
       onOutput: (text) => {
         wrote = true;
         terminal.write(text);
+      },
+      onAsk: (answer) => {
+        wrote = true;
+        setStatus('busy', 'waiting for you', '');
+        terminal.ask(answer);
       },
     });
 
