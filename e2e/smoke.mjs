@@ -188,18 +188,40 @@ async function desktop(browser) {
   check('products: all four products visible simultaneously in order', productNames.join(',') === 'MKEditor,VersyxDesk,Vigil,Wssh', productNames.join(', '));
   check('nav: Our products link becomes active', (await page.locator('header nav a[aria-current="location"]').innerText()) === 'Our products');
 
-  // Verify every lead screenshot loads
+  // Verify every lead screenshot loads and defaults to grayscale
   const shotsOk = await page.evaluate(() => {
     const imgs = [...document.querySelectorAll('#products article img')];
     return imgs.length === 4 && imgs.every((img) => img.complete && img.naturalWidth > 0);
   });
   check('products: all four product screenshots loaded cleanly', shotsOk);
+  const idleGrayscale = await page.evaluate(() => {
+    const imgs = [...document.querySelectorAll('#products article img')];
+    return imgs.length === 4 && imgs.every((img) => getComputedStyle(img).filter === 'grayscale(1)');
+  });
+  check('products: thumbnails render grayscale at rest', idleGrayscale);
   await page.screenshot({ path: 'qa-screens/e2e-desktop-products.png' });
 
+  // Hovering a thumbnail reveals full colour
+  const versyxThumbBtn = page.locator('#products button[aria-label^="Inspect VersyxDesk"]');
+  await versyxThumbBtn.hover();
+  await page.waitForTimeout(500);
+  const hoveredColor = await versyxThumbBtn.locator('img').evaluate((img) => getComputedStyle(img).filter === 'grayscale(0)');
+  check('products: hovering a thumbnail reveals full colour', hoveredColor);
+
   // Inspect modal interaction on VersyxDesk
-  await page.locator('#products button[aria-label^="Inspect VersyxDesk"]').click();
-  await page.waitForTimeout(350);
+  await versyxThumbBtn.click();
+  await page.waitForTimeout(500);
   check('products modal: opens focused inspection dialog', await page.locator('#products dialog').evaluate((d) => d.open));
+  const expandedColor = await page.evaluate(() => {
+    const modalImg = document.querySelector('#products dialog img');
+    const cardImg = document.querySelector('#products button[data-expanded="true"] img');
+    return (
+      Boolean(modalImg && cardImg) &&
+      getComputedStyle(modalImg).filter === 'none' &&
+      getComputedStyle(cardImg).filter === 'grayscale(0)'
+    );
+  });
+  check('products modal: expanded screenshot and active thumbnail are full colour', expandedColor);
   await page.locator('#products dialog button[aria-label="Next screenshot"]').click();
   await page.waitForTimeout(250);
   check('products modal: cycles gallery screenshots', (await page.locator('#products dialog').innerText()).includes('02 / 05'));
@@ -208,6 +230,11 @@ async function desktop(browser) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(250);
   check('products modal: Escape closes dialog', (await page.locator('#products dialog').count()) === 0);
+  await page.mouse.move(10, 10);
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.waitForTimeout(500);
+  const restoredGrayscale = await versyxThumbBtn.locator('img').evaluate((img) => getComputedStyle(img).filter === 'grayscale(1)');
+  check('products: thumbnail returns to grayscale after closing modal', restoredGrayscale);
 
   // Contact & Footer
   await scrollToId(page, 'contact');

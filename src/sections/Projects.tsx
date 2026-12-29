@@ -49,12 +49,14 @@ export function Projects() {
         <div className={styles.grid}>
           {projects.map((project) => {
             const lead = project.images?.[0];
+            const isExpanded = inspected?.id === project.id;
             return (
               <article key={project.id} className={styles.card}>
                 {lead && (
                   <button
                     type="button"
                     className={styles.mediaButton}
+                    data-expanded={isExpanded ? 'true' : undefined}
                     onClick={(event) => openModal(project, event.currentTarget)}
                     aria-label={`Inspect ${project.name} screenshots and architecture`}
                   >
