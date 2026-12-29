@@ -1204,6 +1204,11 @@ a.card:hover {
   margin: 28px 0 10px;
 }
 
+.prose .card h3 {
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+}
+
 .prose ul,
 .prose ol {
   padding-left: 1.3em;
