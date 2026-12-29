@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101012" />
+    <title>Borrowed Hours — Versyx Digital</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101012'/%3E%3Cpath d='M16 4c4 5 7 9 7 14a7 7 0 1 1-14 0c0-4 2-7 4-10 0 3 2 4 3 1 1-2 0-4 0-5z' fill='%23F5A000' stroke='%23F00091' stroke-width='1.5'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="stage" aria-label="Borrowed Hours, an interactive three-dimensional digital artwork">
+      <canvas id="art-canvas"></canvas>
+      <div id="webgl-fallback" class="fallback" hidden aria-live="polite">
+        <svg viewBox="0 0 900 900" role="img" aria-label="Borrowed Hours engraved still illustration">
+          <rect width="900" height="900" fill="#101012" />
+          <g stroke="#00E58A" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="2 6">
+            <line x1="60" y1="180" x2="840" y2="180" />
+            <line x1="60" y1="300" x2="840" y2="300" />
+            <line x1="60" y1="420" x2="840" y2="420" />
+            <line x1="60" y1="540" x2="840" y2="540" />
+            <line x1="60" y1="660" x2="840" y2="660" />
+            <line x1="200" y1="100" x2="200" y2="760" />
+            <line x1="450" y1="100" x2="450" y2="760" />
+            <line x1="700" y1="100" x2="700" y2="760" />
+          </g>
+          <polyline
+            fill="none"
+            stroke="#00E58A"
+            stroke-opacity="0.45"
+            stroke-width="1.5"
+            points="70,280 150,240 230,275 310,210 385,290 470,340 550,395 640,460 730,520 830,590"
+          />
+          <text x="80" y="145" fill="#00E58A" fill-opacity="0.65" font-family="monospace" font-size="14" letter-spacing="3">
+            LIFE / USD
+          </text>
+          <text x="275" y="198" fill="#E8E4DC" fill-opacity="0.4" font-family="monospace" font-size="11">
+            ALL TIME HIGH
+          </text>
+          <text x="615" y="445" fill="#F00091" fill-opacity="0.65" font-family="monospace" font-size="11">
+            BORROWED HOURS
+          </text>
+          <!-- Desk and CRT silhouettes -->
+          <g fill="#18181c" stroke="#00E58A" stroke-width="1.6">
+            <rect x="170" y="510" width="520" height="22" />
+            <rect x="215" y="365" width="125" height="105" rx="6" />
+            <rect x="355" y="350" width="130" height="120" rx="6" />
+            <rect x="505" y="385" width="110" height="90" rx="6" />
+          </g>
+          <!-- Woodblock flame silhouette -->
+          <path
+            d="M445,425 C405,360 395,270 440,205 C425,250 450,255 468,180 C485,120 462,85 488,55 C520,105 510,165 545,215 C515,210 518,248 538,285 C565,335 520,405 475,435 Z"
+            fill="#F5A000"
+            stroke="#F00091"
+            stroke-width="3"
+          />
+          <path
+            d="M460,418 C435,365 445,305 472,245 C490,295 512,330 488,412 Z"
+            fill="#F00091"
+            stroke="#101012"
+            stroke-width="4"
+          />
+          <path
+            d="M468,408 C458,365 470,328 480,295 C490,335 492,368 478,408 Z"
+            fill="#E8E4DC"
+            stroke="#101012"
+            stroke-width="3"
+          />
+          <!-- Slumped figure silhouette -->
+          <path
+            d="M448,438 C495,430 538,462 552,520 C566,578 585,635 640,685 L612,718 C550,675 518,625 492,585 C460,625 448,688 438,742 L408,735 C418,668 432,605 452,552 C432,598 415,650 402,695 L382,684 C396,610 412,515 448,438 Z"
+            fill="#0066E8"
+            fill-opacity="0.35"
+            stroke="#0066E8"
+            stroke-width="2.5"
+          />
+          <text x="450" y="838" text-anchor="middle" fill="#E8E4DC" fill-opacity="0.55" font-family="monospace" font-size="12" letter-spacing="2">
+            03:47 AM · WEBGL UNAVAILABLE
+          </text>
+        </svg>
+      </div>
+    </main>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
