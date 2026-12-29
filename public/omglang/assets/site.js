@@ -1369,6 +1369,32 @@
     });
   }
 
+  // --- Tabs: [data-tabs] holds buttons with role="tab" and the panels they
+  // --- name. The arrow keys go from one to the next.
+
+  function initTabs(box) {
+    const tabs = [...box.querySelectorAll('[role="tab"]')];
+    const choose = (tab) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => choose(tab));
+      tab.addEventListener('keydown', (event) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const to = tabs[(i + step + tabs.length) % tabs.length];
+        choose(to);
+        to.focus();
+      });
+    });
+  }
+
   // On a phone the row of nav links scrolls sideways. Start with the link
   // for the page being read in view.
   function initNav() {
@@ -1383,6 +1409,7 @@
     initTheme();
     initNav();
     initSearch();
+    for (const box of document.querySelectorAll('[data-tabs]')) initTabs(box);
     for (const el of document.querySelectorAll('pre[data-omg], [data-omg-file$=".omg"]')) el.innerHTML = highlight(el.textContent.replace(/\n$/, ''));
     for (const box of document.querySelectorAll('.snippet')) initSnippet(box);
     for (const box of document.querySelectorAll('.lab')) initLab(box);

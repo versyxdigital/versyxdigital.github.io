@@ -49,6 +49,7 @@
           <a class="nav-link" href="../learn/">Learn</a>
           <a class="nav-link" href="../manual/">Manual</a>
           <a class="nav-link" href="../playground/">Playground</a>
+          <a class="nav-link" href="../speed/">Speed</a>
           <a class="nav-link" href="../demos/">Made in OMG</a>
           <a class="nav-link" href="../internals/">How it works</a>
           <a class="nav-link" href="../whats-new/" aria-current="page">What's new</a>
@@ -78,7 +79,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/e068ab35a4a79fa6b5b3590c11407a49400f6463"><code>e068ab3</code></a>.</p>
+          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/c981283b4"><code>c981283</code></a>.</p>
         </div>
       </section>
 
@@ -89,8 +90,17 @@
           <h2 class="news-day">29 December 2026</h2>
           <ol class="news">
             <li>
+              <h3>OMG beside seven other languages</h3>
+              <p>Thirteen small programs in OMG, C, Rust, Go, Java, JavaScript, Python and Ruby, <a href="../speed/">measured on one machine</a>, with all the figures and all the sources, also where OMG is the slower one.</p>
+            </li>
+            <li>
               <h3>The manual is on this site</h3>
               <p>All of <a href="../manual/">the manual</a> can be read here and searched: press <kbd>/</kbd> on any page. A program written in OMG makes these pages from the texts in the repository, so they say what the texts there say. And the <a href="../learn/#stdlib">standard library</a> works in the playground now: <code>import "std/json" as json</code>, and all the others.</p>
+            </li>
+            <li>
+              <h3>The project tried to break in itself</h3>
+              <p>What it found first and what matters most is repaired, in the browser, SSH, Wi-Fi, <code>git</code> and the kernel. Among it: a program without rights could stop the computer, and a Wi-Fi network that had been joined with WPA3 could be joined with less. Most of that is in version 0.2.0 too. Nobody outside the project has looked yet.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/210">#210</a></span>
             </li>
             <li>
               <h3>Windows several times as fast on large screens</h3>
@@ -393,6 +403,7 @@
           <a href="../learn/">Learn</a>
           <a href="../manual/">Manual</a>
           <a href="../playground/">Playground</a>
+          <a href="../speed/">Speed</a>
           <a href="../demos/">Made in OMG</a>
           <a href="../os/">OMG OS</a>
           <a href="../internals/">How it works</a>
