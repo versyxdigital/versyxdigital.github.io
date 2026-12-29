@@ -94,14 +94,12 @@
         }
       }
 
-      // Clear active state when scrolled back to the hero above the first tracked section
       const firstRect = navSections[0].el.getBoundingClientRect();
       if (firstRect.top > activationY) {
         setActiveNav('');
         return;
       }
 
-      // Clear active state once scrolled past the last tracked section into Download
       const lastItem = navSections[navSections.length - 1];
       const lastRect = lastItem.el.getBoundingClientRect();
       if (downloadEl) {
@@ -164,485 +162,338 @@
     computeActiveSection();
   }
 
-  // 3. Screenshot Gallery Tabs
-  for (const gallery of document.querySelectorAll('[data-gallery]')) {
-    const tabList = gallery.querySelector('[data-gallery-tabs]');
-    const tabs = [...tabList.querySelectorAll('a')];
-    const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
+  // 3. Hero interactive product tour tabs
+  const tourTabs = [...document.querySelectorAll('[data-tour-tab]')];
+  const tourImg = document.querySelector('[data-tour-img]');
+  const tourLabel = document.querySelector('[data-tour-label]');
+  const tourCaption = document.querySelector('[data-tour-caption]');
+  let activeTourData = null;
 
-    tabList.setAttribute('role', 'tablist');
-    tabList.setAttribute('aria-label', 'Dashboard views');
-
-    function select(active, focus = false) {
-      tabs.forEach((tab, index) => {
-        const selected = index === active;
-        tab.setAttribute('aria-selected', String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-        panels[index].hidden = !selected;
+  if (tourTabs.length && tourImg && tourLabel && tourCaption) {
+    const applyTab = (tab, animate) => {
+      tourTabs.forEach(btn => {
+        const isCurrent = btn === tab;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-selected', String(isCurrent));
       });
-      if (focus) tabs[active].focus();
-      if (tabList.scrollWidth > tabList.clientWidth) {
-        tabs[active].scrollIntoView({
-          behavior: prefersReduced ? 'auto' : 'smooth',
-          block: 'nearest',
-          inline: 'center',
-        });
+
+      const nextSrc = tab.dataset.img || '';
+      const nextAlt = tab.dataset.alt || '';
+      const nextLabel = tab.dataset.label || '';
+      const nextCaption = tab.dataset.caption || '';
+      const isContain = tab.dataset.fit === 'contain';
+      activeTourData = {
+        src: nextSrc,
+        alt: nextAlt,
+        title: nextLabel,
+        caption: nextCaption,
+      };
+
+      if (animate && tourImg.getAttribute('src') !== nextSrc) {
+        tourImg.classList.add('is-swapping');
+        const finish = () => tourImg.classList.remove('is-swapping');
+        tourImg.addEventListener('load', finish, { once: true });
+        tourImg.addEventListener('error', finish, { once: true });
       }
-    }
 
-    tabs.forEach((tab, index) => {
-      const panel = panels[index];
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-controls', panel.id);
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', tab.id);
+      tourImg.classList.toggle('is-contain', isContain);
+      tourImg.src = nextSrc;
+      tourImg.alt = nextAlt;
+      tourLabel.textContent = nextLabel;
+      tourCaption.textContent = nextCaption;
+    };
 
-      tab.addEventListener('click', event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        select(index);
-      });
+    applyTab(tourTabs[0], false);
 
+    tourTabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => applyTab(tab, true));
       tab.addEventListener('keydown', event => {
-        let next;
-        switch (event.key) {
-          case 'ArrowLeft':
-            next = (index + tabs.length - 1) % tabs.length;
-            break;
-          case 'ArrowRight':
-            next = (index + 1) % tabs.length;
-            break;
-          case 'Home':
-            next = 0;
-            break;
-          case 'End':
-            next = tabs.length - 1;
-            break;
-          case ' ':
-            next = index;
-            break;
-          default:
-            return;
+        let next = null;
+        if (event.key === 'ArrowRight') next = (idx + 1) % tourTabs.length;
+        else if (event.key === 'ArrowLeft') next = (idx - 1 + tourTabs.length) % tourTabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tourTabs.length - 1;
+        if (next !== null) {
+          event.preventDefault();
+          applyTab(tourTabs[next], true);
+          tourTabs[next].focus();
         }
-
-        event.preventDefault();
-        select(next, true);
       });
     });
-
-    const initial = tabs.findIndex(tab => tab.hash === window.location.hash);
-    select(Math.max(0, initial));
   }
 
-  // 4. Interactive Roadmap (Flightpath + 3-Layer Impact Schematic + Matrix Explorer)
-  const roadmapRoot = document.querySelector('[data-roadmap]');
-  if (roadmapRoot) {
-    const modeButtons = [...roadmapRoot.querySelectorAll('[data-rm-mode]')];
-    const railWrap = roadmapRoot.querySelector('[data-rm-rail-wrap]');
-    const railRows = [...roadmapRoot.querySelectorAll('.roadmap-rail-row')].map(rowEl => ({
-      nodes: [...rowEl.querySelectorAll('[data-rm-node]')],
-      trackActive: rowEl.querySelector('[data-rm-track-active]'),
-    }));
-    const nodes = [...roadmapRoot.querySelectorAll('[data-rm-node]')];
-    const filtersEl = roadmapRoot.querySelector('[data-rm-filters]');
-    const statusGroup = roadmapRoot.querySelector('[data-rm-status-group]');
-    const statusButtons = [...roadmapRoot.querySelectorAll('[data-rm-status-filter]')];
-    const trackButtons = [...roadmapRoot.querySelectorAll('[data-rm-track-filter]')];
-    const eyebrowEl = roadmapRoot.querySelector('[data-rm-stage-eyebrow]');
-    const releaseLinkEl = roadmapRoot.querySelector('[data-rm-release-link]');
-    const releaseTextEl = roadmapRoot.querySelector('[data-rm-release-text]');
-    const titleEl = roadmapRoot.querySelector('[data-rm-stage-title]');
-    const summaryEl = roadmapRoot.querySelector('[data-rm-stage-summary]');
-    const layerHintEl = roadmapRoot.querySelector('[data-rm-layer-hint]');
-    const layerButtons = [...roadmapRoot.querySelectorAll('[data-rm-layer]')];
-    const wireCoreNative = roadmapRoot.querySelector('[data-rm-wire="core-native"]');
-    const wireNativeWeb = roadmapRoot.querySelector('[data-rm-wire="native-web"]');
-    const countEl = roadmapRoot.querySelector('[data-rm-count]');
-    const stepperEl = roadmapRoot.querySelector('[data-rm-stepper]');
-    const prevBtn = roadmapRoot.querySelector('[data-rm-prev]');
-    const nextBtn = roadmapRoot.querySelector('[data-rm-next]');
-    const prevLabel = roadmapRoot.querySelector('[data-rm-prev-label]');
-    const nextLabel = roadmapRoot.querySelector('[data-rm-next-label]');
-    const gridEl = roadmapRoot.querySelector('[data-rm-grid]');
-    const cards = [...roadmapRoot.querySelectorAll('.rm-card')];
-    const emptyEl = roadmapRoot.querySelector('[data-rm-empty]');
-    const resetBtn = roadmapRoot.querySelector('[data-rm-reset]');
+  // 4. Unified smooth expandable toggles across the entire page
+  const expandButtons = [...document.querySelectorAll('[data-expand-toggle]')];
+  if (expandButtons.length) {
+    const panelState = new WeakMap();
 
-    const layerLabels = {
-      core: 'collector-core',
-      native: 'native-desktop',
-      web: 'web-dashboard',
+    const syncToggleLabel = (btn, isOpen) => {
+      const labelEl = btn.querySelector('[data-toggle-label]');
+      if (!labelEl) return;
+      const next = isOpen ? btn.dataset.labelClose : btn.dataset.labelOpen;
+      if (next) labelEl.textContent = next;
     };
 
-    const defaultMilestone =
-      nodes.find(n => n.classList.contains('is-active'))?.dataset.rmNode ||
-      nodes[0]?.dataset.rmNode ||
-      'm13';
+    const setExpanded = (btn, open) => {
+      const panelId = btn.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
 
-    const state = {
-      mode: 'timeline',
-      milestone: defaultMilestone,
-      status: 'all',
-      track: 'all',
-      layer: null,
-      hoverLayers: null,
-      hoverLabel: null,
-    };
-
-    const parseLayers = raw =>
-      new Set(
-        (raw || '')
-          .split(',')
-          .map(s => s.trim())
-          .filter(Boolean),
-      );
-
-    const activeNode = () => nodes.find(n => n.dataset.rmNode === state.milestone) || nodes[0];
-
-    const renderLayers = layersSet => {
-      const hasCore = layersSet.has('core');
-      const hasNative = layersSet.has('native');
-      const hasWeb = layersSet.has('web');
-
-      layerButtons.forEach(btn => {
-        const key = btn.dataset.rmLayer || '';
-        const lit = layersSet.has(key);
-        btn.classList.toggle('is-lit', lit);
-        btn.setAttribute('aria-pressed', String(state.layer === key));
-      });
-
-      if (wireCoreNative) {
-        wireCoreNative.classList.toggle('is-lit', hasCore && (hasNative || hasWeb));
+      const prev = panelState.get(panel);
+      if (prev && prev.timer) {
+        clearTimeout(prev.timer);
       }
-      if (wireNativeWeb) {
-        wireNativeWeb.classList.toggle('is-lit', hasWeb && (hasNative || hasCore));
-      }
+      const seq = (prev ? prev.seq : 0) + 1;
+      const stateEntry = { seq, timer: null };
+      panelState.set(panel, stateEntry);
 
-      if (layerHintEl) {
-        if (state.hoverLabel) {
-          layerHintEl.textContent = `Showing: ${state.hoverLabel}`;
-        } else if (state.layer) {
-          layerHintEl.textContent = `Filtered to ${layerLabels[state.layer] || state.layer} (click to clear)`;
-        } else if (state.mode === 'matrix') {
-          layerHintEl.textContent = 'Click any layer to filter';
+      btn.setAttribute('aria-expanded', String(open));
+      syncToggleLabel(btn, open);
+
+      if (open) {
+        panel.hidden = false;
+        if (prefersReduced) {
+          panel.classList.add('is-open');
         } else {
-          layerHintEl.textContent = 'Hover any card to trace layers';
-        }
-      }
-    };
-
-    const updateRoadmap = () => {
-      const isTimeline = state.mode === 'timeline';
-      const node = activeNode();
-      const idx = node ? Number(node.dataset.rmIndex || 0) : 0;
-
-      modeButtons.forEach(btn => {
-        const current = btn.dataset.rmMode === state.mode;
-        btn.classList.toggle('is-active', current);
-        btn.setAttribute('aria-selected', String(current));
-      });
-
-      if (railWrap) railWrap.hidden = !isTimeline;
-      if (stepperEl) stepperEl.hidden = !isTimeline;
-
-      if (isTimeline && node) {
-        nodes.forEach(btn => {
-          const isCurrent = btn === node;
-          btn.classList.toggle('is-active', isCurrent);
-          btn.setAttribute('aria-selected', String(isCurrent));
-          btn.setAttribute('tabindex', isCurrent ? '0' : '-1');
-        });
-
-        railRows.forEach(row => {
-          if (!row.trackActive) return;
-          const localIdx = row.nodes.indexOf(node);
-          if (localIdx !== -1) {
-            const denom = Math.max(1, row.nodes.length - 1);
-            const localPct = (localIdx / denom) * 100;
-            row.trackActive.style.opacity = '1';
-            row.trackActive.style.setProperty('--active-pct', `${localPct}%`);
-          } else {
-            row.trackActive.style.opacity = '0';
-            row.trackActive.style.setProperty('--active-pct', '0%');
-          }
-        });
-
-        if (filtersEl) filtersEl.hidden = true;
-        if (statusGroup) statusGroup.hidden = true;
-
-        if (eyebrowEl) {
-          eyebrowEl.textContent = node.dataset.rmEyebrow || '';
-          eyebrowEl.classList.toggle('is-next', node.classList.contains('is-next'));
-          eyebrowEl.classList.toggle('is-planned', node.classList.contains('is-planned'));
-          eyebrowEl.classList.toggle('is-backlog', node.classList.contains('is-backlog'));
-        }
-        if (titleEl) titleEl.textContent = node.dataset.rmTitle || '';
-        if (summaryEl) summaryEl.textContent = node.dataset.rmSummary || '';
-
-        if (releaseLinkEl && releaseTextEl) {
-          const href = node.dataset.rmRelease || '';
-          if (href) {
-            releaseLinkEl.hidden = false;
-            releaseLinkEl.setAttribute('href', href);
-            releaseTextEl.textContent = node.dataset.rmReleaseLabel || 'View release';
-          } else {
-            releaseLinkEl.hidden = true;
-          }
-        }
-
-        if (prevBtn && prevLabel) {
-          const prevNode = idx > 0 ? nodes[idx - 1] : null;
-          prevBtn.disabled = !prevNode;
-          prevLabel.textContent = prevNode ? prevNode.dataset.rmShort || 'Previous' : 'Start';
-        }
-        if (nextBtn && nextLabel) {
-          const nextNode = idx < nodes.length - 1 ? nodes[idx + 1] : null;
-          nextBtn.disabled = !nextNode;
-          nextLabel.textContent = nextNode ? nextNode.dataset.rmShort || 'Next' : 'End';
+          void panel.offsetHeight;
+          panel.classList.add('is-open');
         }
       } else {
-        if (filtersEl) filtersEl.hidden = false;
-        if (statusGroup) statusGroup.hidden = false;
-
-        if (eyebrowEl) {
-          eyebrowEl.textContent = `ALL CAPABILITIES · ${cards.length} SHIPPED`;
-          eyebrowEl.classList.remove('is-next', 'is-planned', 'is-backlog');
-        }
-        if (titleEl) titleEl.textContent = 'All Shipped Vigil Capabilities';
-        if (summaryEl) {
-          summaryEl.textContent =
-            'Filter all 37 shipped features by status, category or architecture layer.';
-        }
-        if (releaseLinkEl) releaseLinkEl.hidden = true;
-      }
-
-      statusButtons.forEach(btn => {
-        const active = btn.dataset.rmStatusFilter === state.status;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-      trackButtons.forEach(btn => {
-        const active = btn.dataset.rmTrackFilter === state.track;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-
-      let visibleCount = 0;
-      const visibleLayers = new Set();
-
-      cards.forEach(card => {
-        const cardMs = card.dataset.rmMilestone || '';
-        const cardStatus = card.dataset.rmStatus || '';
-        const cardTrack = card.dataset.rmTrack || '';
-        const cardLayers = parseLayers(card.dataset.rmLayers);
-
-        let visible = true;
-        if (isTimeline) {
-          if (cardMs !== state.milestone) visible = false;
+        panel.classList.remove('is-open');
+        if (prefersReduced) {
+          panel.hidden = true;
         } else {
-          if (state.status !== 'all' && cardStatus !== state.status) visible = false;
-          if (state.track !== 'all' && cardTrack !== state.track) visible = false;
-        }
-        if (state.layer && !cardLayers.has(state.layer)) {
-          visible = false;
-        }
-
-        card.hidden = !visible;
-        if (visible) {
-          visibleCount += 1;
-          cardLayers.forEach(l => visibleLayers.add(l));
-        }
-      });
-
-      if (gridEl) gridEl.classList.toggle('is-single', visibleCount === 1);
-      if (emptyEl) emptyEl.hidden = visibleCount > 0;
-
-      if (countEl) {
-        const noun = visibleCount === 1 ? 'capability' : 'capabilities';
-        if (isTimeline && node) {
-          const msNum = String(idx + 1).padStart(2, '0');
-          countEl.textContent = `Showing ${visibleCount} ${noun} in Milestone ${msNum}`;
-        } else {
-          countEl.textContent = `Showing ${visibleCount} of ${cards.length} tracked capabilities`;
+          const finishClose = () => {
+            const latest = panelState.get(panel);
+            if (!latest || latest.seq !== seq) return;
+            panel.hidden = true;
+            latest.timer = null;
+          };
+          panel.addEventListener('transitionend', finishClose, { once: true });
+          stateEntry.timer = setTimeout(finishClose, 320);
         }
       }
-
-      const defaultLayers =
-        state.hoverLayers ||
-        (state.layer
-          ? new Set([state.layer])
-          : visibleLayers.size
-            ? visibleLayers
-            : parseLayers(node ? node.dataset.rmLayers : 'core,native,web'));
-      renderLayers(defaultLayers);
     };
 
-    modeButtons.forEach(btn => {
+    expandButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        state.mode = btn.dataset.rmMode || 'timeline';
-        state.hoverLayers = null;
-        state.hoverLabel = null;
-        if (state.mode === 'timeline') {
-          state.layer = null;
-          state.track = 'all';
-        }
-        updateRoadmap();
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        setExpanded(btn, !isOpen);
       });
     });
-
-    nodes.forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.milestone = btn.dataset.rmNode || defaultMilestone;
-        state.track = 'all';
-        state.layer = null;
-        state.hoverLayers = null;
-        state.hoverLabel = null;
-        updateRoadmap();
-      });
-
-      btn.addEventListener('keydown', event => {
-        const idx = Number(btn.dataset.rmIndex || 0);
-        let target = null;
-        if (event.key === 'ArrowRight') target = nodes[(idx + 1) % nodes.length];
-        else if (event.key === 'ArrowLeft') target = nodes[(idx - 1 + nodes.length) % nodes.length];
-        else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-          const curRowIdx = railRows.findIndex(r => r.nodes.includes(btn));
-          if (curRowIdx !== -1 && railRows.length > 1) {
-            const colIdx = railRows[curRowIdx].nodes.indexOf(btn);
-            const delta = event.key === 'ArrowDown' ? 1 : -1;
-            const nextRow = railRows[(curRowIdx + delta + railRows.length) % railRows.length];
-            if (nextRow && nextRow.nodes.length) {
-              target = nextRow.nodes[Math.min(colIdx, nextRow.nodes.length - 1)];
-            }
-          }
-        } else if (event.key === 'Home') target = nodes[0];
-        else if (event.key === 'End') target = nodes[nodes.length - 1];
-        if (target) {
-          event.preventDefault();
-          state.milestone = target.dataset.rmNode || defaultMilestone;
-          state.track = 'all';
-          state.layer = null;
-          updateRoadmap();
-          target.focus();
-        }
-      });
-    });
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        const idx = Number(activeNode()?.dataset.rmIndex || 0);
-        if (idx > 0) {
-          state.milestone = nodes[idx - 1].dataset.rmNode || 'm1';
-          state.track = 'all';
-          state.layer = null;
-          updateRoadmap();
-        }
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        const idx = Number(activeNode()?.dataset.rmIndex || 0);
-        if (idx < nodes.length - 1) {
-          state.milestone = nodes[idx + 1].dataset.rmNode || defaultMilestone;
-          state.track = 'all';
-          state.layer = null;
-          updateRoadmap();
-        }
-      });
-    }
-
-    statusButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.status = btn.dataset.rmStatusFilter || 'all';
-        updateRoadmap();
-      });
-    });
-
-    trackButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.track = btn.dataset.rmTrackFilter || 'all';
-        updateRoadmap();
-      });
-    });
-
-    layerButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.rmLayer || '';
-        if (state.mode === 'timeline') {
-          state.mode = 'matrix';
-          state.status = 'all';
-          state.track = 'all';
-          state.layer = key;
-        } else {
-          state.layer = state.layer === key ? null : key;
-        }
-        state.hoverLayers = null;
-        state.hoverLabel = null;
-        updateRoadmap();
-      });
-    });
-
-    cards.forEach(card => {
-      const enter = () => {
-        state.hoverLayers = parseLayers(card.dataset.rmLayers);
-        const h4 = card.querySelector('h4');
-        state.hoverLabel = h4 ? (h4.textContent || '').trim() : null;
-        renderLayers(state.hoverLayers);
-      };
-      const leave = () => {
-        state.hoverLayers = null;
-        state.hoverLabel = null;
-        updateRoadmap();
-      };
-      card.addEventListener('mouseenter', enter);
-      card.addEventListener('mouseleave', leave);
-      card.addEventListener('focus', enter);
-      card.addEventListener('blur', leave);
-    });
-
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        state.status = 'all';
-        state.track = 'all';
-        state.layer = null;
-        updateRoadmap();
-      });
-    }
-
-    const rmMetrics = document.querySelector('[data-rm-metrics]');
-    if (!prefersReduced && 'IntersectionObserver' in window) {
-      if (rmMetrics) {
-        rmMetrics.classList.add('is-awaiting');
-        const mObs = new IntersectionObserver(
-          entries => {
-            if (entries.some(e => e.isIntersecting)) {
-              rmMetrics.classList.remove('is-awaiting');
-              mObs.disconnect();
-            }
-          },
-          { threshold: 0.2 },
-        );
-        mObs.observe(rmMetrics);
-      }
-      if (railWrap) {
-        railWrap.classList.add('is-awaiting');
-        const rObs = new IntersectionObserver(
-          entries => {
-            if (entries.some(e => e.isIntersecting)) {
-              railWrap.classList.remove('is-awaiting');
-              rObs.disconnect();
-            }
-          },
-          { threshold: 0.2 },
-        );
-        rObs.observe(railWrap);
-      }
-    }
-
-    updateRoadmap();
   }
 
-  // 5. Interactive Help Guides Reader & Code Copy Buttons
+  // 5. Accessible fullscreen lightbox for all screenshots
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.querySelector('[data-lightbox-img]');
+  const lbTitle = document.querySelector('[data-lightbox-title]');
+  const lbCaption = document.querySelector('[data-lightbox-caption]');
+  const lbCounter = document.querySelector('[data-lightbox-counter]');
+  const lbPrev = document.querySelector('[data-lightbox-prev]');
+  const lbNext = document.querySelector('[data-lightbox-next]');
+  const lbClosers = [...document.querySelectorAll('[data-lightbox-close]')];
+  const rawTriggers = [...document.querySelectorAll('[data-lightbox-trigger]')];
+
+  const slides = [];
+  const srcToIndex = new Map();
+  const registerSlide = item => {
+    if (!item.src || srcToIndex.has(item.src)) return;
+    srcToIndex.set(item.src, slides.length);
+    slides.push(item);
+  };
+
+  tourTabs.forEach(tab => {
+    registerSlide({
+      src: tab.dataset.img || '',
+      alt: tab.dataset.alt || '',
+      title: tab.dataset.label || '',
+      caption: tab.dataset.caption || '',
+    });
+  });
+
+  rawTriggers.forEach(btn => {
+    const imgEl = btn.querySelector('img');
+    registerSlide({
+      src: btn.dataset.img || (imgEl ? imgEl.getAttribute('src') : '') || '',
+      alt: imgEl ? imgEl.getAttribute('alt') || '' : '',
+      title: btn.dataset.title || '',
+      caption: btn.dataset.caption || '',
+    });
+  });
+
+  let currentSlide = 0;
+  let lastFocused = null;
+
+  const renderSlide = index => {
+    if (!slides.length || !lbImg || !lbTitle || !lbCaption || !lbCounter) return;
+    currentSlide = (index + slides.length) % slides.length;
+    const item = slides[currentSlide];
+    lbImg.src = item.src;
+    lbImg.alt = item.alt || item.title;
+    lbTitle.textContent = item.title;
+    lbCaption.textContent = item.caption;
+    lbCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+  };
+
+  const openLightbox = (src, triggerEl) => {
+    if (!lightbox || !slides.length) return;
+    lastFocused = triggerEl || document.activeElement;
+    const idx = srcToIndex.has(src) ? srcToIndex.get(src) : 0;
+    renderSlide(idx);
+    lightbox.hidden = false;
+    document.body.classList.add('lightbox-open');
+    const closeBtn = lightbox.querySelector('.lightbox-controls [data-lightbox-close]');
+    if (closeBtn) closeBtn.focus();
+  };
+
+  const closeLightbox = () => {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    document.body.classList.remove('lightbox-open');
+    if (lastFocused && typeof lastFocused.focus === 'function') {
+      lastFocused.focus();
+    }
+  };
+
+  document.querySelectorAll('[data-tour-zoom]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (activeTourData) openLightbox(activeTourData.src, btn);
+    });
+  });
+
+  rawTriggers.forEach(btn => {
+    btn.addEventListener('click', () => {
+      openLightbox(btn.dataset.img || '', btn);
+    });
+  });
+
+  if (lbPrev) lbPrev.addEventListener('click', () => renderSlide(currentSlide - 1));
+  if (lbNext) lbNext.addEventListener('click', () => renderSlide(currentSlide + 1));
+  lbClosers.forEach(el => el.addEventListener('click', closeLightbox));
+
+  document.addEventListener('keydown', event => {
+    if (!lightbox || lightbox.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeLightbox();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      renderSlide(currentSlide - 1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      renderSlide(currentSlide + 1);
+    }
+  });
+
+  // 6. Product Roadmap & Searchable Release History
+  const roadmapRoot = document.querySelector('[data-roadmap]');
+  if (roadmapRoot) {
+    const jumpHistoryBtn = roadmapRoot.querySelector('[data-rm-jump-history]');
+    const historySection = document.getElementById('release-history');
+    if (jumpHistoryBtn && historySection) {
+      jumpHistoryBtn.addEventListener('click', event => {
+        event.preventDefault();
+        historySection.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
+        historySection.focus({ preventScroll: true });
+      });
+    }
+
+    const searchInput = roadmapRoot.querySelector('[data-rm-search]');
+    const searchClear = roadmapRoot.querySelector('[data-rm-search-clear]');
+    const searchReset = roadmapRoot.querySelector('[data-rm-search-reset]');
+    const searchStatus = roadmapRoot.querySelector('[data-rm-search-status]');
+    const historyEmpty = roadmapRoot.querySelector('[data-rm-history-empty]');
+    const historyFooter = roadmapRoot.querySelector('[data-rm-history-footer]');
+    const showMoreBtn = roadmapRoot.querySelector('[data-rm-show-more]');
+    const showMoreLabel = roadmapRoot.querySelector('[data-rm-show-more-label]');
+    const relItems = [...roadmapRoot.querySelectorAll('[data-rm-rel-item]')];
+
+    let showAllReleases = false;
+
+    const syncShowMoreLabel = () => {
+      if (!showMoreBtn || !showMoreLabel) return;
+      showMoreBtn.setAttribute('aria-expanded', String(showAllReleases));
+      const label = showAllReleases ? showMoreBtn.dataset.labelLess : showMoreBtn.dataset.labelMore;
+      if (label) showMoreLabel.textContent = label;
+    };
+
+    const updateReleaseHistory = () => {
+      const rawQuery = searchInput ? searchInput.value.trim() : '';
+      const terms = rawQuery
+        ? rawQuery
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean)
+        : [];
+      const isSearching = terms.length > 0;
+
+      if (searchClear) searchClear.hidden = !isSearching;
+
+      let matchCount = 0;
+      relItems.forEach(item => {
+        const isExtra = item.hasAttribute('data-rm-rel-extra');
+        if (isSearching) {
+          const hay = (item.textContent || '').toLowerCase();
+          const matched = terms.every(term => hay.includes(term));
+          item.hidden = !matched;
+          if (matched) matchCount += 1;
+        } else {
+          item.hidden = isExtra && !showAllReleases;
+          if (!item.hidden) matchCount += 1;
+        }
+      });
+
+      if (historyFooter) historyFooter.hidden = isSearching;
+      if (historyEmpty) historyEmpty.hidden = !isSearching || matchCount > 0;
+      if (searchStatus) {
+        if (isSearching) {
+          searchStatus.hidden = false;
+          const noun = matchCount === 1 ? 'matching release' : 'matching releases';
+          searchStatus.textContent = `Showing ${matchCount} ${noun}`;
+        } else {
+          searchStatus.hidden = true;
+          searchStatus.textContent = '';
+        }
+      }
+
+      syncShowMoreLabel();
+    };
+
+    if (searchInput) {
+      searchInput.addEventListener('input', updateReleaseHistory);
+      searchInput.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && searchInput.value) {
+          event.preventDefault();
+          searchInput.value = '';
+          updateReleaseHistory();
+        }
+      });
+    }
+
+    const clearSearch = () => {
+      if (!searchInput) return;
+      searchInput.value = '';
+      updateReleaseHistory();
+      searchInput.focus();
+    };
+
+    if (searchClear) searchClear.addEventListener('click', clearSearch);
+    if (searchReset) searchReset.addEventListener('click', clearSearch);
+
+    if (showMoreBtn) {
+      showMoreBtn.addEventListener('click', () => {
+        showAllReleases = !showAllReleases;
+        updateReleaseHistory();
+      });
+    }
+
+    updateReleaseHistory();
+  }
+
+  // 7. Interactive Help Guides Reader & Code Copy Buttons
   const guidesRoot = document.querySelector('[data-guides]');
   if (guidesRoot) {
     const guidesNavEl = guidesRoot.querySelector('.guides-nav');
@@ -696,11 +547,14 @@
       if (opts.focus) {
         currentTab.focus();
       }
-      if (guidesNavEl && guidesNavEl.scrollWidth > guidesNavEl.clientWidth) {
-        currentTab.scrollIntoView({
+      if (guidesNavEl && guidesNavEl.scrollWidth > guidesNavEl.clientWidth && !opts.skipNavScroll) {
+        const navRect = guidesNavEl.getBoundingClientRect();
+        const tabRect = currentTab.getBoundingClientRect();
+        const targetLeft =
+          guidesNavEl.scrollLeft + (tabRect.left - navRect.left) - (navRect.width - tabRect.width) / 2;
+        guidesNavEl.scrollTo({
+          left: Math.max(0, targetLeft),
           behavior: opts.instant || prefersReduced ? 'auto' : 'smooth',
-          block: 'nearest',
-          inline: 'center',
         });
       }
       if (opts.scrollIntoView) {
@@ -748,11 +602,11 @@
       const slug = hash.slice('#guide-'.length);
       const idx = guideTabs.findIndex(tab => tab.dataset.guideTab === slug);
       if (idx !== -1) {
-        selectGuide(idx, { scrollIntoView: scroll, instant: !scroll });
+        selectGuide(idx, { scrollIntoView: scroll, instant: !scroll, skipNavScroll: !scroll });
       }
     };
 
-    selectGuide(0, { instant: true });
+    selectGuide(0, { instant: true, skipNavScroll: true });
     applyGuideHash(false);
     window.addEventListener('hashchange', () => applyGuideHash(true));
 
