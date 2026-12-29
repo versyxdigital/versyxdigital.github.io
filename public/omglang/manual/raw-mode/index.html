@@ -1,0 +1,466 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Raw mode: OMG</title>
+    <meta name="description" content="OMG with nothing under it: registers, addresses and interrupts. Kernels are written in it." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/raw-mode/" />
+    <meta property="og:title" content="Raw mode: OMG" />
+    <meta property="og:description" content="OMG with nothing under it: registers, addresses and interrupts. Kernels are written in it." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/raw-mode/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/" aria-current="page">Raw mode</a>
+            <ol>
+              <li><a href="#a-program">A program</a></li>
+              <li><a href="#on-64-bit-arm">On 64-bit ARM</a></li>
+              <li><a href="#through-c-for-other-processors">Through C, for other processors</a></li>
+              <li><a href="#the-rules">The rules</a></li>
+              <li><a href="#layouts">Layouts</a></li>
+              <li><a href="#intrinsics">Intrinsics</a></li>
+              <li><a href="#interrupts-in-a-kernel-image">Interrupts in a kernel image</a></li>
+              <li><a href="#tests">Tests</a></li>
+            </ol>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>Raw mode</h1>
+        </header>
+<p>Raw mode is the part of OMG for code that has nothing underneath it. A
+value is one 64-bit word, memory is reached by address, and nothing is
+allocated, counted or checked for you. The runtime of machine code
+(<a href="../../manual/runtime/">06-runtime.md</a>) and the OMG OS kernel (<code>tools/os/</code>)
+are written in it.</p>
+<p>The syntax is ordinary OMG and the ordinary compiler parses it. It becomes
+machine code for x86-64 or <a href="#on-64-bit-arm">64-bit ARM</a>, or
+<a href="#through-c-for-other-processors">C</a> for another processor. The VM and JavaScript cannot run a raw-mode program.</p>
+<h2 id="a-program">A program<a class="anchor" href="#a-program" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>omg --build --raw</code> turns a raw-mode file into a Linux executable with
+nothing in it but what the program reaches:</p>
+<pre class="code" data-omg>;;;omg
+alloc STR_BYTES := 16       # where a string keeps its length in bytes
+alloc STR_DATA := 32        # and where the bytes start
+
+proc say(text) {
+    return __syscall(1, 1, text + STR_DATA, __peek64(text + STR_BYTES), 0, 0, 0)
+}
+
+proc main() {
+    say(&quot;Hello from raw mode\n&quot;)
+    return 0
+}</pre>
+<pre class="code">bin/omg --build --raw hello.omg hello    # on any system; --target linux-arm64 for ARM
+./hello                                  # on Linux</pre>
+<p><code>main</code> may take one parameter: the address the process's stack started
+at, where Linux puts the argument count, then the argument pointers.
+What <code>main</code> returns is the exit code.</p>
+<p>A kernel is built by calling <code>generate_bare</code> in
+<a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg"><code>native-x64.omg</code></a> instead, which gives
+a flat image for a load address. <a href="https://github.com/sentrychris/omglang/blob/main/tools/os/build_os.omg"><code>build_os.omg</code></a>
+does that.</p>
+<p>With <code>--debug</code> as well the executable has debug information, and gdb
+shows lines, variables and the calls (<a href="../../manual/debugging/#looking-at-a-machine-code-executable">07</a>).
+A variable with a <a href="#layouts">layout</a> is a C pointer to a struct there:
+<code>print *task</code> shows its fields, <code>print task-&gt;next-&gt;pid</code> follows them.</p>
+<p>For a kernel, call <code>debug_wanted(true, current_dir)</code> before
+<code>generate_bare</code>. The result then has <code>elf</code> beside <code>bytes</code>: a file with
+the same code and what a debugger wants to know about it. The image
+itself does not change. With QEMU:</p>
+<pre class="code">qemu-system-x86_64 -drive format=raw,file=omgos.img -S -gdb tcp:127.0.0.1:1234
+gdb -ex 'target remote 127.0.0.1:1234' -ex 'hbreak kernel_main' kernel.elf</pre>
+<p><code>bt</code> in the <a href="#interrupts-in-a-kernel-image">dispatcher</a> goes on through
+the interrupt to the code that was interrupted.</p>
+<h2 id="on-64-bit-arm">On 64-bit ARM<a class="anchor" href="#on-64-bit-arm" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>--target linux-arm64</code> writes machine code for ARM, and on an ARM computer
+that is what is written without it. The program does the same as on x86-64:
+what overflows, how <code>//</code> cuts (and that a division by zero ends it), the bits
+of floats. Worth knowing:</p>
+<ul>
+<li><code>__syscall</code> takes the numbers of x86-64 and calls the system by the ones
+of ARM. What ARM Linux has only under another name (<code>open</code>, <code>fork</code>, <code>poll</code>,
+<code>readlink</code>...) gives -38 (<code>ENOSYS</code>): use <code>openat</code>, <code>clone</code>, <code>ppoll</code>,
+<code>readlinkat</code>. Structs of the system can have their fields elsewhere
+(<code>stat</code>), and so can flags (<code>O_DIRECTORY</code>).</li>
+<li>Other processors see what one writes in any order, unless there is an
+atomic operation or <code>__mfence()</code> in between. x86-64 is stricter.</li>
+<li>After code was written to memory call <code>__sync_code(p, n)</code> before it runs.</li>
+<li><code>__fsin</code> and its like are procs of the runtime there and not in a raw-mode
+program: an error when it is built. So is what only x86-64 has.</li>
+<li>There is no kernel image for ARM (<code>generate_bare</code>).</li>
+</ul>
+<h2 id="through-c-for-other-processors">Through C, for other processors<a class="anchor" href="#through-c-for-other-processors" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">omg --build --raw --target c hello.omg hello    # for the processor of this computer
+omg --emit-c --raw hello.omg hello.c            # only the C</pre>
+<p>For a processor that has no machine code back end, or a kernel for ARM.
+What overflows, how <code>//</code> cuts and the bits of floats are the same through C.
+The C file needs no library and no other file. For a compiler for another computer, take the flags from
+the top of <a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/raw_rt.h"><code>raw_rt.h</code></a>:</p>
+<pre class="code">aarch64-linux-gnu-gcc -O2 -w -ffreestanding -fno-builtin -fno-strict-aliasing \
+    -fno-stack-protector -fno-tree-loop-distribute-patterns \
+    -mno-outline-atomics -nostdlib -static hello.c -o hello -lgcc</pre>
+<ul>
+<li><code>__syscall</code> takes the numbers of x86-64 and turns those of the 17 commonest
+calls into the ones of ARM; any other gives -38 (<code>ENOSYS</code>) there.</li>
+<li>An x86-64 processor shows its writes to other processors in the order in
+which they were made, an ARM one does not. With <code>-DRAW_ORDERED</code> every
+<code>__peek</code>, <code>__poke</code> and global variable keeps that order on ARM too. Use
+it for a program with threads that was written for x86-64.</li>
+<li>Not there: <code>__fsin</code> and the others that need a C library (<code>__fcos</code>,
+<code>__ftan</code>, <code>__flog</code>, <code>__fpow</code> and the three with <code>_turns</code>), <code>__unwind</code>,
+calls of Windows and C functions, and what only a kernel for x86-64
+does (ports, control and model-specific registers, descriptor tables).
+These are errors when the C is written. <code>__fxsave</code>, <code>__fxrstor</code>,
+<code>__fninit</code> and <code>__cpuid</code> are there on x86-64.</li>
+<li><code>--debug</code> is only for machine code. The C has <code>#line</code>, so give your C
+compiler <code>-g</code> and gdb shows the lines of the OMG program, once it is told
+the folder of that: <code>directory FOLDER</code>.</li>
+</ul>
+<p>These are there only through C, for what has no intrinsic. The text is a
+string literal in the program:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>__asm0(&quot;text&quot;)</code></td><td>an instruction, or a few with <code>\n</code> between them, that takes nothing</td></tr>
+<tr><td><code>__asm1(&quot;text&quot;, v)</code></td><td>the same with one value, which is <code>%0</code> in the text, a 64-bit register</td></tr>
+<tr><td><code>__mrs(&quot;name&quot;)</code></td><td>read a system register of ARM</td></tr>
+<tr><td><code>__msr(&quot;name&quot;, v)</code></td><td>write one</td></tr>
+</tbody></table></div>
+<p>A kernel calls <code>generate</code> in
+<a href="https://github.com/sentrychris/omglang/blob/main/src/backends/raw-c.omg"><code>raw-c.omg</code></a> itself:</p>
+<pre class="code">rawc.generate(parsed, [&quot;kernel_main&quot;, &quot;on_interrupt&quot;], &quot;&quot;, &quot;#include \&quot;raw_rt.h\&quot;&quot;)</pre>
+<p>It gives the C for those procs and what they reach. They are functions of
+C under their own names, with one <code>uint64_t</code> for each parameter, for the
+start and the interrupts that are written in assembler. Call
+<code>raw_globals()</code> before any of them: it gives the globals their values.
+<code>__sym(&quot;name&quot;)</code> is the address of a symbol of the linker there.</p>
+<h2 id="the-rules">The rules<a class="anchor" href="#the-rules" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Every value is one 64-bit word: an integer, an address, or the bits of
+a float. <code>true</code> is 1; <code>false</code> and <code>none</code> are 0. A condition holds when
+the word is not 0.</li>
+<li><code>+ - *</code> wrap around. <code>//</code> and <code>%</code> are the processor's signed division,
+which cuts towards zero (<code>-7 // 2</code> is <code>-3</code>, where ordinary OMG gives
+<code>-4</code>), and division by zero is a processor exception. <code>&gt;&gt;</code> keeps the
+sign. Comparisons are signed.</li>
+<li>A top-level <code>alloc NAME := &lt;integer literal&gt;</code> in capitals is a
+compile-time constant. Any other top-level name is a 64-bit global.
+Globals are given their values before <code>main</code> runs.</li>
+<li>A string literal is the address of a static string object: its
+length in bytes is at 16 and its bytes are at 32, followed by a zero.</li>
+<li>A float literal is its bits. <code>+</code> on two floats adds the bits, so use
+<code>__fadd</code> and the rest.</li>
+<li>The name of a proc, used as a value, is its address.</li>
+<li><code>for i in a..b</code> works. Lists, dicts, builtins, closures, <code>emit</code>,
+<code>try</code>, <code>raise</code> and <code>import</code> do not exist here and are refused when the
+program is built. <code>.field</code> and <code>[i]</code> work on an address with a
+<a href="#layouts">layout</a>. A program in several files is joined into one
+before it is compiled, as <code>build_os.omg</code> does.</li>
+<li>A proc may not have 500 or more locals.</li>
+</ul>
+<p>Arguments are pushed left to right, the caller removes them, and the
+result comes back in RAX. A proc brings back what was in RBX and R12 to
+R15; machine code that is called with <code>__icall</code> has to do the same. All
+other registers can be overwritten.</p>
+<p>The variables of a proc that are used most are in registers and have no
+address, except those that <code>__addr</code> is asked for. With <code>--debug</code> all of
+them are in the frame, where the debugger finds them.</p>
+<p>A proc of a line or two, without a loop, costs no call: what it does is
+put in place of the call, also when it calls others like it. So give a
+field or a test of a bit a name of its own where that reads better.
+<code>--debug</code> keeps these calls. A proc whose address is taken is there as
+well, and <code>__rsp</code>, <code>__rbp</code> and the like always mean the proc they are
+written in, because one that uses them stays a call. Four or more tests of
+one variable for different numbers, one after the other or as <code>elif</code>, are
+one jump.</p>
+<h2 id="layouts">Layouts<a class="anchor" href="#layouts" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A layout says what is where in a piece of memory, so that a program can
+write <code>t.state</code> and not <code>__peek32(t + TASK_STATE)</code>:</p>
+<pre class="code" data-omg>;;;omg
+alloc NAME_MAX := 24
+alloc Regs := __layout({rax: 8, rip: 8, flags: 4, _: 4}, 24)
+alloc Task := __layout({
+    pid: 8,
+    state: 4,
+    mask: 4,
+    name: [1, NAME_MAX],     # 24 bytes
+    regs: Regs,              # inside the task
+    waits: [Regs, 2],        # two of them, one after the other
+    next: &quot;Task&quot;             # the address of another one
+})
+
+proc wake(slot) {
+    alloc t := Task(slot)
+    if t.state == 2 { t.state := 1 }
+    t.regs.flags |= 512
+    t.name[0] := 87
+    return t.next.pid
+}</pre>
+<ul>
+<li>A field is 1, 2, 4 or 8 bytes, a layout, the name of a layout as a
+text (8 bytes, an address), or a list of one of these and a count. The
+fields follow each other with nothing in between. <code>_</code> is room that has
+no name, and may be there more than once.</li>
+<li>The number after the dict is the size it has to have; the build fails
+when the fields take another. Leave it out where nothing outside the
+program depends on it. Numbers can be constants above the layout.</li>
+<li><code>Task(p)</code> is the address <code>p</code> and costs nothing. A variable or a
+parameter that is set to one keeps the layout, in the whole proc, also
+when it is set to a plain address later; a parameter gets one with
+<code>t := Task(t)</code>. A global has the layout of its initialiser:
+<code>alloc current := Task(0)</code>.</li>
+<li>Loading a number widens it with zeros, as <code>__peek</code> does, and storing
+one keeps its low bits. What is larger than 8 bytes, a layout or a
+list, gives its address; copy it with <code>__memcpy</code>.</li>
+<li><code>[i]</code> counts elements and not bytes. On the address of a layout it
+gives the <code>i</code>-th of several: <code>Task(table)[3].pid</code>. A number past the
+end of a list is an error when the program is built, a variable is not
+checked.</li>
+<li><code>Task.state</code> is where the field is, 8 here, for what needs an address:
+<code>__xadd(t + Task.count, 1)</code>. <code>__sizeof(Task)</code> is the size, and can be
+the value of a constant.</li>
+</ul>
+<p>It is the same machine code as with <code>__peek</code> and <code>__poke</code>, and checked
+when the program is built: a field that does not exist, or a plain
+address where a layout is needed, is an error with its line.</p>
+<h2 id="intrinsics">Intrinsics<a class="anchor" href="#intrinsics" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>An intrinsic is called like a proc and becomes an instruction or a few.
+One with no result gives 0. The wrong number of arguments is an error
+when the program is built.</p>
+<h3 id="memory">Memory<a class="anchor" href="#memory" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>__peek8(p)</code> <code>__peek16(p)</code> <code>__peek32(p)</code> <code>__peek64(p)</code></td><td>the value at an address, widened with zeros</td></tr>
+<tr><td><code>__poke8(p, v)</code> <code>__poke16(p, v)</code> <code>__poke32(p, v)</code> <code>__poke64(p, v)</code></td><td>store the low bits of <code>v</code></td></tr>
+<tr><td><code>__memcpy(to, from, bytes)</code></td><td>copy forwards; <code>__memcpy32</code> and <code>__memcpy64</code> count words of 4 and 8 bytes</td></tr>
+<tr><td><code>__memset(to, byte, bytes)</code></td><td>fill; <code>__memset32(to, word, count)</code> fills with 4-byte words</td></tr>
+<tr><td><code>__memcmp(a, b, bytes)</code></td><td>-1, 0 or 1, comparing unsigned bytes</td></tr>
+<tr><td><code>__sizeof(Layout)</code></td><td>the size of a <a href="#layouts">layout</a> in bytes</td></tr>
+<tr><td><code>__addr(name)</code></td><td>the address of a global, a local or a parameter. A local's address is good until its proc returns</td></tr>
+</tbody></table></div>
+<h3 id="atomic-operations">Atomic operations<a class="anchor" href="#atomic-operations" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Each works on the 64-bit word at <code>p</code>, is a full memory barrier, and
+gives the word as it was before.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>__xchg(p, v)</code></td><td>store <code>v</code></td></tr>
+<tr><td><code>__xadd(p, v)</code></td><td>add <code>v</code></td></tr>
+<tr><td><code>__cmpxchg(p, expected, v)</code></td><td>store <code>v</code> if the word is <code>expected</code>. It was stored if the result equals <code>expected</code></td></tr>
+<tr><td><code>__mfence()</code></td><td>only the barrier</td></tr>
+<tr><td><code>__sync_code(p, n)</code></td><td>the <code>n</code> bytes at <code>p</code>, which were just written, can be run from now on. x86-64 sees that by itself</td></tr>
+</tbody></table></div>
+<pre class="code" data-omg>proc lock(p) {
+    loop __xchg(p, 1) != 0 {
+        __pause()
+    }
+    return 0
+}</pre>
+<h3 id="numbers">Numbers<a class="anchor" href="#numbers" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>__udiv(a, b)</code> <code>__umod(a, b)</code> <code>__ult(a, b)</code></td><td>unsigned <code>//</code>, <code>%</code> and <code>&lt;</code></td></tr>
+<tr><td><code>__lsr(a, n)</code></td><td>shift right, filling with zeros</td></tr>
+<tr><td><code>__mulhi(a, b)</code></td><td>the high 64 bits of the unsigned product</td></tr>
+<tr><td><code>__fadd</code> <code>__fsub</code> <code>__fmul</code> <code>__fdiv</code></td><td>arithmetic on two doubles, given and returned as their bits</td></tr>
+<tr><td><code>__flt</code> <code>__fle</code> <code>__feq</code></td><td>comparisons of two doubles. All are 0 when either is NaN</td></tr>
+<tr><td><code>__i2f(n)</code> <code>__f2i(x)</code></td><td>between Int and double; <code>__f2i</code> cuts towards zero</td></tr>
+<tr><td><code>__f64_to_f32(x)</code> <code>__f32_to_f64(x)</code></td><td>between the bits of a double and of a single</td></tr>
+<tr><td><code>__fsqrt(x)</code> <code>__fsin(x)</code> <code>__fcos(x)</code> <code>__ftan(x)</code> <code>__flog(x)</code> <code>__fpow(x, y)</code></td><td>what they say. The three of an angle are good up to about 2^31</td></tr>
+<tr><td><code>__fsin_turns(f, g, k)</code> <code>__fcos_turns</code> <code>__ftan_turns</code></td><td>the same of <code>k + f + g</code> quarter turns, with a whole <code>k</code> and two doubles that together are between -0.5 and 0.5, for an angle of which the full turns are taken off already</td></tr>
+</tbody></table></div>
+<h3 id="calls-and-the-stack">Calls and the stack<a class="anchor" href="#calls-and-the-stack" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>__syscall(n, a, b, c, d, e, f)</code></td><td>a Linux system call; always seven arguments</td></tr>
+<tr><td><code>__icall0(f)</code> ... <code>__icall6(f, ...)</code>, <code>__icall8</code>, <code>__icall10</code></td><td>call the proc at an address</td></tr>
+<tr><td><code>__rsp()</code> <code>__rbp()</code></td><td>the stack and frame pointers</td></tr>
+<tr><td><code>__unwind(rsp, rbp, to, rdx, rax)</code></td><td>set those registers and jump</td></tr>
+<tr><td><code>__sym(&quot;name&quot;)</code></td><td>the address of something the back end lays out: <code>code</code>, <code>data</code>, <code>bss</code> in a program; <code>kernel_code</code>, <code>kernel_data</code>, <code>kernel_bss</code>, <code>isr_table</code>, <code>isr_common</code> in a kernel image</td></tr>
+<tr><td><code>__brk()</code></td><td>a breakpoint (<code>int3</code>)</td></tr>
+</tbody></table></div>
+<p><code>__import</code> and <code>__wincallN</code> call Windows and are for the Windows
+runtime, <code>__import</code> and <code>__ccall</code> the library of macOS for the one there;
+<code>__ffi_call</code>, <code>__ffi_cb_addr</code> and <code>__ffi_cb_call_omg</code> are part
+of the runtime's foreign function calls.</p>
+<h3 id="the-processor">The processor<a class="anchor" href="#the-processor" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>These need a kernel, except for the last three rows.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>__inb(port)</code> <code>__inw</code> <code>__inl</code>, <code>__outb(port, v)</code> <code>__outw</code> <code>__outl</code></td><td>port input and output</td></tr>
+<tr><td><code>__insw(port, to, count)</code> <code>__outsw(port, from, count)</code></td><td><code>count</code> 16-bit words between a port and memory</td></tr>
+<tr><td><code>__io_wait()</code></td><td>a write to port 0x80, for slow devices</td></tr>
+<tr><td><code>__cli()</code> <code>__sti()</code> <code>__hlt()</code></td><td>interrupts off, interrupts on, wait for one</td></tr>
+<tr><td><code>__yield()</code></td><td><code>int 0x20</code></td></tr>
+<tr><td><code>__lidt(p)</code> <code>__lgdt(p)</code> <code>__ltr(selector)</code></td><td>load the descriptor tables and the task register</td></tr>
+<tr><td><code>__rdmsr(n)</code> <code>__wrmsr(n, v)</code></td><td>model-specific registers, as one 64-bit value</td></tr>
+<tr><td><code>__read_cr0()</code> <code>__read_cr2()</code> <code>__read_cr3()</code> <code>__read_cr4()</code></td><td>control registers</td></tr>
+<tr><td><code>__write_cr0(v)</code> <code>__write_cr3(v)</code> <code>__write_cr4(v)</code></td><td></td></tr>
+<tr><td><code>__invlpg(p)</code></td><td>forget the translation of one page</td></tr>
+<tr><td><code>__swapgs()</code></td><td>exchange the GS base with <code>KERNEL_GS_BASE</code></td></tr>
+<tr><td><code>__fxsave(p)</code> <code>__fxrstor(p)</code></td><td>the x87 and SSE state, 512 bytes at a multiple of 16</td></tr>
+<tr><td><code>__cpuid(leaf, subleaf, p)</code></td><td>stores EAX, EBX, ECX and EDX at <code>p</code></td></tr>
+<tr><td><code>__rdtsc()</code> <code>__get_rflags()</code> <code>__pause()</code></td><td></td></tr>
+<tr><td><code>__fninit()</code></td><td>the x87 as it is at the start, with all 64 bits of precision</td></tr>
+</tbody></table></div>
+<h2 id="interrupts-in-a-kernel-image">Interrupts in a kernel image<a class="anchor" href="#interrupts-in-a-kernel-image" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>When <code>generate_bare</code> is given the name of a dispatcher, the image has a
+stub for each of the 256 interrupt vectors, and <code>__sym(&quot;isr_table&quot;)</code> is
+an array of their addresses. A stub pushes 0 where the processor has not
+pushed an error code, pushes the vector, and jumps to <code>isr_common</code>,
+which saves the fifteen general registers and calls the dispatcher with
+the address of the frame:</p>
+<div class="table-wrap"><table>
+<thead><tr><th class="num">Offset</th><th></th></tr></thead>
+<tbody>
+<tr><td class="num">0 to 112</td><td>R15, R14, R13, R12, R11, R10, R9, R8, RBP, RDI, RSI, RDX, RCX, RBX, RAX</td></tr>
+<tr><td class="num">120</td><td>vector</td></tr>
+<tr><td class="num">128</td><td>error code</td></tr>
+<tr><td class="num">136 to 168</td><td>RIP, CS, RFLAGS, RSP, SS</td></tr>
+</tbody></table></div>
+<p>The dispatcher returns the address of the frame to go back to. That is
+the one it was given, or another task's. Code of your own that builds
+such a frame can jump to <code>__sym(&quot;isr_common&quot;)</code> once the vector and the
+error code are pushed. SSE registers are not saved: a kernel whose tasks
+use floats has to do that with <code>__fxsave</code> and <code>__fxrstor</code>.</p>
+<h2 id="tests">Tests<a class="anchor" href="#tests" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>tests/run.sh raw</code> builds and runs the programs in <code>tests/raw/</code>, as machine
+code and through C, and random procs, which have to print what they print as
+ordinary OMG. On x86-64 those for 64-bit ARM run as well if <code>qemu-user</code> is
+installed, and through C if <code>gcc-aarch64-linux-gnu</code> is too. It checks the bytes
+of the instructions only a kernel may execute, and the interrupt stubs of a
+kernel image. Nothing in it executes a privileged instruction.</p>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../http-server/"><span>Before</span>Serving web pages</a>
+          <a class="then" href="../architecture/"><span>Next</span>Architecture</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/12-raw-mode.md"><code>docs/12-raw-mode.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

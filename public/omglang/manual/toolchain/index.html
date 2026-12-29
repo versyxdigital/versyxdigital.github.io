@@ -1,0 +1,350 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What each part is for: OMG</title>
+    <meta name="description" content="The compiler, the virtual machine and the back ends, and which one you want." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/toolchain/" />
+    <meta property="og:title" content="What each part is for: OMG" />
+    <meta property="og:description" content="The compiler, the virtual machine and the back ends, and which one you want." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/toolchain/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/" aria-current="page">What each part is for</a>
+            <ol>
+              <li><a href="#the-short-version">The short version</a></li>
+              <li><a href="#what-omg-needs">What <code>omg</code> needs</a></li>
+              <li><a href="#how-omg-builds-itself">How <code>omg</code> builds itself</a></li>
+              <li><a href="#where-it-came-from-the-rust-seed">Where it came from: the Rust seed</a></li>
+              <li><a href="#the-parts">The parts</a></li>
+              <li><a href="#do-we-need-three-back-ends">Do we need three back ends?</a></li>
+              <li><a href="#how-many-ways-can-a-program-run">How many ways can a program run?</a></li>
+              <li><a href="#the-browser-builds">The browser builds</a></li>
+              <li><a href="#what-has-to-stay-in-step">What has to stay in step</a></li>
+              <li><a href="#where-to-read-next">Where to read next</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>What each part is for</h1>
+        </header>
+<p>OMG has one language, one bytecode format, and several things that can
+produce or run that bytecode. This page says what each of them is, why
+it exists, and which one you want. It is the map; the other docs are
+the territory.</p>
+<h2 id="the-short-version">The short version<a class="anchor" href="#the-short-version" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">                 ┌─────────────┐
+   foo.omg ────► │  compiler   │ ────► bytecode (.omgb) ────► one of:
+                 └─────────────┘
+                                         run it now      the x86-64 back end, in memory
+                                                         (or the VM)
+                                         make a program  the x86-64 back end
+                                                         (or the C back end, then `cc`)
+                                         make a web page the JS back end</pre>
+<ul>
+<li>There is <strong>one command</strong>, <code>omg</code>. It is written in OMG, and it is the
+whole toolchain: compiler, VM and back ends in one executable.</li>
+<li>There is <strong>one bytecode format</strong>. Everything downstream of the
+compiler reads the same <code>.omgb</code>.</li>
+<li>There are <strong>three back ends</strong>: machine code, C and
+JavaScript. They are libraries inside <code>omg</code>, not separate tools.</li>
+<li>Nothing else is involved. On Linux (x86-64, 64-bit ARM), Windows
+(x86-64) and macOS (64-bit ARM) <code>omg</code> writes executables itself, its own included: no C compiler, no linker, no
+other language.</li>
+</ul>
+<h2 id="what-omg-needs">What <code>omg</code> needs<a class="anchor" href="#what-omg-needs" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Linux, Windows (x86-64), Linux and macOS on ARM</th><th>others</th></tr></thead>
+<tbody>
+<tr><td>Where it is</td><td><code>bin/omg</code>, <code>bin\omg.exe</code>, checked in; for ARM and macOS made by any of them or from a release</td><td>built once from generated C (see below)</td></tr>
+<tr><td>Run a program (as machine code, on the VM where there is none), REPL, <code>--check</code>, <code>--compile</code>, <code>--disasm</code>, <code>--emit-c</code>, <code>--emit-js</code></td><td>nothing</td><td>nothing</td></tr>
+<tr><td><code>--build</code> (native executable)</td><td>nothing</td><td>a C compiler (<code>cc</code>)</td></tr>
+<tr><td>Rebuild <code>omg</code> itself</td><td>nothing</td><td>a C compiler (<code>cc</code>)</td></tr>
+</tbody></table></div>
+<p>The machine-code back end covers x86-64 on Linux and Windows and 64-bit
+ARM on Linux and macOS. Any <code>omg</code> can write for each of them with <code>--target linux-x64</code>, <code>windows-x64</code>, <code>linux-arm64</code> or <code>macos-arm64</code>, whatever system it runs on. <code>--target c</code> goes
+through C instead, and is the default wherever the machine-code back
+end has nothing to offer. <a href="../../manual/windows/">08-windows.md</a> has the
+Windows details and the short list of things that behave differently
+there; <a href="../../manual/quickstart/#other-systems">01-quickstart.md</a> has the
+steps for other systems.</p>
+<h2 id="how-omg-builds-itself">How <code>omg</code> builds itself<a class="anchor" href="#how-omg-builds-itself" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>omg</code> is an OMG program (<code>src/omg.omg</code>), so it builds itself the way
+it builds anything:</p>
+<pre class="code">omg --build src/omg.omg bin/omg</pre>
+<p>That is the whole of <code>scripts/build.sh</code> (and of <code>scripts/build.ps1</code>,
+the same thing for PowerShell), run twice so that the binary left in
+<code>bin/</code> is the new source built by itself. It takes a few seconds. A
+third pass writes the same bytes, and the tests check that it does.</p>
+<p>Where the build has to go through C, it is two commands:</p>
+<pre class="code">omg --emit-c src/omg.omg omg.c    # the toolchain compiles itself to C
+cc -O3 omg.c -o omg -lm           # and a C compiler does the rest</pre>
+<h2 id="where-it-came-from-the-rust-seed">Where it came from: the Rust seed<a class="anchor" href="#where-it-came-from-the-rust-seed" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A compiler written in OMG cannot compile itself until something else
+has compiled it once. That something was a runtime written in Rust,
+which lives in <code>rust/</code>. It is <strong>frozen</strong>: it stays in the repository
+at the last state where it matched the language, CI no longer builds
+it, and nothing in daily use touches it. It is kept for two reasons:</p>
+<ul>
+<li>It is the proof that OMG can be rebuilt from source alone. The
+frozen Rust runtime builds the <code>omg</code> of its commit, and each <code>omg</code>
+builds the next.</li>
+<li>It is a route onto a system where there is no <code>omg</code> yet and no
+other machine to generate C on.</li>
+</ul>
+<p>New language features are not added to it. From the freeze on, the
+checked-in binaries are the seed: every <code>omg</code> is built by the one
+before it. <a href="https://github.com/sentrychris/omglang/blob/main/rust/README.md">rust/README.md</a> says exactly where it
+was frozen and how to bootstrap from it.</p>
+<h2 id="the-parts">The parts<a class="anchor" href="#the-parts" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Everything is in <code>src/</code>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it is</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><code>omg.omg</code></td><td>The <code>omg</code> command. Imports everything below and decides what to do with its arguments.</td><td>becomes <code>bin/omg</code></td></tr>
+<tr><td><code>compiler.omg</code></td><td>Source text to bytecode: lexer, parser, static checker (<code>--check</code>), code generator (lowering modern syntax to existing opcodes and safe top-level import calls directly to <code>CALL</code>/<code>TCALL</code>), and a linear-time (~11× faster) <code>.omgb</code> writer. One file, no imports, so it can be embedded anywhere.</td><td><code>omg.omg</code>, both web drivers</td></tr>
+<tr><td><code>vm.omg</code></td><td>Runs bytecode. This is what <code>omg foo.omg</code> uses.</td><td><code>omg.omg</code>, both web drivers</td></tr>
+<tr><td><code>bytecode.omg</code></td><td>Reads a <code>.omgb</code> file back into instructions.</td><td><code>omg.omg</code></td></tr>
+<tr><td><code>backends/native-x64.omg</code></td><td>The machine-code back end: bytecode to x86-64, wrapped as an ELF file (Linux) or a PE file (Windows). Encoder, code generator and linker in one.</td><td><code>omg.omg</code> (<code>--build</code>)</td></tr>
+<tr><td><code>backends/native-c.omg</code></td><td>The C back end: bytecode to one C file.</td><td><code>omg.omg</code> (<code>--build --target c</code>, <code>--emit-c</code>), the explorer</td></tr>
+<tr><td><code>backends/raw-c.omg</code></td><td><a href="../../manual/raw-mode/#through-c-for-other-processors">Raw mode</a> as C, for processors without a machine-code back end. What constants and layouts mean it asks <code>native-x64.omg</code>.</td><td><code>omg.omg</code> (<code>--raw</code> with <code>--target c</code> or <code>--emit-c</code>)</td></tr>
+<tr><td><code>backends/native-js.omg</code></td><td>The JS back end: bytecode to one JavaScript file.</td><td><code>omg.omg</code> (<code>--emit-js</code>), the explorer</td></tr>
+<tr><td><code>backends/backend.omg</code></td><td>What the back ends have in common: working out, for every name in every proc, whether it is a parameter, a local, captured from an enclosing proc, or a global.</td><td>all three back ends</td></tr>
+<tr><td><code>backends/needed.omg</code></td><td>Leaves out the procs that nothing in a program can reach, and puts what a name of an import stands for in place of the name.</td><td><code>omg.omg</code> (<code>--build</code>, <code>--emit-c</code>, <code>--emit-js</code>, and before it runs a program as machine code)</td></tr>
+<tr><td><code>backends/arm64.omg</code></td><td>The instructions <code>native-x64.omg</code> works with, for 64-bit ARM.</td><td><code>native-x64.omg</code></td></tr>
+<tr><td><code>backends/homes.omg</code></td><td>Which variables of a raw-mode proc live in registers.</td><td><code>native-x64.omg</code></td></tr>
+<tr><td><code>backends/inline.omg</code></td><td>Puts small raw-mode procs in place of their calls.</td><td><code>native-x64.omg</code></td></tr>
+<tr><td><code>backends/rows.omg</code></td><td>Finds rows of tests of one variable that can be one jump.</td><td><code>kinds.omg</code>, <code>inline.omg</code></td></tr>
+<tr><td><code>backends/kinds.omg</code></td><td>What the variables, lists and results of a program can hold, worked out from all of it at once, and which lists never change their length.</td><td><code>native-x64.omg</code>, <code>native-c.omg</code></td></tr>
+<tr><td><code>runtime/x64/*.omg</code></td><td>The runtime for machine code, written in OMG: values, memory, NUL-safe UTF-8 strings, full Unicode <code>chr</code>/<code>ascii</code>, checked 64-bit integer math, floats, builtins (including <code>list_pop</code>, <code>list_truncate</code>, <code>dict_delete</code>, <code>str_find</code>, <code>list_join</code>), errors and <code>try</code>/<code>except</code> frame-unwind cleanup (<code>core</code>, <code>float</code>, <code>builtins</code>), one file per system for talking to it (<code>linux</code>, <code>windows</code>, and <code>macos</code> behind <code>linux</code>), and logarithms, powers and angles for ARM, which has no instructions for them (<code>elementary</code>). Compiled into every executable <code>--build</code> writes.</td><td>everything <code>native-x64.omg</code> produces</td></tr>
+<tr><td><code>runtime/omg_rt.h</code></td><td>The same job in C (including length-tracked NUL-safe <code>OmgStr</code>, checked 64-bit overflow, and full Unicode <code>chr</code>/<code>ascii</code>). Pasted at the top of every generated C file.</td><td>everything <code>native-c.omg</code> produces</td></tr>
+<tr><td><code>runtime/raw_rt.h</code></td><td>The intrinsics of raw mode in C, for x86-64 and 64-bit ARM, without a C library.</td><td>everything <code>raw-c.omg</code> produces</td></tr>
+<tr><td><code>runtime/omg_rt.js</code></td><td>The same job for JavaScript.</td><td>everything <code>native-js.omg</code> produces</td></tr>
+<tr><td><code>browser/omg-web.omg</code></td><td>The playground's driver: compiler + VM, for the browser.</td><td><code>omg-web.js</code>, on the site</td></tr>
+<tr><td><code>browser/omg-explorer.omg</code></td><td>The compiler explorer's driver: compiler + VM + the C and JS back ends, so the page can show every stage.</td><td><code>omg-explorer.js</code>, on the site</td></tr>
+</tbody></table></div>
+<p>The runtime files are also installed next to the binary (<code>bin/x64/</code>,
+<code>bin/omg_rt.h</code>, <code>bin/raw_rt.h</code>, <code>bin/omg_rt.js</code>), because <code>omg</code> reads them from the
+folder it lives in when it generates a program.</p>
+<h2 id="do-we-need-three-back-ends">Do we need three back ends?<a class="anchor" href="#do-we-need-three-back-ends" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>Machine code: yes.</strong> It is what makes OMG stand on its own. It is how the
+toolchain becomes a program without anyone else's compiler, and it is
+what <code>omg --build</code> uses for your programs.</p>
+<p><strong>C: yes, for reach and as a check.</strong> It is the route to every system
+the machine-code back end does not cover, and where both
+exist the tests build every program both ways and compare.</p>
+<p><strong>JS: yes, for the browser.</strong> The playground and the compiler explorer
+are the OMG compiler and VM put through the JS back end
+(<a href="#the-browser-builds">the browser builds</a>). Nothing else depends on
+it, so it costs nothing when you are not using it.</p>
+<p><strong><code>vm.omg</code>: yes.</strong> It runs a program without building it first, and it
+is the REPL.</p>
+<h2 id="how-many-ways-can-a-program-run">How many ways can a program run?<a class="anchor" href="#how-many-ways-can-a-program-run" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Four, and they are all the same bytecode underneath:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>How</th><th>What executes the program</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>omg foo.omg</code></td><td><code>vm.omg</code>, itself compiled to machine code</td></tr>
+<tr><td>2</td><td><code>omg --build foo.omg</code> then <code>./foo</code></td><td>your program, compiled to machine code</td></tr>
+<tr><td>3</td><td><code>omg --build foo.omg --target c</code> then <code>./foo</code></td><td>your program, compiled to C and then by <code>cc</code></td></tr>
+<tr><td>4</td><td><code>omg --emit-js foo.omg foo.js</code> then <code>node foo.js</code></td><td>your program, as JavaScript</td></tr>
+</tbody></table></div>
+<p>In daily use you will meet 1 and 2. Number 3 is what 2 means on
+systems without the machine-code back end, and 4 exists for the web.
+The conformance corpus in <code>tests/conformance/</code> runs on all four and
+requires the same output.</p>
+<h2 id="the-browser-builds">The browser builds<a class="anchor" href="#the-browser-builds" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG runs in a browser as the compiler and the VM themselves, put
+through the JS back end. <code>scripts/build-web.sh</code> makes three files, in
+<code>build/web/</code>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>omg-web.js</code> (about 2.4 MB)</td><td><code>src/browser/omg-web.omg</code>: the compiler, the VM and a driver that takes the program's text from <code>args[1]</code> in place of reading a file. Runs a program.</td></tr>
+<tr><td><code>omg-explorer.js</code> (about 4 MB)</td><td><code>src/browser/omg-explorer.omg</code>: the same plus the C and JS back ends. Prints the tokens, the AST, the bytecode, the C and the JavaScript for a program, each after a marker line, and then runs it. The x86-64 back end is not in it.</td></tr>
+<tr><td><code>omg-rt.js</code></td><td>A copy of <code>src/runtime/omg_rt.js</code>, so that a page can put it in front of the JavaScript the explorer printed and run that too.</td></tr>
+</tbody></table></div>
+<pre class="code">the text in the editor
+        │
+        ▼
+omg-web.js  (compiler.omg + vm.omg + driver, all as JavaScript)
+        │
+        ├── compile_source → bytecode
+        ├── vm.run on that bytecode
+        ▼
+emit → the page's output pane</pre>
+<p>None of this is checked in, and there is no page for it here. The
+page is the <a href="https://versyx.digital/omglang/playground/">playground</a>
+on the site, which is kept in another repository. After a change under
+<code>src/</code>:</p>
+<pre class="code">scripts/build.sh                 # the toolchain itself
+scripts/update-site.sh           # the three files, built, tested, copied into the site</pre>
+<p>A playground used to be served from <code>web/</code> here, by GitHub Pages.
+What is left in that folder is two pages that forward its old
+addresses, shared programs included, to the playground on the site.</p>
+<p><code>update-site.sh</code> takes the site's folder as its argument (or from
+<code>OMG_SITE</code>; the default is <code>../rowles-portfolio/public/omglang</code>), and
+only writes the three files. Committing and deploying the site is done
+there.</p>
+<p>The two repositories meet at five lines. A bundle is a script that
+reads its input from <code>let</code> lines at the top of <code>omg_rt.js</code>: <code>args</code>,
+<code>_omg_write</code>, <code>_omg_print_raw</code>, <code>_omg_exit</code> and <code>_omg_fs</code>. The page
+rewrites exactly those lines to read from an object of its own, and
+runs the result as the body of a function, once per run, so every run
+starts clean. Change one of the five and the playground stops loading.
+<code>tests/web-bundles.mjs</code> holds a copy of the site's list and fails
+first, and <code>update-site.sh</code> runs the same test through the site's own
+loader before it copies anything.</p>
+<h2 id="what-has-to-stay-in-step">What has to stay in step<a class="anchor" href="#what-has-to-stay-in-step" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A few things are written more than once on purpose, and each has a
+check that fails when they drift:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Written more than once</th><th>Checked by</th></tr></thead>
+<tbody>
+<tr><td>Builtins and value semantics: <code>vm.omg</code>, <code>runtime/x64/</code>, <code>omg_rt.h</code>, <code>omg_rt.js</code></td><td>the conformance corpus (every program states what it must print, and runs every way), <code>tests/builtins.sh</code>, <code>tests/parity.sh</code></td></tr>
+<tr><td>Opcode numbers and the format version: the tables in <code>compiler.omg</code>, <code>vm.omg</code> and <code>bytecode.omg</code></td><td><code>tests/driver.sh</code> compares the three tables line for line, and <code>omg --disasm</code> against a fixed listing</td></tr>
+<tr><td>The compiler against itself: <code>omg</code> compiling <code>compiler.omg</code>, and that compiler (run from source) compiling it again, must give the same bytes</td><td><code>tests/parity.sh</code></td></tr>
+<tr><td>The checked-in <code>bin/omg</code> and <code>bin/omg.exe</code> against their sources, byte for byte</td><td><code>scripts/check-bin.sh</code>, in CI on Linux; <code>tests/rebuild.sh</code> with what each other system writes; <code>scripts/check-bin.sh --since COMMIT</code> from an older binary on (<a href="https://github.com/sentrychris/omglang/blob/main/docs/adr/0039-binaries-anybody-can-check.md">ADR 39</a>)</td></tr>
+<tr><td>The browser bundles against the page that loads them, which is in another repository</td><td><code>tests/web.sh</code> loads and runs them the way the site does; <code>scripts/update-site.sh</code> does it with the site's own loader before it copies anything</td></tr>
+<tr><td>The toolchain against itself: rebuilding <code>omg</code> twice must give the same file</td><td><code>tests/rebuild.sh</code>, <code>tests/standalone.sh</code></td></tr>
+</tbody></table></div>
+<p><a href="../../manual/extending/"><code>docs/05-extending.md</code></a> walks through
+changing each of these.</p>
+<h2 id="where-to-read-next">Where to read next<a class="anchor" href="#where-to-read-next" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>New to the language: the <a href="https://github.com/sentrychris/omglang/blob/main/README.md">README</a> tour.</li>
+<li>How <code>omg foo.omg</code> runs, step by step: <a href="https://github.com/sentrychris/omglang/blob/main/docs/compilation-pipeline.md">compilation-pipeline.md</a>.</li>
+<li>The manual, page by page: <a href="../../manual/">README.md</a>.</li>
+<li>The frozen Rust runtime: <a href="https://github.com/sentrychris/omglang/blob/main/rust/README.md">rust/README.md</a>.</li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../known-issues/"><span>Before</span>Known issues</a>
+          <a class="then" href="../debugging/"><span>Next</span>Debugging</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/toolchain.md"><code>docs/toolchain.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

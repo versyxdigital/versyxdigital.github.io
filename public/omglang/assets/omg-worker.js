@@ -20,7 +20,9 @@
 // All three are built from the OMG repository
 // (https://github.com/sentrychris/omglang) and are never edited here. To
 // move the site to a newer OMG, run scripts/update-site.sh there: it builds
-// the three files, tests them with this loader, and copies them in.
+// the three files, tests them with this loader, and copies them in, together
+// with std/, the standard library, whose modules are fetched when a program
+// imports them.
 //
 // A bundle is a script that runs top to bottom, reading its input from a few
 // `let` bindings at the top (args, the output functions, the file system).
@@ -209,6 +211,44 @@ function createFs(seed) {
 }
 
 // ---------------------------------------------------------------------------
+// The standard library. `import "std/json"` finds std/json.omg in the file
+// system of the run, so the modules that a program names, and the ones those
+// name, are put there first.
+// ---------------------------------------------------------------------------
+
+function stdImports(text) {
+  const names = [];
+  const pattern = /^[ \t]*import[ \t]+"std\/([a-z0-9_]+)(?:\.omg)?"/gm;
+  let found;
+  while ((found = pattern.exec(text)) !== null) names.push(found[1]);
+  return names;
+}
+
+/**
+ * @param {string[]} texts  the program, and the files it may import
+ * @param {(name: string) => Promise<string|null>} read  the text of a module,
+ *        or null if there is none: then the compiler says so in its own words
+ * @returns {Promise<object>} { 'std/json.omg': text }
+ */
+async function stdFiles(texts, read) {
+  const files = {};
+  const seen = new Set();
+  let wanted = texts.flatMap(stdImports);
+  while (wanted.length > 0) {
+    const fresh = [...new Set(wanted)].filter((name) => !seen.has(name));
+    for (const name of fresh) seen.add(name);
+    const got = await Promise.all(fresh.map(read));
+    wanted = [];
+    fresh.forEach((name, i) => {
+      if (got[i] === null) return;
+      files['std/' + name + '.omg'] = got[i];
+      wanted.push(...stdImports(got[i]));
+    });
+  }
+  return files;
+}
+
+// ---------------------------------------------------------------------------
 // One run.
 // ---------------------------------------------------------------------------
 
@@ -324,7 +364,7 @@ function linkGeneratedJs(js, runtime) {
 
 if (typeof module !== 'undefined' && module.exports) {
   // Loaded by Node for tests.
-  module.exports = { compileBundle, runBundle, linkGeneratedJs, createFs, normalisePath };
+  module.exports = { compileBundle, runBundle, linkGeneratedJs, createFs, normalisePath, stdImports, stdFiles };
 } else {
   const FILES = { vm: 'omg-web.js', explorer: 'omg-explorer.js', runtime: 'omg-rt.js' };
   const texts = {};
@@ -341,6 +381,22 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
     return texts[kind];
+  };
+
+  const modules = {};
+
+  const fetchModule = (name) => {
+    if (!modules[name]) {
+      modules[name] = fetch(new URL('std/' + name + '.omg', self.location.href)).then((response) => {
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error('std/' + name + ': HTTP ' + response.status);
+        return response.text();
+      });
+      modules[name].catch(() => {
+        delete modules[name];
+      });
+    }
+    return modules[name];
   };
 
   const loadProgram = (kind) => {
@@ -384,11 +440,14 @@ if (typeof module !== 'undefined' && module.exports) {
         throw new Error('unknown message: ' + message.type);
       }
 
+      const files = message.files || {};
+      const std = message.source === undefined ? {} : await stdFiles([message.source, ...Object.values(files)], fetchModule);
+
       self.postMessage({ type: 'start', id });
       const started = performance.now();
       const result = runBundle(program, args, {
         ...extra,
-        files: message.files,
+        files: { ...std, ...files },
         onOutput: (text) => self.postMessage({ type: 'out', id, text }),
       });
       self.postMessage({
@@ -397,7 +456,7 @@ if (typeof module !== 'undefined' && module.exports) {
         ok: result.ok,
         error: result.error,
         exitCode: result.exitCode,
-        files: result.files,
+        files: Object.fromEntries(Object.entries(result.files).filter(([name]) => !(name in std))),
         ms: performance.now() - started,
       });
     } catch (e) {

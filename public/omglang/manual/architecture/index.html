@@ -1,0 +1,314 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture: OMG</title>
+    <meta name="description" content="Which piece does what, on one page." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/architecture/" />
+    <meta property="og:title" content="Architecture: OMG" />
+    <meta property="og:description" content="Which piece does what, on one page." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/architecture/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/" aria-current="page">Architecture</a>
+            <ol>
+              <li><a href="#the-picture">The picture</a></li>
+              <li><a href="#who-does-what">Who does what</a></li>
+              <li><a href="#the-three-back-ends">The three back ends</a></li>
+              <li><a href="#native-toolchain-inventory">Native toolchain inventory</a></li>
+              <li><a href="#the-fixed-point">The fixed point</a></li>
+              <li><a href="#whats-not-omg">What's <em>not</em> OMG</a></li>
+              <li><a href="#where-it-came-from">Where it came from</a></li>
+              <li><a href="#read-next">Read next</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>Architecture</h1>
+        </header>
+<p>OMG is one language implemented in itself. Knowing which piece does
+what prevents most confusion. (For a one-page list of every part and
+what it is for, see <a href="../../manual/toolchain/">toolchain.md</a>.)</p>
+<h2 id="the-picture">The picture<a class="anchor" href="#the-picture" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">       ┌──────────────────────────────────────────────────┐
+       │  OMG: the language. Source files are .omg,       │
+       │  bytecode files are .omgb.                       │
+       │  The compiler, the VM, the back ends and the     │
+       │  runtime of built programs are all OMG.          │
+       └──────────────────────────────────────────────────┘
+                            │
+                            │ compiled to bytecode, which is then
+                            ▼
+       ┌────────────────────────────────────┐
+       │  machine code: a back end turns it │     Run at once, in
+       │  into x86-64 instructions, in      │ ◄── this process, or an
+       │  memory (`omg foo.omg`) or in a    │     executable that
+       │  file (`omg --build`)              │     needs no `omg`.
+       └────────────────────────────────────┘
+                            or
+       ┌────────────────────────────────────┐
+       │  interpreted: src/vm.omg           │     The REPL, `--vm`, and
+       │  walks through it                  │ ◄── every system without
+       │                                    │     x86-64 code.
+       └────────────────────────────────────┘</pre>
+<p>Both live in the same program, <code>omg</code>. And <code>omg</code> is itself an OMG
+program that went down the first path: <code>omg --build src/omg.omg</code>.</p>
+<h2 id="who-does-what">Who does what<a class="anchor" href="#who-does-what" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Phase</th><th>What's running</th></tr></thead>
+<tbody>
+<tr><td>Editing source</td><td>A <code>.omg</code> text file</td></tr>
+<tr><td>Check: <code>omg --check</code></td><td><code>compiler.omg</code> (inside <code>omg</code>) statically checking undefined names and static-module exports/arities without running, then <code>types.omg</code> the kinds of values</td></tr>
+<tr><td><code>.omg</code> → <code>.omgb</code></td><td><code>compiler.omg</code> (inside <code>omg</code>, as machine code), lowering modern syntax to existing opcodes and static top-level import calls directly to <code>CALL</code>/<code>TCALL</code>, with a linear-time bytecode writer (~11× faster than the earlier quadratic one)</td></tr>
+<tr><td>Run: <code>omg foo.omg</code></td><td><code>native-x64.omg</code> (inside <code>omg</code>) turning the bytecode into machine code in memory, then your program in the same process (<a href="https://github.com/sentrychris/omglang/blob/main/docs/compilation-pipeline.md#starting-over-in-the-same-process">how</a>)</td></tr>
+<tr><td>Run: <code>omg --vm foo.omg</code>, the REPL</td><td><code>vm.omg</code> (inside <code>omg</code>, as machine code) interpreting the bytecode</td></tr>
+<tr><td>Build: <code>omg --build</code></td><td><code>native-x64.omg</code> (inside <code>omg</code>) turning the bytecode, plus the runtime, into an executable</td></tr>
+<tr><td>Running what was built</td><td>Your program as machine code, with the OMG runtime. No VM, no <code>omg</code>.</td></tr>
+</tbody></table></div>
+<p>On systems the machine-code back end does not cover (a Mac from Intel's time) the
+build row reads: <code>native-c.omg</code> writes C, and <code>cc</code> compiles it. There
+<code>omg</code> itself was built the same way, and <code>omg foo.omg</code> interprets.</p>
+<h2 id="the-three-back-ends">The three back ends<a class="anchor" href="#the-three-back-ends" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Back end</th><th>File</th><th>Output</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>x86-64</td><td><code>src/backends/native-x64.omg</code></td><td>a Linux ELF or Windows PE executable, written directly</td><td><code>omg --build</code> on Linux and Windows; the toolchain itself</td></tr>
+<tr><td>C</td><td><code>src/backends/native-c.omg</code></td><td>one C file, for <code>cc</code></td><td><code>--target c</code>, <code>--emit-c</code>; every other system</td></tr>
+<tr><td>JavaScript</td><td><code>src/backends/native-js.omg</code></td><td>one JavaScript file</td><td><code>--emit-js</code>; the browser playground and explorer</td></tr>
+</tbody></table></div>
+<p>Each has a runtime: the code a built program needs for values, memory,
+strings, dictionaries, builtins and errors.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Runtime</th><th>Written in</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>for machine code</td><td>OMG</td><td><code>src/runtime/x64/</code> (<code>core</code>, <code>float</code>, <code>builtins</code>, and <code>linux</code> or <code>windows</code>)</td></tr>
+<tr><td>for C</td><td>C</td><td><code>src/runtime/omg_rt.h</code></td></tr>
+<tr><td>for JavaScript</td><td>JavaScript</td><td><code>src/runtime/omg_rt.js</code></td></tr>
+</tbody></table></div>
+<p>The machine-code runtime is the unusual one. It is OMG source, but in
+a restricted dialect (&quot;raw mode&quot;) in which every value is one machine
+word and memory and the operating system are reached through a few
+reserved names (<code>__peek64</code>, <code>__poke64</code>, <code>__syscall</code>, ...). The back
+end compiles it with a simpler code generator than the one it uses for
+your program, and links the two together. (Raw mode on its own, a kernel
+for example, can also become C: <code>src/backends/raw-c.omg</code>.) Nothing in an OMG executable
+comes from anywhere else: no libc, no startup files, no linker.
+<a href="../../manual/runtime/">06-runtime.md</a> describes it.</p>
+<h2 id="native-toolchain-inventory">Native toolchain inventory<a class="anchor" href="#native-toolchain-inventory" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">bin/
+├── omg         the toolchain for Linux x86-64: run / REPL / --check /
+│               --compile / --build / --emit-c / --emit-js / --disasm, all in-process
+├── omg.exe     the same, for Windows x86-64
+├── x64/        the machine-code runtime, as OMG source
+├── omg_rt.h    C runtime header  (pasted into every .c omg generates)
+├── raw_rt.h    the same for raw mode (--emit-c --raw)
+└── omg_rt.js   JS runtime        (pasted into every .js omg generates)</pre>
+<p><code>omg</code> reads the runtime files from the folder it lives in. For a
+machine-code build it compiles <code>x64/*.omg</code> to bytecode in memory
+(about a tenth of a second) and hands the back end two programs: yours
+and the runtime.</p>
+<p>It is produced by <code>scripts/build.sh</code>, which:</p>
+<ol>
+<li>Copies the C and JavaScript runtimes and the library into <code>bin/</code>.</li>
+<li>Runs <code>omg --build src/omg.omg</code> into a temporary folder: the driver
+compiles its own source (and everything it imports) to bytecode and
+puts that through the x86-64 back end. This is &quot;stage 1&quot;: the new
+source, built by the old <code>omg</code> on the old runtime, <code>bin/x64/</code>.</li>
+<li>Runs stage 1 on the same source, with the runtime from
+<code>src/runtime/x64/</code>. This is the new source and the new runtime built
+by themselves, and it is what goes into <code>bin/</code>, the runtime too. So
+the runtime may use what the back end beside it has just learned.</li>
+<li>On Linux, has stage 1 write <code>bin/omg.exe</code> as well, with
+<code>--target windows-x64</code>.</li>
+</ol>
+<p>On Windows the script (or <code>scripts/build.ps1</code>, its PowerShell twin)
+does steps 1 to 3 for <code>omg.exe</code>. On other systems steps 2 and 3 are
+<code>omg --emit-c src/omg.omg omg.c</code> and <code>cc -O3 omg.c</code>.</p>
+<p>The <code>omg</code> that starts step 2 is <code>bin/omg</code> itself when one that runs on
+this machine is already there. Otherwise it is the frozen Rust runtime
+running <code>omg.omg</code> from source, if you have built it.</p>
+<h2 id="the-fixed-point">The fixed point<a class="anchor" href="#the-fixed-point" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Run the script again and <code>omg</code> rebuilds itself to byte-for-byte the
+same binary: <code>omg</code> building <code>omg.omg</code> reproduces <code>omg</code>. (In the same
+checkout, that is. The binary records the full paths of its sources
+for tracebacks, so a build in another directory differs in those
+strings and nothing else.)</p>
+<p>That equality is the strongest single check the project has. For the
+output to come out the same, the compiler has to compile itself
+correctly, the back end has to translate the compiler and itself
+correctly, and the runtime has to behave while they do it. A mistake
+in any of them almost always shows up as a different file, or as no
+file at all. <code>tests/rebuild.sh</code> and <code>tests/standalone.sh</code> both rebuild
+twice and compare.</p>
+<p>A smaller version of the same idea covers the compiler alone:
+<code>omg --compile src/compiler.omg</code> (the compiler as machine code) and
+<code>omg --vm src/omg.omg --compile src/compiler.omg</code> (the compiler interpreted
+by <code>vm.omg</code>) must write the same bytecode.</p>
+<h2 id="whats-not-omg">What's <em>not</em> OMG<a class="anchor" href="#whats-not-omg" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><code>src/runtime/omg_rt.h</code> — C. The runtime for <code>--target c</code>: value
+representation, length-tracked NUL-safe strings (<code>OmgStr</code>), checked
+64-bit integer arithmetic, full Unicode <code>chr</code>/<code>ascii</code>, refcounting,
+builtins, setjmp-based exception handling, tracebacks.</li>
+<li><code>src/runtime/omg_rt.js</code> — JavaScript. The same job for programs
+generated by <code>omg --emit-js</code>, and for the browser playground.</li>
+<li><code>scripts/gdb-omg.py</code> — Python, because gdb can be extended in nothing
+else. It shows OMG's values as in the source
+(<a href="../../manual/debugging/#looking-at-a-machine-code-executable">07</a>).</li>
+<li><code>rust/</code> — Rust. The runtime OMG was first built with: a lexer,
+parser, compiler and VM. Frozen; nothing above depends on it.</li>
+</ul>
+<p>That's the whole non-OMG surface, and on Linux and Windows none of it
+takes part in running, building or rebuilding anything.</p>
+<h2 id="where-it-came-from">Where it came from<a class="anchor" href="#where-it-came-from" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>Rust was the seed.</strong> You need <em>something</em> to start from when there
+is no compiler yet. The Rust runtime ran <code>compiler.omg</code> until
+<code>compiler.omg</code> could compile itself, and then refereed: for a long
+time every change had to produce the same bytes from both.</li>
+<li><strong>C was the first exit.</strong> The C back end made <code>omg</code> an ordinary
+executable with no Rust in it, at the price of needing a C compiler
+for every build.</li>
+<li><strong>x86-64 is home.</strong> With its own back end and a runtime written in
+OMG, the toolchain needs nothing but itself.</li>
+</ul>
+<p>The Rust runtime is kept, frozen, as the documented way to rebuild
+everything from source alone, and the C back end as the way onto
+systems the machine-code one does not reach.</p>
+<h2 id="read-next">Read next<a class="anchor" href="#read-next" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../../manual/tour/">03-language-tour.md</a> — write OMG programs</li>
+<li><a href="../../manual/pipeline/">04-pipeline.md</a> — what each compilation stage does</li>
+<li><a href="../../manual/extending/">05-extending.md</a> — add features everywhere they have to go</li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../raw-mode/"><span>Before</span>Raw mode</a>
+          <a class="then" href="../pipeline/"><span>Next</span>From source to program</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/02-architecture.md"><code>docs/02-architecture.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

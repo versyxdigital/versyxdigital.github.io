@@ -1,0 +1,253 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Known issues: OMG</title>
+    <meta name="description" content="What is limited, or differs between machine code, C, JavaScript and the virtual machine." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/known-issues/" />
+    <meta property="og:title" content="Known issues: OMG" />
+    <meta property="og:description" content="What is limited, or differs between machine code, C, JavaScript and the virtual machine." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/known-issues/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/" aria-current="page">Known issues</a>
+            <ol>
+              <li><a href="#differences-between-ways-of-running">Differences between ways of running</a></li>
+              <li><a href="#limits-of-the-x86-64-runtime">Limits of the x86-64 runtime</a></li>
+              <li><a href="#windows">Windows</a></li>
+              <li><a href="#macos">macOS</a></li>
+              <li><a href="#behaviour-that-is-intended">Behaviour that is intended</a></li>
+              <li><a href="#memory">Memory</a></li>
+              <li><a href="#not-implemented">Not implemented</a></li>
+            </ol>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>Known issues</h1>
+          <p class="lede">What is known to be wrong, limited, or different depending on how a program runs. The differences were reproduced by running the same program on the virtual machine, as x86-64 machine code, through C, and as JavaScript.</p>
+        </header>
+<h2 id="differences-between-ways-of-running">Differences between ways of running<a class="anchor" href="#differences-between-ways-of-running" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>bin/omg f.omg</code> runs the same machine code as an x86-64 build, in memory,
+and so behaves like the x86-64 column. Two things differ:
+<code>executable_path()</code> is <code>omg</code>, and <code>args[0]</code> is the program's file. An
+<code>omg</code> that was built through C runs it on the VM.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Behaviour</th><th>VM</th><th>x86-64</th><th>C</th><th>JavaScript</th></tr></thead>
+<tbody>
+<tr><td><code>module_file</code></td><td>path</td><td>path</td><td>path</td><td><code>&quot;&quot;</code> (use <code>args[0]</code>)</td></tr>
+<tr><td>Recursion depth</td><td>1,048,576 calls</td><td>one to two million small frames</td><td>about 800,000 small frames</td><td>engine's limit (about 7,000 in Node)</td></tr>
+<tr><td>Tail calls (<code>return f(...)</code>)</td><td>top-level and static-import procs outside <code>try</code></td><td>yes</td><td>top-level and static-import procs outside <code>try</code></td><td>only a proc that calls itself</td></tr>
+<tr><td>Sockets, pty</td><td>yes</td><td>yes</td><td>yes</td><td>no (raise)</td></tr>
+<tr><td>Window, sound</td><td>yes (when <code>omg</code> is x64-built)</td><td>yes</td><td>no (ValueError)</td><td>no (raise)</td></tr>
+<tr><td>Native C FFI (<code>ffi_*</code>)</td><td>full on Windows and macOS and where omg was built through C; on Linux <code>ffi_open</code> and <code>ffi_sym</code> raise ValueError</td><td>full; on Linux with the C library of the system</td><td>full (all 10 builtins on Windows, Linux, macOS; <code>-ldl</code> on POSIX)</td><td>no (ValueError)</td></tr>
+</tbody></table></div>
+<p>Deep recursion fails cleanly everywhere with a catchable RuntimeError,
+and so does comparing two values that contain themselves.
+The text after the error kind differs between back ends; tests compare
+kinds only. 64-bit Int overflow, strict arithmetic and ordering,
+embedded NUL bytes in strings, and full Unicode <code>chr</code>/<code>ascii</code> now
+match across all four back ends (<code>tests/conformance/parity_wave1.omg</code>).</p>
+<h2 id="limits-of-the-x86-64-runtime">Limits of the x86-64 runtime<a class="anchor" href="#limits-of-the-x86-64-runtime" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>No TLS in the runtime (the browser does TLS in OMG) and no
+<code>tcp_shutdown</code>.</li>
+<li>A program on Linux that loads shared libraries (<code>ffi_open</code>) needs the
+system's C library: it is started by the dynamic linker, which is named
+in the file. One built where there is glibc does not run where there is
+only musl, and the other way round. <code>omg --profile</code> runs such a program
+without its libraries, so <code>ffi_open</code> raises there.</li>
+<li><code>pow</code>, <code>sin</code>, <code>cos</code>, <code>tan</code> and <code>log</code> use x87 instructions and can
+differ from a C library or a JavaScript engine in the last digit. Tests
+print such results rounded.</li>
+<li><code>bytes_to_string</code> and <code>read_file</code> do not check that their text is
+valid UTF-8. A byte that is not part of a whole character is a
+character on its own (<code>length</code>, <code>s[i]</code>, <code>for</code>, <code>str_find</code>), and
+<code>ascii</code> of it is the byte. JavaScript has U+FFFD in its place.</li>
+<li>In JavaScript on Windows a file time before 1970 reads as one after
+2106: Node keeps the seconds in 32 bits there.</li>
+<li>File reads and writes are not buffered.</li>
+<li>Values that hold each other are freed by a search now and then, and the
+program stands still for it: 1 to 3 ms, and when what it holds has doubled
+about 60 ns for each list, dict, closure and captured variable in use.
+Through C it is always that much
+(<a href="https://github.com/sentrychris/omglang/blob/main/docs/adr/0018-values-that-hold-each-other.md">ADR 18</a>).</li>
+<li>A raw-mode runtime proc may not have 500 or more locals.</li>
+</ul>
+<h2 id="windows">Windows<a class="anchor" href="#windows" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><code>fork</code>, <code>pty_*</code> and <code>terminal_settings</code> raise ValueError.</li>
+<li>Raw-mode keyboard input (<code>stdin_set_raw</code>, <code>stdin_read_key</code>) on a real
+console has never been tested automatically, and Ctrl-C stopping the
+HTTP server has been tested only under Wine. Ask the maintainer to
+try it rather than claiming it works.</li>
+<li>The browser's window has only been run headless under Wine.</li>
+</ul>
+<h2 id="macos">macOS<a class="anchor" href="#macos" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Windows and sound are not there: <code>window_open</code> and <code>audio_open</code> raise
+ValueError.</li>
+<li><code>omg --build --debug</code> is for Linux and Windows, raw programs for Linux.</li>
+<li>On a Mac with an Intel processor <code>omg</code> goes through C.</li>
+<li>What browsers download has to be let through by hand
+(<a href="../../manual/quickstart/#macos">macOS</a>).</li>
+</ul>
+<h2 id="behaviour-that-is-intended">Behaviour that is intended<a class="anchor" href="#behaviour-that-is-intended" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>A nested proc that uses an enclosing local declared further down is
+a SyntaxError; mutual recursion between nested procs is not
+expressible.</li>
+<li>A call to a never-defined proc compiles and fails only when reached
+(use <code>omg --check</code> to catch undefined names and static-module
+export/arity errors without running).</li>
+<li><code>subprocess</code> of a program that cannot be started raises ValueError
+everywhere.</li>
+<li>Module exports are value snapshots.</li>
+</ul>
+<h2 id="memory">Memory<a class="anchor" href="#memory" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>In C builds a caught error leaves memory behind: what the failing
+expression was working with, and the parameters and variables of the procs
+between the <code>raise</code> and the <code>except</code>, 60 to 500 bytes in the usual case. A
+server that catches an error for every request grows. x86-64 builds and
+the VM in them leave nothing.</li>
+</ul>
+<h2 id="not-implemented">Not implemented<a class="anchor" href="#not-implemented" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Planned work, with its order and size, is in
+<a href="https://github.com/sentrychris/omglang/blob/main/BACKLOG.md">BACKLOG.md</a>. Also missing, and not planned yet:</p>
+<ul>
+<li>HTTP server: TLS, HTTP/2, WebSockets, compression, more than one
+core.</li>
+<li>Video: smooth playback above 640x360, fragmented MP4.</li>
+<li>Browser: text in SVG, HTTP/2, animations, IPv6; BigInt, Intl.</li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../language/"><span>Before</span>The language, exactly</a>
+          <a class="then" href="../toolchain/"><span>Next</span>What each part is for</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/agents/known-issues.md"><code>docs/agents/known-issues.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

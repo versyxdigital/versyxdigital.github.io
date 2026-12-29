@@ -1207,6 +1207,13 @@
       });
     }
 
+    // A long list scrolls by itself, so that the marked link stays in sight.
+    function show(link) {
+      if (!link || toc.scrollHeight <= toc.clientHeight) return;
+      const top = link.getBoundingClientRect().top - toc.getBoundingClientRect().top;
+      if (top < 60 || top > toc.clientHeight - 60) toc.scrollTop += top - toc.clientHeight / 2;
+    }
+
     let ticking = false;
     function mark() {
       ticking = false;
@@ -1218,6 +1225,7 @@
       // At the very bottom the last section may be too short to reach the line.
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) index = sections.length - 1;
       links.forEach((a, i) => a.classList.toggle('is-current', i === index));
+      show(links[index]);
       if (select && document.activeElement !== select) select.selectedIndex = index;
     }
     window.addEventListener(
@@ -1233,6 +1241,134 @@
     mark();
   }
 
+  // --- Search: every button with data-search opens a field that looks through
+  // --- assets/search.json, which has each part of the manual with its words.
+
+  function initSearch() {
+    const buttons = document.querySelectorAll('[data-search]');
+    if (buttons.length === 0 || typeof HTMLDialogElement === 'undefined') return;
+    const root = new URL('..', ASSETS);
+    let entries = null;
+    let dialog = null;
+    let field;
+    let list;
+    let said;
+    let at = -1;
+
+    function build() {
+      dialog = document.createElement('dialog');
+      dialog.className = 'search';
+      dialog.setAttribute('aria-label', 'Search the manual');
+      dialog.innerHTML =
+        '<input type="search" class="search-field" placeholder="Search the manual" autocomplete="off" spellcheck="false" aria-label="Search the manual" />' +
+        '<p class="search-said" role="status"></p><ul class="search-list"></ul>';
+      [field, said, list] = dialog.children;
+      field.addEventListener('input', show);
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
+        const links = [...list.querySelectorAll('a')];
+        if (event.key === 'Enter') {
+          if (document.activeElement === field && links.length > 0) links[Math.max(at, 0)].click();
+          return;
+        }
+        event.preventDefault();
+        if (links.length === 0) return;
+        at = event.key === 'ArrowDown' ? Math.min(at + 1, links.length - 1) : Math.max(at - 1, 0);
+        links.forEach((a, i) => a.classList.toggle('is-at', i === at));
+        links[at].scrollIntoView({ block: 'nearest' });
+      });
+      // A click beside the box closes it, and so does one on a result: that
+      // may be a part of the page that is open.
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog || event.target.closest('a')) dialog.close();
+      });
+      document.body.append(dialog);
+    }
+
+    // How well an entry fits: each word must be somewhere, and counts more
+    // in a heading, and most as the whole of it.
+    function fit(entry, words) {
+      let sum = 0;
+      for (const word of words) {
+        const head = (entry.part || entry.page).toLowerCase();
+        const text = entry.text.toLowerCase();
+        if (head === word) sum += 60;
+        else if (head.split(/[^a-z0-9_]+/).includes(word)) sum += 30;
+        else if (head.includes(word)) sum += 18;
+        else if (entry.page.toLowerCase().includes(word)) sum += 8;
+        const first = text.indexOf(word);
+        if (first >= 0) sum += Math.min(text.split(word).length - 1, 6) + (first < 200 ? 2 : 0);
+        else if (sum === 0 || (!head.includes(word) && !entry.page.toLowerCase().includes(word))) return 0;
+      }
+      return sum;
+    }
+
+    function piece(text, words) {
+      const low = text.toLowerCase();
+      const first = Math.max(0, Math.min(...words.map((w) => (low.indexOf(w) < 0 ? Infinity : low.indexOf(w)))));
+      const from = Number.isFinite(first) ? Math.max(0, first - 40) : 0;
+      return (from > 0 ? '… ' : '') + text.slice(from, from + 150) + (from + 150 < text.length ? ' …' : '');
+    }
+
+    function show() {
+      at = -1;
+      const words = field.value.toLowerCase().split(/\s+/).filter(Boolean);
+      list.textContent = '';
+      said.textContent = '';
+      if (words.length === 0 || entries === null) return;
+      const found = entries
+        .map((entry) => ({ entry, sum: fit(entry, words) }))
+        .filter((x) => x.sum > 0)
+        .sort((a, b) => b.sum - a.sum)
+        .slice(0, 12);
+      if (found.length === 0) said.textContent = 'Nothing found.';
+      for (const { entry } of found) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = new URL(entry.to, root).href;
+        const head = document.createElement('b');
+        head.textContent = entry.part || entry.page;
+        const where = document.createElement('span');
+        where.textContent = entry.part ? entry.page : 'Page';
+        const text = document.createElement('small');
+        text.textContent = piece(entry.text, words);
+        link.append(head, where, text);
+        item.append(link);
+        list.append(item);
+      }
+    }
+
+    function open() {
+      if (dialog === null) build();
+      if (dialog.open) return;
+      dialog.showModal();
+      field.select();
+      if (entries !== null) return;
+      said.textContent = 'Loading …';
+      fetch(new URL('search.json', ASSETS))
+        .then((response) => {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then((got) => {
+          entries = got;
+          show();
+        })
+        .catch(() => {
+          said.textContent = 'The list of pages did not load. Close this and try again.';
+        });
+    }
+
+    for (const button of buttons) button.addEventListener('click', open);
+    document.addEventListener('keydown', (event) => {
+      const writing = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], canvas, .demo');
+      if ((event.key === '/' && !writing && !event.ctrlKey && !event.metaKey && !event.altKey) || (event.key === 'k' && (event.ctrlKey || event.metaKey) && !writing)) {
+        event.preventDefault();
+        open();
+      }
+    });
+  }
+
   // On a phone the row of nav links scrolls sideways. Start with the link
   // for the page being read in view.
   function initNav() {
@@ -1246,6 +1382,7 @@
   function init() {
     initTheme();
     initNav();
+    initSearch();
     for (const el of document.querySelectorAll('pre[data-omg], [data-omg-file$=".omg"]')) el.innerHTML = highlight(el.textContent.replace(/\n$/, ''));
     for (const box of document.querySelectorAll('.snippet')) initSnippet(box);
     for (const box of document.querySelectorAll('.lab')) initLab(box);

@@ -1,0 +1,561 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>From source to program: OMG</title>
+    <meta name="description" content="One small program followed through every stage, with commands to look at each." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/pipeline/" />
+    <meta property="og:title" content="From source to program: OMG" />
+    <meta property="og:description" content="One small program followed through every stage, with commands to look at each." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/pipeline/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/" aria-current="page">From source to program</a>
+            <ol>
+              <li><a href="#the-trace-program">The trace program</a></li>
+              <li><a href="#the-pipeline-at-a-glance">The pipeline at a glance</a></li>
+              <li><a href="#stage-0-—-source">Stage 0 — Source</a></li>
+              <li><a href="#stage-1-—-tokens">Stage 1 — Tokens</a></li>
+              <li><a href="#stage-2-—-ast">Stage 2 — AST</a></li>
+              <li><a href="#stage-3-—-bytecode-omgb">Stage 3 — Bytecode (<code>.omgb</code>)</a></li>
+              <li><a href="#stage-4-option-a-—-run-via-vm">Stage 4 (option A) — Run via VM</a></li>
+              <li><a href="#stage-4-option-b-—-machine-code">Stage 4 (option B) — Machine code</a></li>
+              <li><a href="#the-c-route">The C route</a></li>
+              <li><a href="#how-long-does-each-stage-take">How long does each stage take?</a></li>
+              <li><a href="#why-bytecode-at-all">Why bytecode at all?</a></li>
+              <li><a href="#where-each-stage-lives">Where each stage lives</a></li>
+              <li><a href="#read-next">Read next</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>From source to program</h1>
+        </header>
+<p>What actually happens between <code>foo.omg</code> and <code>./foo</code>. We'll trace one tiny
+program through every stage and show you how to peek at each.</p>
+<h2 id="the-trace-program">The trace program<a class="anchor" href="#the-trace-program" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="snippet" data-file="try.omg"><textarea aria-label="A program you can change and run">
+;;;omg
+alloc x := 7
+emit x * 6
+</textarea></div>
+<p>Save as <code>/tmp/trace.omg</code>.</p>
+<h2 id="the-pipeline-at-a-glance">The pipeline at a glance<a class="anchor" href="#the-pipeline-at-a-glance" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">                   ┌────────────┐         ┌─────────┐
+   foo.omg ───────▶│  compiler  │────────▶│  .omgb  │
+   (source)        └────────────┘         │bytecode │
+                                          └────┬────┘
+                                               │
+                          ┌────────────────────┴────────────────────┐
+                          │                                         │
+                          ▼  (omg --vm)                             ▼  (omg --build)
+                   ┌────────────┐                            ┌─────────────┐
+                   │     vm     │ ──▶ output                 │ native-x64  │◀── the runtime
+                   └────────────┘                            └──────┬──────┘    (OMG source,
+                                                                    │           compiled the
+                                                              ┌─────▼─────┐     same way)
+                                                              │ executable│ ──▶ output
+                                                              └───────────┘</pre>
+<p>The <code>vm</code> and <code>native-x64</code> paths are <strong>alternatives</strong>, not sequential.
+From bytecode, you pick one. Plain <code>omg foo.omg</code> is the right-hand path
+without the file: the code goes into memory and uses the runtime that
+<code>omg</code> is itself running on
+(<a href="https://github.com/sentrychris/omglang/blob/main/docs/compilation-pipeline.md#starting-over-in-the-same-process">compilation-pipeline.md</a>). There are three artefacts you can
+inspect: source, bytecode (<code>.omgb</code>) and the executable. Tokens and AST
+exist in memory only, and so does everything inside the back end:
+there is no assembly file and no object file in between.</p>
+<p><code>--target c</code> swaps the right-hand box for <code>native-c</code>, which writes a C
+file for <code>cc</code>. That route is described <a href="#the-c-route">further down</a>.</p>
+<h2 id="stage-0-—-source">Stage 0 — Source<a class="anchor" href="#stage-0-—-source" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="snippet" data-file="try.omg"><textarea aria-label="A program you can change and run">
+;;;omg
+alloc x := 7
+emit x * 6
+</textarea></div>
+<p>Plain UTF-8 text. The <code>;;;omg</code> header is conventional and stripped by the
+lexer if present (see <a href="../../manual/tour/#the-header">03-language-tour.md</a>).
+The rest is OMG syntax.</p>
+<h2 id="stage-1-—-tokens">Stage 1 — Tokens<a class="anchor" href="#stage-1-—-tokens" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The lexer turns the source into a stream of typed tokens.</p>
+<pre class="code">[KEYWORD &quot;alloc&quot;] [IDENT &quot;x&quot;] [OP &quot;:=&quot;] [INT 7] [NEWLINE]
+[KEYWORD &quot;emit&quot;]  [IDENT &quot;x&quot;] [OP &quot;*&quot;]  [INT 6] [NEWLINE]</pre>
+<p>Tokens aren't a serialized artefact you can dump — they live in memory only.
+The lexer is the first part of <a href="https://github.com/sentrychris/omglang/blob/main/src/compiler.omg">src/compiler.omg</a>.</p>
+<h2 id="stage-2-—-ast">Stage 2 — AST<a class="anchor" href="#stage-2-—-ast" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Tokens get parsed into an abstract syntax tree:</p>
+<pre class="code">Program
+├── Decl(&quot;x&quot;, Int(7))
+└── Emit(BinOp(&quot;*&quot;, Var(&quot;x&quot;), Int(6)))</pre>
+<p>Also memory-only. The parser is the second part of <code>compiler.omg</code>.</p>
+<p>Running <code>omg --check foo.omg</code> stops after parsing and runs the static
+checker (<code>check_file</code> in <code>compiler.omg</code>) across the entry file and every
+imported module, reporting undefined names and static-module export or
+argument-count mismatches without executing the program. When every name
+is right, <code>src/types.omg</code> reads the same trees and reports lines that
+cannot be right because of the kinds of their values.</p>
+<h2 id="stage-3-—-bytecode-omgb">Stage 3 — Bytecode (<code>.omgb</code>)<a class="anchor" href="#stage-3-—-bytecode-omgb" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The compiler walks the AST and emits a flat instruction stream:</p>
+<pre class="code">PushInt(7)
+StoreLocal(&quot;x&quot;)
+Load(&quot;x&quot;)
+PushInt(6)
+Mul
+Emit
+Halt</pre>
+<p>This is what gets written to <code>.omgb</code>. Inspect any compiled program:</p>
+<pre class="code">omg --compile /tmp/trace.omg /tmp/trace.omgb
+omg --disasm /tmp/trace.omgb</pre>
+<p>You'll see the function table at the top (none here), then the code:</p>
+<pre class="code">0000  PushInt(7)
+0001  StoreLocal(&quot;x&quot;)
+0002  Load(&quot;x&quot;)
+0003  PushInt(6)
+0004  Mul
+0005  Emit
+0006  Halt</pre>
+<p>The <code>.omgb</code> file format is read by
+<a href="https://github.com/sentrychris/omglang/blob/main/src/bytecode.omg">src/bytecode.omg</a> and written by
+<code>write_bytecode</code> in <code>compiler.omg</code> — header magic
+<code>OMGB</code>, version <code>0x000200</code>, source-file table, function table (each
+function carries a <code>source_file_idx</code>), instruction stream, then a
+per-instruction source map (<code>(file_idx, line)</code> parallel to the code).
+The last two sections are what give runtime errors their
+<code>File &quot;foo.omg&quot;, line 12, in &lt;fn&gt;</code> traceback context. <code>write_bytecode</code>
+writes into a byte-list buffer using dict-backed tables and an
+<code>O(F log F)</code> merge sort (~11× faster than the earlier quadratic writer).</p>
+<p>Two compiler lowering rules are worth knowing when reading <code>--disasm</code>:</p>
+<ul>
+<li><strong>Syntax ergonomics lower to existing opcodes.</strong> <code>none</code>,
+hex/octal/binary literals, <code>_</code> digit separators, <code>f&quot;...&quot;</code> interpolated
+strings, compound assignment (<code>+=</code>, etc., evaluating index/attribute
+targets once), <code>for k, v in ...</code>, <code>else if</code>, and anonymous inline
+<code>proc(...) { ... }</code> expressions all lower in <code>compiler.omg</code> without
+adding opcodes or bumping <code>BC_VERSION</code>.</li>
+<li><strong>Static top-level import calls compile directly to <code>CALL</code>/<code>TCALL</code>.</strong>
+When an import alias is unconditional at the top level, never
+reassigned, and not shadowed, <code>mod.fn(...)</code> with matching arity emits
+a direct <code>CALL</code> (or <code>TCALL</code> in tail position) instead of a dict lookup
+and <code>CALL_VALUE</code>. Reassigned, shadowed, conditional, or wrong-arity
+calls fall back to <code>ATTR</code> + <code>CALL_VALUE</code>.</li>
+</ul>
+<h2 id="stage-4-option-a-—-run-via-vm">Stage 4 (option A) — Run via VM<a class="anchor" href="#stage-4-option-a-—-run-via-vm" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>If you <code>omg --vm /tmp/trace.omg</code>, this is where execution happens. The VM walks
+the bytecode and updates a value stack:</p>
+<pre class="code">PC  Instr           Stack after
+─── ─────────────── ──────────────────
+0   PushInt(7)      [Int(7)]
+1   StoreLocal(&quot;x&quot;) []          # x := 7 in env
+2   Load(&quot;x&quot;)       [Int(7)]
+3   PushInt(6)      [Int(7), Int(6)]
+4   Mul             [Int(42)]
+5   Emit            []          # prints &quot;42&quot;
+6   Halt            []          # done</pre>
+<h2 id="stage-4-option-b-—-machine-code">Stage 4 (option B) — Machine code<a class="anchor" href="#stage-4-option-b-—-machine-code" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>If you ran <code>omg --build /tmp/trace.omg /tmp/trace</code> instead,
+<a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg"><code>native-x64.omg</code></a> reads the same
+bytecode and writes the executable. It does four things, all in
+memory:</p>
+<p><strong>1. It compiles your program (&quot;managed mode&quot;).</strong> Each proc becomes
+one stretch of x86-64. A value is two machine words, a tag and a
+payload (tag 0 is an integer, 8 a string, and so on), and heap objects
+are reference counted. The bytecode is a stack machine, but the back
+end does not push and pop at run time: it keeps a <em>virtual</em> stack of
+where each operand currently is (a constant, a variable not read yet,
+the register pair RAX:RDX), and only emits an instruction when a value
+actually has to exist. For the trace program that means roughly:</p>
+<pre class="code">PushInt(7)        nothing emitted: &quot;the constant 7&quot; goes on the virtual stack
+StoreLocal(&quot;x&quot;)   mov  qword [x], 7          ; payload
+                  mov  qword [x+8], 0        ; tag: Int
+Load(&quot;x&quot;)         nothing emitted: &quot;the variable x&quot;
+PushInt(6)        nothing emitted: &quot;the constant 6&quot;
+Mul               cmp  qword [x+8], 0        ; is x an Int?
+                  jne  slow                  ; no: call rt_mul, placed after the body
+                  mov  rax, [x]
+                  imul rax, rax, 6
+                  jo   slow                  ; overflow: rt_mul raises
+Emit              call rt_emit
+Halt              leave the main body; the runtime exits with 0</pre>
+<p>Integer arithmetic, shifts and comparisons are done in line like this
+whenever the tags allow, with a call into the runtime as the fallback.
+So are the two things a loop over numbers does most: reading
+<code>list[i]</code>, and writing <code>list[i] := v</code> when neither the new value nor
+the one it replaces is a heap object. In line that is a check that the
+container is a list and the index an Int inside it, then a load or a
+store. A <a href="../../manual/tour/#byte-lists">byte list</a> gets the same
+treatment, with a one-byte load or store and a check that the value
+stored is from 0 to 255; that code sits after the proc's body, a jump
+away, so that the list case stays the straight path. A negative
+index, a dict, a string or an error takes the call.
+Anything bigger (string concatenation, dictionaries, builtins such as
+<code>list_pop</code>, <code>list_truncate</code>, <code>dict_delete</code>, <code>str_find</code>, <code>list_join</code>) is
+always a call into the runtime. Checked 64-bit integer overflow (<code>jo slow</code>),
+NUL-safe UTF-8 strings, and full Unicode <code>chr</code>/<code>ascii</code> are enforced
+consistently across all four execution paths. On <code>try</code>/<code>except</code>,
+<code>rt_unwind_frames</code> walks the frame-pointer chain and releases what the
+unwound managed frames hold, variables and half-done expressions, before
+it transfers control to the handler (<a href="../../manual/runtime/#errors-and-tracebacks">06-runtime.md</a>).</p>
+<p><strong>Each proc is compiled twice.</strong> Those checks cost more than the work
+they guard: <code>acc := acc + xs[i]</code> in a loop asks, every time round,
+whether <code>acc</code> is an Int, whether <code>i</code> is, whether <code>xs</code> is a list or a
+byte list and whether the element is an Int. The answers are nearly always the same
+as last time. So the back end writes two versions of every proc. The
+<em>careful version</em> is the code described so far. The <em>fast version</em> is
+the one a call enters, and it guesses:</p>
+<ul>
+<li>that the operands of arithmetic, shifts, <code>//</code>, <code>%</code> and the ordering
+comparisons are Ints;</li>
+<li>that <code>xs[i]</code>, where the element goes straight into arithmetic or
+into another list, is an Int at a place inside a list or a byte
+list.</li>
+</ul>
+<p>A guess is tested once and then remembered for as long as it stays
+true. A local variable found to hold an Int is not tested again until
+something of unknown kind is assigned to it, and the result of Int
+arithmetic is an Int without looking. A loop is treated as a whole:
+the variables it computes with but never assigns are tested once on
+the way in, and what is known at the top of the loop is checked on the
+way back round only where the body could have changed it. With the
+kinds known, storing an Int over an Int is one instruction, and <code>//</code>
+and <code>%</code> by a constant are a shift, a mask or a divide in line.</p>
+<p>One thing is asked every time and not remembered: whether a container
+is a list or a byte list. The same proc is often handed one and then
+the other (a filter given a picture's bytes on one call and a list of
+wider numbers on the next), so the answer at the top of a loop says
+little about the next call, and the question is one compare of a tag
+that is already in the frame.</p>
+<p>When a guess is wrong (a Float turns up, an index is off the end, an
+addition does not fit in 64 bits) the fast version jumps into the
+careful version <em>at the same point of the same instruction</em>, and the
+careful version does whatever the language says: computes with the
+Float, raises the error. Both versions use the same frame, and the
+fast version keeps every variable in memory exactly as the careful
+one would, so there is nothing to convert on the way. The careful
+version returns to the fast one at the top of the next loop, if what
+that loop takes for granted holds by then. What cannot be reached in
+this way, such as everything in front of the first guess, is left out of
+the careful version.</p>
+<p>This is the loop of <code>total</code> in the fast version, whole:</p>
+<pre class="code">proc total(xs) {                 top:  cmp  [xs.tag], LIST     ; length(xs)
+    alloc acc := 0                     je   len
+    alloc i := 0                       cmp  [xs.tag], BYTES
+    loop i &lt; length(xs) {              jne  careful
+        acc := acc + xs[i]       len:  mov  rcx, [xs]
+        i := i + 1                     mov  rax, [rcx+8]
+    }                                  cmp  [i], rax
+    return acc                         jge  done
+}                                      cmp  [xs.tag], LIST     ; xs[i]
+                                       jne  bytes
+                                       mov  rcx, [xs]
+                                       mov  rsi, [i]
+                                       cmp  rsi, [rcx+8]       ; i inside the list?
+                                       jae  careful
+                                       mov  rdi, [rcx+24]      ; the elements
+                                       add  rsi, rsi           ; two words each
+                                       cmp  qword [rdi+rsi*8+8], 0
+                                       jne  careful            ; the element is not an Int
+                                       mov  rax, [rdi+rsi*8]
+                                 sum:  add  rax, [acc]
+                                       jo   careful            ; does not fit
+                                       mov  [acc], rax
+                                       mov  rax, [i]
+                                       add  rax, 1
+                                       jo   careful
+                                       mov  [i], rax
+                                       jmp  top
+
+                               bytes:  cmp  [xs.tag], BYTES    ; after the proc's body
+                                       jne  careful
+                                       mov  rcx, [xs]
+                                       mov  rsi, [i]
+                                       cmp  rsi, [rcx+8]
+                                       jae  careful
+                                       mov  rdi, [rcx+24]
+                                       movzx rax, byte [rdi+rsi]   ; always an Int
+                                       jmp  sum</pre>
+<p>That is 25 instructions a turn for a list and 27 for a byte list,
+where the careful version runs 44. What is left cannot go without
+knowing more than one proc's code can tell: that <code>i</code> stays inside the
+list, that every element is an Int, that the sum fits.</p>
+<p>How much time that saves depends on the program. Measured against
+the careful version alone, a loop like this one runs 1.7 times as
+fast, a matrix multiplication 1.6 times, and the H.264 decoder in
+<code>tools/video/</code> takes a quarter less time. A big program gains less
+than a small loop because checks that never fail cost a modern
+processor little (<a href="https://github.com/sentrychris/omglang/blob/main/docs/10-video.md#how-fast-it-is">10-video.md</a>).</p>
+<p>Three things follow for anyone writing OMG that has to be quick:</p>
+<ul>
+<li>A loop at the top level of a file is as quick as one in a proc if it
+computes with variables that no proc reads or assigns. A global that a
+proc works with as well is looked up and tested each time, because the
+proc may assign it. Outside of its loops the top level is there once,
+in the careful version: it runs only once.</li>
+<li>A variable that holds an Int everywhere in a loop is cheap. One that
+is sometimes a Float, or a list of Floats, runs the loop in the
+careful version: correct, and no slower than before, but no faster.</li>
+<li>Programs are larger, since most of each proc is there twice: <code>omg</code>
+itself went from 1.5 MB to 2.4 MB when this was new. Setting <code>mg_opt := false</code> in <code>native-x64.omg</code>
+leaves the fast versions out.</li>
+</ul>
+<p>The two versions must agree on everything a program can observe, and
+<code>tests/conformance/numbers.omg</code> exists to catch them disagreeing: its
+loops are given Floats, strings, lists, nothing, zero divisors and
+indexes off the end, part of the way through.</p>
+<p><strong>2. It compiles the runtime (&quot;raw mode&quot;).</strong> The runtime is OMG source
+too (<a href="https://github.com/sentrychris/omglang/tree/main/src/runtime/x64"><code>src/runtime/x64/</code></a>), but in a restricted
+dialect where every value is one untagged machine word and memory and
+the operating system are reached through reserved names such as
+<code>__peek64</code> and <code>__syscall</code>. <code>omg</code> compiles those files to bytecode
+with the ordinary compiler on every build (about 0.1 s), and the back
+end gives that bytecode its low-level meaning. Only the runtime procs
+your program can reach are kept, which is why a program that never
+opens a socket carries no socket code.</p>
+<p><strong>3. It links.</strong> Jumps and calls were emitted against numbered labels,
+and references to data against section offsets. Once all the code
+exists, the distances are filled in. Every address is relative to the
+instruction that uses it, so there are no relocations.</p>
+<p><strong>4. It wraps the result</strong> as an ELF file (Linux) or a PE file
+(Windows): a header, the code, the data, and on Windows a table of the
+<code>kernel32.dll</code> functions the program calls. On Linux there is nothing
+to import: the runtime makes system calls directly.</p>
+<pre class="code">omg --build /tmp/trace.omg /tmp/trace
+/tmp/trace
+# → 42</pre>
+<p>The file is a static executable of about 22 KB, nearly all of it the
+part of the runtime that <code>emit</code> and integer formatting need.</p>
+<p>There is no optimiser in the classical sense: no register allocation
+across statements, no inlining of procs. What makes the code quick is
+the virtual stack, the in-line integer paths, the fast version of each
+proc, and a pre-pass over the bytecode that recognises <code>and</code> / <code>or</code> /
+<code>not</code> patterns and threads jumps. On the project's benchmarks it is several times faster than the
+same program through C, largely because its calls and its integer
+paths are cheaper.</p>
+<h2 id="the-c-route">The C route<a class="anchor" href="#the-c-route" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>--target c</code> (the default where there is no machine code) hands the same bytecode to
+<a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg"><code>native-c.omg</code></a> instead. You can see
+what it writes:</p>
+<pre class="code">bin/omg --emit-c /tmp/trace.omgb /tmp/trace.c
+head -200 /tmp/trace.c</pre>
+<p>(<code>--emit-c</code> takes the <code>.omg</code> source directly too. <code>--emit-js</code> is the
+same thing through the JavaScript back end.)</p>
+<p>You'll see <code>omg_rt.h</code> inlined at the top (providing length-tracked,
+NUL-safe <code>OmgStr</code> strings, checked 64-bit integer arithmetic, and full
+Unicode <code>chr</code>/<code>ascii</code> matching the VM and x86-64 back ends), then
+runtime-injected globals (<code>args</code>, <code>module_file</code>, <code>current_dir</code>), then
+your program — one straight-line block of C:</p>
+<pre class="code">int main(int argc, char **argv) {
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    Value stack[1024];
+    int sp = 0;
+    /* ... cwd / args / module_file setup ... */
+
+    stack[sp++] = omg_int(7LL);                              // PushInt(7)
+    omg_assign(&amp;v_x, stack[--sp]);                           // StoreLocal(&quot;x&quot;)
+    { Value v = v_x; omg_inc(v); stack[sp++] = v; }          // Load(&quot;x&quot;)
+    stack[sp++] = omg_int(6LL);                              // PushInt(6)
+    { Value b = stack[--sp]; Value a = stack[--sp];
+      Value r = omg_mul(a, b); omg_dec(a); omg_dec(b);
+      stack[sp++] = r; }                                     // Mul
+    { Value v = stack[--sp]; omg_emit(v); omg_dec(v); }      // Emit
+    return 0;                                                // Halt
+}</pre>
+<p>(The <code>// ...</code> annotations are added here for clarity; the generated C
+doesn't include them.) Each bytecode op becomes a few lines of C, and
+<code>cc</code> does the rest. The stack is 1024 values long at the top level and
+256 in a proc, or as long as the code needs when that is more: the
+back end follows the code and counts.</p>
+<pre class="code">cc -O2 -w /tmp/trace.c -o /tmp/trace -lm</pre>
+<h2 id="how-long-does-each-stage-take">How long does each stage take?<a class="anchor" href="#how-long-does-each-stage-take" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Measured on one ordinary x86-64 Linux machine; the proportions matter
+more than the numbers.</p>
+<p>For an 80-line program (<code>examples/maze_solver.omg</code>):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>Time</th><th>Output size</th></tr></thead>
+<tbody>
+<tr><td><code>.omg</code> → <code>.omgb</code></td><td>~4 ms</td><td>4.5 KB</td></tr>
+<tr><td><code>omg --build</code></td><td>~0.2 s</td><td>42 KB</td></tr>
+<tr><td><code>omg --build --target c</code></td><td>~1.1 s</td><td>64 KB</td></tr>
+</tbody></table></div>
+<p>For the ~4,600-line <code>compiler.omg</code>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>Time</th><th>Output size</th></tr></thead>
+<tbody>
+<tr><td><code>.omg</code> → <code>.omgb</code></td><td>~60 ms</td><td>~200 KB</td></tr>
+<tr><td><code>omg --build</code></td><td>~0.35 s</td><td>~450 KB</td></tr>
+<tr><td><code>--emit-c</code>, then <code>cc -O3</code></td><td>~23 s</td><td>~950 KB</td></tr>
+</tbody></table></div>
+<p>And for the whole toolchain, <code>omg --build src/omg.omg</code>: about 1.4
+seconds (of which <code>.omg</code> → <code>.omgb</code> takes ~0.1 s after the ~11× speedup
+from the linear-time bytecode writer), against more than two minutes
+through C. Most of the 0.2 s floor of a small build is compiling the
+runtime's source, which happens every time.</p>
+<h2 id="why-bytecode-at-all">Why bytecode at all?<a class="anchor" href="#why-bytecode-at-all" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>You might wonder why the back ends don't work from the AST. Two
+reasons:</p>
+<ol>
+<li><strong>The VM</strong> wants bytecode for dispatch, and it is what runs the REPL
+and every system the machine-code back end does not cover.</li>
+<li><strong>The back ends</strong> are much simpler to write against bytecode (a flat
+instruction stream) than against an AST (a tree with arbitrary
+shape). One compiler feeds four consumers: the VM, x86-64, C and
+JavaScript.</li>
+</ol>
+<p>Bytecode is also a useful distribution format: you can ship <code>.omgb</code>
+files that <code>omg</code> runs with no source required.</p>
+<h2 id="where-each-stage-lives">Where each stage lives<a class="anchor" href="#where-each-stage-lives" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Lexer, parser, code generator, <code>.omgb</code> writer</td><td><code>src/compiler.omg</code></td></tr>
+<tr><td>Where a syntax error is, and hints</td><td><code>src/diagnostics.omg</code></td></tr>
+<tr><td>Bytecode VM</td><td><code>src/vm.omg</code></td></tr>
+<tr><td>Where the time goes</td><td><code>src/profile.omg</code>, <code>os_profile_*</code> in <code>src/runtime/x64/</code></td></tr>
+<tr><td>Bytecode reader for the back ends</td><td><code>src/bytecode.omg</code></td></tr>
+<tr><td>Bytecode → x86-64, ELF, PE</td><td><code>src/backends/native-x64.omg</code></td></tr>
+<tr><td>Bytecode → C</td><td><code>src/backends/native-c.omg</code></td></tr>
+<tr><td>Raw mode → C</td><td><code>src/backends/raw-c.omg</code>, <code>src/runtime/raw_rt.h</code></td></tr>
+<tr><td>Bytecode → JS</td><td><code>src/backends/native-js.omg</code></td></tr>
+<tr><td>Scope analysis shared by the back ends</td><td><code>src/backends/backend.omg</code></td></tr>
+<tr><td>Runtime for machine code</td><td><code>src/runtime/x64/*.omg</code></td></tr>
+<tr><td>C runtime</td><td><code>src/runtime/omg_rt.h</code></td></tr>
+<tr><td>JS runtime</td><td><code>src/runtime/omg_rt.js</code></td></tr>
+<tr><td>The <code>omg</code> command</td><td><code>src/omg.omg</code></td></tr>
+</tbody></table></div>
+<p>A language feature usually touches several of these at once — see
+<a href="../../manual/extending/">05-extending.md</a>.</p>
+<h2 id="read-next">Read next<a class="anchor" href="#read-next" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../../manual/extending/">05-extending.md</a> — add a builtin or opcode and trace it
+through every layer</li>
+<li><a href="../../manual/runtime/">06-runtime.md</a> — what a built program carries with it</li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../architecture/"><span>Before</span>Architecture</a>
+          <a class="then" href="../runtime/"><span>Next</span>The runtimes</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/04-pipeline.md"><code>docs/04-pipeline.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

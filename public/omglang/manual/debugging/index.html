@@ -1,0 +1,547 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Debugging: OMG</title>
+    <meta name="description" content="Read a traceback, find wrong values before the program runs, see where the time goes, use gdb." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/debugging/" />
+    <meta property="og:title" content="Debugging: OMG" />
+    <meta property="og:description" content="Read a traceback, find wrong values before the program runs, see where the time goes, use gdb." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/debugging/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/" aria-current="page">Debugging</a>
+            <ol>
+              <li><a href="#tools-at-each-stage">Tools at each stage</a></li>
+              <li><a href="#common-errors-and-what-they-mean">Common errors and what they mean</a></li>
+              <li><a href="#output-mismatches">Output mismatches</a></li>
+              <li><a href="#crashes-segfaults-asserts">Crashes (segfaults, asserts)</a></li>
+              <li><a href="#performance">Performance</a></li>
+              <li><a href="#when-to-ask">When to ask</a></li>
+              <li><a href="#see-also">See also</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>Debugging</h1>
+        </header>
+<p>When OMG isn't doing what you expect. Diagnostic tools first, common
+problems second.</p>
+<h2 id="tools-at-each-stage">Tools at each stage<a class="anchor" href="#tools-at-each-stage" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>How to peek</th></tr></thead>
+<tbody>
+<tr><td>Source</td><td><code>cat foo.omg</code></td></tr>
+<tr><td>Static check</td><td><code>omg --check foo.omg</code></td></tr>
+<tr><td>Tokens / AST</td><td>(no dump tool yet — read the parser if needed)</td></tr>
+<tr><td>Bytecode</td><td><code>omg --disasm foo.omgb</code> (or <code>foo.omg</code>)</td></tr>
+<tr><td>The same program another way</td><td><code>omg foo.omg</code> against <code>omg --build foo.omg</code>, <code>--target c</code>, <code>--emit-js</code></td></tr>
+<tr><td>C source</td><td><code>omg --emit-c foo.omg foo.c</code></td></tr>
+<tr><td>JS source</td><td><code>omg --emit-js foo.omg foo.js</code></td></tr>
+<tr><td>Native binary</td><td><code>omg --build --debug</code>, then gdb or perf; strace</td></tr>
+<tr><td>Where the time goes</td><td><code>omg --profile foo.omg</code></td></tr>
+</tbody></table></div>
+<p>The most useful tool is the second-last idea in that table turned into
+a habit: <strong>run the program another way</strong>. There are four ways to run
+any OMG program, they share one compiler, and they are required to
+agree. If two of them disagree, the bug is in one of the back ends or
+runtimes and you already know which side to look at. If they all agree
+with each other and not with you, the bug is in the program or in the
+compiler.</p>
+<h3 id="static-checking">Static checking<a class="anchor" href="#static-checking" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Before running a program, run the static checker:</p>
+<pre class="code">omg --check foo.omg</pre>
+<p><code>--check</code> lexes, parses, and analyzes the entry file and every imported
+module without executing anything. It catches typos in variable or
+function names (<code>UndefinedIdentError</code> candidates that would otherwise
+surface only if a branch is reached at run time) as well as missing
+exports or wrong argument counts on static top-level module calls.</p>
+<p>Then it looks at the kinds of values, and reports a line that cannot be
+right:</p>
+<pre class="code">File &quot;shop.omg&quot;, line 12: argument 2 of add() must be Int, not String
+File &quot;shop.omg&quot;, line 15: `-` does not work for List and Int
+File &quot;shop.omg&quot;, line 21: Basket has no field or method 'totl'</pre>
+<p>It works out what each variable can hold from everything that is stored
+into it, and from <a href="../../manual/tour/#types-where-you-want-them">types</a>
+where they are written. Where it does not know, it says nothing, so a
+report is worth reading: the line fails every time it runs (or it puts
+something into a <code>[Int]</code> that is no Int, which nothing tests later).
+The more parameters have a type, the more it finds.</p>
+<p>A syntax error comes with its line, the column (<code>12:18</code> is line 12,
+column 18, counted in characters) and often a hint. Errors further down
+are shown as well, so that one run is enough to mend several. When a <code>}</code>
+is missing, look at the second marker: it points at the <code>{</code> that was
+left open, judging by how the lines are indented.</p>
+<h3 id="disassembling-bytecode">Disassembling bytecode<a class="anchor" href="#disassembling-bytecode" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">omg --compile foo.omg foo.omgb
+omg --disasm foo.omgb
+# Or feed a .omg directly — disasm runs the compiler in-process:
+omg --disasm foo.omg</pre>
+<p>You'll get the function table at the top, then the linear instruction stream:</p>
+<pre class="code"># functions
+FUNC __mod_1__add (a, b) @ 89
+FUNC __mod_1__multiply (a, b) @ 101
+# code
+0000  PushInt(7)
+0001  StoreLocal(&quot;x&quot;)
+0002  Load(&quot;x&quot;)
+...</pre>
+<p>Each line is <code>&lt;pc&gt;  &lt;opname&gt;(&lt;args&gt;)</code>. If your program is misbehaving,
+disasm is usually the first place to look.</p>
+<h3 id="looking-at-a-machine-code-executable">Looking at a machine-code executable<a class="anchor" href="#looking-at-a-machine-code-executable" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Every executable for Linux has the names of its procs in it: <code>gdb -p</code>
+shows who called whom in a program that hangs, <code>perf report</code> where the time
+goes, and <code>nm foo</code> lists them. Your procs are <code>omg:add</code> there, those of the
+runtime <code>rt_add</code>. That is about 90 KB for <code>omg</code> itself, with its 2,300 procs;
+<code>strip foo</code> takes it away again.</p>
+<p><code>omg --build --debug</code> (or <code>-g</code>) puts debug information into an
+executable for Linux, on x86-64 or ARM, and for Windows: which code belongs
+to which line, where the variables are, how to find the way back from any
+instruction, and for Windows the names of the procs too. The code is the same as without, and nothing of
+it is loaded when the program runs; the file is larger by about a third
+for a small program.</p>
+<pre class="code">omg --build --debug foo.omg foo
+gdb -x scripts/gdb-omg.py ./foo   # lines, variables, calls
+perf record -g ./foo              # then: perf report
+objdump -dl foo | less            # the machine code, with lines
+strace ./foo                      # every system call the program makes</pre>
+<p>In gdb, name a proc or a line and go on from there:</p>
+<pre class="code">(gdb) break add
+(gdb) run
+Breakpoint 1, add (a=1, b=10) at foo.omg:18
+18          alloc sum := a + b
+(gdb) bt
+#0  add (a=1, b=10) at foo.omg:18
+#1  0x0000000000401abf in walk (n=5) at foo.omg:34
+#2  0x0000000000400a5e in &lt;top-level&gt; () at foo.omg:40
+#3  0x0000000000400108 in _start ()
+(gdb) print names
+$1 = [&quot;Ada&quot;, 3, 2.5, true, none, [1, [2]]]</pre>
+<p><code>next</code>, <code>step</code>, <code>finish</code>, <code>up</code>, <code>info locals</code> and <code>info args</code> work as in
+a C program. A method is <code>break 'Dog.speak'</code>. The rest of what to know:</p>
+<ul>
+<li><a href="https://github.com/sentrychris/omglang/blob/main/scripts/gdb-omg.py"><code>scripts/gdb-omg.py</code></a> is what shows values as
+in the source. Without it gdb shows their parts, <code>{kind = Int, int = 1}</code>,
+and <code>print names.list-&gt;items[2]</code> looks into them.</li>
+<li>A variable of the top level that no proc uses belongs to <code>&lt;top-level&gt;</code>:
+from inside a proc, go <code>up</code> to there before <code>print</code> finds it.</li>
+<li>gdb reads expressions as C, on the parts: write <code>total.int == 3</code> in a
+condition, not <code>total == 3</code>. Assigning to a variable is not safe:
+nothing counts the reference, and a loop may have a copy in a register.</li>
+<li><code>return f(x)</code> replaces the frame of the proc that says it, so that proc
+is missing from the calls.</li>
+<li>The runtime's procs have names (<code>rt_add</code>) and no lines. perf shows
+yours as <code>omg:add</code>.</li>
+<li>A global of an imported module has its plain name if no other has it.</li>
+<li>On another computer, or for ARM in the emulator:
+<code>qemu-aarch64 -g 1234 ./foo</code> waits for <code>gdb-multiarch ./foo</code> with
+<code>target remote :1234</code>, and then it is <code>continue</code> in place of <code>run</code>.</li>
+<li>On Windows it is the same with a gdb that has Python in it, which the
+toolchains of MinGW-w64 bring along (WinLibs, MSYS2). Visual Studio and
+WinDbg do not read this kind of debug information. It has been tried with
+gdb for Windows on programs in Wine, not on Windows itself.</li>
+<li><code>step</code> at <code>a + b</code> goes to the next line and not into the runtime, whose
+procs have names and no lines.</li>
+<li>For macOS there is no debug information yet, and <code>--target c</code> has
+its own way: <a href="#inspecting-generated-c">below</a>.</li>
+</ul>
+<p><code>strace</code> is the quick one. An executable built by <code>omg</code> makes its
+system calls itself, so the trace is exactly what the runtime did:
+which file it tried to open, what it wrote, how it exited.</p>
+<p>The code is laid out with the entry code first, then the program's
+procs, then the runtime procs it uses. In practice, when a built
+program misbehaves and the interpreted one does not, it is often quicker
+to shrink the program (see <a href="#crashes-segfaults-asserts">Crashes</a>) than to
+read disassembly.</p>
+<h3 id="inspecting-generated-c">Inspecting generated C<a class="anchor" href="#inspecting-generated-c" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The C route gives you something readable for the same bytecode:</p>
+<pre class="code">omg --emit-c foo.omg /tmp/foo.c     # a .omgb works as input too
+less /tmp/foo.c</pre>
+<p>The runtime header is at the top (a few thousand lines) — skip past
+it. Each generated proc starts with:</p>
+<pre class="code">static Value omg_pN(Value *captured, int cap_count, int argc,
+                    Value omg_a0, Value omg_a1, ...) {</pre>
+<p>Each bytecode instruction is a small block — usually a <code>{ ... }</code> scope
+that pops, computes, and pushes. There are no per-instruction comments in
+the generated C, so to map a C line back to a bytecode op, run <code>--disasm</code>
+in parallel and match patterns by hand. A program built with
+<code>--target c</code> has symbols, so <code>gdb</code>, <code>valgrind</code> and <code>perf</code> all work on
+it in the usual way.</p>
+<h2 id="common-errors-and-what-they-mean">Common errors and what they mean<a class="anchor" href="#common-errors-and-what-they-mean" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="reading-a-traceback">Reading a traceback<a class="anchor" href="#reading-a-traceback" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Every uncaught runtime error prints a Python-style traceback to stderr:</p>
+<pre class="code">Traceback (most recent call last):
+  File &quot;/abs/path/main.omg&quot;, line 17, in &lt;top-level&gt;
+  File &quot;/abs/path/main.omg&quot;, line 13, in outer
+  File &quot;/abs/path/main.omg&quot;, line 8, in middle
+  File &quot;/abs/path/main.omg&quot;, line 4, in inner
+IndexError: index 5 out of range for length 0</pre>
+<p>Frames are listed most-recent-call-<em>last</em> (Python convention). The
+final <code>File ... in &lt;fn&gt;</code> line is the call site where the error fired;
+the lines above it are the chain that led there. Names show the
+<strong>bare</strong> source name — <code>__mod_N__</code> module-mangling is stripped for
+display.</p>
+<p>A program that was built, a <code>.omgb</code> and generated C and JavaScript name
+their files from the folder of the program's own: <code>main.omg</code>,
+<code>../lib/shapes.omg</code>, <code>std/json.omg</code>. So they do not tell others where they
+were made, and are the same bytes whoever builds them. <code>omg --build --debug</code>
+keeps whole paths, by which gdb finds the files.</p>
+<p>A few quirks:</p>
+<ul>
+<li><strong>Tail calls</strong> (<code>return foo(...)</code>) reuse the caller's frame slot, so
+TCO chains collapse to a single frame with the innermost callee's
+name. Match this against Python's missing trampoline frames if you
+expected to see all of them.</li>
+<li><strong>Caught exceptions</strong> print no traceback — only the final, uncaught
+one does. The trace itself goes to stderr, so <code>... 2&gt;/dev/null</code>
+hides it while preserving any <code>emit</code> output.</li>
+<li><strong>Errors that go on</strong> show where they began, also when they came through
+<code>finally</code>, past an <code>except</code> for other kinds or were raised again with
+<code>raise()</code>. <code>raise(err)</code> makes a new error, whose trace begins there.</li>
+<li><strong>REPL chunks</strong> show <code>File &quot;&lt;repl&gt;&quot;, line N</code> — <code>&lt;repl&gt;</code> is a
+placeholder because the chunk wasn't read from disk.</li>
+<li><strong>Empty source map</strong> (hand-built bytecode) falls back to a bare
+<code>Kind: message</code> line with no <code>File ...</code> prefix.</li>
+</ul>
+<h3 id="undefinedidenterror-foo"><code>UndefinedIdentError: foo</code><a class="anchor" href="#undefinedidenterror-foo" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The name <code>foo</code> was referenced but never bound.</p>
+<p>Common causes:</p>
+<ul>
+<li>Typo in name</li>
+<li><code>foo := value</code> (assignment) instead of <code>alloc foo := value</code> (declaration)</li>
+<li>Missing <code>import</code> for a module function</li>
+</ul>
+<p>The traceback's last <code>File</code> line tells you exactly which expression
+referenced <code>foo</code> — start there.</p>
+<p>Every way of running raises this, built executables included. A name that is only declared on a
+path that did not run, such as an <code>alloc</code> inside an <code>if</code>, is undefined
+too. Run <code>omg --check foo.omg</code> to catch typos and undefined names
+statically across every branch before executing the program.</p>
+<h3 id="syntaxerror-foo-is-used-in-a-nested-proc-before-the-enclosing-proc-declares-it"><code>SyntaxError: 'foo' is used in a nested proc before the enclosing proc declares it</code><a class="anchor" href="#syntaxerror-foo-is-used-in-a-nested-proc-before-the-enclosing-proc-declares-it" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>A nested proc captures the variables that exist where it is written.
+<code>foo</code> is declared by the enclosing proc, but further down, so the
+closure could never see it. Move the <code>alloc foo</code> (or the sibling
+<code>proc foo</code>) above the nested proc.</p>
+<h3 id="runtimeerror-maximum-recursion-depth-exceeded"><code>RuntimeError: maximum recursion depth exceeded</code><a class="anchor" href="#runtimeerror-maximum-recursion-depth-exceeded" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The program ran out of native stack. It is catchable. Machine code has a
+64 MiB stack, good for several hundred thousand nested calls; the VM
+(<code>omg --vm</code>) keeps its frames on the heap and has no such limit. To go
+deeper, turn the recursion into a loop or a tail call (<code>return f(...)</code> replaces the frame instead of adding one).</p>
+<h3 id="builtin-foo--errors-or-undefinedidenterror-foo-for-a-builtin-you-just-added"><code>builtin 'foo' ...</code> errors, or <code>UndefinedIdentError: foo</code>, for a builtin you just added<a class="anchor" href="#builtin-foo--errors-or-undefinedidenterror-foo-for-a-builtin-you-just-added" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>One of the places a builtin has to be registered was missed: the
+compiler's allowlist (<code>cc_builtins</code> in <code>compiler.omg</code>), the runtime's
+<code>rt_bi_init</code> table, or one of the back ends. Which symptom you get
+depends on which. <a href="../../manual/extending/">05-extending.md</a> lists all of
+them under &quot;Adding a new builtin&quot;.</p>
+<h3 id="keyerror-key-foo-not-found"><code>KeyError: &quot;Key 'foo' not found&quot;</code><a class="anchor" href="#keyerror-key-foo-not-found" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>You did <code>dict[&quot;foo&quot;]</code> (or <code>dict.foo</code>) on a dict that doesn't have that key.</p>
+<p>If this happens during <em>code generation</em> (<code>omg --build</code> or <code>--emit-c</code>
+errors out with this), it usually means the back end doesn't recognize
+an instruction or builtin in the bytecode. Run <code>--disasm</code> to see what's
+there.</p>
+<h3 id="typeerror-cannot-order-compare-these-values"><code>TypeError: cannot order-compare these values</code><a class="anchor" href="#typeerror-cannot-order-compare-these-values" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>&lt;</code>/<code>&lt;=</code>/<code>&gt;</code>/<code>&gt;=</code> only work on numbers (any of int/float) and on string-vs-string.
+Comparing a string with a number, or any other type combination, errors.</p>
+<h3 id="zerodivisionerror"><code>ZeroDivisionError</code><a class="anchor" href="#zerodivisionerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Self-explanatory. Catchable with try/except if you'd rather handle than crash.</p>
+<h3 id="indexerror-index-n-out-of-range-for-length-l"><code>IndexError: index N out of range for length L</code><a class="anchor" href="#indexerror-index-n-out-of-range-for-length-l" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>List/string index past the end (or negative beyond <code>-len</code>).</p>
+<h3 id="assertionerror-assertion-failed"><code>AssertionError: assertion failed</code><a class="anchor" href="#assertionerror-assertion-failed" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>A <code>facts</code> statement evaluated to false.</p>
+<h3 id="errors-from-omg---build-itself">Errors from <code>omg --build</code> itself<a class="anchor" href="#errors-from-omg---build-itself" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>A message starting <code>native-x64:</code> means the back end met bytecode it
+could not translate. For your own programs that is a bug in the back
+end; report it with the program. For the runtime's source
+(<code>src/runtime/x64/</code>) it usually means raw-mode rules were broken: a
+list, a <code>try</code>, an unknown <code>__name</code>, or a proc with 500 or more locals.</p>
+<p>With <code>--target c</code>, if <code>cc</code> emits a warning it's almost always a false
+positive, and <code>-w</code> suppresses them. If <code>cc</code> actually <em>errors</em>, that's
+a bug in <code>native-c.omg</code> or <code>omg_rt.h</code> — the generated C should always
+compile cleanly. To get cc's stderr:</p>
+<pre class="code">omg --emit-c foo.omg /tmp/foo.c
+cc -O2 /tmp/foo.c -o /tmp/foo -lm   # no -w; see all warnings</pre>
+<h2 id="output-mismatches">Output mismatches<a class="anchor" href="#output-mismatches" aria-hidden="true" tabindex="-1">#</a></h2>
+<blockquote>
+<p>&quot;It runs, but the built program prints something different.&quot;</p>
+</blockquote>
+<h3 id="first-confirm-its-actually-different">First: confirm it's actually different<a class="anchor" href="#first-confirm-its-actually-different" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">omg --build foo.omg /tmp/foo
+diff &lt;(omg foo.omg 2&gt;&amp;1) &lt;(/tmp/foo 2&gt;&amp;1)</pre>
+<p>Both must produce identical output for any program. Add the third
+opinion to see which side is wrong:</p>
+<pre class="code">omg --build foo.omg /tmp/foo_c --target c &amp;&amp; /tmp/foo_c
+omg --emit-js foo.omg /tmp/foo.js &amp;&amp; node /tmp/foo.js</pre>
+<h3 id="likely-causes">Likely causes<a class="anchor" href="#likely-causes" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><strong>A real difference between runtimes.</strong> Each runtime implements the
+builtins separately. Reduce the program to the one call that
+differs; that is the bug report, and the line to add to
+<code>tests/conformance/</code>.</li>
+<li><strong>Float formatting</strong>: all runtimes print the same text for the same
+number: the fewest digits that read back exactly. <code>pow</code>, <code>log</code> and the
+trigonometric functions can differ in the last digit between the
+machine-code runtime (x87), a C library and a JavaScript engine.</li>
+<li><strong>Path resolution</strong>: relative paths get joined with <code>current_dir</code>. If
+the program runs from a different cwd in one path vs the other, paths
+resolve differently. See <a href="../../manual/runtime/#file-io-and-path-resolution">06-runtime.md#file-io-and-path-resolution</a>.</li>
+<li><strong><code>args[0]</code></strong>: under <code>omg foo.omg</code> it is the absolute path of
+<code>foo.omg</code>; in a built executable it is the path the executable was
+started with.</li>
+</ul>
+<h2 id="crashes-segfaults-asserts">Crashes (segfaults, asserts)<a class="anchor" href="#crashes-segfaults-asserts" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A segfault in a built program is a bug in a back end or its runtime,
+never in your program: OMG code cannot touch memory directly.</p>
+<h3 id="reproduce-minimally">Reproduce minimally<a class="anchor" href="#reproduce-minimally" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Cut the program down until the crash disappears, then add back the
+smallest piece that reintroduces it. Run each step interpreted too
+(<code>omg --vm foo.omg</code>), and with <code>--target c</code> if you have a C compiler: a
+crash that happens only one way points at that back end.</p>
+<h3 id="in-the-machine-code-runtime">In the machine-code runtime<a class="anchor" href="#in-the-machine-code-runtime" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Most crashes there come from reference counts:</p>
+<ul>
+<li>a value used after its last count was given back (use-after-free),</li>
+<li>a count given back twice,</li>
+<li>a runtime proc that kept an argument without taking a count.</li>
+</ul>
+<p>gdb on a program built with <code>--debug</code> says which runtime proc it died
+in and which line of the program led there. <code>strace</code> shows whether that
+was in the middle of a system call or between two. For a bug in a runtime proc, the fastest probe is
+often a temporary <code>os_die(&quot;got here&quot;)</code> in the raw-mode source and a
+rebuild, which takes a fraction of a second.</p>
+<h3 id="in-a-c-build">In a C build<a class="anchor" href="#in-a-c-build" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The same mistakes have C names:</p>
+<ul>
+<li>Missing <code>omg_inc</code> after pushing an existing value (use-after-free)</li>
+<li>Forgetting <code>omg_dec</code> on a popped-and-discarded value (slow leak, then OOM)</li>
+<li>Using <code>=</code> instead of <code>omg_assign</code> for STORE (leaks the previous occupant)</li>
+</ul>
+<p>Run under valgrind:</p>
+<pre class="code">omg --build foo.omg foo --target c
+valgrind --error-exitcode=1 ./foo</pre>
+<h2 id="performance">Performance<a class="anchor" href="#performance" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="measuring">Measuring<a class="anchor" href="#measuring" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>omg --profile</code> runs a program as <code>omg</code> does and says where the time
+went, when it is over or stopped with Ctrl-C. It works on Linux and
+Windows on x86-64, and needs no other program:</p>
+<pre class="code">omg --profile foo.omg [args...]</pre>
+<pre class="code">0.217 s of the processor in 0.224 s, 885 samples
+
+   self  with calls  proc
+  61.3%       61.3%  shortest  (foo.omg:14)
+  30.5%       38.1%  load  (foo.omg:3)
+
+   self  line
+  40.2%  foo.omg:19  if dist[k] &lt; best and not done[k] {
+  ...
+
+   time  in the runtime, for
+   9.6%  has_key
+   7.6%  read_file</pre>
+<ul>
+<li><strong>self</strong> is the time in a proc's own code and in the runtime for it:
+<code>append</code>, <code>has_key</code>, comparing texts, giving memory back. <strong>with calls</strong>
+adds the procs of your program that it called.</li>
+<li>A proc that ends in <code>return other(...)</code> hands over to it, so <code>other</code>
+counts as called by the caller of the first.</li>
+<li>The third table takes the runtime's part of that and says for what.</li>
+<li>Only time of the processor counts, not what the program waited for a
+file, a network or a <code>sleep_ms</code>. A program that does very little at a
+time between two waits is hard to place; what cannot be placed is given
+as a sum at the top.</li>
+<li>The program is asked every millisecond, at first four times as often.
+In a run of a tenth of a second the figures are good to a few percent
+of the whole, in a longer one to less.</li>
+<li>A line of the source can stand for the one next to it: the processor
+is asked between two instructions and works on several at a time.</li>
+</ul>
+<p>The report goes to standard error, and the exit code is the program's.
+<code>omg --profile --stacks out.txt foo.omg</code> also writes every stack of
+calls with its time in microseconds, one in a line, which
+<a href="https://www.speedscope.app">speedscope</a> and <code>flamegraph.pl</code> turn into a
+picture.</p>
+<p>For how long a finished program takes, build it and use <code>time ./foo</code> or
+<code>perf stat ./foo</code>. Compare two versions by the best of several runs.</p>
+<p>Where the time goes in a built program:</p>
+<ul>
+<li>Calls into the runtime: string building, dictionaries (attribute
+access included), slices, indexing anything but a list by a number</li>
+<li>Reference count updates</li>
+<li><code>emit</code> (formatting and a system call per line; don't <code>emit</code> in hot loops)</li>
+</ul>
+<p>Integer arithmetic, shifts, comparisons, local variables, reading and
+writing the elements of a list of numbers, and calls between your own
+procs are compiled in line and are cheap.</p>
+<h3 id="common-perf-wins">Common perf wins<a class="anchor" href="#common-perf-wins" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Pattern</th><th>Better</th></tr></thead>
+<tbody>
+<tr><td>Lots of <code>emit</code> in a loop</td><td>collect lines in a list, <code>list_join(lines, &quot;\n&quot;)</code>, emit once</td></tr>
+<tr><td>Deep recursion</td><td>rewrite as <code>loop</code> if the call isn't tail-recursive</td></tr>
+<tr><td>Tail-recursive function</td><td>already optimized — make sure the recursive call is the last thing in the function</td></tr>
+<tr><td>A dict used as an array</td><td>use a list: a dict looks each key up</td></tr>
+</tbody></table></div>
+<h3 id="the-toolchain-no-longer-rebuilds-to-the-same-bytes">The toolchain no longer rebuilds to the same bytes<a class="anchor" href="#the-toolchain-no-longer-rebuilds-to-the-same-bytes" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">$ tests/rebuild.sh
+  ✗ a second rebuild is byte-identical</pre>
+<p><code>omg</code> building its own source did not reproduce itself. Something in
+the chain compiler → back end → runtime now behaves differently when
+built by itself than when built by its predecessor. To find it:</p>
+<pre class="code">scripts/build.sh &amp;&amp; cp bin/omg /tmp/omg-a
+scripts/build.sh &amp;&amp; cmp bin/omg /tmp/omg-a</pre>
+<p>If they differ, compare the two compilers on one input, which narrows
+it to the compiler or to the back end:</p>
+<pre class="code">/tmp/omg-a --compile src/compiler.omg /tmp/a.omgb
+bin/omg    --compile src/compiler.omg /tmp/b.omgb
+cmp /tmp/a.omgb /tmp/b.omgb &amp;&amp; echo &quot;the compiler is fine: look at the back end&quot;</pre>
+<p>A frequent cause is anything that depends on the order of a dict's
+keys, or on an address.</p>
+<h3 id="binomg-is-broken-and-cannot-rebuild-itself"><code>bin/omg</code> is broken and cannot rebuild itself<a class="anchor" href="#binomg-is-broken-and-cannot-rebuild-itself" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>bin/</code> is checked in, so the previous toolchain is one command away:</p>
+<pre class="code">git checkout HEAD -- bin/
+scripts/build.sh</pre>
+<p><code>build.sh</code> only replaces <code>bin/omg</code> after both stages of the build have
+succeeded, so this is rarely needed.</p>
+<h2 id="when-to-ask">When to ask<a class="anchor" href="#when-to-ask" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Output mismatch between two ways of running, with a small repro: file an issue.</li>
+<li><code>cc</code> warning that looks legit: file an issue.</li>
+<li>Anything that says <code>VmInvariant</code>: definitely a bug, file an issue.</li>
+<li>&quot;How do I do X in OMG&quot;: <a href="../../manual/tour/">03-language-tour.md</a> first;
+if you can't find it there, check the <a href="https://github.com/sentrychris/omglang/tree/main/examples">examples/</a> directory.</li>
+</ul>
+<h2 id="see-also">See also<a class="anchor" href="#see-also" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../../manual/extending/">05-extending.md</a> — when the bug is &quot;missing feature&quot;</li>
+<li><a href="../../manual/runtime/">06-runtime.md</a> — when the bug is in a runtime</li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../toolchain/"><span>Before</span>What each part is for</a>
+          <a class="then" href="../packages/"><span>Next</span>Packages</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/07-debugging.md"><code>docs/07-debugging.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

@@ -1,0 +1,507 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Extending the compiler: OMG</title>
+    <meta name="description" content="Add a built-in function, an instruction or new syntax." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/extending/" />
+    <meta property="og:title" content="Extending the compiler: OMG" />
+    <meta property="og:description" content="Add a built-in function, an instruction or new syntax." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/extending/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/" aria-current="page">Extending the compiler</a>
+            <ol>
+              <li><a href="#the-lockstep-rule">The lockstep rule</a></li>
+              <li><a href="#1-adding-a-new-builtin">1. Adding a new builtin</a></li>
+              <li><a href="#2-adding-a-new-opcode">2. Adding a new opcode</a></li>
+              <li><a href="#3-adding-a-new-syntax-form">3. Adding a new syntax form</a></li>
+              <li><a href="#common-pitfalls-across-all-three">Common pitfalls across all three</a></li>
+              <li><a href="#a-worked-example">A worked example</a></li>
+              <li><a href="#read-next">Read next</a></li>
+            </ol>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>Extending the compiler</h1>
+        </header>
+<p>Three kinds of changes, in increasing difficulty:</p>
+<ol>
+<li><strong>New builtin</strong> — easiest. Pure addition.</li>
+<li><strong>New opcode</strong> — medium. Touches every layer but the surface is small.</li>
+<li><strong>New syntax form</strong> — biggest. Parser + compiler, and often an opcode.</li>
+</ol>
+<p>The golden rule: <strong>a feature exists once per way of running a
+program</strong>. There is one compiler, but four things execute what it
+produces (the VM, machine code, C, JavaScript), and each has to learn
+the feature. The conformance corpus runs every program every way, so
+a missed one fails the tests.</p>
+<h2 id="the-lockstep-rule">The lockstep rule<a class="anchor" href="#the-lockstep-rule" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>What</th><th>Where it has to go</th></tr></thead>
+<tbody>
+<tr><td>Syntax (lexer, parser, code generation)</td><td><code>compiler.omg</code> only</td></tr>
+<tr><td>Opcode numbers, format version</td><td>the tables in <code>compiler.omg</code>, <code>vm.omg</code> and <code>bytecode.omg</code></td></tr>
+<tr><td>What an opcode does</td><td><code>vm.omg</code> (<code>step_inner</code>), <code>native-x64.omg</code> (<code>mg_body</code>, and <code>pp_depths</code> for its effect on the stack), <code>native-c.omg</code> (<code>emit_c_for_instr</code>), <code>native-js.omg</code> (<code>push_value</code> or <code>write_instruction</code>, and <code>STACK_EFFECTS</code> in <code>backend.omg</code>)</td></tr>
+<tr><td>A builtin's name</td><td>the <code>cc_builtins</code> list in <code>compiler.omg</code></td></tr>
+<tr><td>A builtin's behaviour</td><td><code>runtime/x64/builtins.omg</code> (a <code>bi_</code> proc and a line in <code>rt_bi_init</code>); <code>omg_rt.h</code> (the function, <code>omg_call_builtin</code>) with <code>emit_builtin</code> in <code>native-c.omg</code>; <code>omg_rt.js</code> with <code>JS_BUILTINS</code> in <code>native-js.omg</code></td></tr>
+<tr><td>What the editor says about a builtin</td><td><code>vscode/server/src/builtins.ts</code> (its hover text and argument counts) and the builtin name list in <code>vscode/syntaxes/omg.tmLanguage.json</code>; <code>npm test</code> in <code>vscode/</code> fails until both match <code>cc_builtins</code></td></tr>
+</tbody></table></div>
+<p>Two things are <em>not</em> duplicated and need changing in one place only:
+how names resolve in generated code (<code>backend.omg</code>, shared by the back
+ends) and how a <code>.omgb</code> is read back for them (<code>bytecode.omg</code>).</p>
+<p>The VM has no builtins of its own. <code>vm.omg</code> passes a builtin call on
+with <code>call_builtin(name, args)</code> to the runtime of whatever is running
+it, so <code>omg foo.omg</code> gets a new builtin as soon as <code>omg</code> has been
+rebuilt on a runtime that has it.</p>
+<p>After any change, run:</p>
+<pre class="code">scripts/build.sh
+tests/run.sh</pre>
+<p><code>build.sh</code> builds the toolchain twice, the second time with the result
+of the first, so a change that breaks the compiler or a back end
+usually stops right there. <code>tests/run.sh</code> then runs the conformance
+corpus every way.</p>
+<h3 id="the-bootstrap-rule">The bootstrap rule<a class="anchor" href="#the-bootstrap-rule" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>omg</code> is built by the <code>omg</code> that is already in <code>bin/</code>. So the
+toolchain's own source (<code>src/*.omg</code>, <code>src/backends/</code>, <code>src/runtime/x64/</code>)
+may only use what that existing binary understands. Adding a feature
+and using it inside the compiler are therefore two steps:</p>
+<ol>
+<li>Add the feature, rebuild, run the tests, commit <code>src/</code> and the
+rebuilt <code>bin/</code>.</li>
+<li>Now the checked-in <code>omg</code> knows it, and the toolchain's source may
+use it.</li>
+</ol>
+<p>The frozen Rust runtime in <code>rust/</code> is not part of the lockstep. It
+does not learn new features.</p>
+<hr />
+<h2 id="1-adding-a-new-builtin">1. Adding a new builtin<a class="anchor" href="#1-adding-a-new-builtin" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>We'll add <code>square(x)</code> — returns <code>x * x</code>.</p>
+<h3 id="step-a-—-compiler-allowlist">Step A — Compiler allowlist<a class="anchor" href="#step-a-—-compiler-allowlist" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Add to the <code>cc_builtins</code> list in <a href="https://github.com/sentrychris/omglang/blob/main/src/compiler.omg">src/compiler.omg</a>
+(don't forget the comma if it's not the last element):</p>
+<pre class="code" data-omg>alloc cc_builtins := [
+    &quot;chr&quot;, &quot;ascii&quot;, &quot;hex&quot;, &quot;binary&quot;, &quot;length&quot;, &quot;read_file&quot;,
+    ...
+    &quot;dict_delete&quot;, &quot;list_pop&quot;, &quot;list_truncate&quot;, &quot;list_join&quot;, &quot;str_find&quot;,
+    ...
+    &quot;square&quot;
+]</pre>
+<p>This tells the compiler that calls to <code>square(...)</code> should compile to
+<code>BUILTIN(&quot;square&quot;, argc)</code> rather than a regular function call.</p>
+<p><code>square</code> takes one argument, which is what the compiler assumes. A builtin
+that takes another number, or a varying one, also needs an entry in
+<code>cc_builtin_counts</code>, a little further down in the same file. A call with
+any other number of arguments raises TypeError when it is reached.</p>
+<h3 id="step-b-—-the-machine-code-runtime">Step B — The machine-code runtime<a class="anchor" href="#step-b-—-the-machine-code-runtime" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Add the implementation to
+<a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/x64/builtins.omg">src/runtime/x64/builtins.omg</a>. This
+file is raw-mode OMG (<a href="../../manual/runtime/">06-runtime.md</a>): each argument
+arrives as two words, its tag and its payload, and the proc returns a
+payload after putting the result's tag in <code>rt_tag</code>:</p>
+<pre class="code" data-omg>proc bi_square(t, v) {
+    if t == T_INT {
+        rt_tag := T_INT
+        return v * v
+    }
+    if t == T_FLOAT {
+        rt_tag := T_FLOAT
+        return __fmul(v, v)
+    }
+    return rt_type_error(&quot;square() expects one number&quot;)
+}</pre>
+<p>The name is the contract: for <code>BUILTIN(&quot;square&quot;, 1)</code> the back end
+looks for a proc called <code>bi_square</code> (or <code>bi_square_1</code>, when a builtin
+takes a varying number of arguments — see <code>bi_list_pop_1</code> /
+<code>bi_list_pop_2</code> or <code>bi_str_find_2</code> / <code>bi_str_find_3</code> in <code>builtins.omg</code>).
+Nothing needs adding to <code>native-x64.omg</code>.</p>
+<p>Then register it in <code>rt_bi_init</code>, in the same file, so that
+<code>call_builtin(&quot;square&quot;, ...)</code> finds it. That is how the VM reaches it:</p>
+<pre class="code" data-omg>rt_bi_add(&quot;square&quot;, bi_square, 1)</pre>
+<p>(Raw-mode <code>*</code> wraps on overflow. A real <code>square</code> would check for it
+the way <code>rt_mul</code> does; this one keeps the example short.)</p>
+<h3 id="step-c-—-the-c-runtime">Step C — The C runtime<a class="anchor" href="#step-c-—-the-c-runtime" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Add the implementation to <a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/omg_rt.h">src/runtime/omg_rt.h</a>:</p>
+<pre class="code">static Value omg_builtin_square(Value v) {
+    if (v.tag == OMG_INT)   return omg_int(v.v.i * v.v.i);
+    if (v.tag == OMG_FLOAT) return omg_float(v.v.f * v.v.f);
+    omg_panic(&quot;TypeError&quot;, &quot;square() expects one number&quot;);
+    return omg_none(); /* unreachable */
+}</pre>
+<p>(As in Step B, a real integer builtin would check for signed 64-bit
+overflow with <code>__builtin_mul_overflow</code> and raise <code>ValueError</code>, matching
+the other three runtimes.)</p>
+<p>Also add it to <code>omg_call_builtin</code>'s switch (used by reflective dispatch):</p>
+<pre class="code">if (strcmp(n, &quot;square&quot;) == 0)         return omg_builtin_square(a[0]);</pre>
+<p>And a case in <code>emit_builtin</code> in <a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg">src/backends/native-c.omg</a>:</p>
+<pre class="code" data-omg>if name == &quot;square&quot; and argc == 1 { return emit_builtin1(&quot;omg_builtin_square&quot;) }</pre>
+<h3 id="step-d-—-the-js-runtime">Step D — The JS runtime<a class="anchor" href="#step-d-—-the-js-runtime" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The same two things, or the builtin will be missing in the playground
+and from <code>omg --emit-js</code>: a function in
+<a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/omg_rt.js">src/runtime/omg_rt.js</a>, named <code>omg_</code> and the name
+of the builtin, and a line in the table <code>JS_BUILTINS</code> in
+<a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-js.omg">src/backends/native-js.omg</a> that says how
+many arguments it takes. An Int comes as a Number, or as a BigInt beyond
+±(2^53 - 1), and has to be given back like that: <code>omg_mul(v, v)</code> does it for
+you, and <code>omg_int_of</code> makes an Int of any BigInt. A Float is an <code>OmgFloat</code>.</p>
+<h3 id="step-e-—-rebuild-and-verify">Step E — Rebuild and verify<a class="anchor" href="#step-e-—-rebuild-and-verify" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">scripts/build.sh
+
+echo ';;;omg
+emit square(7)' &gt; /tmp/sq.omg
+bin/omg /tmp/sq.omg                               # 49, machine code in memory
+bin/omg --vm /tmp/sq.omg                          # 49, interpreted
+bin/omg --build /tmp/sq.omg /tmp/sq &amp;&amp; /tmp/sq    # 49, built
+bin/omg --emit-js /tmp/sq.omg /tmp/sq.js &amp;&amp; node /tmp/sq.js</pre>
+<p>Then give it a place in the conformance corpus: a line in one of the
+programs under <code>tests/conformance/</code> (or a new <code>NAME.omg</code> with its
+<code>NAME.expected</code>). From then on every way of running OMG is held to it.</p>
+<p>Last, the editor: add an entry to <code>vscode/server/src/builtins.ts</code> (the
+text shown on hover, with an example) and the name to the builtin list
+in <code>vscode/syntaxes/omg.tmLanguage.json</code>. The <em>VS Code extension</em> job in
+CI fails until the two match <code>cc_builtins</code>.</p>
+<h3 id="common-mistakes">Common mistakes<a class="anchor" href="#common-mistakes" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>Forgetting the allowlist (Step A): <code>square</code> compiles as a regular
+function call and you'll see <code>UndefinedIdentError: square</code>.</li>
+<li>Forgetting <code>rt_bi_add</code> (Step B): a built executable works, and
+<code>omg --vm foo.omg</code> says the builtin does not exist, because the VM goes
+through <code>call_builtin</code>.</li>
+<li>Forgetting <code>omg_call_builtin</code> (Step C): the mirror image on the C
+route. Direct calls work; <code>call_builtin(&quot;square&quot;, ...)</code> fails.</li>
+<li>Using <code>square</code> inside the toolchain's own source in the same change:
+see <a href="#the-bootstrap-rule">the bootstrap rule</a>.</li>
+</ul>
+<hr />
+<h2 id="2-adding-a-new-opcode">2. Adding a new opcode<a class="anchor" href="#2-adding-a-new-opcode" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Opcodes live in every layer. Adding one is more work but each spot is small.</p>
+<p>We'll add <code>OP_DUP</code> — pushes a copy of the stack top.</p>
+<h3 id="step-a-—-opcode-constants">Step A — Opcode constants<a class="anchor" href="#step-a-—-opcode-constants" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Pick a free number (bump the existing high-water mark) and add
+<code>alloc OP_DUP := 57</code> to each of:</p>
+<ul>
+<li><a href="https://github.com/sentrychris/omglang/blob/main/src/compiler.omg">src/compiler.omg</a> (it writes the opcode)</li>
+<li><a href="https://github.com/sentrychris/omglang/blob/main/src/vm.omg">src/vm.omg</a> (it dispatches on it)</li>
+<li><a href="https://github.com/sentrychris/omglang/blob/main/src/bytecode.omg">src/bytecode.omg</a> (it reads it back for the back ends)</li>
+</ul>
+<p>The three tables must agree, and <code>tests/driver.sh</code> fails when they do
+not.</p>
+<h3 id="step-b-—-compiler-emission">Step B — Compiler emission<a class="anchor" href="#step-b-—-compiler-emission" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Emit the instruction where the code generator in <code>compiler.omg</code> needs
+it, and give it a case in <code>encode_instr</code>, which turns instructions
+into bytes.</p>
+<h3 id="step-c-—-vm-dispatch">Step C — VM dispatch<a class="anchor" href="#step-c-—-vm-dispatch" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>In <a href="https://github.com/sentrychris/omglang/blob/main/src/vm.omg">vm.omg</a>'s <code>step_inner</code> switch. <code>step_inner</code>
+pre-advances <code>vm_pc</code> before dispatching, so a normal-flow opcode skips
+its own pc-increment; only <code>JUMP</code> / <code>JUMP_IF_FALSE</code> / <code>CALL</code> / <code>RET</code>
+override the pre-advanced pc:</p>
+<pre class="code" data-omg>if op == OP_DUP {
+    alloc top := vm_stack[vm_stack_top - 1]
+    vm_push(top)
+    return false
+}</pre>
+<p>Opcodes are dispatched on integer tags (the <code>OP_*</code> constants at the top
+of vm.omg) — the compiler emits string-tagged tuples and
+<code>vm_extend_code</code> normalises them to ints on ingest, so step_inner only
+ever sees ints. Register the new name in vm.omg's <code>OPNAME_TO_INT</code>
+table.</p>
+<h3 id="step-d-—-decoders">Step D — Decoders<a class="anchor" href="#step-d-—-decoders" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>In <a href="https://github.com/sentrychris/omglang/blob/main/src/vm.omg">vm.omg</a>'s <code>decode_one</code>:</p>
+<pre class="code" data-omg>if op == OP_DUP { return tagged0(OP_DUP, cursor) }</pre>
+<p>The back ends read bytecode through a second decoder, <code>decode_one</code> in
+<a href="https://github.com/sentrychris/omglang/blob/main/src/bytecode.omg">bytecode.omg</a>, which keeps opcode
+names as strings. Add the opcode there as well:</p>
+<pre class="code" data-omg>if op == OP_DUP { return tagged0(&quot;DUP&quot;, cursor) }</pre>
+<p>and its name in <code>disasm_op_name</code> in <a href="https://github.com/sentrychris/omglang/blob/main/src/omg.omg">omg.omg</a>, so
+<code>--disasm</code> can print it.</p>
+<h3 id="step-e-—-the-x86-64-back-end">Step E — The x86-64 back end<a class="anchor" href="#step-e-—-the-x86-64-back-end" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Two places in <a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg">native-x64.omg</a>:</p>
+<ul>
+<li><code>pp_depths</code>, the pre-pass that works out how many values are on the
+operand stack at every instruction. Add <code>DUP</code> to the group with the
+same effect (one more value), or the back end will refuse the
+program.</li>
+<li><code>mg_body</code>, the loop that generates code for a proc of your program.
+Add a branch that updates the virtual stack: for <code>DUP</code>, push a
+second entry describing the same value, taking a reference count if
+it is (or may be) a heap object. The helpers around it (<code>mg_push</code>,
+<code>mg_flush</code>, <code>mg_generic</code> for &quot;call this runtime proc with the top n
+values&quot;) cover most new opcodes; read the neighbouring branches
+first.</li>
+</ul>
+<p>If the runtime's own source will use the opcode too, <code>rw_body</code> (raw
+mode) needs it as well. Most new opcodes do not get that far.</p>
+<h3 id="step-f-—-the-c-and-js-back-ends">Step F — The C and JS back ends<a class="anchor" href="#step-f-—-the-c-and-js-back-ends" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>In <a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-c.omg">native-c.omg</a>'s <code>emit_c_for_instr</code>:</p>
+<pre class="code" data-omg>if op == &quot;DUP&quot; {
+    return &quot;    { Value v = stack[sp - 1]; omg_inc(v); stack[sp++] = v; }\n&quot;
+}</pre>
+<p>Note the <code>omg_inc</code> — duplicating a refcounted value bumps the count so both
+slots own a reference.</p>
+<p><code>stack</code> is a C array, one for each proc and one for the top level,
+and <code>stack_need</code> in the same file decides how long it is: it follows
+the code as <code>pp_depths</code> does and takes the greatest depth it meets (a
+dict written out with 300 entries has 600 values there at once). An
+opcode it does not know counts as &quot;takes two, leaves one&quot;, so give
+<code>DUP</code> its own line there too.</p>
+<p>The JS back end has its stack effects in a table, <code>STACK_EFFECTS</code> in
+<a href="https://github.com/sentrychris/omglang/blob/main/src/backends/backend.omg">backend.omg</a>: <code>DUP: [1, 2, true]</code>, for how
+many it takes, how many it leaves and whether control goes on. In
+<a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-js.omg">native-js.omg</a> the stack holds expressions
+that have not been written yet, so what an opcode does is said in terms of
+those. <code>DUP</code> uses a value twice and has to have it in a variable first; it
+goes into <code>write_instruction</code>:</p>
+<pre class="code" data-omg>if op == &quot;DUP&quot; {
+    spill(b, true)
+    append(b.stack, b.stack[length(b.stack) - 1])
+    return i + 1
+}</pre>
+<p>An opcode that takes values and leaves one belongs into <code>push_value</code>, which
+can put it into the middle of an expression.</p>
+<h3 id="step-g-—-rebuild-and-verify">Step G — Rebuild and verify<a class="anchor" href="#step-g-—-rebuild-and-verify" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">scripts/build.sh
+tests/run.sh</pre>
+<p>Remember <a href="#the-bootstrap-rule">the bootstrap rule</a>: the compiler may
+not <em>emit</em> the new opcode for constructs the toolchain's own source
+already uses until a binary whose VM and back ends understand it is in
+<code>bin/</code>. If it must (a change to how <code>if</code> compiles, say), do it in two
+commits: first teach the VM and the back ends the opcode, rebuild and
+commit; then switch the compiler over.</p>
+<hr />
+<h2 id="3-adding-a-new-syntax-form">3. Adding a new syntax form<a class="anchor" href="#3-adding-a-new-syntax-form" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Hardest case, but mechanical once you've got the muscle memory.</p>
+<p>Suppose we want to add <code>unless cond { ... }</code> — the inverse of <code>if</code>.</p>
+<h3 id="step-a-—-lexer-if-needed">Step A — Lexer (if needed)<a class="anchor" href="#step-a-—-lexer-if-needed" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>If <code>unless</code> is a new keyword, register it in <code>keyword_kind</code> in
+<a href="https://github.com/sentrychris/omglang/blob/main/src/compiler.omg">src/compiler.omg</a>.</p>
+<p>If it's a soft keyword (just an identifier with special meaning to the
+parser), you can skip this — but soft keywords are usually a mistake.</p>
+<h3 id="step-b-—-parser">Step B — Parser<a class="anchor" href="#step-b-—-parser" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Add an <code>Unless(cond, body)</code> AST node, and have the statement parser in
+<code>compiler.omg</code> recognise the keyword and produce that node.</p>
+<h3 id="step-c-—-compiler">Step C — Compiler<a class="anchor" href="#step-c-—-compiler" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Lower <code>Unless</code> to existing bytecode. <code>unless cond { body }</code> is just
+<code>if not cond { body }</code>, so emit:</p>
+<pre class="code">&lt;compile cond&gt;
+Not
+JumpIfFalse end_label
+&lt;compile body&gt;
+end_label:</pre>
+<p>Because this uses only opcodes that already exist, nothing downstream
+changes: the VM and all three back ends run it as it is. That is the
+payoff of the bytecode layer, and the reason to prefer lowering to
+existing opcodes over inventing one — <code>none</code>, hex/octal/binary literals,
+<code>f&quot;...&quot;</code> strings, compound assignment, <code>for k, v</code>, <code>else if</code>, and
+anonymous inline <code>proc</code> expressions all landed in <code>compiler.omg</code> alone
+without adding a single opcode.</p>
+<h3 id="step-d-—-the-editor-and-the-web">Step D — The editor and the web<a class="anchor" href="#step-d-—-the-editor-and-the-web" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Syntax has one more home outside the toolchain: the VS Code extension
+in <code>vscode/</code>. And the playground on the site runs a copy of the
+compiler, so it goes on compiling the old syntax until
+<code>scripts/update-site.sh</code> has been run and the site deployed
+(<a href="../../manual/toolchain/#the-browser-builds">toolchain.md</a>). The site's own
+pages teach the language too, and are edited there.</p>
+<p>The extension's language server carries a port of the lexer and the
+parser (<code>vscode/server/src/lexer.ts</code>, <code>parser.ts</code>), the scope rules
+(<code>analysis.ts</code>), the builtin reference (<code>builtins.ts</code>) and the keyword
+reference (<code>language.ts</code>); the grammar in <code>vscode/syntaxes/</code> has its own
+list of builtin names. <code>npm test</code> in <code>vscode/</code> says what is out of
+step: it compares the builtin list with <code>cc_builtins</code>, runs every
+documented example, and checks that broken programs get the same first
+syntax error from the language server as from <code>omg --compile</code>.</p>
+<h3 id="step-e-—-verify">Step E — Verify<a class="anchor" href="#step-e-—-verify" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">scripts/build.sh
+tests/run.sh</pre>
+<p>Add a program that uses <code>unless</code> to <code>tests/conformance/</code>. Do not use
+it in the toolchain's own source until the rebuilt <code>bin/</code> is committed
+(<a href="#the-bootstrap-rule">the bootstrap rule</a>).</p>
+<hr />
+<h2 id="common-pitfalls-across-all-three">Common pitfalls across all three<a class="anchor" href="#common-pitfalls-across-all-three" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="bytecode-versioning">Bytecode versioning<a class="anchor" href="#bytecode-versioning" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>src/compiler.omg</code> has <code>BC_VERSION := 512</code> (<code>0x000200</code> —
+<code>(MAJOR&lt;&lt;16)|(MINOR&lt;&lt;8)|PATCH</code>), and the same constant is in
+<code>src/vm.omg</code> and <code>src/bytecode.omg</code>. If you change the bytecode format
+incompatibly, bump this in <strong>all three</strong> places (<code>tests/driver.sh</code>
+compares them). Old <code>.omgb</code> files are
+rejected at load time with a clear &quot;recompile your .omgb&quot; SyntaxError
+— there's no silent breakage, but also no fallback to v1.</p>
+<p>The current format carries a source-file table and a per-instruction
+source map (parallel to the code blob) that the VM and the back ends
+use to render Python-style tracebacks. Both sections were added at the
+v1 → v2 bump.</p>
+<h3 id="refcount-discipline">Refcount discipline<a class="anchor" href="#refcount-discipline" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The machine-code and C runtimes both count references, and the rules
+are the same in spirit:</p>
+<ul>
+<li>A value on the operand stack or in a variable owns one count.</li>
+<li>Moving a value transfers the count; copying it takes a new one.</li>
+<li>Whoever discards a value gives its count back.</li>
+<li>A runtime proc never keeps what it is passed without taking a count
+of its own, and returns a value its caller owns.</li>
+</ul>
+<p>In C that is <code>omg_inc</code> / <code>omg_dec</code> around <code>stack[sp]</code>; in
+<code>native-x64.omg</code> the virtual-stack entries record whether they are
+owned, and <code>mg_release</code> / the <code>mg_stub_drop</code> helpers give counts back.
+See <a href="../../manual/runtime/">06-runtime.md</a> for the full protocol.</p>
+<h3 id="raw-mode-is-not-omg-as-you-know-it">Raw mode is not OMG as you know it<a class="anchor" href="#raw-mode-is-not-omg-as-you-know-it" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>src/runtime/x64/*.omg</code> looks like OMG but is compiled with different
+rules: one untagged word per value, wrapping arithmetic, no lists, no
+dicts, no <code>try</code>. A proc there with 500 or more locals is refused. The
+rules are at the top of part 3 of <code>native-x64.omg</code>, and
+<a href="../../manual/runtime/">06-runtime.md</a> summarises them.</p>
+<h3 id="checked-in-artefacts">Checked-in artefacts<a class="anchor" href="#checked-in-artefacts" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>bin/</code> is generated and checked in. After a change under <code>src/</code>,
+rebuild it (<code>scripts/build.sh</code>) and commit it, in a commit of its own.
+CI fails when it has fallen behind its sources.</p>
+<p>The browser bundles are generated too, and are not checked in here:
+<code>scripts/update-site.sh</code> builds them and copies them into the site,
+which is where the playground lives
+(<a href="../../manual/toolchain/#the-browser-builds">toolchain.md</a>).</p>
+<hr />
+<h2 id="a-worked-example">A worked example<a class="anchor" href="#a-worked-example" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>There's a regression test for an actual compiler bug:</p>
+<ul>
+<li>The bug: <code>return</code> / <code>break</code> / tail-call inside <code>try</code> didn't pop the
+exception-handler block, leaving a stale handler that caught later panics.</li>
+<li>The fix was in how <code>compiler.omg</code> emits <code>PopBlock</code> instructions.</li>
+<li>The test: <a href="https://github.com/sentrychris/omglang/blob/main/tests/regression/control_flow_in_try.omg">tests/regression/control_flow_in_try.omg</a>,
+with the output it must produce next to it.</li>
+</ul>
+<p>That test exercises four leak paths and must pass interpreted and
+built. Use it as a template for adding regression tests when you fix
+similar bugs.</p>
+<h2 id="read-next">Read next<a class="anchor" href="#read-next" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../../manual/runtime/">06-runtime.md</a> — the runtimes in detail</li>
+<li><a href="../../manual/debugging/">07-debugging.md</a> — diagnosing what went wrong</li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../runtime/"><span>Before</span>The runtimes</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/05-extending.md"><code>docs/05-extending.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

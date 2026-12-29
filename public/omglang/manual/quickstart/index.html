@@ -1,0 +1,346 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quickstart: OMG</title>
+    <meta name="description" content="Get omg, run a program, and turn it into one file that needs nothing else." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/quickstart/" />
+    <meta property="og:title" content="Quickstart: OMG" />
+    <meta property="og:description" content="Get omg, run a program, and turn it into one file that needs nothing else." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/quickstart/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/" aria-current="page">Quickstart</a>
+            <ol>
+              <li><a href="#prerequisites">Prerequisites</a></li>
+              <li><a href="#rebuilding-the-toolchain">Rebuilding the toolchain</a></li>
+              <li><a href="#hello-world">Hello world</a></li>
+              <li><a href="#three-ways-to-run-a-program">Three ways to run a program</a></li>
+              <li><a href="#a-bigger-example">A bigger example</a></li>
+              <li><a href="#building-for-the-other-system">Building for the other system</a></li>
+              <li><a href="#standard-library-imports">Standard library imports</a></li>
+              <li><a href="#cheat-sheet">Cheat sheet</a></li>
+              <li><a href="#linux-on-arm">Linux on ARM</a></li>
+              <li><a href="#macos">macOS</a></li>
+              <li><a href="#other-systems">Other systems</a></li>
+              <li><a href="#where-to-go-next">Where to go next</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>Quickstart</h1>
+        </header>
+<p>You'll be running and compiling OMG programs in five minutes.</p>
+<h2 id="prerequisites">Prerequisites<a class="anchor" href="#prerequisites" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>On Linux and Windows (x86-64): none. A native <code>omg</code> is checked into
+<code>bin/</code> (<code>bin/omg</code> and <code>bin\omg.exe</code>), and it is the whole toolchain. It
+runs programs, builds them into executables and rebuilds itself, with
+no C compiler, no linker and no other language installed.</p>
+<p>On Windows the commands on this page are <code>bin\omg.exe ...</code>.
+<a href="../../manual/windows/">08-windows.md</a> has the Windows specifics.</p>
+<p>On Linux on 64-bit ARM and on Macs with Apple's processors nothing is needed
+either, but their <code>omg</code> is not in <code>bin/</code>: see <a href="#linux-on-arm">Linux on ARM</a> and
+<a href="#macos">macOS</a>. On other systems OMG goes through C, so you need a C compiler
+(<code>cc</code>): see <a href="#other-systems">Other systems</a>.</p>
+<h2 id="rebuilding-the-toolchain">Rebuilding the toolchain<a class="anchor" href="#rebuilding-the-toolchain" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>You only need this after changing something under <code>src/</code>:</p>
+<pre class="code">scripts/build.sh          # Windows PowerShell: scripts\build.ps1</pre>
+<p>It prints three steps: pick the <code>omg</code> that does the building (the one
+in <code>bin/</code>), install the runtime files next to it, and build. The build
+is <code>omg --build src/omg.omg</code>, run twice so that what ends up in <code>bin/</code>
+is the new source built by itself. It takes a few seconds. On Linux it
+writes <code>bin/omg.exe</code> as well, because <code>omg</code> can write a Windows
+executable from anywhere.</p>
+<h2 id="hello-world">Hello world<a class="anchor" href="#hello-world" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">cat &gt; hello.omg &lt;&lt;'EOF'
+;;;omg
+emit &quot;hello, world&quot;
+EOF
+
+bin/omg hello.omg
+# → hello, world</pre>
+<p>The <code>;;;omg</code> line at the top is the source-type marker. It's optional but
+conventional — the lexer strips it if present.</p>
+<h2 id="three-ways-to-run-a-program">Three ways to run a program<a class="anchor" href="#three-ways-to-run-a-program" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">omg foo.omg               # Compile and run (one-shot)
+omg foo.omgb              # Run precompiled bytecode
+omg --build foo.omg foo   # Build a standalone executable
+./foo                     # Run it directly</pre>
+<p>(<code>omg</code> here is <code>bin/omg</code>. See <a href="https://github.com/sentrychris/omglang/blob/main/docs/README.md#conventions-in-these-docs">README.md</a>.)</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Mode</th><th>What happens</th><th>Output</th><th>When to use</th></tr></thead>
+<tbody>
+<tr><td><code>omg -e 'emit 2 ** 10'</code></td><td>Evaluate an inline snippet</td><td>runs</td><td>quick one-liners</td></tr>
+<tr><td><code>omg --check foo.omg</code></td><td>Static-check names, module calls and kinds of values (no run)</td><td>diagnostics</td><td>catch typos and wrong types before running</td></tr>
+<tr><td><code>omg --fmt [--check] foo.omg</code></td><td>Format source files (<code>--check</code> exits 1 on diff)</td><td>formatted <code>.omg</code></td><td>keep code tidy / CI</td></tr>
+<tr><td><code>omg --test [path...]</code></td><td>Discover and run <code>*_test.omg</code> files</td><td>pass/fail summary</td><td>run test suites</td></tr>
+<tr><td><code>omg foo.omg</code></td><td>Compile + run in-process (no temp files)</td><td>runs</td><td>dev loop</td></tr>
+<tr><td><code>omg --compile foo.omg foo.omgb</code></td><td>Save bytecode</td><td><code>.omgb</code> file</td><td>distribute portable bc</td></tr>
+<tr><td><code>omg --build foo.omg foo</code></td><td>Full AOT</td><td>native executable</td><td>ship a binary</td></tr>
+</tbody></table></div>
+<h2 id="a-bigger-example">A bigger example<a class="anchor" href="#a-bigger-example" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>;;;omg
+
+# A small calculator. Usage: foo &lt;a&gt; &lt;op&gt; &lt;b&gt;
+proc calc(a, op, b) {
+    if op == &quot;+&quot;  { return a + b }
+    if op == &quot;-&quot;  { return a - b }
+    if op == &quot;*&quot;  { return a * b }
+    if op == &quot;/&quot;  { return a / b }
+    if op == &quot;**&quot; { return a ** b }
+    panic(f&quot;unknown operator: {op}&quot;)
+}
+
+if length(args) &lt; 4 {
+    emit f&quot;usage: {args[0]} &lt;a&gt; &lt;op&gt; &lt;b&gt;&quot;
+} else {
+    alloc r := calc(int(args[1]), args[2], int(args[3]))
+    emit f&quot;{args[1]} {args[2]} {args[3]} = {r}&quot;
+}</pre>
+<pre class="code">omg --build calc.omg calc
+./calc 7 + 5
+# → 7 + 5 = 12
+./calc 2 '**' 10        # quote ** so the shell doesn't glob it
+# → 2 ** 10 = 1024</pre>
+<p>The resulting <code>calc</code> is about 32 KB and depends on nothing: on Linux
+it is a static ELF file that talks to the kernel directly, on Windows
+a <code>.exe</code> that needs only <code>kernel32.dll</code>. Copy it to another machine
+and it runs. (A program that loads <a href="../../manual/tour/#built-in-functions">shared libraries</a>
+with <code>ffi_open</code> needs them, and the C library, where it runs.)</p>
+<h2 id="building-for-the-other-system">Building for the other system<a class="anchor" href="#building-for-the-other-system" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>--target</code> picks what <code>--build</code> writes. Any <code>omg</code> can write for either
+system:</p>
+<pre class="code">omg --build calc.omg calc --target windows-x64   # writes calc.exe, even on Linux
+omg --build calc.omg calc --target linux-x64     # writes an ELF, even on Windows
+omg --build calc.omg calc --target c             # through a C compiler instead</pre>
+<p>Without <code>--target</code> you get a program for the system you are on.
+<code>--target c</code> generates C and hands it to <code>cc</code> (GCC or Clang from
+MinGW-w64 on Windows). It is how OMG reaches systems the machine-code
+back end does not cover, and a second opinion on it where it does.</p>
+<h2 id="standard-library-imports">Standard library imports<a class="anchor" href="#standard-library-imports" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG ships a 20-module, zero-dependency standard library under <code>std/</code>
+(<code>str</code>, <code>list</code>, <code>dict</code>, <code>math</code>, <code>path</code>, <code>test</code>, <code>json</code>, <code>bytes</code>,
+<code>crypto</code>, <code>csv</code>, <code>regex</code>, <code>cli</code>, <code>heap</code>, <code>set</code>, <code>url</code>, <code>toml</code>, <code>process</code>). Import
+any module with <code>import &quot;std/&lt;name&gt;&quot; as &lt;alias&gt;</code> (the <code>.omg</code> suffix is
+optional):</p>
+<div class="snippet" data-file="try.omg"><textarea aria-label="A program you can change and run">
+;;;omg
+import &quot;std/json&quot; as json
+import &quot;std/crypto&quot; as crypto
+
+alloc digest := &quot;hello&quot; |&gt; crypto.sha256_hex
+emit {msg: &quot;hello&quot;, sha256: digest[:16]} |&gt; json.pretty(2)
+</textarea></div>
+<h2 id="cheat-sheet">Cheat sheet<a class="anchor" href="#cheat-sheet" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code"># Evaluate an inline snippet
+omg -e 'emit [x ** 2 for x in 1..=5]'
+
+# Static-check without running (undefined names, static-module exports/arity)
+omg --check foo.omg
+
+# Format source files (add --check to verify without modifying)
+omg --fmt foo.omg
+omg --fmt --check foo.omg
+
+# Discover and run *_test.omg test suites
+omg --test [path...]
+
+# Run without building
+omg foo.omg [args...]
+
+# Build an executable (for this system, or name another)
+omg --build foo.omg [out_name]
+omg --build foo.omg [out_name] --target windows-x64     # or linux-x64, linux-arm64, macos-arm64
+
+# Just compile to bytecode (skip execution)
+omg --compile foo.omg foo.omgb
+
+# Emit C or JavaScript source
+omg --emit-c  foo.omg foo.c
+omg --emit-js foo.omg foo.js
+
+# Disassemble bytecode or .omg source
+omg --disasm foo.omgb
+omg --disasm foo.omg
+
+# Rebuild the native toolchain (after you've changed compiler.omg etc.)
+scripts/build.sh</pre>
+<h2 id="linux-on-arm">Linux on ARM<a class="anchor" href="#linux-on-arm" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A Raspberry Pi with a 64-bit system, an ARM server, a phone or a handheld
+with Linux: <code>omg</code> writes machine code for them as well. Take
+<code>omg-VERSION-linux-arm64.tar.gz</code> of a release, or make one on any computer
+where <code>omg</code> runs and copy it over:</p>
+<pre class="code">bin/omg --build src/omg.omg omg-arm64 --target linux-arm64</pre>
+<p>There it goes to <code>bin/omg</code>, and does all that it does on x86-64:
+<code>scripts/build.sh</code> rebuilds it, with nothing else installed. The kernel may
+have pages of 4, 16 or 64 KB.</p>
+<h2 id="macos">macOS<a class="anchor" href="#macos" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>On a Mac with one of Apple's processors (M1 and later, macOS 11 or later) it
+is the same: take <code>omg-VERSION-macos-arm64.tar.gz</code> of a release, or make one
+wherever <code>omg</code> runs.</p>
+<pre class="code">bin/omg --build src/omg.omg omg-mac --target macos-arm64</pre>
+<p>As <code>bin/omg</code> it does all that it does on Linux but show windows and play sound,
+and <code>scripts/build.sh</code> rebuilds it. No Xcode and no C compiler are needed. What
+it builds is signed as Apple's linker signs a program, without a name, and
+runs on any such Mac.</p>
+<p>macOS stops a program without a name that a <em>browser</em> has downloaded, <code>omg</code>
+from a release as well. This tells it that you want this one:</p>
+<pre class="code">xattr -d com.apple.quarantine bin/omg</pre>
+<p>A Mac with an Intel processor is one of the other systems.</p>
+<h2 id="other-systems">Other systems<a class="anchor" href="#other-systems" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The machine-code back end covers Linux on x86-64 and 64-bit ARM, Windows on
+x86-64, and macOS on 64-bit ARM. Anywhere else <code>omg</code> is built through C, and <code>--build</code>
+there goes through the C compiler too. You need a first <code>omg</code> to start
+from, and there are two ways to get one.</p>
+<p><strong>From generated C.</strong> On any machine where <code>omg</code> runs, write the
+toolchain out as one C file, copy it over, and compile it:</p>
+<pre class="code">bin/omg --emit-c src/omg.omg omg.c       # on Linux or Windows
+cc -O3 -w omg.c -o bin/omg -lm           # on the other system
+scripts/build.sh                         # from now on it rebuilds itself</pre>
+<p>The file has no dependencies beyond the C library. CI tries exactly
+this on macOS, and keeps the <code>omg.c</code> it wrote as an artifact
+(<code>omg-c</code>) of every run.</p>
+<p><strong>From the Rust seed.</strong> <code>rust/</code> holds the runtime OMG started from. It
+is frozen (see <a href="https://github.com/sentrychris/omglang/blob/main/rust/README.md">rust/README.md</a>), but for as long
+as the toolchain's own source stays within the language it knew, it
+still builds it:</p>
+<pre class="code">cargo build --release --manifest-path rust/Cargo.toml
+scripts/build.sh</pre>
+<p>A binary built on one of these systems, on ARM or on a Mac is for that machine.
+Don't commit it back over the checked-in Linux one.</p>
+<h2 id="where-to-go-next">Where to go next<a class="anchor" href="#where-to-go-next" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>New to OMG as a <strong>language</strong>? → <a href="../../manual/tour/">03-language-tour.md</a></li>
+<li>Want to know <strong>how this all works</strong>? → <a href="../../manual/architecture/">02-architecture.md</a></li>
+<li>Something <strong>broke</strong>? → <a href="../../manual/debugging/">07-debugging.md</a></li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="then" href="../writing-programs/"><span>Next</span>Writing programs</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/01-quickstart.md"><code>docs/01-quickstart.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

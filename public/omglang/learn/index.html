@@ -49,15 +49,17 @@
           <span class="brand-name">OMG</span>
         </a>
         <nav class="nav-links" aria-label="Site">
-          <a class="nav-link" href="./" aria-current="page">Learn</a>
+          <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
+          <a class="nav-link" href="../manual/">Manual</a>
           <a class="nav-link" href="../playground/">Playground</a>
-          <a class="nav-link" href="../demos/">Demos</a>
-          <a class="nav-link" href="../os/">OMG OS</a>
+          <a class="nav-link" href="../demos/">Made in OMG</a>
           <a class="nav-link" href="../internals/">How it works</a>
-          <a class="nav-link" href="../big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
           <a class="nav-link" href="../whats-new/">What's new</a>
         </nav>
         <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
           <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
           </a>
@@ -1274,23 +1276,66 @@ emit math.PI * math.square(2)
         <section id="stdlib">
           <h2><span class="num">16</span>The standard library (<code>std/</code>)</h2>
           <p>
-            OMG comes with 20 modules under <code>std/</code>, all written in OMG. Import one by its short path (the
-            <code>.omg</code> suffix is optional), and <code>omg</code> resolves it automatically beside the executable
-            or in the repository's <code>std/</code> folder.
+            OMG comes with 21 modules under <code>std/</code>, all written in OMG. Import one by its short path, and
+            <code>omg</code> finds it. This page has them too, so change these examples as you like.
           </p>
 
-          <pre class="code" data-omg>import "std/str" as str
+          <div class="snippet" data-file="library.omg">
+            <textarea>
+;;;omg
+
+import "std/str" as str
 import "std/json" as json
 import "std/regex" as re
 
-alloc data := json.parse("{\"name\": \"  omg  \"}")
-emit str.to_upper(str.trim(data.name))          # OMG
-emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
+alloc data := json.parse("{\"name\": \"  omg  \", \"tags\": [\"small\", \"fast\"]}")
+data.name := str.to_upper(str.trim(data.name))
+emit json.pretty(data, 2)
+
+for m in re.find_all("v[0-9]+", "v1, v22, v3") { emit f"{m.text} at {m.start}" }
+</textarea>
+          </div>
+
+          <p>Dates and times know the calendar and the time zones of the world:</p>
+          <div class="snippet" data-file="times.omg">
+            <textarea>
+;;;omg
+
+import "std/time" as time
+
+alloc start := time.date(2026, 1, 31, "Europe/London")
+emit time.format(start, "%A, %-d %B %Y", "Europe/London")
+
+# A month later: February has no 31st.
+emit time.format(time.add(start, {months: 1}, "Europe/London"), "%A, %-d %B %Y", "Europe/London")
+
+for zone in ["Europe/London", "Asia/Tokyo", "America/New_York"] {
+    emit f"{zone:<18}{time.format(time_ms(), "%H:%M %Z", zone)}"
+}
+</textarea>
+          </div>
+
+          <p>And a list of things to do, by how much they matter:</p>
+          <div class="snippet" data-file="queue.omg">
+            <textarea>
+;;;omg
+
+import "std/heap" as heap
+import "std/csv" as csv
+
+alloc rows := csv.parse_dicts("task,weight\nwater the plants,2\nput out the fire,9\nwash up,1\n")
+alloc queue := heap.make_heap(proc(a, b) { return int(b.weight) - int(a.weight) })
+for row in rows { queue.push(row) }
+loop queue.size() > 0 {
+    emit queue.pop().task
+}
+</textarea>
+          </div>
 
           <div class="table-wrap">
             <table>
               <tbody>
-                <tr><th colspan="2">20 modules, all in OMG</th></tr>
+                <tr><th colspan="2">21 modules, all in OMG</th></tr>
                 <tr><td><code>std/str</code></td><td>Trim, split, join, case conversion, padding, substring search, reverse and character predicates.</td></tr>
                 <tr><td><code>std/list</code></td><td><code>map</code>, <code>filter</code>, <code>reduce</code>, <code>any</code>, <code>all</code>, <code>zip</code>, <code>chunk</code>, <code>unique</code>, stable O(N log N) <code>sort</code>/<code>sort_by</code>, <code>binary_search</code> and <code>group_by</code>.</td></tr>
                 <tr><td><code>std/dict</code></td><td><code>keys</code>, <code>values</code>, <code>items</code>, <code>get</code>, <code>merge</code>, <code>filter</code>, <code>map_values</code>, <code>invert</code>, <code>pick</code> and <code>omit</code>.</td></tr>
@@ -1307,6 +1352,7 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
                 <tr><td><code>std/set</code></td><td><code>make()</code> and <code>from_list(xs)</code> sets with membership, union, intersection and difference.</td></tr>
                 <tr><td><code>std/url</code></td><td><code>parse</code>, <code>format</code>, percent-encoding (<code>encode_component</code>/<code>decode_component</code>) and query strings.</td></tr>
                 <tr><td><code>std/toml</code></td><td>TOML <code>parse</code> and <code>stringify</code> with tables, arrays of tables, dotted keys and multiline strings.</td></tr>
+                <tr><td><code>std/time</code></td><td>Dates and the time zones of the world: <code>fields</code>, <code>format</code>, <code>iso</code>, <code>parse</code>, <code>add</code>, <code>days_between</code>, <code>start_of</code> and <code>week_of</code>.</td></tr>
                 <tr><td><code>std/process</code></td><td>Run other programs, feed them, and keep what they say: <code>run</code> and <code>pipeline</code>, with time limits.</td></tr>
                 <tr><td><code>std/files</code></td><td><code>walk</code> through folders and <code>remove_tree</code>, neither of which follows a link out of them, and <code>save</code>, which replaces a file as a whole: after a power cut there is the old one or the new one.</td></tr>
                 <tr><td><code>std/workers</code></td><td><code>map</code> a function over a list on all processor cores.</td></tr>
@@ -1317,9 +1363,9 @@ emit re.find_all("[a-z0-9]+", "v1, v2, v3")     # [v1, v2, v3]</pre>
 
           <div class="note">
             <p>
-              The <code>std/</code> files ship in the repository and resolve automatically when running <code>omg</code>
-              on your machine. In the browser sandbox on this site, only files declared on the page are loaded in
-              memory.
+              A web page has no other programs, no processor cores to give away and no C libraries, so
+              <code>std/process</code>, <code>std/workers</code> and <code>std/ffi</code> need <code>omg</code> on your own
+              machine. Files that a program writes here are kept in memory until it ends.
             </p>
           </div>
         </section>
@@ -1752,20 +1798,26 @@ facts max(1, 2) == 1        # wrong on purpose
             OS-level built-ins (TCP sockets, native windows, audio, PTYs, Native C FFI, raw terminal input,
             <code>subprocess</code> and <code>fork</code>) require a real operating system and are not available inside
             the browser sandbox on this site. The complete reference lives in
-            <a href="https://github.com/sentrychris/omglang/blob/main/docs/agents/language.md"><code>docs/agents/language.md</code></a>.
+            <a href="../manual/language/">the manual</a>.
           </p>
         </section>
 
         <!-- ───────────── Next ───────────── -->
         <section id="next">
           <h2><span class="num">21</span>Where next</h2>
-          <p>That is the whole language. Two good places to go from here:</p>
+          <p>That is the whole language. Good places to go from here:</p>
 
           <div class="next">
             <a class="card" href="../playground/">
               <div class="card-body">
                 <h3>The playground</h3>
                 <p>A full-size editor with longer examples: sorting, a maze solver, ciphers, a virtual machine and a spinning donut.</p>
+              </div>
+            </a>
+            <a class="card" href="../manual/">
+              <div class="card-body">
+                <h3>The manual</h3>
+                <p>The exact rules of the language, debugging, packages, web servers, and how programs are built.</p>
               </div>
             </a>
             <a class="card" href="../internals/">
@@ -1784,9 +1836,10 @@ facts max(1, 2) == 1        # wrong on purpose
         <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
         <span class="footer-links">
           <a href="../">Home</a>
-          <a href="./">Learn</a>
+          <a href="../learn/">Learn</a>
+          <a href="../manual/">Manual</a>
           <a href="../playground/">Playground</a>
-          <a href="../demos/">Demos</a>
+          <a href="../demos/">Made in OMG</a>
           <a href="../os/">OMG OS</a>
           <a href="../internals/">How it works</a>
           <a href="../big-picture/">The big picture</a>

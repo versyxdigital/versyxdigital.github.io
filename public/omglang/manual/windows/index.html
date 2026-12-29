@@ -1,0 +1,309 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OMG on Windows: OMG</title>
+    <meta name="description" content="What is the same there, and the few things that are not." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/windows/" />
+    <meta property="og:title" content="OMG on Windows: OMG" />
+    <meta property="og:description" content="What is the same there, and the few things that are not." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/windows/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/" aria-current="page">OMG on Windows</a>
+            <ol>
+              <li><a href="#what-you-need">What you need</a></li>
+              <li><a href="#using-it">Using it</a></li>
+              <li><a href="#rebuilding-the-toolchain">Rebuilding the toolchain</a></li>
+              <li><a href="#what-is-different-on-windows">What is different on Windows</a></li>
+              <li><a href="#how-the-port-is-put-together">How the port is put together</a></li>
+              <li><a href="#testing">Testing</a></li>
+            </ol>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>OMG on Windows</h1>
+        </header>
+<p>The native <code>omg</code> runs on Windows as an ordinary program, <code>omg.exe</code>. It
+is the same toolchain as on Linux (the same OMG source, built by its
+own x86-64 back end), with every command: run, REPL, <code>--check</code>,
+<code>--compile</code>, <code>--build</code>, <code>--emit-c</code>, <code>--emit-js</code>, <code>--disasm</code>. No WSL, no
+Cygwin, no C compiler, no Rust.</p>
+<h2 id="what-you-need">What you need<a class="anchor" href="#what-you-need" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>To do this</th><th>You need</th></tr></thead>
+<tbody>
+<tr><td>Run programs, use the REPL, <code>--check</code>, <code>--compile</code>, <code>--disasm</code>, <code>--emit-c</code>, <code>--emit-js</code></td><td>nothing: <code>bin\omg.exe</code> is checked in</td></tr>
+<tr><td><code>--build</code> (make an <code>.exe</code> out of a program)</td><td>nothing: <code>omg.exe</code> writes the executable itself</td></tr>
+<tr><td>Rebuild <code>omg.exe</code> itself</td><td>nothing</td></tr>
+<tr><td><code>--build --target c</code> (go through C instead)</td><td>a C compiler: GCC or Clang from MinGW-w64, on <code>PATH</code></td></tr>
+</tbody></table></div>
+<p>The last row is optional. <code>--target c</code> is the route OMG takes on
+systems its machine-code back end does not cover, and it is there on
+Windows as a second opinion. If you want it, any MinGW-w64
+distribution works:</p>
+<pre class="code"># WinLibs (a standalone GCC)
+winget install BrechtSanders.WinLibs.POSIX.UCRT
+
+# or MSYS2, then add C:\msys64\ucrt64\bin to PATH
+pacman -S mingw-w64-ucrt-x86_64-gcc</pre>
+<p><code>omg</code> looks for <code>gcc</code>, then <code>clang</code>, then <code>cc</code>. Microsoft's <code>cl.exe</code>
+is not supported: the C runtime uses GNU C (<code>__builtin_frame_address</code>,
+<code>__attribute__</code>), which GCC and Clang share and MSVC does not have.</p>
+<h2 id="using-it">Using it<a class="anchor" href="#using-it" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">git clone https://github.com/sentrychris/omglang
+cd omglang
+
+bin\omg.exe --check examples\prime_sieve.omg  # static-check (no run)
+bin\omg.exe examples\prime_sieve.omg          # run
+bin\omg.exe                                   # REPL
+bin\omg.exe --build hello.omg                 # writes hello.exe
+.\hello.exe
+bin\omg.exe --build hello.omg hello --target linux-x64   # a Linux program, from Windows
+bin\omg.exe --emit-js hello.omg hello.js  # then: node hello.js</pre>
+<p>Say <code>omg.exe</code>, not <code>omg</code>, when you run it from the repository:
+<code>bin\omg</code> with no extension is the Linux binary, which sits
+in the same folder.</p>
+<p>To have <code>omg</code> on your <code>PATH</code>, copy <code>omg.exe</code> and the <code>x64</code> folder
+beside it into one folder that is on it (and <code>omg_rt.h</code>,
+<code>raw_rt.h</code> and <code>omg_rt.js</code> too, if you use <code>--target c</code>, <code>--emit-c</code> or
+<code>--emit-js</code>).
+<code>omg</code> reads these runtime files from the folder it lives in and builds
+them into what it generates, so they travel together.</p>
+<pre class="code">Set-Alias omg &quot;$PWD\bin\omg.exe&quot;   # or just an alias, for this session</pre>
+<p>An executable made by <code>--build</code> is one file of a few tens of
+kilobytes. It imports from <code>kernel32.dll</code> (and <code>ws2_32.dll</code> if it uses
+TCP, <code>user32.dll</code> and <code>gdi32.dll</code> if it opens a window, <code>winmm.dll</code> if
+it plays sound), which are part
+of Windows, and from nothing else: no C runtime DLL, no OMG. You can copy it to another machine as it is.</p>
+<h2 id="rebuilding-the-toolchain">Rebuilding the toolchain<a class="anchor" href="#rebuilding-the-toolchain" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>After changing anything in <code>src\</code>:</p>
+<pre class="code">powershell -ExecutionPolicy Bypass -File scripts\build.ps1</pre>
+<p>or, from Git Bash, <code>scripts/build.sh</code>, which is the same build. Both
+are one command underneath, run twice so that the <code>omg.exe</code> that ends
+up in <code>bin\</code> is the new source built by itself:</p>
+<pre class="code">bin\omg.exe --build src\omg.omg bin\omg.exe</pre>
+<p>It takes a few seconds. A third run would write the same bytes.</p>
+<p>The <code>omg.exe</code> that is checked in is not built on Windows. <code>build.sh</code>
+on Linux writes it next to the Linux binary with
+<code>--target windows-x64</code>, because the back end does not depend on the
+system it runs on. CI checks on a real Windows machine that the
+checked-in <code>omg.exe</code> runs and builds programs, and that it rebuilds
+itself there, twice, to the same bytes.</p>
+<h2 id="what-is-different-on-windows">What is different on Windows<a class="anchor" href="#what-is-different-on-windows" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG programs are meant to behave the same everywhere. These are the
+places where Windows shows through.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Area</th><th>On Windows</th></tr></thead>
+<tbody>
+<tr><td><code>fork()</code></td><td>Raises a catchable <code>ValueError</code>; Windows has no <code>fork</code>. Use <code>subprocess()</code> or <code>process_start()</code>.</td></tr>
+<tr><td><code>interrupted()</code></td><td>Counts Ctrl-C and Ctrl-Break in the console, where elsewhere it counts SIGINT and SIGTERM. A <code>tcp_poll</code> in progress notices within a tenth of a second.</td></tr>
+<tr><td>Sockets</td><td>The <code>tcp_*</code> builtins, <code>tcp_poll</code> included, behave as elsewhere, so the <a href="../../manual/http-server/">HTTP server</a> serves many connections at once here too.</td></tr>
+<tr><td>A window</td><td>The <code>window_</code> builtins work as on Linux. An executable that uses them imports <code>user32.dll</code> and <code>gdi32.dll</code> beside <code>kernel32.dll</code>; others do not. While the user drags or resizes a window the program waits inside <code>window_poll</code>. See <a href="https://github.com/sentrychris/omglang/blob/main/docs/10-video.md">10-video.md</a>.</td></tr>
+<tr><td>Sound</td><td>The <code>audio_</code> builtins work as on Linux, through the <code>waveOut</code> functions of <code>winmm.dll</code>, which only an executable that uses them imports. See <a href="https://github.com/sentrychris/omglang/blob/main/docs/10-video.md#sound">10-video.md</a>.</td></tr>
+<tr><td><code>pty_spawn</code>, <code>pty_write</code>, <code>process_start</code> with <code>pty</code></td><td>Raise a catchable <code>ValueError</code>. <code>pty_read</code> returns <code>false</code>; <code>pty_close</code> does nothing, nor does <code>pty_resize</code> for such a handle; for 0, 1 and 2 it is a <code>ValueError</code>.</td></tr>
+<tr><td><code>terminal_settings</code></td><td>Raises a catchable <code>ValueError</code>: a console has other settings. <code>terminal_size</code> knows the console by 0, 1 and 2, not by a path.</td></tr>
+<tr><td>Paths</td><td><code>/</code> and <code>\</code> both work as separators, and <code>C:\dir</code> and <code>\\server\share</code> are absolute. <code>current_dir</code> and <code>executable_path()</code> are spelled the way Windows spells them, with backslashes.</td></tr>
+<tr><td>Files</td><td>Always bytes. Nothing turns <code>\n</code> into <code>\r\n</code> on the way out or back on the way in, for files or for standard input and output.</td></tr>
+<tr><td>Text</td><td>Strings are UTF-8. Paths, command lines and arguments are converted to and from UTF-16 where they meet Windows, so non-ASCII file names and arguments work.</td></tr>
+<tr><td>Console</td><td>Output is UTF-8 and ANSI escape sequences are switched on, so colours and cursor movement work in the classic console as well as in Windows Terminal. The console's previous code page is put back when the program ends.</td></tr>
+<tr><td><code>subprocess(argv)</code></td><td>The program is looked up on <code>PATH</code>, with <code>.exe</code> added if needed. Arguments are quoted the way Windows programs expect to parse them. A batch file needs <code>[&quot;cmd&quot;, &quot;/c&quot;, &quot;script.bat&quot;]</code>.</td></tr>
+<tr><td><code>process_start</code>, <code>process_stop</code></td><td>As <code>subprocess()</code>. Windows has no way to ask a program to end that every program hears, so <code>process_stop</code> ends it at once; the exit code is 143, or 137 with <code>force</code>, as on Linux. With <code>group: true</code> the program gets a console process group of its own, which Ctrl-C does not reach and Ctrl-Break does. There are no descriptors above 2 to hand on, so a handle in <code>fds</code> raises ValueError.</td></tr>
+<tr><td><code>process_signal</code>, <code>process_event</code>, <code>signal_action</code>, <code>signals_seen</code>, <code>terminal_group</code></td><td>Windows has no signals. <code>process_signal</code> knows <code>&quot;TERM&quot;</code> and <code>&quot;KILL&quot;</code>, which end a process at once, and <code>&quot;0&quot;</code>, which looks whether it is there; any other raises <code>ValueError</code>. <code>process_event</code> only tells that a program has ended. Nothing can be ignored or counted, and <code>terminal_group()</code> is <code>none</code>; so a number as <code>group</code>, and <code>ignore</code>, raise <code>ValueError</code> in <code>process_start</code>, and <code>foreground</code> is <code>group: true</code>.</td></tr>
+<tr><td><code>process_exec</code></td><td>Windows cannot put a program in the place of another. This one starts it, does nothing but wait, and ends with its exit code; so it has another number, and both are there.</td></tr>
+<tr><td><code>process_confine</code>, <code>shared_make</code>, <code>shared_open</code>, <code>shared_remove</code></td><td>A ValueError. A program cannot give up its rights here while it runs, and memory for programs that were started apart is not there yet</td></tr>
+<tr><td><code>process_nice</code>, <code>process_limit</code>, <code>make_fifo</code>, <code>disk_sync</code></td><td>Raise a catchable <code>ValueError</code>: there is nothing like them.</td></tr>
+<tr><td><code>file_sync</code></td><td>For a file that is open for writing. For a folder it does nothing: NTFS keeps a journal of the names.</td></tr>
+<tr><td><code>process_kill</code></td><td>Ends one process at once, as <code>process_stop</code> does. A negative number, elsewhere a process group, is a <code>ValueError</code>.</td></tr>
+<tr><td><code>clock_adjust</code></td><td>Raises a catchable <code>ValueError</code>: Windows steers its clock itself.</td></tr>
+<tr><td><code>umask</code></td><td>Always 0: Windows has nothing like it.</td></tr>
+<tr><td><code>user_ids</code>, <code>file_set_owner</code>, <code>tcp_peer_user</code>, <code>process_start</code> with <code>user</code></td><td>Raise a catchable <code>ValueError</code>: users have no numbers on Windows.</td></tr>
+<tr><td><code>file_info</code>, <code>chmod</code></td><td>The only permission Windows keeps is the one to write, so <code>mode</code> is <code>0o666</code>, <code>0o444</code> for a file that is read-only, and <code>0o777</code> for a directory. A directory mounted at a path counts as a link. <code>uid</code>, <code>gid</code> and <code>rdev</code> are 0, and <code>block_size</code> is always 4096. <code>dev</code> is the serial number of the volume. A file that may not even be looked at has <code>dev</code> and <code>inode</code> 0.</td></tr>
+<tr><td><code>disk_space</code></td><td><code>files</code> and <code>files_free</code> are 0: Windows has no such limit.</td></tr>
+<tr><td><code>make_link</code></td><td>Needs the right to make links, which administrators have and everybody has in Developer Mode; otherwise a catchable <code>ValueError</code>. A link to a directory is taken away with <code>remove_dir</code>, one to a file with <code>file_remove</code>.</td></tr>
+<tr><td><code>/dev/stdin</code>, <code>/dev/stdout</code>, <code>/dev/stderr</code></td><td><code>file_open</code> knows these three names. No other path below <code>/dev</code> means anything here.</td></tr>
+<tr><td><code>&quot;unix:&lt;path&gt;&quot;</code> sockets</td><td>Work on Windows 10 (version 1803) and later. The programs at both ends have to be on the same machine.</td></tr>
+<tr><td><code>--build</code></td><td>Adds <code>.exe</code> to the output name if it is missing.</td></tr>
+<tr><td>Recursion in a built executable</td><td>The executable asks Windows for a 64 MiB stack, which is good for several hundred thousand nested calls, as on Linux. Past that it raises <code>RuntimeError: maximum recursion depth exceeded</code>.</td></tr>
+</tbody></table></div>
+<p>A program that cannot be started by <code>subprocess()</code> raises a catchable
+<code>ValueError</code> on every system.</p>
+<h2 id="how-the-port-is-put-together">How the port is put together<a class="anchor" href="#how-the-port-is-put-together" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Two pieces, both OMG:</p>
+<ul>
+<li><a href="https://github.com/sentrychris/omglang/blob/main/src/backends/native-x64.omg"><code>src/backends/native-x64.omg</code></a>
+writes the file. The machine code for your program is the same on
+both systems; for Windows it is wrapped as a PE image with one code
+section, one data section and an import table listing exactly the
+system functions the program reaches.</li>
+<li><a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/x64/windows.omg"><code>src/runtime/x64/windows.omg</code></a> is
+the system layer of the runtime: about sixty <code>os_*</code> procedures
+(open, read, write, directory listing, clock, sleep, subprocess,
+sockets, console, a window, sound) written against <code>kernel32.dll</code> and, for
+TCP, <code>ws2_32.dll</code>, for a window <code>user32.dll</code> and <code>gdi32.dll</code>, and for sound <code>winmm.dll</code>. <a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/x64/linux.omg"><code>linux.omg</code></a> next to it
+is the same interface on Linux system calls. The rest of the runtime
+(values, memory, strings, builtins, errors) is shared and knows
+nothing about either system.</li>
+</ul>
+<p>What the Windows layer does that Linux has no need of: converts
+between UTF-8 and UTF-16 at every call that takes a name, switches the
+console to UTF-8 and ANSI at start-up and puts it back at exit, splits
+the command line into arguments itself, and translates console key
+events into the escape sequences a Unix terminal sends, so that
+raw-mode programs (the games) see the same bytes on both.</p>
+<p>The driver (<a href="https://github.com/sentrychris/omglang/blob/main/src/omg.omg"><code>omg.omg</code></a>) asks the runtime it was built
+with which system it is on (<code>linux-x64</code> or <code>windows-x64</code>) and builds
+for that unless <code>--target</code> says otherwise.</p>
+<p><code>--target c</code> still has its own Windows port, inside
+<a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/omg_rt.h"><code>src/runtime/omg_rt.h</code></a>: a platform layer of
+<code>omg_os_*</code> functions on the wide-character APIs, <code>setjmp</code>/<code>longjmp</code>
+of the plain register-restoring kind (<code>__USE_MINGW_SETJMP_NON_SEH</code>),
+and the program run on a 64 MiB thread.</p>
+<h2 id="testing">Testing<a class="anchor" href="#testing" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>CI runs two jobs on <code>windows-latest</code> on every push. One runs the whole
+of <code>tests/run.sh</code> against <code>omg.exe</code> under Git Bash — including
+<code>tools/test-all.omg</code> (both interpreted and built, using a cross-platform
+scratch directory): it first checks that the checked-in <code>omg.exe</code> runs
+and builds a program, then rebuilds it from its own source with
+<code>build.sh</code> and again with <code>build.ps1</code>. The other takes every compiler
+off <code>PATH</code> and runs <code>tests/standalone.sh</code>: the self-rebuild, byte for
+byte, and the conformance corpus, interpreted and built.</p>
+<p>To run the suite yourself, use Git Bash:</p>
+<pre class="code">scripts/build.sh
+tests/run.sh</pre>
+<p><code>node</code> on <code>PATH</code> adds the JavaScript checks, and <code>gcc</code> adds the ones
+for <code>--target c</code>; both are skipped without them.</p>
+<p>One thing the automated tests cannot reach is the raw-mode keyboard
+(<code>stdin_set_raw</code>, <code>stdin_read_key</code>), which needs a real console and a
+person pressing keys. The games in <code>examples/games/</code> are the test.</p>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../packages/"><span>Before</span>Packages</a>
+          <a class="then" href="../http-server/"><span>Next</span>Serving web pages</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/08-windows.md"><code>docs/08-windows.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

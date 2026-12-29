@@ -1,0 +1,640 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Serving web pages: OMG</title>
+    <meta name="description" content="Routes, static files, answers in pieces, and time limits, in one process without threads." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/http-server/" />
+    <meta property="og:title" content="Serving web pages: OMG" />
+    <meta property="og:description" content="Routes, static files, answers in pieces, and time limits, in one process without threads." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/http-server/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/" aria-current="page">Serving web pages</a>
+            <ol>
+              <li><a href="#serving-a-folder">Serving a folder</a></li>
+              <li><a href="#a-server-with-routes">A server with routes</a></li>
+              <li><a href="#the-request">The request</a></li>
+              <li><a href="#the-response">The response</a></li>
+              <li><a href="#routes">Routes</a></li>
+              <li><a href="#static-files">Static files</a></li>
+              <li><a href="#answering-later-and-in-pieces">Answering later, and in pieces</a></li>
+              <li><a href="#hooks-and-errors">Hooks and errors</a></li>
+              <li><a href="#options">Options</a></li>
+              <li><a href="#stopping">Stopping</a></li>
+              <li><a href="#what-it-does-with-the-protocol">What it does with the protocol</a></li>
+              <li><a href="#how-fast-it-is">How fast it is</a></li>
+              <li><a href="#the-builtins-underneath">The builtins underneath</a></li>
+              <li><a href="#what-it-does-not-do">What it does not do</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>Serving web pages</h1>
+        </header>
+<p><code>tools/lib/http.omg</code> is an HTTP/1.1 server written in OMG. It is a
+library: a program imports it, gives it routes, and calls <code>listen()</code>.</p>
+<p>It is one process running one loop. Every socket is non-blocking, and
+the loop sleeps until one of them can be read or written, so a slow
+client holds up nobody else and a thousand open connections cost a
+thousand small records. The same code runs on Linux, macOS and
+Windows, interpreted or built.</p>
+<ul>
+<li><a href="#serving-a-folder">Serving a folder</a></li>
+<li><a href="#a-server-with-routes">A server with routes</a></li>
+<li><a href="#the-request">The request</a></li>
+<li><a href="#the-response">The response</a></li>
+<li><a href="#routes">Routes</a></li>
+<li><a href="#static-files">Static files</a></li>
+<li><a href="#answering-later-and-in-pieces">Answering later, and in pieces</a></li>
+<li><a href="#hooks-and-errors">Hooks and errors</a></li>
+<li><a href="#options">Options</a></li>
+<li><a href="#stopping">Stopping</a></li>
+<li><a href="#what-it-does-with-the-protocol">What it does with the protocol</a></li>
+<li><a href="#how-fast-it-is">How fast it is</a></li>
+<li><a href="#the-builtins-underneath">The builtins underneath</a></li>
+<li><a href="#what-it-does-not-do">What it does not do</a></li>
+</ul>
+<h2 id="serving-a-folder">Serving a folder<a class="anchor" href="#serving-a-folder" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">omg tools/site/http_server.omg              # this folder, on http://127.0.0.1:9876
+omg tools/site/http_server.omg public 8000  # another folder, another port</pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--host ADDRESS</code></td><td>The address to listen on. The default, <code>127.0.0.1</code>, is this machine only; <code>0.0.0.0</code> is every network interface.</td></tr>
+<tr><td><code>--list</code></td><td>Show a listing for a directory that has no <code>index.html</code>.</td></tr>
+<tr><td><code>--cache SECONDS</code></td><td>Let browsers keep a file this long without asking again. By default they ask every time and get a short &quot;not modified&quot; when nothing changed.</td></tr>
+<tr><td><code>--quiet</code></td><td>No access log.</td></tr>
+</tbody></table></div>
+<p>Ctrl-C stops it, after the requests in flight have been answered.</p>
+<p>Built, it is a single file of about 450 KB with nothing to install:</p>
+<pre class="code">omg --build tools/site/http_server.omg serve
+./serve public 8000</pre>
+<h2 id="a-server-with-routes">A server with routes<a class="anchor" href="#a-server-with-routes" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>;;;omg
+import &quot;tools/lib/http.omg&quot; as http     # a path from this file to the library
+
+alloc app := http.server({port: 8080})
+
+app.get(&quot;/hello/:name&quot;, proc(req) {
+    return http.text(200, f&quot;hello, {req.params.name}\n&quot;)
+})
+app.files(&quot;/&quot;, &quot;public&quot;, {})
+app.listen()</pre>
+<p>A handler is a proc (named or inline <code>proc(req) { ... }</code>) that takes a
+request and returns a response. <code>app.listen()</code> runs until the server is
+stopped.</p>
+<p><code>tools/site/demo_app.omg</code> is a longer example: a page, a small
+collection kept in memory with <code>GET</code> and <code>POST</code>, an answer that comes
+two seconds later, and one that arrives a line at a time.</p>
+<p>Handlers run inside the loop, one at a time. That is what makes the
+server simple to program (no two handlers ever touch the same variable
+at once), and it has one consequence: a handler that computes for a
+second holds up every other connection for that second. One that has
+to <em>wait</em> for something should
+<a href="#answering-later-and-in-pieces">answer later</a> instead.</p>
+<h2 id="the-request">The request<a class="anchor" href="#the-request" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Field</th><th>Example</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>method</code></td><td><code>&quot;GET&quot;</code></td><td></td></tr>
+<tr><td><code>target</code></td><td><code>&quot;/a%20b?x=1&quot;</code></td><td>As the client sent it.</td></tr>
+<tr><td><code>path</code></td><td><code>&quot;/a b&quot;</code></td><td>Decoded, with no <code>.</code> or <code>..</code> left in it.</td></tr>
+<tr><td><code>query_string</code></td><td><code>&quot;x=1&quot;</code></td><td></td></tr>
+<tr><td><code>query</code></td><td><code>{x: &quot;1&quot;}</code></td><td>Decoded. A name given twice keeps its last value.</td></tr>
+<tr><td><code>params</code></td><td><code>{name: &quot;world&quot;}</code></td><td>What the route's pattern captured.</td></tr>
+<tr><td><code>headers</code></td><td><code>{&quot;content-type&quot;: &quot;…&quot;}</code></td><td>Names in lower case. A header sent twice has its values joined with <code>, </code> (<code>; </code> for <code>Cookie</code>).</td></tr>
+<tr><td><code>body</code></td><td><code>[104, 105]</code></td><td>A byte list; empty when there is none.</td></tr>
+<tr><td><code>version</code></td><td><code>&quot;1.1&quot;</code></td><td>Or <code>&quot;1.0&quot;</code>.</td></tr>
+<tr><td><code>peer</code></td><td><code>&quot;127.0.0.1:53012&quot;</code></td><td>Who is asking.</td></tr>
+</tbody></table></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Helper</th><th>Gives</th></tr></thead>
+<tbody>
+<tr><td><code>http.header(req, &quot;User-Agent&quot;)</code></td><td>A header by name, in any case; <code>&quot;&quot;</code> if it was not sent.</td></tr>
+<tr><td><code>http.body_text(req)</code></td><td>The body as a string.</td></tr>
+<tr><td><code>http.form(req)</code></td><td>The fields of a posted HTML form, as a dict.</td></tr>
+<tr><td><code>http.cookies(req)</code></td><td>The cookies sent, as a dict.</td></tr>
+<tr><td><code>http.get(dict, key, default)</code></td><td><code>dict[key]</code>, or <code>default</code> when there is no such key. Useful for <code>req.query</code> and <code>req.params</code>.</td></tr>
+</tbody></table></div>
+<h2 id="the-response">The response<a class="anchor" href="#the-response" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A response is a dict: <code>{status: 200, headers: {...}, body: ...}</code>. The
+body is a string, a byte list or a list of bytes. These build the usual ones:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Builder</th><th>Gives</th></tr></thead>
+<tbody>
+<tr><td><code>http.text(status, body)</code></td><td><code>text/plain; charset=utf-8</code></td></tr>
+<tr><td><code>http.html(status, body)</code></td><td><code>text/html; charset=utf-8</code></td></tr>
+<tr><td><code>http.json(status, body)</code></td><td><code>application/json</code>. <code>body</code> is JSON text you have made; this labels it.</td></tr>
+<tr><td><code>http.bytes(status, content_type, body)</code></td><td>A byte list (or a list of bytes) with the type you name.</td></tr>
+<tr><td><code>http.empty(status)</code></td><td>No body: <code>204</code>, say.</td></tr>
+<tr><td><code>http.redirect(status, location)</code></td><td><code>302</code> is the usual status.</td></tr>
+<tr><td><code>http.error_page(status, detail)</code></td><td>The small page the server itself sends for errors.</td></tr>
+<tr><td><code>http.response(status, headers, body)</code></td><td>Exactly what you say.</td></tr>
+<tr><td><code>http.send_file(req, path)</code></td><td>A file from disk, with everything <a href="#static-files">static files</a> get.</td></tr>
+</tbody></table></div>
+<p>The server adds <code>Date</code>, <code>Server</code>, <code>Content-Length</code> and, when it is
+closing the connection, <code>Connection: close</code>. To add a header of your
+own, put it in <code>headers</code>; to send one more than once, give a list:</p>
+<pre class="code" data-omg>return http.response(200, {&quot;Set-Cookie&quot;: [&quot;a=1; Path=/&quot;, &quot;b=2; Path=/&quot;]}, &quot;ok\n&quot;)</pre>
+<p>A header value with a line break in it is refused (the request gets a
+500 and the log says why), so text from a request cannot smuggle a
+header into a response.</p>
+<p>Other helpers: <code>http.html_escape(text)</code>, <code>http.url_decode(text, plus)</code>,
+<code>http.url_encode_path(text)</code>, <code>http.parse_query(text)</code>,
+<code>http.http_date(ms)</code> and <code>http.parse_http_date(text)</code>.</p>
+<h2 id="routes">Routes<a class="anchor" href="#routes" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>app.get(&quot;/users/:id&quot;, show_user)
+app.post(&quot;/users&quot;, add_user)
+app.put(&quot;/users/:id&quot;, replace_user)
+app.patch(&quot;/users/:id&quot;, change_user)
+app.delete(&quot;/users/:id&quot;, remove_user)
+app.any(&quot;/echo&quot;, echo)                    # every method
+app.route(&quot;REPORT&quot;, &quot;/calendar&quot;, report)  # a method by name</pre>
+<p>In a pattern, <code>:name</code> captures one segment of the path and <code>*name</code> at
+the end captures all that is left, slashes included (<code>*</code> alone calls it
+<code>rest</code>). Captures arrive decoded in <code>req.params</code>. Routes are tried in
+the order they were added and the first match answers.</p>
+<ul>
+<li>A path no route matches is a <strong>404</strong>. <code>app.not_found(handler)</code>
+replaces the page.</li>
+<li>A path that routes match, but not for this method, is a <strong>405</strong> with
+an <code>Allow</code> header listing the methods that would work.</li>
+<li><code>HEAD</code> is answered from the <code>GET</code> route, with the same headers and no
+body.</li>
+<li><code>OPTIONS</code> is answered with the <code>Allow</code> list, unless a route takes it.</li>
+</ul>
+<h2 id="static-files">Static files<a class="anchor" href="#static-files" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>app.files(&quot;/assets&quot;, &quot;public/assets&quot;, {})
+app.files(&quot;/&quot;, &quot;public&quot;, {listing: true, cache_control: &quot;max-age=3600&quot;})</pre>
+<p><code>app.files(prefix, folder, options)</code> serves the files in a folder
+under a URL prefix.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>index</code></td><td><code>&quot;index.html&quot;</code></td><td>Served for a directory. <code>&quot;&quot;</code> for none.</td></tr>
+<tr><td><code>listing</code></td><td><code>false</code></td><td>List a directory that has no index.</td></tr>
+<tr><td><code>dotfiles</code></td><td><code>false</code></td><td>Serve names that start with a dot.</td></tr>
+<tr><td><code>cache_control</code></td><td><code>&quot;no-cache&quot;</code></td><td>The <code>Cache-Control</code> header; <code>&quot;&quot;</code> to send none.</td></tr>
+<tr><td><code>types</code></td><td><code>{}</code></td><td>Content types by extension, added to the built-in table: <code>{&quot;wasm&quot;: &quot;application/wasm&quot;}</code>.</td></tr>
+</tbody></table></div>
+<p>What a file gets:</p>
+<ul>
+<li>A <code>Content-Type</code> from its extension (the usual ones for the web are
+known; anything else is <code>application/octet-stream</code>).</li>
+<li><code>ETag</code> and <code>Last-Modified</code>. A browser that already has the file asks
+with <code>If-None-Match</code> or <code>If-Modified-Since</code> and gets a <strong>304</strong> with no
+body.</li>
+<li>Byte ranges: <code>Range: bytes=0-99</code>, <code>bytes=100-</code> and <code>bytes=-50</code> get a
+<strong>206</strong> with a <code>Content-Range</code>, which is what lets a browser seek in a
+video or resume a download. A range past the end is a <strong>416</strong>.
+<code>If-Range</code> is honoured.</li>
+<li>A directory asked for without its trailing slash is redirected to
+the path with one, so relative links in its index work.</li>
+<li>A large file is never read into memory whole: it goes out 64 KiB at a
+time, as fast as the client takes it, while other connections are
+served in between.</li>
+</ul>
+<p>A path cannot leave the folder. <code>..</code> is resolved before the path is
+looked at, and a path that would climb above the root is a 400, as is
+one with a NUL in it. A backslash or a colon in a name is a 404, so a
+path cannot mean something else on Windows than it does elsewhere.</p>
+<p>To send one file from a route, with all of the above:</p>
+<pre class="code" data-omg>proc download(req) {
+    return http.send_file(req, f&quot;reports/{req.params.name}.pdf&quot;)
+}</pre>
+<h2 id="answering-later-and-in-pieces">Answering later, and in pieces<a class="anchor" href="#answering-later-and-in-pieces" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A handler that has nothing to say yet returns <code>http.pending()</code> and
+keeps the request. Whoever has the answer later calls
+<code>app.respond(req, response)</code>. In between, the server carries on with
+everyone else.</p>
+<pre class="code" data-omg>proc slow(req) {
+    app.timer(2000, proc() {
+        app.respond(req, http.text(200, &quot;worth the wait\n&quot;))
+    })
+    return http.pending()
+}</pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Timers</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>app.timer(ms, proc)</code></td><td>Call <code>proc()</code> once, <code>ms</code> from now. Returns an id.</td></tr>
+<tr><td><code>app.every(ms, proc)</code></td><td>Call it every <code>ms</code>. Returns an id.</td></tr>
+<tr><td><code>app.cancel(id)</code></td><td>Stop a timer.</td></tr>
+</tbody></table></div>
+<p>An answer can also go out in pieces, which is how a page shows progress
+or a client follows events:</p>
+<pre class="code" data-omg>proc countdown(req) {
+    alloc n := 3
+    alloc id := 0
+    proc tick() {
+        app.send(req, f&quot;{n}\n&quot;)
+        n -= 1
+        if n == 0 {
+            app.cancel(id)
+            app.finish(req)
+        }
+    }
+    id := app.every(1000, tick)
+    return http.stream(200, {&quot;Content-Type&quot;: &quot;text/plain&quot;})
+}</pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Streams</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>http.stream(status, headers)</code></td><td>Returned from a handler (or given to <code>app.respond</code>): the head goes out now and the body is whatever follows.</td></tr>
+<tr><td><code>app.send(req, data)</code></td><td>One more piece: a string, a byte list or a list of bytes. <code>false</code> if the client has gone.</td></tr>
+<tr><td><code>app.finish(req)</code></td><td>The end of the answer.</td></tr>
+<tr><td><code>app.backlog(req)</code></td><td>Bytes sent but not yet taken by the client. A producer faster than its reader should wait for this to fall.</td></tr>
+</tbody></table></div>
+<p><code>app.respond</code>, <code>app.send</code> and <code>app.finish</code> return <code>false</code>, and do
+nothing, when the request is no longer waiting: the client went away,
+or it was answered already, or it waited longer than
+<code>handler_timeout_ms</code> and was sent a 503.</p>
+<p>To run something of your own between requests, drive the loop yourself
+instead of calling <code>listen()</code>:</p>
+<pre class="code" data-omg>app.start()
+loop app.poll(100) {       # serve for up to 100 ms, then come back
+    check_the_queue()
+}</pre>
+<h2 id="hooks-and-errors">Hooks and errors<a class="anchor" href="#hooks-and-errors" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>proc require_key(req) {
+    if http.header(req, &quot;X-Api-Key&quot;) != &quot;secret&quot; { return http.text(401, &quot;no\n&quot;) }
+    return false                       # carry on to the routes
+}
+proc add_header(req, res) {
+    res.headers[&quot;X-Frame-Options&quot;] := &quot;DENY&quot;
+    return res
+}
+app.before(require_key)
+app.after(add_header)</pre>
+<ul>
+<li><code>app.before(proc(req))</code> runs before the routes. Returning a response
+answers the request there; returning <code>false</code> lets it through.</li>
+<li><code>app.after(proc(req, res))</code> sees every response on its way out,
+the server's own error pages included, and returns the one to send.</li>
+<li>A handler that raises an error is a <strong>500</strong>. The error goes to the
+log, never to the client. <code>app.on_error(proc(req, err))</code> can return a
+response of its own instead.</li>
+<li>A handler that returns nothing is a 500 too, and the log says which
+route it was.</li>
+</ul>
+<p>Nothing a handler does can bring the server down: the next request is
+served as usual.</p>
+<h2 id="options">Options<a class="anchor" href="#options" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>http.server({...})</code> takes any of these. An option it does not know is
+an error, so a misspelling is caught at once.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>host</code></td><td><code>&quot;127.0.0.1&quot;</code></td><td><code>&quot;0.0.0.0&quot;</code> to be reachable from other machines.</td></tr>
+<tr><td><code>port</code></td><td><code>8080</code></td><td></td></tr>
+<tr><td><code>max_connections</code></td><td><code>512</code></td><td>Open at once. Further ones wait their turn to be accepted.</td></tr>
+<tr><td><code>max_header_bytes</code></td><td><code>16384</code></td><td>Request line and headers together. Over it: 431.</td></tr>
+<tr><td><code>max_body_bytes</code></td><td><code>1048576</code></td><td>Over it: 413.</td></tr>
+<tr><td><code>max_requests_per_connection</code></td><td><code>1000</code></td><td>Then the connection is closed and the client opens another.</td></tr>
+<tr><td><code>idle_timeout_ms</code></td><td><code>15000</code></td><td>A kept-alive connection with no request on it.</td></tr>
+<tr><td><code>header_timeout_ms</code></td><td><code>10000</code></td><td>From a request's first byte to the end of its headers. Over it: 408.</td></tr>
+<tr><td><code>body_timeout_ms</code></td><td><code>30000</code></td><td>To the end of its body. Over it: 408.</td></tr>
+<tr><td><code>write_timeout_ms</code></td><td><code>30000</code></td><td>A client that stops taking the answer.</td></tr>
+<tr><td><code>handler_timeout_ms</code></td><td><code>60000</code></td><td>An <code>http.pending()</code> that is never answered. Over it: 503.</td></tr>
+<tr><td><code>shutdown_timeout_ms</code></td><td><code>10000</code></td><td>How long a stop waits for requests in flight.</td></tr>
+<tr><td><code>handle_signals</code></td><td><code>true</code></td><td>Stop cleanly on Ctrl-C and SIGTERM.</td></tr>
+<tr><td><code>server_name</code></td><td><code>&quot;omg-http&quot;</code></td><td>The <code>Server</code> header; <code>&quot;&quot;</code> to send none.</td></tr>
+<tr><td><code>log</code></td><td><code>true</code></td><td><code>true</code>: access log on standard output. <code>false</code>: none. Or a <code>proc(line)</code> of your own.</td></tr>
+</tbody></table></div>
+<p>The timeouts are what keep a server standing on the open internet: a
+client that connects and says nothing, or sends a header a byte a
+minute, is dropped instead of holding a place for ever.</p>
+<p>The access log is one line a request, in the Common Log Format with the
+time taken added:</p>
+<pre class="code">127.0.0.1 - - [13/Nov/2026:02:46:38 +0000] &quot;GET /hello/world HTTP/1.1&quot; 200 13 0ms</pre>
+<p><code>app.stats()</code> gives <code>{connections, accepted, requests, draining}</code>.</p>
+<h2 id="stopping">Stopping<a class="anchor" href="#stopping" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Ctrl-C, or SIGTERM from a process manager, starts a clean stop: the
+server stops accepting, closes idle connections, finishes the requests
+in flight (for up to <code>shutdown_timeout_ms</code>) and then <code>app.listen()</code>
+returns, so the program can save what it needs to and end. A second
+Ctrl-C stops at once.</p>
+<p><code>app.stop()</code> does the same from inside the program. Called from a
+handler, that handler's own answer is still sent.</p>
+<p>This works the same on Windows, where it is Ctrl-C and Ctrl-Break in
+the console.</p>
+<h2 id="what-it-does-with-the-protocol">What it does with the protocol<a class="anchor" href="#what-it-does-with-the-protocol" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>Keep-alive</strong> by default for HTTP/1.1, on request for HTTP/1.0.</li>
+<li><strong>Pipelining</strong>: requests sent without waiting are answered in order.</li>
+<li><strong>Request bodies</strong> by <code>Content-Length</code> or chunked, with trailers
+skipped; <code>Expect: 100-continue</code> is answered before the body is read.</li>
+<li><strong>Refusals</strong>: a request it cannot parse is a 400, no <code>Host</code> in
+HTTP/1.1 is a 400, two different <code>Content-Length</code>s are a 400, a
+transfer coding other than chunked is a 501, an HTTP version other
+than 1.0 and 1.1 is a 505. After a refusal the connection is closed.</li>
+<li><strong>Leniency</strong> where the standard asks for it: bare line feeds for line
+ends, an absolute URL as the target, empty lines before a request.</li>
+<li><strong>HTTP/1.0 clients</strong> get a streamed answer without chunking, ended by
+closing the connection.</li>
+</ul>
+<h2 id="how-fast-it-is">How fast it is<a class="anchor" href="#how-fast-it-is" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>tools/dev/http-bench.omg</code> is a load generator, also written in OMG and
+also one loop around <code>tcp_poll</code>:</p>
+<pre class="code">omg --build tools/dev/http-bench.omg bench
+./bench -c 50 -n 20000 http://127.0.0.1:8080/hello/world</pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>-c N</code></td><td>Connections kept busy at once (default 10).</td></tr>
+<tr><td><code>-n N</code></td><td>Requests in all (default 1000).</td></tr>
+<tr><td><code>-t SECONDS</code></td><td>Run for this long instead.</td></tr>
+<tr><td><code>--close</code></td><td>A new connection for every request.</td></tr>
+<tr><td><code>--quiet</code></td><td>Print one number: requests per second.</td></tr>
+</tbody></table></div>
+<p>Measured on one core of a cloud machine, server and load generator
+sharing it, the server built with <code>omg --build</code>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>What</th><th class="num">Requests a second</th></tr></thead>
+<tbody>
+<tr><td>A route, 50 connections kept alive</td><td class="num">46,500</td></tr>
+<tr><td>A route, 1,000 connections kept alive</td><td class="num">45,000</td></tr>
+<tr><td>A small file, 50 connections kept alive</td><td class="num">22,500</td></tr>
+<tr><td>A route, a new connection for every request</td><td class="num">26,300</td></tr>
+<tr><td>The same, built through C (<code>--target c</code>)</td><td class="num">13,000</td></tr>
+<tr><td>The same, interpreted (<code>omg --vm app.omg</code>)</td><td class="num">800</td></tr>
+</tbody></table></div>
+<p>A 300 KB file goes out about 10,000 times a second, which is 3 GB a
+second: the pieces of a file are byte lists from <code>file_read</code> to
+<code>tcp_write</code>, so sending one is a copy. (With ordinary lists it was
+68 MB a second.) <code>omg app.omg</code> runs machine code too, so it is as fast as
+the built server.</p>
+<h2 id="the-builtins-underneath">The builtins underneath<a class="anchor" href="#the-builtins-underneath" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The server is ordinary OMG. What the language gives it is a small set
+of socket builtins, available on every system OMG runs on:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Builtin</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>tcp_listen(host, port)</code></td><td>A listening socket. With the port 0 the system chooses one that is free, and <code>tcp_local</code> says which.</td></tr>
+<tr><td><code>tcp_accept(listener)</code></td><td>The next connection.</td></tr>
+<tr><td><code>tcp_connect(host, port)</code>, <code>tcp_connect(host, port, ms)</code></td><td>A connection to somewhere else. With <code>ms</code>, a <code>ValueError</code> when nobody has answered in that time; without, that can take minutes.</td></tr>
+<tr><td><code>tcp_pair()</code></td><td><code>[a, b]</code>, two sockets that are connected with each other: what is written to one is read from the other. For a program that calls <code>fork()</code>, which then has both twice and closes one of them on each side. Not on Windows</td></tr>
+<tr><td><code>tcp_read(h, max)</code></td><td>Up to <code>max</code> bytes, as a byte list; empty when the other side has closed.</td></tr>
+<tr><td><code>tcp_write(h, data)</code></td><td>Send a string, a byte list or a list of bytes. Returns the number of bytes sent.</td></tr>
+<tr><td><code>tcp_write(h, data, offset)</code></td><td>The same, starting <code>offset</code> bytes in: for carrying on after a partial write.</td></tr>
+<tr><td><code>tcp_finish(h)</code></td><td>This side has nothing more to write. The other one reads the end, and what it still has to say can be read here. <code>tcp_close</code> ends both directions, so an answer that is on its way would be lost.</td></tr>
+<tr><td><code>tcp_close(h)</code></td><td></td></tr>
+<tr><td><code>tcp_nonblocking(h, on)</code></td><td>With it on, <code>tcp_accept</code> and <code>tcp_read</code> return <code>false</code> instead of waiting when there is nothing, and <code>tcp_write</code> sends what fits and says how much that was.</td></tr>
+<tr><td><code>tcp_poll(reads, writes, timeout_ms)</code></td><td>Wait until a socket in <code>reads</code> has something to read (or accept), or one in <code>writes</code> has room, or the time runs out. Returns <code>[readable, writable]</code>. A negative timeout waits for ever; <code>0</code> only looks.</td></tr>
+<tr><td><code>tcp_peer(h)</code></td><td>The other end's address: <code>&quot;203.0.113.9:53012&quot;</code>, <code>&quot;[2001:db8:0:0:0:0:0:7]:53012&quot;</code>, or <code>&quot;unix&quot;</code>.</td></tr>
+<tr><td><code>tcp_local(h)</code></td><td>The address of this end, written the same way, also of a listener.</td></tr>
+<tr><td><code>tcp_peer_user(h)</code></td><td>Who is at the other end of a <code>&quot;unix:&quot;</code> connection: <code>{pid, uid, gid}</code>, as they were when it connected. The system says so, not the other program, so it is good for deciding what somebody may do. <code>none</code> for a connection over a network. Not on Windows.</td></tr>
+<tr><td><code>interrupted()</code></td><td>How many times the program has been asked to stop (Ctrl-C, SIGTERM) since it first called this. The first call takes those requests over: they no longer end the program, and a <code>tcp_poll</code> in progress returns early so the program can act.</td></tr>
+<tr><td><code>file_read(h, max)</code></td><td>The next <code>max</code> bytes of an open file, so a large file can be sent a piece at a time. <code>file_read(h)</code> still reads all that is left.</td></tr>
+<tr><td><code>file_size(path)</code>, <code>file_mtime(path)</code></td><td>A file's length in bytes, and when it was last changed (milliseconds since 1970). <code>file_info(path)</code> gives both at once, and what is there.</td></tr>
+</tbody></table></div>
+<p>The host is an address, IPv4 (<code>&quot;192.0.2.1&quot;</code>) or IPv6 (<code>&quot;2001:db8::1&quot;</code>,
+without brackets; <code>&quot;fe80::1%eth0&quot;</code> for one that only means something on
+one network), or a name. <code>tcp_connect</code> tries all addresses that a name
+has, the IPv4 ones first. A server that listens at <code>&quot;0.0.0.0&quot;</code> is reached
+over IPv4 from everywhere, one at <code>&quot;::&quot;</code> over IPv6 and IPv4, and one at
+<code>&quot;127.0.0.1&quot;</code> or <code>&quot;::1&quot;</code> only from the same machine.</p>
+<p>A host of the form <code>&quot;unix:/run/app/socket&quot;</code> is not a machine but a file
+on this one: <code>tcp_listen(&quot;unix:&quot; + path, 0)</code> makes it, and only programs
+on this machine that may open the file can connect. On Linux and macOS
+those are the programs of the same user (its mode is <code>0600</code> from the
+start); <code>chmod(path, 0o666)</code> lets everyone in. The path has 1 to
+107 bytes, and the port is not looked at. The file stays when the server
+has ended. The next <code>tcp_listen</code> at that path takes its place when
+nobody answers there, and raises a <code>ValueError</code> when somebody does or
+when the file is not a socket. Of several programs that ask for the same
+path at the same moment, one gets it (not promised on Windows).</p>
+<p><code>tcp_read</code>, <code>tcp_write</code> and <code>tcp_poll</code> take more than sockets: the pipes
+of a program started with
+<a href="../../manual/tour/#starting-programs"><code>process_start</code></a>, the terminal
+that it was given with <code>pty</code>, and the handles of open files. A file is
+always ready.</p>
+<p>A non-blocking client is the same loop pointed the other way;
+<code>tools/dev/http-bench.omg</code> is one in 400 lines.</p>
+<h3 id="single-packets">Single packets<a class="anchor" href="#single-packets" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Some programs do not talk over connections: they send one packet, and
+perhaps get one back (DNS, network time, games, finding the devices of a
+network).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Builtin</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>udp_open(host, port)</code></td><td>A handle that sends and takes packets at a port of this machine, with the host and the port as for <code>tcp_listen</code>.</td></tr>
+<tr><td><code>udp_send(h, data, host, port)</code></td><td>Send a string, a byte list or a list of bytes as one packet. Returns the number of bytes.</td></tr>
+<tr><td><code>udp_recv(h, timeout_ms)</code></td><td>The next packet as <code>[bytes, host, port]</code>: what is in it, and who sent it. <code>none</code> when none has come in that time. A negative time waits for ever; <code>0</code> only looks.</td></tr>
+<tr><td><code>udp_set(h, changes)</code></td><td>How packets are sent and what is told about them, see below.</td></tr>
+<tr><td><code>udp_error(h)</code></td><td>What became of a packet that was sent, or <code>none</code>, see below.</td></tr>
+<tr><td><code>dns_lookup(name)</code></td><td>The addresses that a name has, as strings, the IPv4 ones first, at most 8 of each kind.</td></tr>
+</tbody></table></div>
+<pre class="code" data-omg>;;;omg
+alloc here := udp_open(&quot;127.0.0.1&quot;, 0)
+alloc port := int(tcp_local(here)[10:])
+alloc client := udp_open(&quot;&quot;, 0)
+udp_send(client, &quot;what time is it?&quot;, &quot;127.0.0.1&quot;, port)
+alloc packet := udp_recv(here, 1000)
+udp_send(here, &quot;late&quot;, packet[1], packet[2])
+emit bytes_to_string(udp_recv(client, 1000)[0])</pre>
+<p>A packet arrives whole or not at all: what is sent can get lost, come
+twice or in another order, and the sender is not told. So ask again when
+no answer comes, and look who sent one before believing it: everybody
+can send to an open port. A packet has at most 65,507 bytes, and one of
+more than about 1,400 is easily lost on the way.</p>
+<p><code>tcp_local</code>, <code>tcp_close</code> and <code>tcp_poll</code> take such a handle too. A signal
+that the program counts (<a href="../../manual/tour/#starting-programs"><code>signal_action</code></a>)
+ends a <code>udp_recv</code> early, with <code>none</code>. A handle at <code>&quot;::&quot;</code> sends to and
+hears from both kinds of addresses, and an IPv4 sender is written as
+such.</p>
+<p>The address of a group (multicast, <code>224.0.0.0</code> to <code>239.255.255.255</code> and
+what begins with <code>ff</code>) can be sent to like any other. <code>udp_open</code> with one
+enters the group: the handle gets what is sent to that group and to this
+machine, at a port that other programs can have open the same way. It
+leaves the group when it is closed. This is how a printer is found by its
+name:</p>
+<pre class="code" data-omg>alloc h := udp_open(&quot;224.0.0.251&quot;, 5353)
+udp_send(h, question, &quot;224.0.0.251&quot;, 5353)
+alloc packet := udp_recv(h, 1000)</pre>
+<p>A group is entered at the usual network card, or for IPv6 at the one that
+the address names (<code>&quot;ff02::fb%2&quot;</code>). Packets to it get as far as the next
+router. When the group ends there anyway (<code>224.0.0.x</code> and <code>ff02::</code>), all
+that the handle sends has 255 steps to go, by which others can tell that
+it comes from no further away. Without a network there is no way to a group, and
+<code>udp_open</code> or <code>udp_send</code> raises an error.</p>
+<h4 id="how-far-packets-go-and-what-became-of-them">How far packets go, and what became of them<a class="anchor" href="#how-far-packets-go-and-what-became-of-them" aria-hidden="true" tabindex="-1">#</a></h4>
+<p><code>udp_set(h, changes)</code> takes a dict with any of these:</p>
+<div class="table-wrap"><table>
+<tbody>
+<tr><td><code>hops</code></td><td>1 to 255: after so many routers a packet is thrown away.</td></tr>
+<tr><td><code>whole</code></td><td><code>true</code>: no router may take a packet apart. One that is too large for the way is thrown away then, which tells how much fits. <code>false</code>: every one may.</td></tr>
+<tr><td><code>tell_hops</code></td><td><code>true</code>: <code>udp_recv</code> gives a fourth item, how many hops the packet had left.</td></tr>
+<tr><td><code>errors</code></td><td><code>true</code>: what the network says about packets that were sent is kept for <code>udp_error</code>.</td></tr>
+</tbody></table></div>
+<p><code>udp_error(h)</code> gives the next thing that was kept, or <code>none</code>. <code>tcp_poll</code>
+says that there is something to read then, and a <code>udp_recv</code> that waits ends
+with <code>none</code>. It is a dict: <code>from</code> is who said it (<code>&quot;&quot;</code> when it was this
+machine), <code>kind</code> and <code>code</code> are the numbers of the ICMP message, <code>error</code> is
+the system's number for it (111 nobody listens there, 113 no way there, 90
+too large), <code>info</code> is the size that fits when it was too large, <code>host</code> and
+<code>port</code> are where the packet was going, and <code>data</code> is how it began. With this
+the way to another machine can be found, as <code>traceroute</code> does it:</p>
+<pre class="code" data-omg>alloc h := udp_open(&quot;&quot;, 0)
+udp_set(h, {errors: true})
+for hops in 1..30 {
+    udp_set(h, {hops: hops})
+    udp_send(h, &quot;&quot;, &quot;192.0.2.7&quot;, 33434 + hops)
+    udp_recv(h, 1000)
+    alloc said := udp_error(h)
+    emit f&quot;{hops} &quot; + (said == none ? &quot;*&quot; : said.from)
+    if said != none and said.kind == 3 { break }      # it is there
+}</pre>
+<p><code>udp_open(&quot;icmp:0.0.0.0&quot;, 0)</code>, or <code>&quot;icmp:::&quot;</code> for IPv6, is a handle for the
+messages of <code>ping</code>. <code>udp_send</code> takes the message as it goes out, with the
+port 0, and the system fills in its sum and its number. Linux allows that
+to the groups in <code>/proc/sys/net/ipv4/ping_group_range</code>.</p>
+<p><code>tell_hops</code>, <code>errors</code>, <code>udp_error</code> and <code>icmp:</code> are there on Linux and on OMG
+OS. Elsewhere they raise a <code>ValueError</code>.</p>
+<h3 id="where-they-work">Where they work<a class="anchor" href="#where-they-work" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>All of these work interpreted and in built executables (machine code and
+through C) on Linux, macOS and Windows. In JavaScript output the file
+builtins work under Node, and the <code>tcp_*</code> and <code>udp_*</code> ones and
+<code>dns_lookup</code> raise an error when called.</p>
+<h2 id="what-it-does-not-do">What it does not do<a class="anchor" href="#what-it-does-not-do" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>TLS.</strong> Put it behind a reverse proxy (nginx, Caddy) for HTTPS, as
+is usual for application servers.</li>
+<li><strong>HTTP/2, WebSockets, compression.</strong> A proxy in front gives the first
+and the last.</li>
+<li><strong>More than one core.</strong> It is one loop on one thread. To use more
+cores, run several on different ports behind a proxy.</li>
+<li><strong>JSON.</strong> <code>http.json</code> labels text as JSON; building and parsing it is
+up to the program (<code>tools/json.omg</code> has a tokenizer to start from).</li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../windows/"><span>Before</span>OMG on Windows</a>
+          <a class="then" href="../raw-mode/"><span>Next</span>Raw mode</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/09-http-server.md"><code>docs/09-http-server.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

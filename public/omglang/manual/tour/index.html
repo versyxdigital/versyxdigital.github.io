@@ -1,0 +1,1241 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The language, part by part: OMG</title>
+    <meta name="description" content="Everything in the language with short examples, for people who can already program." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/tour/" />
+    <meta property="og:title" content="The language, part by part: OMG" />
+    <meta property="og:description" content="Everything in the language with short examples, for people who can already program." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/tour/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/" aria-current="page">The language, part by part</a>
+            <ol>
+              <li><a href="#the-header">The header</a></li>
+              <li><a href="#types">Types</a></li>
+              <li><a href="#variables">Variables</a></li>
+              <li><a href="#output">Output</a></li>
+              <li><a href="#long-expressions">Long expressions</a></li>
+              <li><a href="#control-flow">Control flow</a></li>
+              <li><a href="#expressions-ranges-membership-pipes--coalescing">Expressions: ranges, membership, pipes &amp; coalescing</a></li>
+              <li><a href="#functions">Functions</a></li>
+              <li><a href="#classes--inheritance">Classes &amp; inheritance</a></li>
+              <li><a href="#strings">Strings</a></li>
+              <li><a href="#lists">Lists</a></li>
+              <li><a href="#byte-lists">Byte lists</a></li>
+              <li><a href="#dicts">Dicts</a></li>
+              <li><a href="#try--except--finally">Try / except / finally</a></li>
+              <li><a href="#errors">Errors</a></li>
+              <li><a href="#imports">Imports</a></li>
+              <li><a href="#the-standard-library-std">The standard library (<code>std/</code>)</a></li>
+              <li><a href="#built-in-functions">Built-in functions</a></li>
+              <li><a href="#starting-programs">Starting programs</a></li>
+              <li><a href="#work-on-several-processors">Work on several processors</a></li>
+              <li><a href="#dates-and-time-zones">Dates and time zones</a></li>
+              <li><a href="#cli-args">CLI args</a></li>
+              <li><a href="#two-more-globals">Two more globals</a></li>
+              <li><a href="#idioms">Idioms</a></li>
+              <li><a href="#read-next">Read next</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>The language, part by part</h1>
+          <p class="lede">Everything in the language with short examples, for people who can already program. Shorter and with everything live is <a href="../../learn/">the tour</a>, and the exact rules are in <a href="../../manual/language/">the language, exactly</a>.</p>
+        </header>
+<h2 id="the-header">The header<a class="anchor" href="#the-header" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG files conventionally start with:</p>
+<pre class="code" data-omg>;;;omg</pre>
+<p>It's stripped by the lexer if present. The header isn't required — every
+way of running a file (<code>omg</code>, <code>--compile</code>, <code>--check</code>, <code>--build</code>, <code>--disasm</code>)
+accepts a file without it — but it's the canonical way to mark
+a file as OMG source (so editors and tools can recognize it).</p>
+<h2 id="types">Types<a class="anchor" href="#types" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Int</td><td><code>42</code>, <code>-7</code>, <code>0xff</code>, <code>0o755</code>, <code>0b1010</code>, <code>1_000_000</code> (64-bit signed)</td></tr>
+<tr><td>Float</td><td><code>3.14</code>, <code>1.0e-3</code>, <code>3.141_592</code></td></tr>
+<tr><td>String</td><td><code>&quot;hello&quot;</code>, <code>&quot;line\n&quot;</code>, <code>f&quot;hi {name}&quot;</code></td></tr>
+<tr><td>Bool</td><td><code>true</code>, <code>false</code></td></tr>
+<tr><td>None</td><td><code>none</code>; also produced when a <code>proc</code> falls off the end without <code>return</code>. <code>emit</code> of <code>none</code> prints a blank line.</td></tr>
+<tr><td>List</td><td><code>[1, 2, 3]</code>, <code>[]</code>, <code>[&quot;a&quot;, 5, true]</code></td></tr>
+<tr><td>Dict</td><td><code>{name: &quot;Ada&quot;, age: 36}</code></td></tr>
+<tr><td>Closure</td><td>from <code>proc</code> definitions or inline <code>proc(x) { ... }</code> expressions</td></tr>
+</tbody></table></div>
+<p>Hex (<code>0x...</code>), octal (<code>0o...</code>), and binary (<code>0b...</code>) integer literals
+and internal <code>_</code> digit separators (<code>1_000_000</code>, <code>0xFF_00</code>, <code>3.141_592</code>)
+are all supported; there are no <code>nan</code> / <code>inf</code> literals. Signed 64-bit
+integer overflow on <code>+</code>, <code>-</code>, <code>*</code>, unary <code>-</code>, <code>abs</code>, <code>//</code>, and <code>pow</code>
+raises <code>ValueError</code> consistently across every back end (and
+<code>INT64_MIN % -1</code> is <code>0</code>). List and dict elements, call arguments, and
+<code>proc</code> parameter lists are separated by commas (trailing commas are
+allowed); leaving a comma out is a <code>SyntaxError</code>.</p>
+<p>Lists and dicts are heterogeneous. Equality is structural (<code>[1,2] == [1,2]</code>).</p>
+<h2 id="variables">Variables<a class="anchor" href="#variables" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG distinguishes <strong>declaration</strong> (<code>alloc</code>) from <strong>assignment</strong> (<code>:=</code>).</p>
+<pre class="code" data-omg>alloc x := 5     # introduces a new binding
+x := 6           # reassigns the existing binding
+x += 4           # compound assignment (now 10)
+y := 7           # ERROR: y is not declared</pre>
+<p>Compound assignment (<code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, <code>%=</code>, <code>&amp;=</code>, <code>|=</code>,
+<code>^=</code>, <code>&lt;&lt;=</code>, <code>&gt;&gt;=</code>) works on variables, dict attributes (<code>d.count += 1</code>),
+and indexed slots (<code>xs[i] += 1</code>), evaluating the target object and index
+only once. Lists and byte lists also support <strong>destructuring</strong>
+declarations and simultaneous swaps (including nested patterns and <code>_</code>
+wildcards):</p>
+<pre class="code" data-omg>alloc [first, _, last] := [10, 20, 30]
+[first, last] := [last, first]      # simultaneous swap without a temp
+alloc [head, [mid, _]] := [1, [2, 3]]</pre>
+<p>This catches typos. Without <code>alloc</code>, a misspelled name like <code>cont</code> instead
+of <code>count</code> would either silently create a new binding or shadow the outer
+one. With <code>:=</code> requiring prior declaration, the typo errors immediately:</p>
+<pre class="code" data-omg>alloc count := 0
+cont := count + 1   # → UndefinedIdentError: cont</pre>
+<p>Use <code>alloc</code> once per name per scope. Re-declaring inside a loop body is fine
+(each iteration is a fresh scope).</p>
+<h2 id="output">Output<a class="anchor" href="#output" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>emit &quot;hello&quot;        # prints, with newline
+emit 42 + 8         # 50
+emit [1, 2, 3]      # [1, 2, 3]</pre>
+<p><code>emit</code> is a statement, not a function. It always takes one expression.</p>
+<h2 id="long-expressions">Long expressions<a class="anchor" href="#long-expressions" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>An expression ends with its line. It goes on in the next one behind an
+operator, and anywhere between parentheses:</p>
+<pre class="code" data-omg>alloc total := price * count +
+    shipping
+if (total &gt; 100
+    and country == &quot;Iceland&quot;
+    or not (paid_already
+        and total &gt; 0)) {
+    emit &quot;free delivery&quot;
+}
+alloc text := (&quot;one part &quot;
+    + &quot;and another&quot;)</pre>
+<h2 id="control-flow">Control flow<a class="anchor" href="#control-flow" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>if x &gt; 0 {
+    emit &quot;positive&quot;
+} elif x &lt; 0 {                     # `else if` also works; newlines before elif/else ok
+    emit &quot;negative&quot;
+} else {
+    emit &quot;zero&quot;
+}
+
+match status {                     # structural `==` dispatch; subject evaluated once
+    case 200, 201 { emit &quot;ok&quot; }
+    case 404 { emit &quot;not found&quot; }
+    else { emit &quot;other&quot; }
+}
+
+loop x &lt; 100 {
+    x += 1
+    if x % 2 == 0 { continue }     # back to the test
+    if x == 51 { break }
+}
+
+for k in 0..5 {                    # zero-allocation range loop (`..` excl, `..=` incl)
+    emit k
+}
+
+for item in [1, 2, 3] {            # lists, byte lists, strings, or dict keys
+    emit item
+}
+
+for i, item in [&quot;a&quot;, &quot;b&quot;] {        # (index, item) on lists, byte lists, ranges, and strings
+    emit f&quot;{i}: {item}&quot;
+}
+
+for k, v in {a: 1, b: 2} {         # (key, value) on dicts, in insertion order
+    emit f&quot;{k}={v}&quot;
+}
+
+for [a, b] in [[1, 2], [3, 4]] {   # destructuring in `for` (nested patterns &amp; `_` ok)
+    emit a + b
+}
+
+if not ready { emit &quot;waiting&quot; }</pre>
+<p>There's no <code>while</code>: <code>loop</code> is the while. Both <code>elif</code> and <code>else if</code> work,
+and newlines are allowed before <code>elif</code>, <code>else</code>, <code>except</code>, and <code>finally</code>.
+<code>match</code> tests comma-separated <code>case</code> expressions left-to-right with <code>==</code>
+and runs the optional <code>else</code> arm if none match. <code>for x in xs</code> evaluates
+<code>xs</code> once; ranges <code>a..b</code> and <code>a..=b</code> iterate directly without allocating
+a list, dicts iterate in insertion order, and destructuring patterns work
+in both 1-variable (<code>for [a, b] in pairs</code>) and 2-variable
+(<code>for i, [a, b] in pairs</code>) loops. <code>not</code> binds looser than a comparison
+and tighter than <code>and</code>, so <code>not a == b and c</code> is <code>(not (a == b)) and c</code>.</p>
+<h2 id="expressions-ranges-membership-pipes--coalescing">Expressions: ranges, membership, pipes &amp; coalescing<a class="anchor" href="#expressions-ranges-membership-pipes--coalescing" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG packs expressive, composable operators that all compile down to its
+core bytecode with zero extra runtime overhead:</p>
+<pre class="code" data-omg># Ranges (`..` half-open, `..=` inclusive) &amp; membership (`in` / `not in`)
+emit 1..=5                         # [1, 2, 3, 4, 5]
+emit 3 in 1..5                     # true  (O(1) bounds check, no list allocated)
+emit &quot;ell&quot; in &quot;hello&quot;              # true  (substring test; dict key / list scan too)
+emit &quot;z&quot; not in {a: 1, b: 2}       # true
+
+# Exponentiation (`**`, right-associative, same rules as `pow`)
+emit 2 ** 10                       # 1024
+emit 2 ** 3 ** 2                   # 512   (2 ** (3 ** 2))
+emit 9.0 ** 0.5                    # 3.0
+
+# Ternary conditional (`?:`) &amp; nullish coalescing (`??`)
+alloc label := score &gt;= 70 ? &quot;pass&quot; : &quot;retry&quot;
+alloc port := configured_port ?? 8080   # only `none` triggers fallback (`0`, `false`, `&quot;&quot;` kept)
+
+# Pipe operator (`|&gt;`): feeds the left value as the first argument on the right
+proc dbl(x) { return x * 2 }
+proc add(a, b) { return a + b }
+emit 5 |&gt; dbl |&gt; add(3)            # 13    (add(dbl(5), 3))
+emit [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;] |&gt; list_join(&quot;-&quot;)  # a-b-c</pre>
+<p><code>??</code> short-circuits (its right-hand side is evaluated only when the left
+is <code>none</code>). <code>|&gt;</code> works with procs, builtins, static module calls
+(<code>data |&gt; json.pretty(2)</code>), closures, anonymous procs, classes, and
+callable objects.</p>
+<h2 id="functions">Functions<a class="anchor" href="#functions" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>proc add(a, b) {
+    return a + b
+}
+
+proc make_adder(n) {
+    return proc(x) {      # inline anonymous proc (captures `n` by reference)
+        return x + n
+    }
+}
+
+alloc add5 := make_adder(5)
+emit add5(7)              # 12</pre>
+<p>Procs can be named (<code>proc add(a, b) { ... }</code>) or written inline as
+anonymous closure expressions (<code>proc(x) { return x * 2 }</code>), passed
+around as values, returned, and called via the result. Named nested
+procs capture from their enclosing scope the same way.</p>
+<p>A nested proc can call itself, and keeps what it captured while it does:</p>
+<pre class="code" data-omg>proc sum_to(limit, step) {
+    proc walk(k) {
+        if k &gt; limit { return 0 }
+        return k + walk(k + step)   # `limit` and `step` are still visible
+    }
+    return walk(0)
+}
+emit sum_to(10, 5)            # 15</pre>
+<p>A closure captures the variables that exist <em>at the point where the
+nested proc is written</em>. Using a variable that the enclosing proc only
+declares further down is therefore a compile-time error, rather than a
+surprise at run time:</p>
+<pre class="code" data-omg>proc outer() {
+    proc get() { return late }    # SyntaxError: 'late' is used in a nested
+    alloc late := 1               # proc before the enclosing proc declares it
+    return get()
+}</pre>
+<p>Move the <code>alloc</code> (or the sibling <code>proc</code>) above the nested proc that uses
+it. Names declared at the top level of a file are globals and are exempt:
+they are looked up when the proc runs.</p>
+<p>Tail calls to top-level procs (and to exported procs of static top-level
+imports) are optimized — recursion of any depth doesn't blow the stack:</p>
+<pre class="code" data-omg>proc count_down(n) {
+    if n == 0 { return &quot;done&quot; }
+    return count_down(n - 1)   # tail call — no stack growth
+}
+emit count_down(1000000)       # works</pre>
+<p>Three cases are ordinary calls instead, and do use a stack frame each:</p>
+<ul>
+<li><code>return f(...)</code> inside a <code>try</code> block. The handler has to stay in place
+while <code>f</code> runs, otherwise an error raised by <code>f</code> would escape the
+<code>except</code> written around it.</li>
+<li>A call through a value: a nested proc (including one calling itself), a
+parameter, or anything held in a variable.</li>
+<li>A tail call to another proc in a program transpiled to JavaScript, which
+has no tail-call elimination. A proc that calls itself becomes a loop
+there, as deep as you like.</li>
+</ul>
+<p>How deep ordinary recursion can go depends on how the program is run.
+The interpreter (<code>omg --vm foo.omg</code>) keeps its call stack on the heap
+and is limited only by memory. Machine code, which is what <code>omg foo.omg</code>
+and a built executable are, uses the machine stack, 64 MiB of it: several
+hundred thousand frames when built to machine code, and about 15,000 when
+built through C, whose frames are much larger. JavaScript uses the engine's.
+Running out is not a crash anywhere: it raises
+<code>RuntimeError: maximum recursion depth exceeded</code>, which <code>try</code> /
+<code>except</code> can catch.</p>
+<h3 id="default-values">Default values<a class="anchor" href="#default-values" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The last parameters can have a value for calls that leave them out:</p>
+<pre class="code" data-omg>proc greet(name, greeting := &quot;Hello&quot;, mark := greeting == &quot;Hello&quot; ? &quot;.&quot; : &quot;!&quot;) {
+    return greeting + &quot;, &quot; + name + mark
+}
+emit greet(&quot;Ada&quot;)               # Hello, Ada.
+emit greet(&quot;Ada&quot;, &quot;Welcome&quot;)    # Welcome, Ada!
+emit greet(&quot;Ada&quot;, &quot;Hi&quot;, &quot;?&quot;)    # Hi, Ada?</pre>
+<p>The value is worked out by each call that needs it, so a list there is a
+new one each time. It can use the parameters before its own, the names
+around the proc and, in a method, <code>self</code>. <code>none</code> is an argument like any
+other: whoever writes it does not get the default value.</p>
+<pre class="code" data-omg>proc add_to(item, items := []) {
+    append(items, item)
+    return items
+}
+emit add_to(1)                  # [1]
+emit add_to(2)                  # [2]</pre>
+<p>It works for every kind of proc: methods, <code>init</code>, procs without a name
+and procs in a variable. With a type, the value comes behind it:
+<code>proc wait(seconds: Float := 1.0)</code>.</p>
+<h3 id="types-where-you-want-them">Types, where you want them<a class="anchor" href="#types-where-you-want-them" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>You can write down what a parameter, a result or a variable is:</p>
+<pre class="code" data-omg>proc average(numbers: [Float]): Float? {
+    if length(numbers) == 0 { return none }
+    alloc sum: Float := 0.0
+    for n in numbers { sum += n }
+    return sum / length(numbers)
+}</pre>
+<p><code>Int?</code> is &quot;an Int or <code>none</code>&quot;, <code>Int | Float</code> is one or the other, <code>[Int]</code>
+is a list of Ints, <code>{Int}</code> a dict whose values are Ints, and the name of a
+class means an object of that class or of one that extends it. <code>Any</code> says
+nothing.</p>
+<p>Types are never needed, but what is written holds. This raises a
+TypeError that names the parameter, at the call and not three calls later:</p>
+<pre class="code" data-omg>average(&quot;1, 2, 3&quot;)      # TypeError: numbers of average() must be [Float], not String</pre>
+<p>Nothing is converted on the way (<code>average([1])</code> takes the Int as it is,
+because only the list itself is tested while a program runs, not every
+item in it). <a href="../../manual/debugging/#static-checking"><code>omg --check</code></a> reads the
+program without running it and finds the lines that cannot be right,
+items included. It also knows what operators and builtins take, so it
+finds <code>length(5)</code> in a program that has no types at all.</p>
+<p>The <a href="https://github.com/sentrychris/omglang/blob/main/docs/adr/0013-optional-types.md">decision record</a> says why it is this way.</p>
+<h2 id="classes--inheritance">Classes &amp; inheritance<a class="anchor" href="#classes--inheritance" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG has first-class single-inheritance classes with implicit <code>self</code>,
+per-instance field defaults, <code>super</code>, <code>static</code> members, callable objects
+(<code>__call__</code>), and <code>is</code> / <code>is not</code> instance checks:</p>
+<pre class="code" data-omg>class Shape {
+    static alloc created := 0
+    alloc color := &quot;indigo&quot;            # fresh default evaluated per instance
+
+    proc init(name, color) {           # `self` is implicit — don't list it as a param
+        self.name := name
+        self.color := color ?? self.color
+        Shape.created += 1
+    }
+
+    proc area() { return 0.0 }
+    proc describe() { return f&quot;{self.name} ({self.color}): {self.area()}&quot; }
+    static proc total() { return Shape.created }
+}
+
+class Rect extends Shape {
+    proc init(w, h) {
+        super.init(&quot;Rect&quot;, &quot;teal&quot;)     # calls parent init bound to `self`
+        self.w := w
+        self.h := h
+    }
+
+    proc area() { return float(self.w * self.h) }
+}
+
+class Square extends Rect {
+    proc init(side) {
+        super.init(side, side)
+        self.name := &quot;Square&quot;
+    }
+
+    proc describe() {
+        return f&quot;[square] {super.describe()}&quot;
+    }
+}
+
+class Scaler {
+    proc init(k) { self.k := k }
+    proc __call__(shape) { return shape.area() * self.k }
+}
+
+alloc sq := Square(5)
+emit sq.describe()                     # [square] Square (teal): 25.0
+emit sq is Square                      # true
+emit sq is Rect                        # true
+emit sq is Shape                       # true
+emit sq is not Scaler                  # true
+alloc double_area := Scaler(2.0)
+emit sq |&gt; double_area                 # 50.0
+emit Shape.total()                     # 1</pre>
+<p>Key properties:</p>
+<ul>
+<li><strong>Implicit <code>self</code> and bound methods</strong>: instance methods receive <code>self</code>
+automatically, and referencing <code>sq.describe</code> produces a bound method
+closure that keeps its <code>self</code>.</li>
+<li><strong>Instances are dicts</strong>: they hold their fields and <code>__class__</code>.
+Methods stay in the class and are looked up there, so an instance
+costs what its fields cost, and is freed when the last reference to it
+goes.</li>
+<li><strong>Per-instance defaults</strong>: <code>alloc tags := []</code> inside a class body
+creates a fresh list for every new instance (no shared mutable-default
+trap), evaluated in parent-to-child order before <code>init</code>.</li>
+<li><strong>Hooks</strong>: <code>alloc on_click := none</code> in a class can become <code>proc on_click()</code> in one that extends it. The lower class decides what a
+name is.</li>
+<li><strong>Inherited <code>init</code></strong>: if a subclass omits <code>proc init</code>, it inherits its
+nearest parent's constructor automatically.</li>
+<li><strong>First-class &amp; callable</strong>: classes are runtime values (you can assign
+them, return them from procs, pass them to <code>|&gt;</code>, or extend a dynamic
+base expression). Any class defining <code>proc __call__(...)</code> produces
+directly callable instances.</li>
+</ul>
+<p>See <a href="https://github.com/sentrychris/omglang/blob/main/examples/oop_shapes.omg"><code>examples/oop_shapes.omg</code></a> for a full
+runnable walkthrough.</p>
+<h2 id="strings">Strings<a class="anchor" href="#strings" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>alloc s := &quot;hello&quot;
+emit length(s)             # 5
+emit s[0]                  # h
+emit s[:2]                 # he     (omitted start defaults to 0)
+emit s[1:4]                # ell
+emit s[::-1]               # olleh  (3-arg stepped slice: step -1 reverses)
+emit s + &quot; world&quot;          # hello world
+emit f&quot;greeting: {s}!&quot;     # greeting: hello!
+emit str_find(s, &quot;ll&quot;)     # 2
+emit chr(0x20AC)           # €
+emit ascii(&quot;€&quot;)            # 8364</pre>
+<p>Strings are UTF-8 and preserve embedded NUL bytes (<code>\0</code> / <code>chr(0)</code>)
+across every back end. Indexing, slicing, <code>length</code>, and <code>str_find</code>
+operate on <strong>code points</strong>, not bytes:</p>
+<pre class="code" data-omg>alloc s := &quot;héllo&quot;
+emit length(s)             # 5 (not 6)
+emit s[1]                  # é</pre>
+<p>Supported string escapes include <code>\n</code>, <code>\t</code>, <code>\r</code>, <code>\\</code>, <code>\&quot;</code>, <code>\'</code>,
+<code>\0</code>, <code>\xNN</code>, <code>\uNNNN</code>, and <code>\u{H...}</code> (e.g. <code>&quot;\u{1F600}&quot;</code>). Prefix a
+string with <code>f</code> for interpolation (<code>f&quot;{a} + {b} = {a + b}&quot;</code>; use <code>{{</code>
+and <code>}}</code> for literal braces). Behind a <code>:</code> in the braces stands how the value
+is laid out: a side, a width, zeros in front, digits behind the point, commas,
+another base:</p>
+<pre class="code" data-omg>emit f&quot;{9:02}:{5:02}&quot;                       # 09:05
+emit f&quot;{3.14159:.2} {1234567:,}&quot;            # 3.14 1,234,567
+emit f&quot;[{&quot;left&quot;:&lt;8}] [{42:8}] [{&quot;mid&quot;:*^9}]&quot;    # [left    ] [      42] [***mid***]
+emit f&quot;{255:x} {5:08b} {7:+}&quot;               # ff 00000101 +7
+alloc width := 10
+emit f&quot;[{&quot;right&quot;:&gt;{width}}]&quot;                # [     right]</pre>
+<p><code>chr(n)</code> accepts any Unicode scalar value
+<code>0..0x10FFFF</code> (excluding UTF-16 surrogates) on all back ends, making
+<code>chr</code> and <code>ascii</code> true inverses. To join many strings in linear time,
+use <code>list_join(parts, sep)</code>.</p>
+<p>For raw byte access use <code>string_bytes(s)</code>, which gives a
+<a href="#byte-lists">byte list</a>, and <code>bytes_to_string(bytes)</code>.</p>
+<h2 id="lists">Lists<a class="anchor" href="#lists" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>alloc xs := [1, 2, 3]
+emit length(xs)            # 3
+emit xs[0]                 # 1
+emit xs[-1]                # 3 (negative indices count from end)
+emit xs[:2]                # [1, 2] (`xs[:]` copies the whole list)
+emit xs[::2]               # [1, 3] (3-arg slice step; `xs[::-1]` reverses)
+emit xs + [4, 5]           # [1, 2, 3, 4, 5] (fresh list)
+emit [0, *xs, *4..6]       # [0, 1, 2, 3, 4, 5] (spread lists, byte lists, ranges)
+xs[0] := 99                # in-place mutation
+emit xs                    # [99, 2, 3]
+append(xs, 4)              # in-place push, amortized O(1)
+emit list_pop(xs)          # 4 (in-place pop; optional index arg)
+list_truncate(xs, 2)       # in-place shrink to at most 2 items
+emit xs                    # [99, 2]</pre>
+<p><strong>List comprehensions</strong> build filtered/transformed lists concisely over
+any iterable (including 2-variable and destructuring forms, with scoped
+loop variables):</p>
+<pre class="code" data-omg>emit [x * x for x in 1..=5 if x % 2 == 1]           # [1, 9, 25]
+emit [a + b for [a, b] in [[1, 2], [3, 4]]]         # [3, 7]</pre>
+<h2 id="byte-lists">Byte lists<a class="anchor" href="#byte-lists" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A byte list holds only Ints from 0 to 255 and stores each in one
+byte, where a list spends sixteen. It is what <code>file_read</code> on a binary
+handle, <code>tcp_read</code>, <code>stdin_read_bytes</code> and <code>string_bytes</code> return, and
+the thing to keep a picture, a sound or a file's contents in.</p>
+<pre class="code" data-omg>alloc b := bytes_repeat(0, 3)      # [0, 0, 0]
+b[0] := 255
+append(b, 16)
+emit b                     # [255, 0, 0, 16]
+emit b[0] + 1              # 256: an element read is an ordinary Int
+emit b[1:]                 # [0, 0, 16] (a byte list)
+emit to_bytes([1, 2]) == [1, 2]    # true
+emit to_bytes(&quot;hi&quot;)        # [104, 105]
+b[0] := 256                # ValueError: a byte list holds whole numbers from 0 to 255, not 256</pre>
+<p>Indexing, slicing, <code>for</code>, <code>length</code>, <code>append</code>, <code>list_pop</code>,
+<code>list_truncate</code>, <code>==</code> and printing work as on a list. The differences:</p>
+<ul>
+<li>Storing or appending an Int outside 0..255 raises <code>ValueError</code>, and
+anything that is not an Int raises <code>TypeError</code>. Nothing wraps round.</li>
+<li><code>bytes + bytes</code> is a byte list. <code>bytes + list</code> and <code>list + bytes</code>
+are ordinary lists.</li>
+<li><code>to_bytes(x)</code> always makes a new byte list: from a list of Ints
+0..255, from the UTF-8 bytes of a string, or as a copy of a byte
+list. There is no builtin for the other direction; <code>[] + b</code> gives
+an ordinary list with the same numbers.</li>
+<li><code>bytes_copy(src, from, dst, to, count)</code> copies <code>count</code> bytes of
+<code>src</code>, starting at index <code>from</code>, into <code>dst</code> starting at index <code>to</code>.
+Both are byte lists and may be the same one, with the runs
+overlapping. It never grows <code>dst</code>: a run that does not lie inside
+its list is an <code>IndexError</code>, and indexes do not count from the end.
+Use it for any copy of more than a few bytes: it is one move where a
+loop is a store per byte.</li>
+</ul>
+<h2 id="dicts">Dicts<a class="anchor" href="#dicts" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>alloc d := {name: &quot;Ada&quot;, age: 36}
+emit d.name                # Ada
+emit d[&quot;age&quot;]              # 36
+d.email := &quot;ada@example.com&quot;
+emit dict_delete(d, &quot;age&quot;) # true (removes in place, preserves order)
+emit dict_keys(d)          # [name, email]
+for k, v in d {
+    emit f&quot;{k}: {v}&quot;
+}
+
+# Spread (`**`) merges dicts into a new mutable dict (later keys win):
+alloc merged := {**d, role: &quot;architect&quot;, name: &quot;Ada Lovelace&quot;}
+
+# Dict comprehensions:
+alloc squares := {f&quot;n{i}&quot;: i * i for i in 1..=3}    # {n1: 1, n2: 4, n3: 9}
+alloc doubled := {k: v * 2 for k, v in {a: 1, b: 2} if v &gt; 1}</pre>
+<p><code>d.x</code> and <code>d[&quot;x&quot;]</code> are interchangeable; the key is always a string.
+<code>dict_delete(d, k)</code> removes a key in place and returns <code>true</code> if it was
+present or <code>false</code> if absent (<code>FrozenWriteError</code> on a frozen dict).</p>
+<h2 id="try--except--finally">Try / except / finally<a class="anchor" href="#try--except--finally" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>try {
+    alloc result := 10 // 0
+} except err {
+    emit &quot;caught: &quot; + err   # caught: ZeroDivisionError: integer division or modulo by zero
+} finally {
+    emit &quot;always runs&quot;
+}</pre>
+<p><code>except</code> and <code>finally</code> may appear on the same line as <code>}</code> or on the next
+line. <code>err</code> is a string with the formatted error: <code>&quot;&lt;Kind&gt;: &lt;message&gt;&quot;</code>,
+and <code>except</code> is optional when <code>finally</code> is present (<code>try { ... } finally { ... }</code>).
+A <code>finally</code> block always executes on normal exit, after <code>except</code>, before
+re-raising an uncaught error (preserving its exact error kind), and on
+<code>return</code>, <code>break</code>, or <code>continue</code>.</p>
+<p>The error kinds you'll see: <code>RuntimeError</code>, <code>TypeError</code>, <code>ValueError</code>,
+<code>IndexError</code>, <code>KeyError</code>, <code>ZeroDivisionError</code>, <code>AssertionError</code>,
+<code>UndefinedIdentError</code>, <code>ModuleImportError</code>, <code>FrozenWriteError</code>, and those
+that programs make themselves.</p>
+<p>An <code>except</code> can say which kinds it is for. The first one that fits runs, one
+without a kind takes what is left and comes last, and an error that none of
+them is for goes on to the next <code>try</code> around:</p>
+<pre class="code" data-omg>proc port_of(settings) {
+    try {
+        return int(settings.port)
+    } except _: KeyError {
+        return 80                       # nobody said
+    } except err: TypeError | ValueError {
+        raise(&quot;ConfigError&quot;, &quot;the port is not a number&quot;)
+    }
+}
+
+emit port_of({})                        # 80
+try {
+    port_of({port: &quot;http&quot;})
+} except err: ConfigError {
+    emit err                            # ConfigError: the port is not a number
+}</pre>
+<p><strong>Uncaught</strong> errors print a Python-style traceback to stderr — file,
+line, and the chain of <code>proc</code> calls that led to the failure — before
+the program exits non-zero. Catching with <code>try</code>/<code>except</code> suppresses the
+traceback and binds just the formatted error message to <code>err</code>. See
+<a href="../../manual/debugging/#reading-a-traceback">07-debugging.md → Reading a traceback</a>
+for examples.</p>
+<h2 id="errors">Errors<a class="anchor" href="#errors" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>panic(&quot;something went wrong&quot;)         # → RuntimeError: something went wrong
+raise(&quot;bad input&quot;)                    # functionally identical to panic
+raise(&quot;ValueError&quot;, &quot;bad input&quot;)      # → ValueError: bad input
+raise(&quot;ConfigError&quot;, &quot;no port&quot;)       # a kind of its own: any name will do
+facts x &gt; 0                           # like `assert x &gt; 0` — fails as AssertionError</pre>
+<p><code>panic(text)</code> and <code>raise(text)</code> produce the same <code>RuntimeError: ...</code> and are
+catchable with try/except. <code>exit_with_error(&quot;msg&quot;)</code> prints to stderr verbatim
+(no kind prefix) and exits 1; mostly used by <code>vm.omg</code>.</p>
+<p><code>raise()</code> in an <code>except</code> block passes on the original error with its kind
+and message intact. The traceback shows where the error began. If the
+handler catches another error before calling <code>raise()</code>, the traceback can
+lose that location (<a href="https://github.com/sentrychris/omglang/blob/main/docs/handoff/language.md#nested-handlers">L46</a>).</p>
+<pre class="code" data-omg>try {
+    save(document)
+} except err {
+    log(&quot;could not save: &quot; + err)
+    raise()
+}</pre>
+<p>A kind is a name, not a class: there is nothing to declare and nothing to
+import. <code>omg --check</code> says when an <code>except</code> is for a kind that nothing raises
+and that looks like one that is: <code>did you mean 'KeyError'?</code></p>
+<h2 id="imports">Imports<a class="anchor" href="#imports" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>import &quot;./modules/math.omg&quot; as math
+
+emit math.is_prime(97)                # true</pre>
+<p>The imported file's top-level bindings become attributes of the alias.
+Its code runs once, where it is first imported. An import inside a proc
+or a loop runs it before the statement that defines the proc or before the
+loop, not each time.
+Imports are resolved at compile time and inlined into the bytecode.
+Calls through an unconditional, unreassigned, unshadowed top-level
+import alias (<code>math.is_prime(97)</code>) compile directly to a direct call
+with no dict-lookup overhead. Run <code>omg --check file.omg</code> to statically
+check undefined names and static-module exports/arities without running.</p>
+<p>Other people's modules come as packages: <code>omg-pkg add shapes</code>, and then
+<code>import &quot;packages/shapes&quot; as shapes</code> anywhere in the project. See
+<a href="../../manual/packages/">packages</a>.</p>
+<h2 id="the-standard-library-std">The standard library (<code>std/</code>)<a class="anchor" href="#the-standard-library-std" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG ships a <strong>20-module, zero-dependency standard library</strong> written in
+pure OMG under <a href="https://github.com/sentrychris/omglang/tree/main/std"><code>std/</code></a>. Import any module with
+<code>import &quot;std/&lt;name&gt;&quot; as &lt;alias&gt;</code> (the <code>.omg</code> extension is optional):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>Highlights</th></tr></thead>
+<tbody>
+<tr><td><code>std/str</code></td><td><code>trim</code>, <code>split</code>, <code>split_lines</code>, <code>replace_all</code>, <code>starts_with</code>, <code>ends_with</code>, <code>to_upper</code>/<code>to_lower</code>, padding, predicates</td></tr>
+<tr><td><code>std/list</code></td><td><code>map</code>, <code>filter</code>, <code>reduce</code>, <code>any</code>/<code>all</code>, stable O(N log N) <code>sort</code>/<code>sort_by</code>, <code>binary_search</code>, <code>chunk</code>, <code>zip</code>, <code>unique</code>, <code>group_by</code></td></tr>
+<tr><td><code>std/dict</code></td><td><code>keys</code>, <code>values</code>, <code>items</code>, <code>get</code>, <code>merge</code>, <code>from_items</code>, <code>filter</code>, <code>map_values</code>, <code>invert</code>, <code>pick</code>, <code>omit</code></td></tr>
+<tr><td><code>std/math</code></td><td>Constants (<code>PI</code>, <code>TAU</code>, <code>E</code>), <code>clamp</code>, <code>gcd</code>/<code>lcm</code>, <code>is_prime</code>, <code>exp</code>/<code>log2</code>/<code>log10</code>, inverse trig, <code>mean</code>/<code>median</code>/<code>stddev</code>, <code>make_rng</code></td></tr>
+<tr><td><code>std/path</code></td><td>Cross-platform POSIX/Windows <code>normalize</code>, <code>join</code>, <code>dirname</code>, <code>basename</code>, <code>ext</code>, <code>stem</code>, <code>with_ext</code>, <code>is_abs</code></td></tr>
+<tr><td><code>std/files</code></td><td><code>walk</code> and <code>remove_tree</code> for whole directories; neither follows a link. <code>save</code> writes a file as a whole: there is the new one or the old one, never half of it</td></tr>
+<tr><td><code>std/test</code></td><td>Lightweight <code>suite(name)</code> test runner (<code>check</code>, <code>eq</code>, <code>ne</code>, <code>approx</code>, <code>raises</code>, <code>summary</code>, <code>finish</code>)</td></tr>
+<tr><td><code>std/json</code></td><td>RFC 8259 <code>parse</code>, <code>stringify</code>, and <code>pretty</code> (full <code>\uXXXX</code> and UTF-16 surrogate pairs)</td></tr>
+<tr><td><code>std/bytes</code></td><td>Hex &amp; RFC 4648 Base64 codecs, LE/BE <code>u16</code>/<code>u32</code>/<code>u64</code> pack/read/write, <code>concat</code>, <code>find</code>, <code>xor</code></td></tr>
+<tr><td><code>std/crypto</code></td><td>FIPS 180-4 <code>sha256</code>/<code>sha256_hex</code>, RFC 2104 <code>hmac_sha256</code>/<code>hmac_sha256_hex</code>, <code>crc32</code>, <code>fnv1a_64</code>, <code>constant_time_eq</code></td></tr>
+<tr><td><code>std/csv</code></td><td>RFC 4180 <code>parse</code>, <code>parse_dicts</code>, <code>stringify</code>, and custom-delimiter variants</td></tr>
+<tr><td><code>std/regex</code></td><td>Linear-time Thompson-NFA <code>compile</code>, <code>is_match</code>, <code>find</code>, <code>find_all</code>, <code>replace</code>, <code>replace_all</code>, <code>split</code></td></tr>
+<tr><td><code>std/cli</code></td><td>Declarative CLI flag &amp; option parser <code>make_parser(name, description)</code> (<code>--long</code>, <code>-s</code>, <code>-vf</code>, <code>--no-flag</code>, typed values, <code>--help</code>)</td></tr>
+<tr><td><code>std/heap</code></td><td>Binary heap &amp; priority queue <code>make_heap</code>, <code>make_min_heap</code>, <code>make_max_heap</code>, <code>heap_sort</code>, <code>nlargest</code>, <code>nsmallest</code></td></tr>
+<tr><td><code>std/set</code></td><td>Insertion-ordered, cross-type-safe hash set <code>make</code>, <code>from_list</code>, <code>union</code>, <code>intersect</code>, <code>diff</code>, <code>sym_diff</code>, subset/superset/disjoint</td></tr>
+<tr><td><code>std/url</code></td><td>RFC 3986 <code>parse</code>, <code>format</code>, <code>encode_component</code>, <code>decode_component</code>, <code>parse_query</code>, <code>parse_query_pairs</code>, <code>build_query</code></td></tr>
+<tr><td><code>std/time</code></td><td>Dates and time zones: <code>fields</code>, <code>moment</code>, <code>date</code>, <code>format</code>, <code>iso</code>, <code>parse</code>, <code>parse_as</code>, <code>add</code>, <code>days_between</code>, <code>start_of</code>, <code>week_of</code>, <code>is_zone</code>, <code>zone_names</code> (<a href="#dates-and-time-zones">below</a>)</td></tr>
+<tr><td><code>std/toml</code></td><td>Pure-OMG TOML 1.0 <code>parse</code> and lossless <code>stringify</code> (tables, <code>[[arrays]]</code>, dotted keys, multiline strings, radix ints)</td></tr>
+<tr><td><code>std/process</code></td><td><code>run(argv, options)</code> and <code>pipeline(commands, options)</code>: run other programs, feed them, and keep what they print (<a href="#starting-programs">Starting programs</a>)</td></tr>
+<tr><td><code>std/workers</code></td><td><code>map(work, items)</code>: the same work for many items, on all processors (<a href="#work-on-several-processors">below</a>)</td></tr>
+</tbody></table></div>
+<p>The modules say with <a href="#types-where-you-want-them">types</a> what their procs take and give, so
+<code>omg --check</code> finds a wrong call without running it
+(<code>argument 1 of trim() must be String, not Int</code>), and one that is
+reached raises a TypeError that names the parameter.</p>
+<p>In <code>std/json</code>, <code>std/csv</code>, <code>std/regex</code> and <code>std/bytes</code>, malformed input
+raises <code>ValueError</code>. A value of the wrong type, such as a proc passed to
+<code>json.stringify</code>, raises <code>TypeError</code>. Reading or writing an integer that
+doesn't fit at the given byte offset raises <code>IndexError</code> before any bytes
+are changed. You can handle just the failure you expect.</p>
+<pre class="code" data-omg>import &quot;std/json&quot; as json
+
+proc try_json(text) {
+    try {
+        return {ok: true, value: json.parse(text)}
+    } except err: ValueError {
+        return {ok: false, error: err}
+    }
+}</pre>
+<p>See <a href="https://github.com/sentrychris/omglang/blob/main/examples/stdlib_tour.omg"><code>examples/stdlib_tour.omg</code></a> for a
+pipeline combining <code>toml</code>, <code>cli</code>, <code>regex</code>, <code>set</code>, <code>heap</code>, <code>url</code>,
+<code>crypto</code>, and <code>json</code>.</p>
+<h2 id="built-in-functions">Built-in functions<a class="anchor" href="#built-in-functions" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The full list, grouped by area. Argument counts in parens.</p>
+<p><strong>Strings &amp; chars</strong>
+<code>length(x)</code>, <code>chr(i)</code> (any Unicode scalar value <code>0..0x10FFFF</code>, excluding
+surrogates), <code>ascii(s)</code>, <code>str_find(s, sub)</code> or <code>str_find(s, sub, start)</code>
+(code-point index, or <code>-1</code>), <code>string_bytes(s)</code> (a byte list),
+<code>bytes_to_string(bytes)</code> (a byte list or a list of Ints 0..255)</p>
+<p><strong>Numeric</strong>
+<code>int(x)</code>, <code>float(x)</code>, <code>floor(x)</code>, <code>ceil(x)</code>, <code>round(x)</code>, <code>abs(x)</code>, <code>pow(a,b)</code>,
+<code>sqrt(x)</code>, <code>log(x)</code>, <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code></p>
+<p><strong>Formatting</strong>
+<code>hex(i)</code>, <code>binary(i)</code> or <code>binary(i, width)</code>, <code>float_bits(s)</code>, <code>bits_to_float(i)</code></p>
+<p><strong>Collections</strong>
+<code>freeze(d)</code> (makes a dict immutable), <code>dict_keys(d)</code>, <code>has_key(d, k)</code>,
+<code>dict_delete(d, k)</code> (in place, returns <code>true</code>/<code>false</code>),
+<code>append(list, item)</code> (in place), <code>list_pop(list)</code> or
+<code>list_pop(list, index)</code> (in place, list or byte list),
+<code>list_truncate(list, n)</code> (in place, list or byte list),
+<code>list_join(parts, sep)</code> (linear-time join of a list of strings),
+<code>list_repeat(item, n)</code>,
+<code>bytes_repeat(value, n)</code> (a byte list of <code>n</code> times <code>value</code>),
+<code>bytes_shared(n)</code> (<code>n</code> zeros that this program and its later copies,
+made by <code>fork()</code>, have together),
+<code>shared_make(n)</code>, <code>shared_open(number)</code> and <code>shared_remove(number)</code> (the
+same for programs that were started apart, not on Windows),
+<code>to_bytes(x)</code> (a new byte list from a list, a string or a byte list),
+<code>bytes_copy(src, from, dst, to, count)</code> (a run of bytes from one byte
+list into another), <code>value_to_bytes(v)</code> and <code>bytes_to_value(b)</code> (any
+value as bytes, and back; <code>value_to_bytes(v, [Class])</code> for objects)</p>
+<p><strong>File I/O</strong>
+<code>read_file(path)</code> (returns string),
+<code>file_open(path, mode)</code> (returns int handle; mode <code>&quot;x&quot;</code> makes a file that
+must not be there yet, and a third argument such as <code>0o600</code> says who may
+do what with a new one), <code>file_read(h)</code> (a string,
+or a byte list from a binary handle),
+<code>file_read(h, max)</code> (at most <code>max</code> bytes), <code>file_write(h, data)</code>,
+<code>file_close(h)</code>,
+<code>file_exists(p)</code>, <code>file_size(p)</code>, <code>file_mtime(p)</code> (ms since 1970),
+<code>file_set_mtime(p, ms)</code>,
+<code>file_set_times(p, read, written)</code> (the times of the last read and the
+last write; <code>none</code> leaves one of them),
+<code>file_truncate(h, size)</code> (cut an open file to that length, or fill it up
+with zeros),
+<code>file_sync(h)</code> (wait until the disk really has what was written), and
+<code>disk_sync()</code> for everything,
+<code>file_info(p)</code> (a dict with <code>kind</code>, <code>size</code>, <code>mtime</code>, <code>mode</code>, <code>uid</code>,
+<code>gid</code>, <code>links</code> and more, or <code>none</code>; <code>file_info(p, true)</code> follows a
+link),
+<code>make_link(target, p)</code> (a link at <code>p</code> that leads to <code>target</code>),
+<code>link_target(p)</code> (what a link leads to),
+<code>make_hard_link(old, new)</code> (one more name for the same file),
+<code>make_fifo(p, permissions)</code> (a pipe with a name),
+<code>is_dir(p)</code>, <code>read_dir(p)</code> (sorted list of names),
+<code>make_dir(p)</code> (mkdir -p), <code>remove_dir(p)</code> (an empty one),
+<code>open_dir(p)</code> (a handle for the names in a folder, as below),
+<code>file_remove(p)</code> (delete a file or a link),
+<code>disk_space(p)</code> (a dict with the bytes in <code>total</code>, <code>used</code> and <code>free</code> of
+the disk that a path is on, and more),
+<code>umask(mask)</code> (the permissions that new files do not get; returns the
+mask before, and <code>umask()</code> only tells it),
+<code>file_set_owner(p, uid, gid)</code> (whom a file belongs to; <code>-1</code> leaves one of
+them, and only root may give a file away),
+<code>file_rename(old, new)</code> (rename or move), <code>chmod(p, mode)</code> (permission bits; on
+Windows it only checks that the file exists)</p>
+<p>An empty path names nothing, and neither does one with a zero byte in it:
+<code>file_exists(&quot;&quot;)</code> is <code>false</code> and <code>read_dir(&quot;&quot;)</code> a <code>ValueError</code>. The current
+folder is <code>&quot;.&quot;</code>.</p>
+<p>Each of these calls also takes <code>[folder, name]</code> for a path, where <code>folder</code>
+comes from <code>open_dir</code> and <code>name</code> is one name in it. A program that goes
+through folders to which others can write uses that: nobody can rename a
+folder, or put a link in its place, and so have it change files
+elsewhere. (<a href="../../manual/language/#names-in-an-open-folder">Details</a>)</p>
+<p>What cannot be done is a <code>ValueError</code>, also when there is no more room:
+<code>file_write</code>, <code>file_close</code>, <code>emit</code> and <code>print</code> raise one when the disk
+is full, <code>file_close</code> also when a folder on another device or computer
+does not take the file after all, and a file that cannot be read is not an empty one. (<code>emit</code> in
+JavaScript cannot raise it. There the program ends with a message and
+exit code 1.)</p>
+<p><strong>Errors</strong>
+<code>panic(msg)</code>, <code>raise(msg)</code>, <code>raise(kind, msg)</code>, <code>raise()</code>, <code>exit_with_error(msg)</code></p>
+<p><strong>Networking</strong>
+<code>tcp_listen(host, port)</code>, <code>tcp_accept(listener)</code>, <code>tcp_connect(host, port)</code>
+and <code>tcp_connect(host, port, ms)</code> (waits no longer than <code>ms</code>),
+<code>tcp_pair()</code> (two sockets connected with each other, for <code>fork</code>),
+<code>tcp_read(h, max)</code> (a byte list; empty once the other side has closed),
+<code>tcp_write(h, data)</code> and <code>tcp_write(h, data, offset)</code> (return the bytes
+sent), <code>tcp_finish(h)</code> (nothing more to write, but the answer can still
+be read), <code>tcp_close(h)</code>, <code>tcp_peer(h)</code> (<code>&quot;address:port&quot;</code>), <code>tcp_local(h)</code>
+(the same for this end; <code>tcp_listen(host, 0)</code> lets the system choose the
+port),
+<code>tcp_peer_user(h)</code> (<code>{pid, uid, gid}</code> of the program at the other end of
+a local socket, <code>none</code> for one over a network),
+<code>tcp_nonblocking(h, on)</code> (accept and read then return <code>false</code> rather
+than wait), <code>tcp_poll(reads, writes, timeout_ms)</code> (waits for any of
+several sockets, pipes and files; returns <code>[readable, writable]</code>). The
+host <code>&quot;unix:&lt;path&gt;&quot;</code> is a socket that is a file on this machine.
+<code>udp_open(host, port)</code>, <code>udp_send(h, data, host, port)</code>,
+<code>udp_recv(h, timeout_ms)</code> (<code>[bytes, host, port]</code>, or <code>none</code>): single
+packets. <code>udp_set(h, changes)</code> and <code>udp_error(h)</code>: how far they go, and
+what became of them. <code>dns_lookup(name)</code>: the addresses of a name.
+<a href="../../manual/http-server/">09-http-server.md</a> has the details, and a web
+server built on them.</p>
+<p><strong>A window</strong>
+<code>window_open(title, width, height)</code>, <code>window_draw(win, pixels, width)</code>
+(one int per pixel, <code>red * 65536 + green * 256 + blue</code>, or a byte list
+with blue, green, red and an unused byte for each; scaled to fit),
+<code>window_poll(win)</code> (<code>false</code>, or <code>[&quot;key&quot;, name, held]</code>,
+<code>[&quot;move&quot;, x, y, held]</code>, <code>[&quot;down&quot;, x, y, button, held]</code>,
+<code>[&quot;up&quot;, x, y, button, held]</code>, <code>[&quot;wheel&quot;, x, y, turn, held]</code>,
+<code>[&quot;resize&quot;, w, h]</code>, <code>[&quot;close&quot;]</code>), <code>window_title(win, title)</code>,
+<code>window_cursor(win, shape)</code>, <code>clipboard_get(win)</code>,
+<code>clipboard_set(win, text)</code>, <code>window_close(win)</code>. A program can have
+several windows, and polls each. On Linux and Windows, in programs run
+by <code>omg</code> or built to machine code.
+<a href="https://github.com/sentrychris/omglang/blob/main/docs/10-video.md">10-video.md</a> has the details, and a video player built
+on them.</p>
+<p><strong>Sound</strong>
+<code>audio_open(rate, channels)</code>, <code>audio_write(audio, samples, from)</code>
+(16-bit ints; takes what there is room for, returns how many, never
+waits), <code>audio_played(audio)</code> (moments heard so far: a clock),
+<code>audio_pause(audio, on)</code>, <code>audio_close(audio)</code>. Where the window
+works. <a href="https://github.com/sentrychris/omglang/blob/main/docs/10-video.md#sound">10-video.md</a> has the details.</p>
+<p><strong>Process control</strong>
+<code>interrupted()</code> (how many times the program has been asked to stop by
+Ctrl-C or SIGTERM; from the first call on they are counted instead of
+ending it),
+<code>subprocess(argv_list)</code> (run a child, return its exit code; a program
+that cannot be started raises a catchable <code>ValueError</code>),
+<code>user_ids()</code> (<code>{uid, gid, groups}</code> of the user your program runs as),
+<code>process_start(argv, options)</code>, <code>process_wait(process, timeout_ms)</code>,
+<code>process_stop(process, force)</code>,
+<code>process_kill(pid, force)</code>,
+<code>process_exec(argv, options)</code> (see <a href="#starting-programs">Starting programs</a>),
+<code>process_nice(pid)</code>, <code>process_nice(pid, nice)</code> (how much a process gives
+way to others, from -20 to 19; 0 is this one),
+<code>process_limit(name)</code>, <code>process_limit(name, now, most)</code> (how much of
+something this program may have, such as <code>&quot;open_files&quot;</code> or <code>&quot;memory&quot;</code>),
+<code>process_event(process, timeout_ms)</code>, <code>process_signal(pid, name)</code>,
+<code>signal_action(name)</code>, <code>signal_action(name, how)</code>, <code>signals_seen()</code>,
+<code>terminal_group()</code>, <code>terminal_group(group)</code> (see
+<a href="#signals-and-job-control">Signals and job control</a>),
+<code>terminal_size(terminal)</code> (<code>[rows, columns]</code> of the terminal behind
+stdin (0), stdout (1) or stderr (2), or <code>none</code> when that is no terminal),
+<code>terminal_settings(terminal)</code>, <code>terminal_settings(terminal, changes)</code>
+(see <a href="#the-settings-of-a-terminal">The settings of a terminal</a>),
+<code>exit(code)</code>, <code>getpid()</code>, <code>env_get(name)</code> (environment variable string or <code>none</code>),
+<code>executable_path()</code> (absolute path of the
+native OMG executable running the program, or <code>false</code> when there is
+none, as in the browser)</p>
+<p><strong>Reflection</strong>
+<code>type_of(v)</code>: what kind of value <code>v</code> is, as an int: <code>0</code> none (what a proc
+that returns nothing gives), <code>1</code> bool, <code>2</code> int, <code>3</code> float, <code>4</code> string,
+<code>5</code> list (a byte list too), <code>6</code> dict, <code>7</code> proc. A number and not a
+name, because the programs that need it (an interpreter looking at
+every value it handles) ask millions of times a second.</p>
+<p><code>call_builtin(name, args_list)</code> — dispatches to another builtin. Used by
+the OMG-in-OMG interpreter; rarely useful in user code. It also reaches
+a builtin whose name you gave to a proc of your own: a call of the name
+then means your proc.</p>
+<h2 id="starting-programs">Starting programs<a class="anchor" href="#starting-programs" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>subprocess([&quot;git&quot;, &quot;status&quot;])</code> runs a program that shares the screen
+and the keyboard, waits for it, and returns its exit code. To have what
+it prints, use <code>std/process</code>:</p>
+<pre class="code" data-omg>;;;omg
+import &quot;std/process&quot; as process
+
+alloc r := process.run([&quot;git&quot;, &quot;status&quot;, &quot;--short&quot;], {})
+if r.code == 0 { emit r.stdout } else { emit &quot;git says: &quot; + r.stderr }
+
+# ls | wc -l
+emit process.pipeline([[&quot;ls&quot;], [&quot;wc&quot;, &quot;-l&quot;]], {}).stdout
+
+# Feed it, and do not wait longer than two seconds.
+alloc sorted := process.run([&quot;sort&quot;], {input: &quot;pear\napple\n&quot;, timeout_ms: 2000})
+if not sorted.timed_out { emit sorted.stdout }</pre>
+<p>No shell is involved: the first word is the program and every other one
+is an argument, exactly as it stands. Below the module are three
+builtins, for a program that goes on while the other one runs:</p>
+<pre class="code" data-omg>;;;omg
+alloc p := process_start([&quot;sort&quot;], {stdin: &quot;pipe&quot;, stdout: &quot;pipe&quot;, env: {LC_ALL: &quot;C&quot;}})
+tcp_write(p.stdin, &quot;pear\napple\n&quot;)
+tcp_close(p.stdin)                                # the end of its input
+emit bytes_to_string(tcp_read(p.stdout, 1000))
+tcp_close(p.stdout)
+emit process_wait(p.process, -1)</pre>
+<p>The options of <code>process_start</code>, all of them optional:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>What it can be</th></tr></thead>
+<tbody>
+<tr><td><code>stdin</code></td><td><code>&quot;pipe&quot;</code>, <code>&quot;null&quot;</code> (nothing to read), <code>&quot;&lt;path&quot;</code>, or a handle</td></tr>
+<tr><td><code>stdout</code>, <code>stderr</code></td><td><code>&quot;pipe&quot;</code>, <code>&quot;null&quot;</code> (thrown away), <code>&quot;&gt;path&quot;</code>, <code>&quot;&gt;&gt;path&quot;</code> (added to the end), or a handle; for <code>stderr</code> also <code>&quot;stdout&quot;</code>, to go where the output goes</td></tr>
+<tr><td><code>dir</code></td><td>the directory to start in</td></tr>
+<tr><td><code>env</code></td><td>a dict of changes to the environment it inherits; <code>none</code> as a value takes a name away</td></tr>
+<tr><td><code>group</code></td><td><code>true</code> puts it in a process group of its own, so that Ctrl-C in the terminal ends your program and not this one; a number puts it in that group (not on Windows)</td></tr>
+<tr><td><code>foreground</code></td><td><code>true</code> puts it in a group of its own and gives that the terminal: Ctrl-C and Ctrl-Z reach this program and not yours; see <a href="#signals-and-job-control">Signals and job control</a></td></tr>
+<tr><td><code>session</code></td><td><code>true</code> puts it in a session of its own without a terminal, as a service: Ctrl-C does not reach it, and it cannot open <code>/dev/tty</code>. Not on Windows</td></tr>
+<tr><td><code>ignore</code></td><td>a list of signals that it does not hear, such as <code>[&quot;HUP&quot;]</code>. Not on Windows</td></tr>
+<tr><td><code>pty</code></td><td><code>true</code> or <code>[rows, columns]</code> gives it a terminal of its own instead of streams; see below. Not on Windows</td></tr>
+<tr><td><code>user</code></td><td><code>{uid: 1000, gid: 1000, groups: [29, 44]}</code>: who it runs as. Only root may; see below. Not on Windows</td></tr>
+<tr><td><code>fds</code></td><td>a dict of more descriptors for it: numbers from 3 on, written as strings, and the handles it gets under them; <code>none</code> closes one that it would inherit. Not on Windows</td></tr>
+</tbody></table></div>
+<p>A stream that is not named is the one your program has. A handle is one
+from <code>file_open</code>, the pipe of another program or a connection; give the
+<code>stdout</code> of one program as the <code>stdin</code> of the next, then close it, and
+the two talk to each other directly. Your own streams have handles too:
+<code>file_open(&quot;/dev/stdin&quot;, &quot;rb&quot;)</code>, and <code>/dev/stdout</code> and <code>/dev/stderr</code>
+with <code>&quot;wb&quot;</code>, on every system, and <code>&quot;/dev/fd/5&quot;</code> is descriptor 5 if your
+program was started with one. What <code>emit</code> wrote before comes out before
+what goes through such a handle; what <code>stdin_readline</code> has read ahead is
+not in it any more. The result is a dict: <code>process</code> for
+the two other builtins, <code>pid</code>, and in <code>stdin</code>, <code>stdout</code> and <code>stderr</code>
+your ends of the pipes, or <code>none</code>. They are read, written, waited for
+and closed with <code>tcp_read</code>, <code>tcp_write</code>, <code>tcp_poll</code> and <code>tcp_close</code>.</p>
+<p><code>process_wait(process, timeout_ms)</code> gives the exit code once the program
+has ended, or <code>none</code> when the time is up first; <code>0</code> only looks, and a
+negative time waits for ever. A program ended by a signal has 128 and
+the signal's number. <code>process_stop(process, false)</code> asks a program to
+end, <code>true</code> makes it, and it still has to be waited for. On Windows both
+end it at once.</p>
+<p><code>process_kill(pid, force)</code> does the same to any process, by the number
+that <code>getpid()</code> and <code>pid</code> give, and <code>process_kill(-pid, force)</code> to every
+process of the group that began with that one (see <code>group</code>; not on
+Windows). It returns <code>false</code> when there is no such process, and raises a
+<code>ValueError</code> when the process belongs to somebody else.</p>
+<p>With <code>pty</code> the program has a terminal of its own, as in a terminal
+window: 24 rows of 80 columns, or the size you name. The result then has
+its other end under <code>pty</code>, for <code>pty_read</code> (what the program showed, <code>&quot;&quot;</code>
+when there is nothing new, <code>false</code> once it is over), <code>pty_write</code> (what
+is typed; it returns how much was taken, 0 when the program takes no
+more for now), <code>pty_resize(p.pty, rows, columns)</code> and <code>pty_close</code>. <code>TERM</code>
+is <code>xterm-256color</code> unless <code>env</code> says otherwise. <code>pty_spawn(argv)</code> is the
+short form, and gives only that end. <code>tcp_poll</code> waits for it together with
+connections and pipes, and <code>tcp_read</code> (an empty list once it is over),
+<code>tcp_write</code> and <code>tcp_close</code> take it too.</p>
+<p>Two things are different on macOS. A program does not end while something
+it wrote to its terminal is still unread, so read until <code>false</code> before
+you wait for it. And of a line that is typed, what is more than 1,024
+bytes is dropped instead of not being taken.</p>
+<p>With <code>user</code> the program has the rights of that user and of no one else:
+it is in the groups named and in no other, and it cannot go back. The
+files after <code>&lt;</code> and <code>&gt;</code> are opened with those rights as well, and a
+terminal it is given with <code>pty</code> belongs to that user. What your program
+opened before and hands on as a handle stays open for it. <code>HOME</code>, <code>USER</code>
+and the rest of the environment are yours to set, with <code>env</code>.</p>
+<p>A pipe holds only so much. A program that writes a lot to one pipe while
+nobody empties the other waits for ever, so when both are in use wait
+for either with <code>tcp_poll</code>, or leave it to <code>std/process</code>.</p>
+<h3 id="becoming-another-program">Becoming another program<a class="anchor" href="#becoming-another-program" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>A program that only prepares something for another one need not stay
+beside it. <code>process_exec(argv, options)</code> puts the other one in its place:</p>
+<pre class="code" data-omg>;;;omg
+# As `nice` does it: run a program that lets all others go first.
+process_nice(0, 10)
+process_exec(args[1:], {})</pre>
+<p>It is the same process afterwards, with the same number, and whoever
+started your program waits for the other one and gets its exit code.
+The options are those of <code>process_start</code>, without <code>&quot;pipe&quot;</code> and <code>pty</code>,
+because nobody would be there for your end of them. What <code>emit</code> wrote is
+out before, and what your program has open is closed, except for the
+streams and what <code>fds</code> hands on.</p>
+<p>It returns only by an error, for example because there is no such
+program. Then everything is as it was, and your program can go on; only a
+<code>user</code>, a <code>group</code> or a <code>session</code> cannot be taken back. Windows cannot do
+this: there your program stays, waits for the other one, and ends with its
+exit code.</p>
+<p><code>process_limit</code> is for the same kind of program. What it sets holds for
+every program that comes after it:</p>
+<pre class="code" data-omg>;;;omg
+emit process_limit(&quot;open_files&quot;)            # [1024, 524288]: now, and the most
+process_limit(&quot;open_files&quot;, 64, 64)
+process_limit(&quot;cpu_time&quot;, 10, none)         # a signal after ten seconds of work
+process_exec(args[1:], {})</pre>
+<h3 id="giving-up-rights">Giving up rights<a class="anchor" href="#giving-up-rights" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>A program that reads what strangers have made, such as a web page, a
+picture or an archive, can be made to do what they want when it has a
+mistake. It should not have the rights to do much. <code>process_confine()</code>
+takes them away: from then on the program can use the files, pipes and
+sockets that it has open, compute, and end. It cannot open a file, call
+another computer or start a program, and nothing takes that back.</p>
+<p>So do it in a program of its own that is given its work over a pipe:</p>
+<pre class="code" data-omg>;;;omg
+alloc [ours, theirs] := tcp_pair()
+if fork() == 0 {
+    process_confine()
+    alloc text := bytes_to_string(tcp_read(theirs, 65536))
+    alloc answer := f&quot;{length(text)} letters&quot;          # what is hard to get right
+    tcp_write(theirs, answer)
+    exit(0)
+}
+tcp_write(ours, &quot;from a stranger&quot;)
+emit bytes_to_string(tcp_read(ours, 65536))    # 15 letters</pre>
+<p>Everything it needs has to be open or read before. A system that cannot
+do it (Windows) raises a ValueError. Do not go on without it then, or say
+so to whoever uses the program.</p>
+<h3 id="the-settings-of-a-terminal">The settings of a terminal<a class="anchor" href="#the-settings-of-a-terminal" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>A terminal collects a line until Enter, shows what is typed, and turns
+some keys into signals. <code>stdin_set_raw(true)</code> switches that off, which is
+all that most programs need. A program like <code>stty</code>, or one that passes
+every key on to another computer, needs to see and set the rest:</p>
+<pre class="code" data-omg>alloc was := terminal_settings(0)
+emit was                       # {input: 1280, output: 5, control: 191, local: 35387, chars: [3, 28, ...]}
+terminal_settings(0, {local: was.local &amp; ~8})      # ECHO: do not show it
+alloc password := stdin_readline()
+terminal_settings(0, was)</pre>
+<p><code>input</code>, <code>output</code>, <code>control</code> and <code>local</code> are numbers with a bit for each
+setting, and <code>chars</code> has the keys with a meaning, among them the ones for
+an interrupt and for the end of the input. They are what the system
+calls <code>c_iflag</code>, <code>c_oflag</code>, <code>c_cflag</code>, <code>c_lflag</code> and <code>c_cc</code>; its manual
+page <code>termios</code> explains them. The numbers above are those of Linux and
+OMG OS, and macOS has others for many of the bits.</p>
+<p>A terminal is 0, 1 or 2 for the one behind standard input, output or
+errors, the <code>pty</code> of a program that was started, or a path such as
+<code>&quot;/dev/tty&quot;</code> or <code>&quot;/dev/ttyS0&quot;</code>. <code>terminal_size</code> takes the same, and so
+does <code>pty_resize(terminal, rows, columns)</code>, which gives it another size.
+The result is <code>none</code> for what is no terminal, and changing that is a
+<code>ValueError</code>.</p>
+<p>What is changed is changed for every program that uses the terminal, and
+stays when yours ends. (<code>stdin_set_raw</code> is undone then.) Windows has
+nothing like it: there <code>terminal_settings</code> is a <code>ValueError</code>.</p>
+<h3 id="signals-and-job-control">Signals and job control<a class="anchor" href="#signals-and-job-control" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>On Linux and macOS a program can be told more than to end. Ctrl-Z in a
+terminal stops it, <code>fg</code> in the shell makes it go on, and Ctrl-C is a
+signal as well. Six builtins are for programs that look after others: a
+shell, a supervisor, a program that must not end in the middle of its
+work.</p>
+<pre class="code" data-omg>;;;omg
+alloc p := process_start([&quot;sleep&quot;, &quot;60&quot;], {})
+process_signal(p.pid, &quot;STOP&quot;)
+emit process_event(p.process, -1).what          # stopped
+process_signal(p.pid, &quot;CONT&quot;)
+emit process_event(p.process, -1).what          # continued
+process_signal(p.pid, &quot;HUP&quot;)
+alloc e := process_event(p.process, -1)
+emit [e.what, e.signal, e.code]                 # [killed, HUP, 129]</pre>
+<p><code>process_event(process, timeout_ms)</code> waits as <code>process_wait</code> does, but
+also tells of a stop and of what follows it, and whether a program ended
+by itself (<code>&quot;ended&quot;</code>, with its exit code in <code>code</code>) or was ended by a
+signal (<code>&quot;killed&quot;</code>, with the name in <code>signal</code>). <code>process_signal(pid, name)</code> sends any signal, by its name without <code>SIG</code>; <code>-pid</code> stands for a
+process group, and the signal <code>&quot;0&quot;</code> only looks whether the process is
+there.</p>
+<p>What a signal does to your own program is up to it, but for KILL, STOP
+and those that come from a fault:</p>
+<pre class="code" data-omg>;;;omg
+signal_action(&quot;HUP&quot;, &quot;ignore&quot;)                  # returns what it was
+signal_action(&quot;WINCH&quot;, &quot;count&quot;)
+process_signal(getpid(), &quot;WINCH&quot;)
+emit signals_seen()                             # [WINCH]
+signal_action(&quot;WINCH&quot;, &quot;default&quot;)</pre>
+<p>A signal that is counted has no other effect. <code>signals_seen()</code> names
+those that came since it was last called, and a <code>tcp_poll</code> that is
+waiting ends when one comes, so a loop around <code>tcp_poll</code> can look at
+sockets, pipes and signals together: CHLD tells that a program which was
+started has ended or stopped. A program you start hears all signals as
+usual, whatever yours does with them; what it is not to hear goes into
+the option <code>ignore</code>. (What your program did not hear when it was started
+itself, as in a script's <code>omg program.omg &amp;</code>, they do not hear either,
+unless they get a terminal of their own.)</p>
+<p>Of all programs in a terminal one process group is in front: it can read
+what is typed, and Ctrl-C and Ctrl-Z go to it. This is how a shell runs a
+program there and takes the terminal back:</p>
+<pre class="code" data-omg>;;;omg
+for name in [&quot;INT&quot;, &quot;QUIT&quot;, &quot;TSTP&quot;, &quot;TTIN&quot;, &quot;TTOU&quot;] { signal_action(name, &quot;ignore&quot;) }
+alloc job := process_start([&quot;cat&quot;], {foreground: true})
+alloc e := process_event(job.process, -1)
+terminal_group(0)                               # ours again
+if e.what == &quot;stopped&quot; {
+    terminal_group(job.pid)                     # what `fg` does
+    process_signal(0 - job.pid, &quot;CONT&quot;)
+}</pre>
+<p>The programs of a pipeline belong together: start the first one with
+<code>foreground: true</code> and the others with <code>group: first.pid</code>.</p>
+<h2 id="work-on-several-processors">Work on several processors<a class="anchor" href="#work-on-several-processors" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A program uses one processor. When the same work is to be done for many
+items, <code>std/workers</code> spreads it over all of them:</p>
+<pre class="code" data-omg>;;;omg
+import &quot;std/workers&quot; as workers
+
+proc primes_below(n) {
+    alloc found := 0
+    for k in 2..n {
+        alloc d := 2
+        loop d * d &lt;= k and k % d != 0 { d += 1 }
+        if d * d &gt; k { found += 1 }
+    }
+    return found
+}
+emit workers.map(primes_below, [10000, 20000, 30000, 40000])</pre>
+<p>It gives what <code>[primes_below(n) for n in ...]</code> gives, in the same order.
+The work is done by copies of the program, which see everything it has at
+that moment. What <code>work</code> changes, it changes in its copy; only what it
+returns comes back. That can be anything but a proc; for objects, name
+their classes: <code>workers.map_with(work, items, {classes: [Point]})</code>. An
+error in <code>work</code> is an error of <code>map</code>, which names the item.</p>
+<p>It is worth it when the work takes longer than starting the copies, which
+is about half a millisecond for four. On Windows and in JavaScript
+programs cannot copy themselves, and the work is done one item after the
+other.</p>
+<p>The copies send their results with <code>value_to_bytes(v)</code>, which makes a
+byte list of any value, and <code>bytes_to_value(b)</code>, which gives the value
+again. Both are there for programs too: to keep a value in a file, or to
+send it to another program.</p>
+<h2 id="dates-and-time-zones">Dates and time zones<a class="anchor" href="#dates-and-time-zones" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>time_ms()</code> gives a moment as a number, the milliseconds since 1970. It is
+the same number everywhere on earth. <code>std/time</code> says what a clock on the
+wall shows then, which depends on where the wall is:</p>
+<pre class="code" data-omg>import &quot;std/time&quot; as time
+
+alloc now := time_ms()
+emit time.format(now, &quot;%A, %-d %B %Y, %H:%M&quot;)     # Saturday, 26 December 2026, 11:30
+emit time.format(now, &quot;%H:%M %Z&quot;, &quot;Asia/Tokyo&quot;)   # 19:30 JST
+emit time.iso(now)                                # 2026-12-26T10:30:00.123Z
+emit time.fields(now).yearday                     # 360
+
+alloc party := time.moment({year: 2027, month: 1, day: 1, hour: 20})
+emit time.days_between(now, party)                # 6
+emit time.iso(time.add(party, {months: 1, days: -1}))
+emit time.parse(&quot;2026-12-26T09:30:00+01:00&quot;)      # 1798273800000
+emit time.parse_as(&quot;26.12.2026 9:30&quot;, &quot;%d.%m.%Y %H:%M&quot;)</pre>
+<p>The last argument of all of them is a zone: a name such as
+<code>&quot;Europe/Berlin&quot;</code>, <code>&quot;UTC&quot;</code>, an offset such as <code>&quot;+05:30&quot;</code>, or a rule as
+POSIX has them for the variable <code>TZ</code>. Without one it is the zone of the
+computer. <code>time.add</code> knows calendars: a month after the 31st of January is
+the last day of February, and a day later it is the same time of day, also
+when the clocks were changed in the night. An hour is always an hour.</p>
+<p>The past of a zone is in the files of the system (<code>/usr/share/zoneinfo</code>).
+Windows and browsers have none, and there a zone has the rule of today for
+all years. The names of months and days are English.</p>
+<h2 id="cli-args">CLI args<a class="anchor" href="#cli-args" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="snippet" data-file="try.omg"><textarea aria-label="A program you can change and run">
+;;;omg
+emit &quot;args: &quot; + args
+emit &quot;first: &quot; + args[0]   # the script path or binary
+emit &quot;count: &quot; + length(args)
+</textarea></div>
+<p><code>args[0]</code> is your &quot;argv[0]&quot;; user-supplied args start at <code>args[1]</code>. What
+exactly <code>args[0]</code> is depends on how you invoke the program:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Invocation</th><th><code>args[0]</code> is</th></tr></thead>
+<tbody>
+<tr><td><code>bin/omg foo.omg a b</code></td><td>absolute path of <code>foo.omg</code></td></tr>
+<tr><td><code>./foo a b</code> (after <code>omg --build</code>)</td><td><code>./foo</code> (the binary)</td></tr>
+</tbody></table></div>
+<p>Most programs only care that <code>args[1..]</code> are their user-supplied arguments;
+<code>args[0]</code> is mainly useful in usage messages.</p>
+<h2 id="two-more-globals">Two more globals<a class="anchor" href="#two-more-globals" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Global</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>module_file</code></td><td>path to the running script (or binary)</td></tr>
+<tr><td><code>current_dir</code></td><td>working directory at startup; consulted by <code>read_file</code>, <code>file_open</code>, etc. for relative paths. Mutating it changes path resolution.</td></tr>
+</tbody></table></div>
+<h2 id="idioms">Idioms<a class="anchor" href="#idioms" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="read-a-file-as-lines">Read a file as lines<a class="anchor" href="#read-a-file-as-lines" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code" data-omg>alloc src := read_file(&quot;data.txt&quot;)
+alloc lines := []
+alloc start := 0
+loop start &lt; length(src) {
+    alloc nl := str_find(src, &quot;\n&quot;, start)
+    if nl &lt; 0 {
+        append(lines, src[start:])
+        break
+    }
+    append(lines, src[start:nl])
+    start := nl + 1
+}</pre>
+<h3 id="sort-a-list-insertion-sort-in-place">Sort a list (insertion sort, in-place)<a class="anchor" href="#sort-a-list-insertion-sort-in-place" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code" data-omg>proc sort(xs) {
+    alloc i := 1
+    loop i &lt; length(xs) {
+        alloc j := i
+        loop j &gt; 0 and xs[j] &lt; xs[j - 1] {
+            alloc t := xs[j]
+            xs[j] := xs[j - 1]
+            xs[j - 1] := t
+            j -= 1
+        }
+        i += 1
+    }
+}</pre>
+<h3 id="map--comprehensions-stdlist-also-provides-map-filter-sort">Map &amp; comprehensions (<code>std/list</code> also provides <code>map</code>, <code>filter</code>, <code>sort</code>)<a class="anchor" href="#map--comprehensions-stdlist-also-provides-map-filter-sort" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code" data-omg># With a list comprehension:
+emit [x * x for x in [1, 2, 3]]                 # [1, 4, 9]
+
+# Or using std/list:
+import &quot;std/list&quot; as list
+emit list.map([1, 2, 3], proc(x) { return x * x })   # [1, 4, 9]</pre>
+<h2 id="read-next">Read next<a class="anchor" href="#read-next" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../../manual/pipeline/">04-pipeline.md</a> — what happens between <code>.omg</code> and <code>./foo</code></li>
+<li><a href="https://github.com/sentrychris/omglang/tree/main/examples">examples/</a> — 22 working programs of varying size,
+from <code>hello_world.omg</code> to <code>oop_shapes.omg</code>, <code>stdlib_tour.omg</code>, and the
+spinning ASCII <code>donut.omg</code></li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../pitfalls/"><span>Before</span>Habits from other languages</a>
+          <a class="then" href="../language/"><span>Next</span>The language, exactly</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/03-language-tour.md"><code>docs/03-language-tour.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

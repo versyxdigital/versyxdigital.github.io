@@ -1282,6 +1282,303 @@ td {
   color: var(--text-2);
 }
 
+/* ───────────── Pages made from docs/ (manual) ───────────── */
+a.toc-title {
+  display: block;
+  text-decoration: none;
+}
+
+.toc-pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-pages > li > a {
+  margin-left: 0;
+  padding: 4px 10px;
+  border-left: 0;
+  border-radius: 6px;
+}
+
+.toc-pages > li > a:hover {
+  background: var(--bg-hover);
+}
+
+.toc-pages > li > a[aria-current="page"] {
+  color: var(--text);
+  background: var(--accent-soft);
+  font-weight: 500;
+}
+
+.toc-pages > .toc-group {
+  margin: 16px 0 4px;
+  padding: 0 10px;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.toc-pages ol {
+  margin: 6px 0 10px 12px;
+  font-size: 0.84rem;
+}
+
+.toc-pages code,
+.toc code {
+  background: none;
+  border: 0;
+  padding: 0;
+  white-space: normal;
+}
+
+.crumb {
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.crumb a {
+  text-decoration: none;
+}
+
+.made > h2 {
+  margin: 48px 0 14px;
+}
+
+.made > header + h2 {
+  margin-top: 0;
+}
+
+.made > h3 {
+  font-size: 1.16rem;
+  margin: 32px 0 10px;
+}
+
+.made > h4 {
+  margin: 24px 0 8px;
+}
+
+.made h2 code,
+.made h3 code,
+.made h4 code {
+  font-size: 0.9em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.anchor {
+  margin-left: 0.4em;
+  color: var(--text-3);
+  text-decoration: none;
+  font-weight: 400;
+  opacity: 0;
+}
+
+:is(h1, h2, h3, h4, h5, h6):hover > .anchor {
+  opacity: 1;
+}
+
+.made blockquote {
+  margin: 1.2em 0 1.6em;
+  padding: 10px 16px;
+  border-left: 3px solid var(--line-strong);
+  color: var(--text-2);
+}
+
+.made blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.made hr {
+  margin: 32px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Commands and lists of words in a text go on in the next line. */
+.made :not(pre) > code {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A table that says too much for its place scrolls in it, but not before its
+   cells have become narrow. */
+.made td {
+  min-width: 7em;
+  overflow-wrap: break-word;
+}
+
+.made td code {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.made td:first-child code {
+  white-space: normal;
+}
+
+td.num,
+th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+td.mid,
+th.mid {
+  text-align: center;
+}
+
+/* What a program prints, right under it. */
+pre.code.out {
+  background: var(--bg);
+  font-size: 0.84rem;
+}
+
+.snippet:has(+ pre.out) {
+  margin-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.snippet + pre.out {
+  margin-top: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* The name of a rule of the specification. */
+.rule {
+  margin-right: 0.5em;
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+.rule:target {
+  color: var(--accent);
+}
+
+.pager {
+  display: flex;
+  gap: 16px;
+  margin-top: 56px;
+}
+
+.pager a {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raise);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.pager a:hover {
+  border-color: var(--line-strong);
+}
+
+.pager .then {
+  text-align: right;
+}
+
+.pager span {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.made-from {
+  margin-top: 24px;
+  font-size: 0.86rem;
+  color: var(--text-3);
+}
+
+/* ───────────── Search ───────────── */
+.search {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(70vh, 640px);
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raise);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.search::backdrop {
+  background: rgba(8, 7, 14, 0.6);
+}
+
+.search-field {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  padding: 16px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  outline: 0;
+  background: var(--bg-raise);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+}
+
+.search-said {
+  margin: 0;
+  padding: 12px 18px;
+  color: var(--text-3);
+}
+
+.search-said:empty {
+  display: none;
+}
+
+.search-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+
+.search-list:empty {
+  display: none;
+}
+
+.search-list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.search-list a:hover,
+.search-list a:focus-visible,
+.search-list a.is-at {
+  background: var(--accent-soft);
+}
+
+.search-list span {
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+
+.search-list small {
+  grid-column: 1 / -1;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
 .next {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1300,6 +1597,7 @@ td {
     max-height: none;
     padding: 0;
   }
+  .toc-pages,
   .toc ol,
   .toc-title {
     display: none;

@@ -1,0 +1,812 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The runtimes: OMG</title>
+    <meta name="description" content="Values, memory, strings and errors: what every built program carries with it." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/runtime/" />
+    <meta property="og:title" content="The runtimes: OMG" />
+    <meta property="og:description" content="Values, memory, strings and errors: what every built program carries with it." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/runtime/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/">The language, exactly</a>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/" aria-current="page">The runtimes</a>
+            <ol>
+              <li><a href="#the-files">The files</a></li>
+              <li><a href="#raw-mode">Raw mode</a></li>
+              <li><a href="#values">Values</a></li>
+              <li><a href="#memory">Memory</a></li>
+              <li><a href="#errors-and-tracebacks">Errors and tracebacks</a></li>
+              <li><a href="#output-and-files">Output and files</a></li>
+              <li><a href="#floats">Floats</a></li>
+              <li><a href="#the-system-layer">The system layer</a></li>
+              <li><a href="#start-up">Start-up</a></li>
+              <li><a href="#known-limits">Known limits</a></li>
+              <li><a href="#what-it-provides">What it provides</a></li>
+              <li><a href="#the-value-type">The Value type</a></li>
+              <li><a href="#refcounting">Refcounting</a></li>
+              <li><a href="#heap-structures">Heap structures</a></li>
+              <li><a href="#exception-handling-and-tracebacks">Exception handling and tracebacks</a></li>
+              <li><a href="#checked-integer-arithmetic-and-comparisons">Checked integer arithmetic and comparisons</a></li>
+              <li><a href="#file-io-and-path-resolution">File I/O and path resolution</a></li>
+              <li><a href="#output-buffering">Output buffering</a></li>
+              <li><a href="#float-formatting">Float formatting</a></li>
+              <li><a href="#how-big-is-everything">How big is everything?</a></li>
+              <li><a href="#read-next">Read next</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>The runtimes</h1>
+        </header>
+<p>A built program carries a runtime: the code for values, memory,
+strings, lists, dictionaries, builtins and errors. OMG has three, one
+per back end.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Back end</th><th>Runtime</th><th>Written in</th></tr></thead>
+<tbody>
+<tr><td>Machine code (<code>omg --build</code>)</td><td><code>src/runtime/x64/*.omg</code></td><td>OMG</td></tr>
+<tr><td>C (<code>--target c</code>, <code>--emit-c</code>)</td><td><code>src/runtime/omg_rt.h</code></td><td>C</td></tr>
+<tr><td>JavaScript (<code>--emit-js</code>)</td><td><code>src/runtime/omg_rt.js</code></td><td>JavaScript</td></tr>
+</tbody></table></div>
+<p>They implement the same language and are held to the same answers by
+the conformance corpus. This page covers the first two: the
+machine-code runtime, which is the one you are using on Linux and
+Windows, and then the C runtime in detail.</p>
+<h1 id="part-1-the-machine-code-runtime">Part 1: the machine-code runtime<a class="anchor" href="#part-1-the-machine-code-runtime" aria-hidden="true" tabindex="-1">#</a></h1>
+<h2 id="the-files">The files<a class="anchor" href="#the-files" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th class="num">Lines</th><th>What is in it</th></tr></thead>
+<tbody>
+<tr><td><code>core.omg</code></td><td class="num">~2550</td><td>Memory, reference counts, NUL-safe strings, output, errors, frame unwinding and tracebacks, closures, lists, dicts, equality, checked arithmetic, indexing, start-up</td></tr>
+<tr><td><code>float.omg</code></td><td class="num">~780</td><td>Floats to text and back, exactly, using its own big-number arithmetic</td></tr>
+<tr><td><code>builtins.omg</code></td><td class="num">~3710</td><td>Every builtin, one <code>bi_</code> proc each, and the table <code>call_builtin</code> uses</td></tr>
+<tr><td><code>linux.omg</code></td><td class="num">~2790</td><td>The <code>os_*</code> procs on Linux system calls, a window by speaking X11 to the display's socket, and sound by speaking to the sound server's</td></tr>
+<tr><td><code>windows.omg</code></td><td class="num">~1850</td><td>The same <code>os_*</code> procs on <code>kernel32.dll</code> and <code>ws2_32.dll</code>, a window through <code>user32.dll</code> and <code>gdi32.dll</code>, and sound through <code>winmm.dll</code></td></tr>
+<tr><td><code>macos.omg</code></td><td class="num">~700</td><td>What <code>linux.omg</code> asks of the system, on macOS: a proc for each system call, on the functions of <code>libSystem</code></td></tr>
+<tr><td><code>elementary.omg</code></td><td class="num">~330</td><td>Logarithms, powers and angles, for ARM. x86-64 has instructions for them</td></tr>
+</tbody></table></div>
+<p>The same files make the runtime for 64-bit ARM. Where Linux differs there, a
+constant in capitals has another value (<code>LINUX</code> in
+<a href="https://github.com/sentrychris/omglang/blob/main/src/backends/arm64.omg"><code>arm64.omg</code></a>): <code>OS_ARM64</code> is 1, and <code>ST_MODE</code>,
+<code>O_DIRECTORY</code> and others are what they are there.</p>
+<p><code>omg</code> joins <code>core</code>, <code>float</code>, <code>builtins</code> and one of the system files
+into a single unit, compiles it with the ordinary compiler, and hands
+the bytecode to the back end along with your program. Only the procs
+your program can reach end up in the executable.</p>
+<h2 id="raw-mode">Raw mode<a class="anchor" href="#raw-mode" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The runtime cannot be written in ordinary OMG, because ordinary OMG
+<em>needs</em> the runtime: you cannot implement lists with lists. So the
+back end compiles these files under different rules, called raw mode:</p>
+<ul>
+<li>Every value is one 64-bit word with no tag: an integer, a pointer,
+or the bits of a float. <code>true</code> is 1; <code>false</code> and <code>none</code> are 0.</li>
+<li><code>+ - *</code> wrap around; <code>//</code> and <code>%</code> are the machine's signed division.</li>
+<li>A string literal is the address of a static string object.</li>
+<li>A top-level <code>alloc NAME := 123</code> in capitals is a compile-time
+constant; any other top-level name is a 64-bit global.</li>
+<li>The name of a proc, used as a value, is its address.</li>
+<li>Memory, the operating system and float arithmetic are reached
+through reserved names: <code>__peek8/16/32/64</code>, <code>__poke8/16/32/64</code>,
+<code>__memcpy</code>, <code>__syscall</code>, <code>__fadd</code>, <code>__i2f</code>, and so on. On Windows,
+<code>__import(&quot;kernel32.dll!WriteFile&quot;)</code> names a system function and
+<code>__wincallN</code> calls it.</li>
+<li>Lists, dicts, indexing, builtins, closures, <code>emit</code>, <code>try</code> and
+<code>raise</code> do not exist and are refused at build time.</li>
+</ul>
+<p>So the syntax is OMG and the meaning is close to C without types:</p>
+<pre class="code" data-omg># Append a value; the list takes over its count.
+proc rt_list_push(l, tag, v) {
+    alloc n := __peek64(l + L_LEN)
+    alloc cap := __peek64(l + L_CAP)
+    if n == cap {
+        alloc ncap := cap * 2
+        if ncap &lt; 4 { ncap := 4 }
+        alloc ni := rt_alloc(ncap * 16)
+        if cap &gt; 0 {
+            __memcpy(ni, __peek64(l + L_ITEMS), n * 16)
+            rt_free(__peek64(l + L_ITEMS), cap * 16)
+        }
+        __poke64(l + L_ITEMS, ni)
+        __poke64(l + L_CAP, ncap)
+    }
+    alloc it := __peek64(l + L_ITEMS) + n * 16
+    __poke64(it, v)
+    __poke64(it + 8, tag)
+    __poke64(l + L_LEN, n + 1)
+    return 0
+}</pre>
+<p>The full rules, every reserved name, and how to build a program of
+your own this way are in <a href="../../manual/raw-mode/">12-raw-mode.md</a>. These files
+cannot be run by the VM or built by the other back ends.</p>
+<h2 id="values">Values<a class="anchor" href="#values" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A value of your program is two words: a tag and a payload.</p>
+<div class="table-wrap"><table>
+<thead><tr><th class="num">Tag</th><th>Type</th><th>Payload</th></tr></thead>
+<tbody>
+<tr><td class="num">0</td><td>Int</td><td>the integer</td></tr>
+<tr><td class="num">1</td><td>Float</td><td>the bits of the double</td></tr>
+<tr><td class="num">2</td><td>Bool</td><td>0 or 1</td></tr>
+<tr><td class="num">3</td><td>None</td><td>0</td></tr>
+<tr><td class="num">4</td><td>(unset)</td><td>a variable nothing has been stored into</td></tr>
+<tr><td class="num">8</td><td>Str</td><td>pointer to the object</td></tr>
+<tr><td class="num">9, 10, 11</td><td>List, Dict, Closure</td><td>pointer to the object</td></tr>
+<tr><td class="num">12</td><td>Cell</td><td>a captured variable</td></tr>
+<tr><td class="num">13</td><td>Byte list</td><td>pointer to the object</td></tr>
+</tbody></table></div>
+<p>Tags of 8 and above are heap objects, and every heap object starts
+with its reference count. The layouts (offsets in bytes) are at the
+top of <code>core.omg</code>:</p>
+<ul>
+<li><strong>String</strong>: count, length in characters, length in bytes, cached
+hash, then the UTF-8 data and a trailing NUL. Because both lengths are
+stored, strings preserve embedded NUL bytes (<code>\0</code> / <code>chr(0)</code>), and
+<code>chr</code> / <code>ascii</code> cover the full Unicode scalar range <code>0..0x10FFFF</code>
+(excluding UTF-16 surrogates).</li>
+<li><strong>List</strong>: count, length, capacity, pointer to the items (16 bytes
+each: payload, tag). Supports in-place <code>append</code>, <code>list_pop</code>, and
+<code>list_truncate</code> (dropping reference counts of truncated slots).</li>
+<li><strong>Byte list</strong>: the same four words, and the pointer is to one byte
+per item. Having the length and the pointer where a list has them
+lets compiled code share the bounds check between the two. Also
+supports in-place <code>append</code>, <code>list_pop</code>, and <code>list_truncate</code>.</li>
+<li><strong>Dict</strong>: count, length, capacity, entries (key, hash, value), an
+index of 32-bit slots for hashing, and how many entries are in use.
+Keys are texts. One that is a whole number of up to 18 characters has
+the number itself for a hash (<code>rt_number_hash</code>), which no other text
+has, so <code>d[42]</code> and <code>has_key(d, 42)</code> find their entry without making a
+text; only a new key needs one. All other texts have FNV-1a.
+Small dicts are scanned and have no index. Entries keep insertion
+order. <code>dict_delete</code> (<code>rt_dict_delete</code>) closes the gap in a small
+dict; in an indexed one it leaves a hole, an entry whose key is 0, so
+that nothing moves and the index stays right. <code>rt_dict_refit</code> closes
+the holes when they outnumber the keys or the entries run out, which
+keeps every operation constant time on average. Code that walks a dict
+goes up to <code>D_USED</code> and skips holes; <code>D_LEN</code> counts the keys.</li>
+<li><strong>Closure</strong>: count, code address, name, number of parameters, and
+one cell pointer per captured variable.</li>
+</ul>
+<p>Signed 64-bit integer arithmetic (<code>+</code>, <code>-</code>, <code>*</code>, unary <code>-</code>, <code>abs</code>, <code>//</code>,
+<code>pow</code>) is overflow-checked across all four runtimes: overflow raises
+<code>ValueError</code> (<code>rt_err_overflow</code> here), and <code>INT64_MIN % -1</code> is <code>0</code>.</p>
+<p>Runtime procs take a value as two arguments (<code>t, v</code>) and return a
+payload in RAX, leaving the tag in the global <code>rt_tag</code> when the type
+of the result is not fixed.</p>
+<h2 id="memory">Memory<a class="anchor" href="#memory" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>There is no <code>malloc</code>. <code>rt_alloc(size)</code> hands out blocks in size
+classes (multiples of 16 up to 1024 bytes, powers of two above) and
+<code>rt_free(p, size)</code> takes them back by size, so no block carries a
+header. Small classes are carved from chunks obtained from the system
+(<code>mmap</code> on Linux, <code>VirtualAlloc</code> on Windows); a block of 256 KiB or
+more is mapped and unmapped on its own, up to a sixteenth larger than
+asked for.</p>
+<p>Memory is reclaimed by reference counting, strings included. A value
+in a variable or on the operand stack owns one count; moving a value
+moves the count, copying takes a new one, and the count reaching zero
+frees the object and releases what it holds (<code>rt_destroy</code>), one object
+after another and not inside each other, so that how deeply a value is
+nested does not matter. Literals are static and marked immortal.</p>
+<p>Counts alone never free values that hold each other, such as a parent
+and a child that know each other. <code>rt_collect</code> finds those. It takes away
+from each count what other lists, dicts, closures and cells hold; what
+is left over is held by the program, and everything that cannot be reached
+from there is freed. So that it can visit them all, these four live in
+pages of their own (<code>rt_node_alloc</code>). It runs when enough of those four
+were asked for, or when the program's memory has grown much, and only where the
+program is about to make a list, a dict or a cell. A page whose values have been
+there for a while is old, and most searches pass over the old pages: they take 1
+to 3 ms, however much the program holds. <a href="https://github.com/sentrychris/omglang/blob/main/docs/adr/0018-values-that-hold-each-other.md">ADR 18</a>
+says what was weighed and what it costs. The C runtime does the same in
+<code>omg_collect</code>, always for all values.</p>
+<h2 id="errors-and-tracebacks">Errors and tracebacks<a class="anchor" href="#errors-and-tracebacks" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>An error is a string, <code>&quot;Kind: message&quot;</code>. <code>try</code> pushes a handler
+(address, stack pointer, frame pointer) onto a small stack. Before
+jumping to the handler, <code>rt_throw</code> calls <code>rt_unwind_frames(__rbp(), target_bp, sp)</code>, which walks the chain of saved frame pointers up to the
+catching frame. For each managed frame it looks up the layout of the
+parameters and local slots (<code>np</code>, <code>nslots</code>, <code>locals_base</code>) in the
+executable's function table and calls <code>rt_drop</code> on every one that is
+owned. A second table says what the frame's expression was working with:
+for every call that can raise, by its return address, which entries of the
+machine stack hold a count (<code>mg_note_held</code> in the back end,
+<code>rt_unwind_held</code> in the runtime). It is read only when an error is caught
+and costs about 1% of the size of a program. Raising then resets the stack
+and frame pointers and jumps to the handler; with no handler left, the runtime
+prints a traceback and exits with 1.</p>
+<p>Nothing is recorded while the program runs to make tracebacks
+possible. When an error goes uncaught, the runtime walks the chain of
+saved frame pointers and looks each return address up in tables the
+back end wrote into the executable: which proc, which file, which
+line. The output is the same Python-style trace as everywhere else:</p>
+<pre class="code">Traceback (most recent call last):
+  File &quot;/path/to/foo.omg&quot;, line 12, in &lt;module&gt;
+  File &quot;/path/to/foo.omg&quot;, line 7, in helper
+ValueError: something went wrong</pre>
+<p>An error that is caught and goes on, through <code>finally</code>, past an <code>except</code> for
+other kinds or with <code>raise()</code>, keeps the places it came through:
+<code>rt_trail_note</code> writes down the 32 innermost return addresses when an error is
+caught, and <code>rt_again</code> says that the next one is the same. The traceback shows
+the frames that are still there and behind them these.
+The C and JavaScript runtimes and the VM do the same (<code>omg_trail</code>, <code>vm_trail</code>).</p>
+<p>Recursion is bounded by the machine stack. Every proc compares the
+stack pointer with a limit on entry, and running out is an ordinary
+<code>RuntimeError: maximum recursion depth exceeded</code> that <code>try</code> can catch,
+not a crash. The stack is 64 MiB on both systems.</p>
+<h2 id="output-and-files">Output and files<a class="anchor" href="#output-and-files" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>emit</code> collects its text in a buffer and writes it at the end of each
+call, so a line is one write and stays in order with standard error.
+File reads and writes go straight to the system; there is no buffering
+layer in between.</p>
+<h2 id="floats">Floats<a class="anchor" href="#floats" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Arithmetic is SSE2; <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>log</code> and <code>pow</code> use the x87
+instructions. Printing gives the fewest digits that read back as the
+same double, and of those the nearest to it; parsing is correctly
+rounded. <code>float.omg</code> tries the quick way first: up to 15 digits, scaled
+with one multiplication or division and read back to see if they are
+enough, which they are for nearly every number people write. Only when
+they are not does it use whole-number arithmetic of arbitrary size (Steele
+and White's method), which is slow next to the published fast algorithms
+but short and easy to check.</p>
+<h2 id="the-system-layer">The system layer<a class="anchor" href="#the-system-layer" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Everything above is written against about sixty procs named <code>os_*</code>:
+<code>os_open</code>, <code>os_read</code>, <code>os_write_all</code>, <code>os_alloc</code>, <code>os_getcwd</code>,
+<code>os_subprocess</code>, <code>os_tcp_connect</code>, <code>os_read_key</code> and so on.
+<code>linux.omg</code> implements them with system calls made directly
+(<code>__syscall</code>), <code>windows.omg</code> with calls into <code>kernel32.dll</code> and
+<code>ws2_32.dll</code>. The <code>os_win_*</code> procs behind the <code>window_</code> builtins and
+the <code>os_snd_*</code> procs behind the <code>audio_</code> builtins are where the two
+differ in kind: on Linux there is no system call for a window or for
+sound, so <code>linux.omg</code> carries a small X11 client and a small client
+for the sound server (<a href="https://github.com/sentrychris/omglang/blob/main/docs/10-video.md">10-video.md</a>). On macOS <code>linux.omg</code> is
+used as well: there the back end turns each system call in it into a call of
+the proc of that name in <code>macos.omg</code>
+(<a href="https://github.com/sentrychris/omglang/blob/main/docs/adr/0033-machine-code-for-macos.md">ADR 33</a>). Porting the runtime to another system means
+a file like one of these, and teaching the back end that
+system's executable format.</p>
+<h2 id="start-up">Start-up<a class="anchor" href="#start-up" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The entry point of an executable is a few instructions written by the
+back end: save the initial stack pointer, call <code>rt_start</code>, run the
+program's top-level code, flush output, exit. <code>rt_start</code> initialises
+the system layer and the heap, marks every global as unset, and fills
+in <code>args</code>, <code>module_file</code> and <code>current_dir</code>.</p>
+<h2 id="known-limits">Known limits<a class="anchor" href="#known-limits" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>TCP is IPv4 only. On Linux a name that is not in <code>/etc/hosts</code> is
+looked up by the runtime's own DNS client, which asks the name
+servers of <code>/etc/resolv.conf</code> over UDP (two seconds a try, each
+server twice); it does not know search domains, and a system that
+resolves names some other way (mDNS, a VPN's own resolver that is
+not in that file) is not followed. Windows uses the system resolver.</li>
+<li><code>pow</code> and the trigonometric functions come from x87 and can differ
+from a C library in the last digit. They are the nearest float almost
+always, <code>sin</code>, <code>cos</code> and <code>tan</code> for angles of any size.</li>
+<li>A traceback for very deep recursion shows the outermost 1024 frames
+and the innermost 8.</li>
+<li><code>bytes_to_string</code> does not check that its input is valid UTF-8.</li>
+<li>The executable records the full paths of its source files, for
+tracebacks.</li>
+</ul>
+<h1 id="part-2-the-c-runtime-omg_rth">Part 2: the C runtime (<code>omg_rt.h</code>)<a class="anchor" href="#part-2-the-c-runtime-omg_rth" aria-hidden="true" tabindex="-1">#</a></h1>
+<p><code>src/runtime/omg_rt.h</code> is what a program built with <code>--target c</code>
+carries. About 4,860 lines of C (C99 plus a few GNU extensions that
+GCC and Clang share), inlined into every generated C file. It compiles
+for Linux, macOS and other Unixes, and for Windows with MinGW-w64; the
+Windows side is described in <a href="../../manual/windows/">08-windows.md</a>.</p>
+<h2 id="what-it-provides">What it provides<a class="anchor" href="#what-it-provides" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Layer</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td>Value representation</td><td><code>Value</code>, <code>omg_int</code>, <code>omg_str_n</code>, <code>omg_none</code></td></tr>
+<tr><td>Heap structures</td><td><code>OmgStr</code>, <code>OmgList</code>, <code>OmgBytes</code>, <code>OmgDict</code>, <code>OmgClosure</code></td></tr>
+<tr><td>Refcounting</td><td><code>omg_inc</code>, <code>omg_dec</code>, <code>omg_assign</code></td></tr>
+<tr><td>Operators</td><td><code>omg_add</code>, <code>omg_mul</code>, <code>omg_eq</code>, <code>omg_index</code> (checked int64 overflow)</td></tr>
+<tr><td>String operations</td><td><code>omg_str_concat</code>, <code>omg_str_index</code>, <code>omg_str_slice</code>, <code>omg_builtin_str_find2</code>, <code>omg_builtin_list_join</code></td></tr>
+<tr><td>Collection mutations</td><td><code>omg_builtin_append</code>, <code>omg_builtin_list_pop1</code>, <code>omg_builtin_list_truncate</code>, <code>omg_builtin_dict_delete</code></td></tr>
+<tr><td>Closure cells</td><td><code>omg_cell_new</code>, <code>omg_cell_get</code>, <code>omg_cell_set</code></td></tr>
+<tr><td>Exception handling</td><td><code>OmgBlock</code>, <code>omg_panic</code>, <code>omg_raise</code></td></tr>
+<tr><td>Source map + frames</td><td><code>omg_src_files</code>, <code>omg_frame_stack</code>, <code>omg_emit_traceback</code></td></tr>
+<tr><td>Builtins</td><td><code>omg_builtin_int</code>, <code>omg_builtin_chr</code>, <code>omg_builtin_file_open</code>, etc.</td></tr>
+<tr><td>Process control</td><td><code>omg_builtin_subprocess</code>, <code>omg_builtin_exit</code>, <code>omg_builtin_getpid</code></td></tr>
+<tr><td>I/O</td><td><code>omg_emit</code>, file table</td></tr>
+<tr><td>Platform layer</td><td><code>omg_os_fopen</code>, <code>omg_os_getcwd</code>, <code>omg_os_time_ms</code>, <code>omg_start</code></td></tr>
+</tbody></table></div>
+<h2 id="the-value-type">The Value type<a class="anchor" href="#the-value-type" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">typedef enum {
+    OMG_INT, OMG_BOOL, OMG_FLOAT,
+    OMG_UNSET,  /* a variable slot nothing has been stored into */
+    OMG_NONE,
+    /* from here on: a pointer to an object that starts with its count */
+    OMG_STR, OMG_CLOSURE, OMG_LIST, OMG_DICT, OMG_BYTES
+} omg_tag;
+
+typedef struct {
+    omg_tag tag;
+    union {
+        int64_t i;
+        struct OmgStr *s;
+        int b;
+        struct OmgClosure *c;
+        struct OmgList *l;
+        struct OmgDict *d;
+        struct OmgBytes *y;
+        int *rc;    /* the count, first in every object */
+        double f;
+    } v;
+} Value;</pre>
+<p>A tagged union, 16 bytes on x86-64 (8-byte tag + 8-byte payload).</p>
+<p>Primitives (<code>int</code>, <code>float</code>, <code>bool</code>, <code>none</code>) are stored inline.
+Heap types (<code>str</code>, <code>closure</code>, <code>list</code>, <code>bytes</code>, <code>dict</code>) are pointers —
+the actual data lives on the heap.</p>
+<p><strong>Strings are <code>OmgStr</code> values</strong>: length-tracked, NUL-safe structs with a
+reference count, like every heap value. The strings written in a program
+are static structs that the generated code points to; their count is
+<code>OMG_RC_STATIC</code>, which <code>omg_inc</code> and <code>omg_dec</code> leave alone, so a literal
+costs no allocation. All others are allocated (<code>omg_str_alloc_raw</code>) and
+freed when the last reference goes.</p>
+<p><strong>A sum can take the place of its left side.</strong> <code>a + b</code> makes a new
+value, but in <code>x := x + b</code> the old value of <code>x</code> often has no other
+holder, which its count tells. Then <code>rt_add_onto</code> (x86-64) and
+<code>omg_add_onto</code> (C) write <code>b</code> at its end instead of copying it. A list
+has room to grow there. On x86-64 so has a string, since blocks come in
+size classes; in C its text moves to memory of its own that doubles
+(<code>omg_str_extend</code>). Nobody can see the difference except by the clock:
+a loop of n such sums takes n steps and not n².</p>
+<h2 id="refcounting">Refcounting<a class="anchor" href="#refcounting" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG uses a CPython-style transfer-ownership protocol. The rules:</p>
+<pre class="code">  Operation              omg_inc?    Notes
+  ─────────────────      ─────────   ──────────────────────────
+  Push fresh value (rc=1)  no        omg_int(7), omg_list_build(...)
+  Push existing (LOAD)     yes       Stack and var both own
+  Pop and discard          dec       omg_dec(stack[--sp])
+  Pop and transfer         no        sp--; new owner inherits
+  Binop                    dec both  After computing result
+  Call a builtin           dec all   The builtin borrows its arguments
+  Store to slot            transfer  omg_assign(&amp;slot, popped)</pre>
+<h3 id="why-omg_assign">Why <code>omg_assign</code>?<a class="anchor" href="#why-omg_assign" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Naive <code>slot = value</code> would leak the old occupant. <code>omg_assign</code> does the
+right thing:</p>
+<pre class="code">static void omg_assign(Value *slot, Value v) {
+    Value old = *slot;
+    *slot = v;
+    omg_dec(old);    // ← release the previous owner
+}</pre>
+<p>Every store goes through this.</p>
+<h3 id="why-transfer-instead-of-always-inc">Why transfer instead of &quot;always inc&quot;?<a class="anchor" href="#why-transfer-instead-of-always-inc" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Saves an inc/dec round-trip per push. The stack is the hot path; eliminating
+half its refcount traffic is a significant win.</p>
+<h3 id="what-about-strings">What about strings?<a class="anchor" href="#what-about-strings" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>They are counted like the rest. <code>omg_inc</code> and <code>omg_dec</code> do nothing for
+the tags without a heap object (<code>OMG_INT</code>, <code>OMG_BOOL</code>, <code>OMG_FLOAT</code>,
+<code>OMG_NONE</code>, <code>OMG_UNSET</code>), which come first in <code>omg_tag</code> so that one
+comparison tells. Every heap object starts with its count, so one
+<code>omg_inc</code> serves them all.</p>
+<pre class="code">typedef struct OmgStr {
+    int rc;             /* OMG_RC_STATIC for a literal */
+    size_t len;
+    size_t chars;       /* cached UTF-8 codepoint count */
+    const char *data;   /* always NUL-terminated at data[len] */
+} OmgStr;</pre>
+<p>Because <code>OmgStr</code> tracks its byte length explicitly and all string
+operations compare and copy by <code>len</code> (<code>memcmp</code> / <code>memcpy</code>), embedded NUL
+bytes (<code>\0</code> / <code>chr(0)</code>) are preserved across strings, slices, dict keys,
+<code>str_find</code>, <code>list_join</code>, and binary/text I/O — matching the VM, x86-64,
+and JavaScript runtimes. <code>chr(n)</code> and <code>ascii(c)</code> support the full
+Unicode scalar range <code>0..0x10FFFF</code> (excluding UTF-16 surrogates
+<code>0xD800..0xDFFF</code>) across all four runtimes.</p>
+<h2 id="heap-structures">Heap structures<a class="anchor" href="#heap-structures" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="lists-and-byte-lists">Lists and byte lists<a class="anchor" href="#lists-and-byte-lists" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">typedef struct OmgList {
+    int rc;
+    int len;
+    int cap;
+    Value *items;
+} OmgList;
+
+typedef struct OmgBytes {
+    int rc;
+    int len;
+    int cap;
+    unsigned char *data;
+} OmgBytes;</pre>
+<p>Dynamic arrays that double capacity on push. Each <code>OmgList</code> slot
+<code>items[i]</code> is an owning slot — <code>omg_dec</code>'d when the list is freed or
+shrunk in place by <code>list_truncate</code> (<code>list_pop</code> transfers the removed
+element's ownership to the caller). <code>OmgBytes</code> packs integers <code>0..255</code>
+at one byte each and supports the same in-place <code>append</code>, <code>list_pop</code>,
+and <code>list_truncate</code> operations.</p>
+<h3 id="dicts">Dicts<a class="anchor" href="#dicts" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">typedef struct {
+    char *key;          /* owned; NULL marks a hole */
+    size_t klen;
+    uint64_t hash;      /* the number, or FNV-1a of the key */
+    Value val;
+} OmgDictEntry;
+
+typedef struct OmgDict {
+    int rc;
+    int len;            /* keys in the dict */
+    int used;           /* entries in use, holes included */
+    int cap;
+    OmgDictEntry *entries;
+    uint32_t *index;    /* NULL while the dict is small enough to scan */
+    uint32_t mask;
+    int frozen;
+    int has_class;      /* the key __class__ was set: methods can be found */
+} OmgDict;</pre>
+<p>The same design as the x86-64 runtime's: entries in insertion order, an
+open-addressing hash index once there are more than eight, and holes for
+deleted keys that <code>omg_dict_refit</code> closes in bulk, and whole numbers are
+looked up without a text of them (<code>omg_dict_find_val</code>). Keys are NUL-safe
+copies; values are owning slots. <code>omg_builtin_dict_delete</code> calls
+<code>omg_dec</code> on the removed value; frozen dicts raise <code>FrozenWriteError</code>.</p>
+<h3 id="closures">Closures<a class="anchor" href="#closures" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">typedef struct OmgClosure {
+    int rc;
+    OmgFn fn;
+    const char *name;    // bare source name (no __mod_N__ prefix), for tracebacks
+    Value *captured;     // heap array of 1-element cells (OMG_LIST values)
+    int cap_count;
+} OmgClosure;</pre>
+<p>Captured slots are <strong>cells</strong> (1-element <code>OMG_LIST</code> values), not raw
+<code>Value</code>s. The closure shares each cell with the enclosing frame, so a
+parent's <code>STORE_LOCAL</code> and the closure's <code>LOAD</code> see the same storage
+(Python/JS-style by-reference capture). See <code>omg_cell_new</code> /
+<code>omg_cell_get</code> / <code>omg_cell_set</code> for the cell helpers.</p>
+<p><code>name</code> is the bare display name used when this closure is invoked
+indirectly via <code>CALL_VALUE</code> — without it, a traceback would show the
+mangled <code>__mod_2__tick</code> instead of <code>tick</code>.</p>
+<p><code>OmgFn</code> is the C function pointer for the OMG proc:</p>
+<pre class="code">typedef Value (*OmgFn)(Value *captured, int cap_count, int argc,
+                       Value a0,  Value a1,  ...,  Value a30, Value a31);</pre>
+<p>Every compiled proc starts with two checks. <code>argc</code> is compared with the
+proc's parameter count (<code>omg_arity_error</code>): direct calls are checked by
+the compiler, but a call through a value is not, and without the check a
+missing argument would be read as whatever happened to be in the slot.
+Then <code>OMG_STACK_CHECK(file, line)</code> compares the frame address with a limit that
+<code>omg_stack_init</code> computed at start-up from <code>RLIMIT_STACK</code> (which it first
+raises to 64 MiB on Linux where the hard limit allows). On macOS the size
+of the main thread's stack is written into the executable: <code>omg --build --target c</code>
+asks the linker for 64 MiB (<code>-Wl,-stack_size,0x4000000</code>; without it there
+are 8), and the runtime asks the system how much there is. On Windows the program runs on a thread
+created with a 64 MiB stack, and the limit comes from asking the system
+where that stack ends (<code>VirtualQuery</code>). Past the limit the proc
+raises <code>RuntimeError: maximum recursion depth exceeded</code> instead of
+running off the end of the stack, so runaway recursion is an ordinary,
+catchable error rather than a segfault.</p>
+<p>A closure that names itself (a nested proc that recurses) finds itself
+through <code>omg_closure_self</code>, which rebuilds the closure value from the
+<code>captured</code> array the proc was entered with. The closure cannot simply
+capture itself: its captures are collected before it exists, and a
+closure that owned a reference to itself would never be freed.</p>
+<p>Args are passed inline rather than as an array, so cc -O3 can sibling-call
+optimize tail calls. <code>OMG_MAX_ARITY = 32</code>; bump it (everywhere) if you need
+more parameters. The cap <em>only</em> applies to the C-AOT path
+(<code>omg --build foo.omg --target c</code>); the VM, machine code and the
+JavaScript path have no such limit. Most OMG procs use ≤9 — the headroom is just so the constraint
+stays invisible.</p>
+<h2 id="exception-handling-and-tracebacks">Exception handling and tracebacks<a class="anchor" href="#exception-handling-and-tracebacks" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="the-data-structures">The data structures<a class="anchor" href="#the-data-structures" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code">typedef struct OmgBlock {
+    int saved_sp;          // operand stack depth at SETUP_EXCEPT
+    int saved_frame_top;   // call-frame depth at SETUP_EXCEPT
+    jmp_buf jb;            // setjmp target
+} OmgBlock;
+
+#define OMG_MAX_BLOCKS 256
+static OmgBlock *omg_block_stack[OMG_MAX_BLOCKS];
+static int omg_block_top = 0;
+
+static Value omg_pending_error;   // set by raise/panic, read by handler
+
+// User-visible call-frame stack for traceback rendering. CALL /
+// CALL_VALUE push a frame; RET pops; TCALL rewrites the top frame's
+// name in place. Independent of OmgBlock — exception unwinding
+// truncates it back to the saved depth.
+typedef struct OmgFrame {
+    const char *name;        // bare proc name (no __mod_N__ mangling)
+    uint32_t call_file_idx;  // file containing the CALL/CALL_VALUE
+    uint32_t call_line;      // line of the call instruction
+} OmgFrame;
+#define OMG_MAX_FRAMES 1024
+static OmgFrame omg_frame_stack[OMG_MAX_FRAMES];
+static int omg_frame_top = 0;</pre>
+<p>The transpiler also emits a per-program source-file table and threads
+two globals, <code>omg_current_file_idx</code> and <code>omg_current_line</code>, so any
+panic site has full file/line context. Each is rewritten before an
+instruction whose file or line differs from the previous one's. Both
+are rewritten after every call, because the callee leaves the position
+of its own last statement behind, and at every jump target (a loop
+head, the start of an <code>except</code> block), because control arrives there
+from somewhere else. The JS back end does the same.</p>
+<h3 id="how-try-becomes-c">How <code>try</code> becomes C<a class="anchor" href="#how-try-becomes-c" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>For each <code>try { body } except err { handler }</code>, the transpiler emits:</p>
+<pre class="code">{
+    OmgBlock *omg_b = malloc(sizeof(OmgBlock));
+    omg_b-&gt;saved_sp = sp;
+    omg_b-&gt;saved_frame_top = omg_frame_top;
+    omg_block_push(omg_b);
+    if (setjmp(omg_b-&gt;jb) != 0) {
+        // longjmp landed here; omg_panic restored omg_frame_top.
+        sp = omg_b-&gt;saved_sp;
+        free(omg_b);
+        stack[sp++] = omg_pending_error;
+        goto handler_label;
+    }
+}
+// fall through: try body
+...
+omg_block_take(); free(...);   // POP_BLOCK on clean exit</pre>
+<h3 id="how-panicraise-work">How <code>panic</code>/<code>raise</code> work<a class="anchor" href="#how-panicraise-work" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>omg_panic(prefix, msg)</code> is the universal entry point for runtime errors:</p>
+<pre class="code">static void omg_panic(const char *prefix, const char *msg) {
+    const char *full = omg_format_error(prefix, msg);
+    if (omg_block_top &gt; 0) {
+        omg_pending_error = omg_str(full);
+        OmgBlock *b = omg_block_stack[--omg_block_top];
+        // Restore the frame stack to its depth at SETUP_EXCEPT so a
+        // later uncaught panic doesn't include frames unwound by this
+        // catch.
+        if (omg_frame_top &gt; b-&gt;saved_frame_top) {
+            omg_frame_top = b-&gt;saved_frame_top;
+        }
+        longjmp(b-&gt;jb, 1);
+    }
+    // Uncaught: print a Python-style traceback via omg_emit_traceback
+    // when the program has a source map, otherwise fall back to the
+    // bare &quot;Kind: msg&quot; line (handwritten C harnesses with no map).
+    if (omg_src_files != NULL) {
+        omg_emit_traceback(full);
+    } else {
+        fprintf(stderr, &quot;%s\n&quot;, full);
+    }
+    exit(1);
+}</pre>
+<p>If a try block is active, <code>longjmp</code> transfers control to the most recent
+<code>SETUP_EXCEPT</code>. Otherwise the program emits a traceback and exits 1.</p>
+<p>Every recoverable error path in the runtime goes through this — division
+by zero, index out of range, type mismatch in arithmetic, etc. So
+<code>try { ... } except err { ... }</code> catches all of them.</p>
+<h3 id="the-traceback-format">The traceback format<a class="anchor" href="#the-traceback-format" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>omg_emit_traceback(fullmsg)</code> walks <code>omg_frame_stack</code> and prints a
+Python-style trace identical to what the VM and the machine-code
+runtime produce:</p>
+<pre class="code">Traceback (most recent call last):
+  File &quot;main.omg&quot;, line 5, in &lt;top-level&gt;
+  File &quot;main.omg&quot;, line 12, in outer
+  File &quot;main.omg&quot;, line 17, in inner
+IndexError: index 5 out of range for length 0</pre>
+<p>The first frame's call site is labelled <code>&lt;top-level&gt;</code>; subsequent
+frames take their <em>caller's</em> display name (i.e. <code>frames[i-1].name</code>).
+The site line uses <code>omg_current_file_idx</code> / <code>omg_current_line</code>, which
+are the globals the transpiler updated at the most recent instruction.</p>
+<h3 id="undefined-names">Undefined names<a class="anchor" href="#undefined-names" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>A variable slot that nothing has been stored into holds <code>OMG_UNSET</code>, a
+tag no OMG value ever has. <code>LOAD</code> and <code>STORE</code> of such a slot raise
+<code>UndefinedIdentError: name</code>, as the VMs do, where they used to read <code>0</code>
+and to create the variable silently. Globals start out as
+<code>OMG_UNSET_INIT</code>, locals as <code>omg_unset()</code>, and a boxed variable (one that
+a nested proc captures) goes through <code>omg_cell_load</code> / <code>omg_cell_store</code>,
+which make the same check on the slot that should hold the cell. A
+<code>CALL</code> to a name that is not in the function table compiles to
+<code>omg_undefined(&quot;name&quot;)</code>, so it too fails only if it is reached.</p>
+<p>Which names are parameters, locals, captured or global is decided by
+the scope analysis in <code>backend.omg</code> (<code>analyze_all_functions</code>), which
+follows the same rules as the compiler: a name belongs to the nearest
+enclosing proc that declares it before the nested proc is defined.
+<code>native-c.omg</code> and <code>native-js.omg</code> both import that one module, so the
+C and JavaScript output always agree on what a name refers to.</p>
+<h3 id="caveats">Caveats<a class="anchor" href="#caveats" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><strong>C stack frames leak through longjmp.</strong> The x86-64 runtime walks the
+unwound managed frames (<code>rt_unwind_frames</code>) and gives back all they
+hold. Here the variables of a proc and what its expression is working
+with are the C compiler's, in registers as often as not, and when a
+panic passes through they do not get <code>omg_dec</code>'d. That is some 60 to 500
+bytes for each error that is caught, more when there are many procs in
+between.</li>
+<li><strong>Operand stack is restored</strong> to <code>saved_sp</code>. Anything on top is discarded
+without dec — it leaks. Same trade-off.</li>
+</ul>
+<h2 id="checked-integer-arithmetic-and-comparisons">Checked integer arithmetic and comparisons<a class="anchor" href="#checked-integer-arithmetic-and-comparisons" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>All four runtimes (VM, x86-64, C, and JavaScript) enforce identical
+64-bit signed integer overflow and comparison semantics:</p>
+<ul>
+<li><code>omg_add</code>, <code>omg_sub</code>, <code>omg_mul</code>, <code>omg_neg</code>, <code>abs</code>, floor division
+(<code>INT64_MIN // -1</code>), and integer <code>pow</code> use checked arithmetic
+(<code>__builtin_add_overflow</code>, <code>__builtin_sub_overflow</code>,
+<code>__builtin_mul_overflow</code>, and <code>INT64_MIN</code> guards) and raise
+<code>ValueError</code> on overflow; <code>INT64_MIN % -1</code> evaluates to <code>0</code>.</li>
+<li>Cross-type Int/Float equality and ordering compare exact mathematical
+values even above <code>2^53</code>, Booleans are rejected by ordering operators
+with <code>TypeError</code>, and IEEE <code>NaN</code> evaluates <code>false</code> for <code>&lt; &lt;= &gt; &gt;= ==</code>
+and <code>true</code> for <code>!=</code>.</li>
+</ul>
+<h2 id="file-io-and-path-resolution">File I/O and path resolution<a class="anchor" href="#file-io-and-path-resolution" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code">static const char *omg_cwd_str = &quot;.&quot;;  // initialized from getcwd() in main()
+
+static const char *omg_resolve_path(const char *p) {
+    // Absolute paths pass through; relative paths get joined with omg_cwd_str.
+}</pre>
+<p><code>main()</code> populates <code>omg_cwd_str</code> from <code>getcwd()</code> at startup. Whenever the
+program does <code>current_dir := ...</code>, the transpiler emits an extra line to
+sync <code>omg_cwd_str</code> (see <code>STORE</code> in <code>native-c.omg</code>).</p>
+<p>File handles use a small static table:</p>
+<pre class="code">static OmgFileEntry omg_file_table[OMG_MAX_FILES];   // 256 slots</pre>
+<p><code>file_open</code> and <code>open_dir</code> return a 1-based handle (0 is always invalid).
+<code>file_close</code> frees the slot.</p>
+<h2 id="output-buffering">Output buffering<a class="anchor" href="#output-buffering" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>main()</code> calls <code>setvbuf(stdout, NULL, _IOLBF, 0)</code> to force line-buffering
+on stdout. Without this, stdout would be block-buffered when piped, causing
+stderr (unbuffered) to &quot;jump&quot; ahead of stdout in merged output and diverge
+from every other way of running the program.</p>
+<h2 id="float-formatting">Float formatting<a class="anchor" href="#float-formatting" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A Float prints with the fewest digits that read back as the same number,
+and with the nearest of those when there are several: <code>0.1</code>, not
+<code>0.10000000000000000555</code>. It is written in plain decimal from <code>0.0001</code> up
+to (not including) <code>1e+17</code>, outside of that with an exponent of at least
+two digits (<code>1e-05</code>, <code>1.5e+300</code>), and a whole number ends in <code>.0</code>. All
+four ways of running a program do the same, with their own code, and
+<code>tests/conformance/float_text.omg</code> holds them to it.</p>
+<p>C's <code>printf</code> has no such format. <code>omg_float_digits</code> first looks for a
+whole number of up to 15 digits and a power of ten that give this double,
+which finds the answer for nearly every number people write. For the rest
+it asks for one more digit at a time with <code>%.*e</code> and takes the first text
+that <code>strtod</code> reads back as the same number.</p>
+<h2 id="how-big-is-everything">How big is everything?<a class="anchor" href="#how-big-is-everything" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The same programs, built both ways on Linux:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Program</th><th class="num"><code>omg --build</code></th><th class="num"><code>--target c</code></th></tr></thead>
+<tbody>
+<tr><td>Three lines, one <code>emit</code></td><td class="num">22 KB</td><td class="num">22 KB (plus libc)</td></tr>
+<tr><td><code>examples/maze_solver.omg</code> (80 lines)</td><td class="num">42 KB</td><td class="num">64 KB</td></tr>
+<tr><td><code>src/compiler.omg</code> (~4,600 lines)</td><td class="num">~450 KB</td><td class="num">~950 KB</td></tr>
+<tr><td><code>omg.omg</code> and its imports (the whole toolchain)</td><td class="num">2.4 MB</td><td class="num"></td></tr>
+</tbody></table></div>
+<p>A machine-code executable is static and complete: its 22 KB floor is
+the part of the runtime that start-up, <code>emit</code> and error reporting
+need, and nothing is loaded at run time. A C-built one is linked
+against the system's C library. Beyond the floor, size scales with how
+much OMG you've got: for <code>omg</code> itself almost all of it is generated
+code for the compiler, the VM and the back ends. Every proc is in the
+file twice, a fast version and a careful one
+(<a href="../../manual/pipeline/">04-pipeline.md</a> says why), which is about a third of
+the size of a large program.</p>
+<h2 id="read-next">Read next<a class="anchor" href="#read-next" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../../manual/extending/">05-extending.md</a> — practical guide to adding new opcodes
+and builtins</li>
+<li><a href="../../manual/debugging/">07-debugging.md</a> — diagnosing problems</li>
+<li>The source: <a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/x64/core.omg">src/runtime/x64/core.omg</a> and
+<a href="https://github.com/sentrychris/omglang/blob/main/src/runtime/omg_rt.h">src/runtime/omg_rt.h</a> are well-commented
+and worth reading directly.</li>
+</ul>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../pipeline/"><span>Before</span>From source to program</a>
+          <a class="then" href="../extending/"><span>Next</span>Extending the compiler</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/06-runtime.md"><code>docs/06-runtime.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>

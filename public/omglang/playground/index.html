@@ -48,14 +48,16 @@
         </a>
         <nav class="nav-links" aria-label="Site">
           <a class="nav-link" href="../learn/">Learn</a>
-          <a class="nav-link" href="./" aria-current="page">Playground</a>
-          <a class="nav-link" href="../demos/">Demos</a>
-          <a class="nav-link" href="../os/">OMG OS</a>
+          <a class="nav-link" href="../manual/">Manual</a>
+          <a class="nav-link" href="../playground/" aria-current="page">Playground</a>
+          <a class="nav-link" href="../demos/">Made in OMG</a>
           <a class="nav-link" href="../internals/">How it works</a>
-          <a class="nav-link" href="../big-picture/"><span class="nav-long">The big picture</span><span class="nav-short">Big picture</span></a>
           <a class="nav-link" href="../whats-new/">What's new</a>
         </nav>
         <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
           <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
           </a>
@@ -264,7 +266,9 @@ alloc h := file_open("out.txt", "w")
 file_write(h, "saved in memory\n")
 file_close(h)
 emit read_file("out.txt")        # raises ModuleImportError if missing
-# Locally: import "std/json" as json (20 modules, all in OMG)</pre>
+
+import "std/json" as json        # and 20 more, all in OMG
+emit json.parse("[1, 2]")</pre>
           </div>
           <div class="ref-item">
             <b>Native &amp; VM only</b>

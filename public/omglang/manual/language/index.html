@@ -1,0 +1,1131 @@
+<!doctype html>
+<!-- Made from docs/ by web/pages.omg in the OMG repository. Changes here are lost. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The language, exactly: OMG</title>
+    <meta name="description" content="Every statement, every operator, every built-in function, and what each does at its edges." />
+    <meta name="author" content="Chris Rowles" />
+    <link rel="canonical" href="https://versyx.digital/omglang/manual/language/" />
+    <meta property="og:title" content="The language, exactly: OMG" />
+    <meta property="og:description" content="Every statement, every operator, every built-in function, and what each does at its edges." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://versyx.digital/omglang/manual/language/" />
+    <meta property="og:image" content="https://versyx.digital/omglang/assets/media/card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0d14" />
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('omg-theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../assets/site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../../" aria-label="OMG home">
+          <span class="brand-mark" aria-hidden="true">;;;</span>
+          <span class="brand-name">OMG</span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="nav-link" href="../../learn/">Learn</a>
+          <a class="nav-link" href="../../manual/" aria-current="page">Manual</a>
+          <a class="nav-link" href="../../playground/">Playground</a>
+          <a class="nav-link" href="../../demos/">Made in OMG</a>
+          <a class="nav-link" href="../../internals/">How it works</a>
+          <a class="nav-link" href="../../whats-new/">What's new</a>
+        </nav>
+        <div class="nav-end">
+          <button class="icon-btn" type="button" data-search aria-label="Search the manual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+          <a class="icon-btn gh" href="https://github.com/sentrychris/omglang" aria-label="OMG on GitHub">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.32c-2.22.48-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch between light and dark">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap doc">
+      <nav class="toc" aria-label="The manual">
+        <a class="toc-title" href="../../manual/">The manual</a>
+        <select class="select toc-select" aria-label="Jump to a part of this page"></select>
+        <ul class="toc-pages">
+          <li class="toc-group">Start</li>
+          <li><a href="../../manual/quickstart/">Quickstart</a>
+          </li>
+          <li><a href="../../manual/writing-programs/">Writing programs</a>
+          </li>
+          <li><a href="../../manual/pitfalls/">Habits from other languages</a>
+          </li>
+          <li class="toc-group">The language</li>
+          <li><a href="../../manual/tour/">The language, part by part</a>
+          </li>
+          <li><a href="../../manual/language/" aria-current="page">The language, exactly</a>
+            <ol>
+              <li><a href="#source-files">Source files</a></li>
+              <li><a href="#values">Values</a></li>
+              <li><a href="#statements">Statements</a></li>
+              <li><a href="#expressions-and-precedence">Expressions and precedence</a></li>
+              <li><a href="#procs-scope-and-closures">Procs, scope and closures</a></li>
+              <li><a href="#types-that-are-written">Types that are written</a></li>
+              <li><a href="#classes-and-oop">Classes and OOP</a></li>
+              <li><a href="#modules">Modules</a></li>
+              <li><a href="#errors">Errors</a></li>
+              <li><a href="#globals-every-program-has">Globals every program has</a></li>
+              <li><a href="#builtins">Builtins</a></li>
+              <li><a href="#what-omg-does-not-have">What OMG does not have</a></li>
+            </ol>
+          </li>
+          <li><a href="../../manual/known-issues/">Known issues</a>
+          </li>
+          <li class="toc-group">Tools</li>
+          <li><a href="../../manual/toolchain/">What each part is for</a>
+          </li>
+          <li><a href="../../manual/debugging/">Debugging</a>
+          </li>
+          <li><a href="../../manual/packages/">Packages</a>
+          </li>
+          <li><a href="../../manual/windows/">OMG on Windows</a>
+          </li>
+          <li class="toc-group">Larger things</li>
+          <li><a href="../../manual/http-server/">Serving web pages</a>
+          </li>
+          <li><a href="../../manual/raw-mode/">Raw mode</a>
+          </li>
+          <li class="toc-group">How it is made</li>
+          <li><a href="../../manual/architecture/">Architecture</a>
+          </li>
+          <li><a href="../../manual/pipeline/">From source to program</a>
+          </li>
+          <li><a href="../../manual/runtime/">The runtimes</a>
+          </li>
+          <li><a href="../../manual/extending/">Extending the compiler</a>
+          </li>
+        </ul>
+      </nav>
+      <main id="main" class="prose made">
+        <header>
+          <p class="crumb"><a href="../../manual/">The manual</a></p>
+          <h1>The language, exactly</h1>
+          <p class="lede">A reference for people who want to know precisely. Everything here was checked by running it, and where the ways to run a program differ, it says so. For the gentle way in, <a href="../../learn/">take the tour</a>.</p>
+        </header>
+<h2 id="source-files">Source files<a class="anchor" href="#source-files" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Extension <code>.omg</code>. A first line <code>;;;omg</code> is conventional and optional.</li>
+<li>Comments: <code># to end of line</code> and <code>/* block */</code> (block comments do
+not nest).</li>
+<li><strong>Newlines and semicolons are not statement separators.</strong> Statements
+simply follow each other; <code>alloc x := 1 emit x</code> on one line is two
+statements. A <code>;</code> is a syntax error.</li>
+<li><strong>An expression ends with its line</strong>, except in two places. Behind an
+operator with two sides it goes on in the next line (<code>a +⏎ b</code>,
+<code>x and⏎ y</code>, <code>v ??⏎ w</code>), and between parentheses that hold an expression
+line ends mean nothing, so there the operator may also come first:
+<code>(a⏎ + b⏎ .name)</code>. The parentheses of a call and <code>[ ]</code> are not such a
+place: their items may stand on lines of their own, but an operator at
+the start of a line is an error there.</li>
+<li>Indentation does not matter. Braces delimit blocks.</li>
+<li>Keywords (cannot be names): <code>alloc emit if elif else loop for in break continue proc return match case try except finally class extends super self static is facts import as not and or true false none</code>.</li>
+</ul>
+<h2 id="values">Values<a class="anchor" href="#values" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Kind</th><th>Literals and notes</th><th><code>type_of</code></th></tr></thead>
+<tbody>
+<tr><td>none</td><td><code>none</code>. Also the value of a proc that ends without <code>return</code>. Prints as nothing</td><td>0</td></tr>
+<tr><td>Bool</td><td><code>true</code>, <code>false</code></td><td>1</td></tr>
+<tr><td>Int</td><td><code>42</code>, <code>-7</code>, <code>0xff</code>, <code>0o755</code>, <code>0b1010</code>, <code>1_000_000</code>. Signed 64-bit. Decimal, hex (<code>0x</code>/<code>0X</code>), octal (<code>0o</code>/<code>0O</code>) and binary (<code>0b</code>/<code>0B</code>); internal <code>_</code> digit separators allowed. A literal of 2^63 or more is a SyntaxError</td><td>2</td></tr>
+<tr><td>Float</td><td><code>1.5</code>, <code>1e3</code>, <code>2.5e-10</code>, <code>3.141_592</code>. IEEE double. Needs a digit after <code>.</code>; internal <code>_</code> digit separators allowed</td><td>3</td></tr>
+<tr><td>String</td><td><code>&quot;double quotes only&quot;</code>, <code>f&quot;hi {name}&quot;</code>, may span lines. UTF-8, indexed by code point on all back ends; embedded NUL (<code>\0</code> / <code>chr(0)</code>) is preserved everywhere. Immutable</td><td>4</td></tr>
+<tr><td>List</td><td><code>[1, &quot;a&quot;, [2]]</code>, spread <code>[*a, *b]</code>, trailing comma allowed. Shared by reference</td><td>5</td></tr>
+<tr><td>Byte list</td><td>No literal: <code>bytes_repeat(0, n)</code>, <code>to_bytes(x)</code>. A list that holds only Ints 0..255, one byte each</td><td>5</td></tr>
+<tr><td>Dict</td><td><code>{name: 1, &quot;two words&quot;: 2}</code>, spread <code>{**d1, **d2}</code>. Keys are identifiers or string literals, always strings at run time. Insertion ordered. Shared by reference. Classes and class instances are dicts (a dict carrying <code>&quot;__call__&quot;</code> is callable)</td><td>6</td></tr>
+<tr><td>Frozen dict</td><td><code>freeze(d)</code>: read only, shallowly</td><td>6</td></tr>
+<tr><td>Proc</td><td>A top-level, nested, or anonymous <code>proc(...) { ... }</code>, or a closure</td><td>7</td></tr>
+</tbody></table></div>
+<p>String escapes: <code>\n \t \r \\ \&quot; \' \0</code>, <code>\xNN</code> (two hex digits, code
+point <code>0..255</code> encoded as UTF-8), <code>\uNNNN</code> (four hex digits) and
+<code>\u{H...}</code> (1–6 hex digits, Unicode scalar value <code>0..0x10FFFF</code>,
+excluding UTF-16 surrogates <code>0xD800..0xDFFF</code>). Invalid <code>\x</code> or <code>\u</code>
+escapes are a SyntaxError. Any other backslash stays as written (<code>&quot;\d&quot;</code>
+is two characters).</p>
+<p>Interpolated strings: <code>f&quot;hello {name}, {1 + 2}&quot;</code> evaluates expressions
+inside <code>{...}</code> and concatenates their string forms (matching
+<code>&quot;&quot; + expr</code>). Double braces <code>{{</code> and <code>}}</code> give literal <code>{</code> and <code>}</code>;
+an empty <code>{}</code> or lone <code>}</code> is a SyntaxError. Standard escapes and nested
+<code>f&quot;...&quot;</code> strings work inside them.</p>
+<p><code>{value:format}</code> lays the value out. A format is these parts in this
+order, each only if it is wanted:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;</code>, <code>&gt;</code>, <code>^</code>, or a character and one of them (<code>*^</code>)</td><td>left, right or in the middle, filled with spaces or that character. Numbers are at the right by default, everything else at the left</td></tr>
+<tr><td><code>+</code></td><td>a sign in front of numbers that have none</td></tr>
+<tr><td><code>0</code></td><td>fill with zeros behind the sign</td></tr>
+<tr><td><code>12</code></td><td>the width, in characters. Longer text stays whole</td></tr>
+<tr><td><code>,</code></td><td>a comma after every three digits</td></tr>
+<tr><td><code>.2</code></td><td>digits behind the point, for an Int too; for a String the most characters it may have</td></tr>
+<tr><td><code>x</code> <code>X</code> <code>b</code> <code>o</code></td><td>an Int in base 16, 2 or 8 (<code>-ff</code> for -255). <code>f</code> changes nothing, but alone it means <code>.6</code></td></tr>
+</tbody></table></div>
+<p><code>f&quot;{7:02}&quot;</code> is <code>07</code>, <code>f&quot;{2.5:8.2}&quot;</code> is <code>    2.50</code>, <code>f&quot;{n:,}&quot;</code> is
+<code>1,234,567</code>, <code>f&quot;{255:08b}&quot;</code> is <code>11111111</code>, <code>f&quot;{name:&lt;{width}}&quot;</code> takes the
+width from an expression, and so may the digits. The digits are those of
+the exact value, rounded to the nearest and from the middle to the even one
+(<code>f&quot;{2.5:.0}&quot;</code> is <code>2</code>), and a number that is rounded to nothing has no
+minus. Unlike in Python, <code>.2</code> alone means two digits behind the point, and
+there is no <code>e</code>, <code>%</code> or <code>_</code>. The fill character cannot be a bracket, a
+quote or <code>#</code>. An unknown format is a SyntaxError; a value that does not fit
+(<code>f&quot;{&quot;a&quot;:x}&quot;</code>) a TypeError, and a negative width a ValueError.</p>
+<p>How values print with <code>emit</code>: strings without quotes, also inside
+lists (<code>[1, a, [2], {k: v}]</code>); none as nothing; floats with the fewest
+digits that read back as the same number, in plain decimal from <code>0.0001</code>
+up to <code>1e+17</code> (<code>2.0</code>, <code>0.1</code>, <code>0.30000000000000004</code>), outside of that with
+an exponent (<code>1e-05</code>, <code>1e+20</code>), and <code>nan</code>, <code>inf</code>, <code>-inf</code>.</p>
+<h2 id="statements">Statements<a class="anchor" href="#statements" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>alloc x := 1            # declare a name (and give it a value)
+alloc [a, b] := [1, 2]  # destructuring declaration (nested patterns and `_` wildcard ok)
+x := x + 1              # assign to a name that exists
+[a, b] := [b, a]        # simultaneous destructuring assignment
+x += 1                  # compound assignment (+= -= *= /= //= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=)
+alloc xs := [0, 0]
+xs[0] := 5              # store into a list, byte list or dict
+xs[0] += 1              # compound assignment on index or attr (target evaluated once)
+alloc d := {}
+d.key := 5              # same as d[&quot;key&quot;] := 5
+emit x                  # print the value and a newline
+
+proc add(a, b,) {       # trailing comma allowed
+    if a == 0 {
+        return          # bare `return` returns `none`
+    }
+    return a + b
+}
+add(1, 2,)              # trailing comma allowed; expression statement must be
+                        # a call chain (f(x), m.h(x), xs[0](x)) or a pipe (x |&gt; f(y))
+
+proc near(a, b := 10, c := a + b) {   # default values, for the last parameters
+    return [a, b, c]    # worked out by each call that leaves them out
+}
+near(1)                 # [1, 10, 11]; near(1, 2) gives [1, 2, 3]
+
+if x &lt; 2 {
+    emit &quot;small&quot;
+} elif x == 2 {         # `else if` also works; newlines allowed before elif/else
+    emit &quot;two&quot;
+} else {
+    emit &quot;big&quot;
+}
+
+match x {               # structural `==` dispatch; subject evaluated once
+    case 0 { emit &quot;zero&quot; }
+    case 1, 2, 3 { emit &quot;small&quot; }
+    else { emit &quot;other&quot; }
+}
+
+alloc i := 0
+loop i &lt; 3 {            # the only conditional loop (no while)
+    i += 1
+}
+loop true {             # endless loop
+    break
+}
+for k in 0..5 {         # zero-allocation counted range loop (`..` excl, `..=` incl)
+    emit k
+}
+for item in xs {        # list, byte list, string (characters), or dict (keys)
+    if item == 0 {
+        continue
+    }
+    emit item
+}
+for idx, item in xs {   # (index, item) on list, byte list, range, or string
+    emit f&quot;{idx}: {item}&quot;
+}
+for k, v in d {         # (key, value) on dict, in insertion order
+    emit f&quot;{k}={v}&quot;
+}
+for [a, b] in pairs {   # destructuring in `for` (nested patterns &amp; `_` ok)
+    emit a + b
+}
+for i, [a, b] in pairs { # 2-var destructuring (index + pattern, or dict k + pattern)
+    emit f&quot;{i}: {a}-{b}&quot;
+}
+
+try {
+    emit d.missing
+} except err {          # err is a string &quot;Kind: message&quot;; newline before except ok
+    emit err
+} finally {             # always runs on normal exit, except, re-raise, return, break, continue
+    emit &quot;cleanup&quot;
+}
+try { emit d.missing } except { }   # the name may be left out
+try { emit load(path) } except _: KeyError | IndexError {   # for these kinds only
+    raise(&quot;ConfigError&quot;, &quot;incomplete: &quot; + path)             # an error with a kind of its own
+} except err {                                              # what is left; comes last
+    raise()                                                 # the same error again
+}
+try { emit work() } finally { cleanup() }   # `except` is optional when `finally` is present
+
+facts x &gt; 0             # assertion: AssertionError when false
+# import &quot;lib/util.omg&quot; as util     # path relative to this file
+# import &quot;std/json&quot; as json         # standard library module (`.omg` optional)</pre>
+<p>Rules:</p>
+<ul>
+<li><code>alloc</code> of a name already declared at the top level of the same file
+is a SyntaxError. Inside a proc, <code>alloc</code> again just rebinds.</li>
+<li>Two procs of one name at the top level of a file are a SyntaxError too.</li>
+<li><code>:=</code> and compound assignment (<code>+=</code>, etc.) to a name that was never
+declared raise UndefinedIdentError when they run. For <code>a[i] += v</code> and
+<code>a.k += v</code>, the base object and index are evaluated once.</li>
+<li>Destructuring (<code>alloc [a, [b, _]] := expr</code>, <code>[a, b] := expr</code>,
+<code>for [a, b] in pairs</code>, <code>for i, [a, b] in pairs</code>, and inside list/dict
+comprehensions) evaluates the right-hand side once, requires a list or
+byte list (<code>TypeError</code> otherwise) of the exact pattern length
+(<code>ValueError</code> otherwise), and supports <code>_</code> to discard elements without
+binding.</li>
+<li><code>try</code> may have <code>except</code> blocks, <code>finally</code>, or both (<code>try</code>/<code>except</code>/
+<code>finally</code>). <code>except err: Kind | Kind</code> takes errors of these kinds only
+(there is no <code>except Kind</code>: a kind comes behind a name and a colon, and
+<code>_</code> is a name). The first that fits runs. One without kinds takes all, so
+it has to be the last. An error that none of them takes goes on, and is not
+changed by that. A <code>finally</code> block always executes whether the <code>try</code> or
+<code>except</code> exits normally, raises an uncaught error (which is re-raised
+preserving its exact error kind), or transfers control via <code>return</code>,
+<code>break</code>, or <code>continue</code>. A <code>return</code> or error inside <code>finally</code> overrides
+any pending return value or error.</li>
+<li><code>return</code> outside a proc is a SyntaxError. Bare <code>return</code> (followed by a
+newline, <code>}</code>, or EOF) returns <code>none</code>.</li>
+<li><code>match</code> evaluates its subject once, tests comma-separated <code>case</code>
+expressions left-to-right with <code>==</code> (short-circuiting on the first
+match), and runs the optional <code>else</code> block if none matched. <code>break</code>,
+<code>continue</code> and <code>return</code> work inside <code>match</code> arms.</li>
+<li>A call to a top-level proc with the wrong number of arguments is a
+SyntaxError at compile time. Through a value (a closure, a module
+member) it is a TypeError at run time, and so is a call to a builtin
+with a wrong number of arguments.</li>
+<li>A call to a name that is never defined compiles, and raises
+UndefinedIdentError only when reached. Run <code>omg --check file.omg</code>
+to check for undefined names and static-module missing exports or
+wrong arities without running the program.</li>
+</ul>
+<h2 id="expressions-and-precedence">Expressions and precedence<a class="anchor" href="#expressions-and-precedence" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Lowest to highest. Binary operators are left associative, except the
+ternary conditional <code>?:</code> and exponentiation <code>**</code>, which are right
+associative.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Level</th><th>Operators</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>cond ? a : b</code> (ternary conditional, right-associative)</td></tr>
+<tr><td>2</td><td><code>??</code> (nullish coalescing)</td></tr>
+<tr><td>3</td><td><code>|&gt;</code> (pipe)</td></tr>
+<tr><td>4</td><td><code>or</code></td></tr>
+<tr><td>5</td><td><code>and</code></td></tr>
+<tr><td>6</td><td><code>not</code> (prefix, logical)</td></tr>
+<tr><td>7</td><td><code>== != &lt; &lt;= &gt; &gt;=</code>, <code>in</code>, <code>not in</code>, <code>is</code>, <code>is not</code></td></tr>
+<tr><td>8</td><td><code>..</code> (exclusive range) and <code>..=</code> (inclusive range; non-chaining)</td></tr>
+<tr><td>9</td><td><code>|</code></td></tr>
+<tr><td>10</td><td><code>^</code></td></tr>
+<tr><td>11</td><td><code>&amp;</code></td></tr>
+<tr><td>12</td><td><code>&lt;&lt; &gt;&gt;</code></td></tr>
+<tr><td>13</td><td><code>+ -</code></td></tr>
+<tr><td>14</td><td><code>* / // %</code></td></tr>
+<tr><td>15</td><td>unary <code>- + ~</code> (note: <code>-2 ** 2</code> is <code>-(2 ** 2)</code> while <code>2 ** -1</code> is <code>2 ** (-1)</code>)</td></tr>
+<tr><td>16</td><td><code>**</code> (exponentiation, right-associative: <code>2 ** 3 ** 2</code> is <code>512</code>)</td></tr>
+<tr><td>17</td><td>postfix: call <code>f(x)</code>, index <code>x[i]</code>, slice <code>x[a:b]</code> / <code>x[a:b:s]</code>, attribute <code>x.name</code></td></tr>
+</tbody></table></div>
+<p>So <code>not a == b</code> is <code>not (a == b)</code>, <code>not x in xs</code> is <code>not (x in xs)</code>,
+<code>1 &lt;&lt; 2 + 1</code> is <code>8</code>, <code>0..1 &lt;&lt; 3</code> is <code>0..(1 &lt;&lt; 3)</code>,
+<code>5 &amp; 3 | 8 ^ 1</code> is <code>(5 &amp; 3) | (8 ^ 1)</code>, and <code>2 + 3 |&gt; dbl</code> is
+<code>dbl(2 + 3)</code>. Parentheses work as usual.</p>
+<p>Comparisons do not chain: <code>1 &lt; 2 &lt; 3</code> is <code>(1 &lt; 2) &lt; 3</code>, which orders a
+Bool against an Int and raises TypeError.</p>
+<h3 id="ternary-nullish-coalescing-pipes-ranges-membership-spread-and-comprehensions">Ternary, nullish coalescing, pipes, ranges, membership, spread and comprehensions<a class="anchor" href="#ternary-nullish-coalescing-pipes-ranges-membership-spread-and-comprehensions" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><strong>Ternary (<code>cond ? a : b</code>)</strong>: tests truthiness of <code>cond</code> and evaluates
+only the taken branch. Right-associative (<code>a ? b : c ? d : e</code> parses
+as <code>a ? b : (c ? d : e)</code>), and newlines are allowed after <code>?</code> and <code>:</code>.</li>
+<li><strong>Nullish coalescing (<code>a ?? b</code>)</strong>: evaluates <code>a</code> once; if <code>a == none</code>,
+evaluates and returns <code>b</code>, otherwise returns <code>a</code> without evaluating <code>b</code>.
+Only <code>none</code> triggers the fallback (<code>false</code>, <code>0</code>, <code>0.0</code>, <code>&quot;&quot;</code>, <code>[]</code>,
+and <code>{}</code> are all kept).</li>
+<li><strong>Pipe (<code>x |&gt; f</code>, <code>x |&gt; f(a, b)</code>)</strong>: feeds <code>x</code> as the first argument
+to the right-hand callable. <code>x |&gt; f</code> calls <code>f(x)</code>, and <code>x |&gt; f(a, b)</code>
+calls <code>f(x, a, b)</code>. Works with top-level procs, builtins (<code>&quot;hi&quot; |&gt; length</code>), static module calls (<code>x |&gt; json.pretty(2)</code>), closures,
+anonymous procs, class constructors, and callable objects (<code>__call__</code>).
+May also be used as a standalone expression statement.</li>
+<li><strong>Exponentiation (<code>a ** b</code>)</strong>: same semantics as <code>pow(a, b)</code> — returns
+an Int when both operands are Ints and <code>b &gt;= 0</code> (raising <code>ValueError</code>
+on 64-bit signed overflow), else a Float (<code>2 ** -1</code> is <code>0.5</code>,
+<code>9.0 ** 0.5</code> is <code>3.0</code>). Right-associative (<code>2 ** 3 ** 2</code> is <code>512</code>).</li>
+<li><strong>Ranges (<code>a..b</code> / <code>a..=b</code>)</strong>: <code>a..b</code> is half-open <code>[a, b)</code> and
+<code>a..=b</code> is closed <code>[a, b]</code>. Both bounds must be Ints (<code>TypeError</code>
+otherwise); empty ranges yield <code>[]</code>; ranges cannot be chained
+(<code>1..2..3</code> is a SyntaxError); inclusive bounds up to <code>INT64_MAX</code> do
+not overflow. As a value expression, a range builds a list; directly
+inside <code>for i in a..b</code>, <code>for idx, v in a..=b</code>, or a comprehension,
+it iterates with zero list allocation.</li>
+<li><strong>Membership (<code>x in c</code> / <code>x not in c</code>)</strong>: always yields a Bool.
+<ul>
+<li>Dict / frozen dict: key membership (non-string keys coerce to text,
+like <code>d[k]</code>).</li>
+<li>String: substring test (NUL-safe; non-string needle raises TypeError).</li>
+<li>List / byte list: structural <code>==</code> linear scan.</li>
+<li>Range (<code>x in a..b</code> / <code>x in a..=b</code>): O(1) bounds check with no list
+allocation (matches exact Int/Float equality; non-numbers return <code>false</code>).</li>
+<li>Any other right-hand side raises TypeError.</li>
+</ul></li>
+<li><strong>List and dict spread (<code>[*a, *b]</code>, <code>{**d1, **d2}</code>)</strong>:
+<ul>
+<li>Inside a list literal, <code>*expr</code> unpacks a list, byte list, or range
+in place (<code>[*a, 3, *b]</code>, <code>[0, *1..4]</code>). Non-list/byte-list values
+(such as strings, ints, or dicts) raise <code>TypeError</code>.</li>
+<li>Inside a dict literal, <code>**expr</code> copies all key-value pairs of a dict
+(or frozen dict) into the new mutable dict in insertion order; later
+entries overwrite earlier keys (<code>{**defaults, port: 8080}</code>). Non-dict
+values raise <code>TypeError</code>.</li>
+</ul></li>
+<li><strong>List and dict comprehensions</strong>:
+<ul>
+<li>List: <code>[expr for x in iter]</code>, <code>[expr for x in iter if cond]</code>,
+2-variable forms (<code>for i, v in xs</code>, <code>for k, v in d</code>), and
+destructuring targets (<code>[a + b for [a, b] in pairs if a &gt; 0]</code>).</li>
+<li>Dict: <code>{k_expr: v_expr for x in iter}</code>, with optional <code>if cond</code>,
+2-variable iteration (<code>{k: v * 10 for k, v in d}</code>), and destructuring
+targets (<code>{k: v for [k, v] in pairs}</code>).</li>
+<li>Works on lists, byte lists, strings, dicts, and zero-allocation
+<code>a..b</code> / <code>a..=b</code> ranges. Loop variable(s) are scoped to the
+comprehension (they do not leak or overwrite outer variables, and
+closures created inside capture each iteration's own value).</li>
+</ul></li>
+</ul>
+<h3 id="arithmetic">Arithmetic<a class="anchor" href="#arithmetic" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>+</code>: if either side is a string, both are turned into text and
+joined (<code>&quot;a&quot; + 1</code> is <code>a1</code>, <code>&quot;x&quot; + [1]</code> is <code>x[1]</code>). Two lists (or byte
+lists) are joined into a new one. Otherwise numeric.</li>
+<li><code>- * // %</code> and the bit operators coerce their operands to numbers:
+<code>&quot;5&quot; - 2</code> is <code>3</code>, <code>true + 1</code> is <code>2</code>, <code>&quot;a&quot; * 3</code> is a TypeError.
+<code>none</code> and lists raise TypeError in arithmetic everywhere (<code>none + 1</code>,
+<code>[1] + 1</code>), and <code>floor</code>/<code>ceil</code>/<code>round</code> reject non-numbers such as
+Bool or String with TypeError. There is no string or list repetition;
+use <code>list_repeat</code>.</li>
+<li><code>/</code> always gives a Float (<code>10 / 5</code> is <code>2.0</code>). <code>//</code> and <code>%</code> floor
+(<code>-7 // 2</code> is <code>-4</code>, <code>-7 % 3</code> is <code>2</code>, the sign follows the divisor).
+On Floats they give Floats (<code>7.5 // 2</code> is <code>3.0</code>).</li>
+<li><code>%</code> and <code>//</code> on Floats are exact: <code>x % y</code> is what is left of <code>x</code>, with
+the sign of <code>y</code>, rounded once if at all, and <code>x // y</code> how often <code>y</code>
+goes into it as a whole Float. <code>7.3 % 0.1</code> is <code>0.09999999999999942</code>
+and <code>7.3 // 0.1</code> is <code>72.0</code>, although <code>7.3 / 0.1</code> rounds to <code>73.0</code>.</li>
+<li>Division or modulo by zero, Int or Float, raises ZeroDivisionError.</li>
+<li>Signed 64-bit Int overflow on <code>+</code>, <code>-</code>, <code>*</code>, unary <code>-</code>, <code>abs</code>, <code>//</code>
+(<code>INT64_MIN // -1</code>) and <code>pow</code> raises ValueError on all four back
+ends; <code>INT64_MIN % -1</code> is <code>0</code> everywhere. <code>&lt;&lt;</code> wraps silently
+(<code>1 &lt;&lt; 63</code> is the most negative Int). <code>&gt;&gt;</code> is arithmetic. <code>~</code> is
+bitwise NOT.</li>
+<li>Int mixed with Float gives Float.</li>
+</ul>
+<h3 id="logic-and-comparison">Logic and comparison<a class="anchor" href="#logic-and-comparison" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>and</code>, <code>or</code> short-circuit and always give a Bool (<code>0 or &quot;&quot;</code> is
+<code>false</code>, not <code>&quot;&quot;</code>). <code>not x</code> is a Bool.</li>
+<li>Falsy: <code>false</code>, <code>0</code>, <code>0.0</code>, <code>&quot;&quot;</code>, <code>[]</code>, <code>{}</code>, <code>none</code>. All else is
+truthy.</li>
+<li><code>==</code> and <code>!=</code> compare structure: <code>[1, 2] == [1, 2]</code>,
+<code>{a: 1} == {a: 1}</code>, <code>1 == 1.0</code> are true. Int vs Float comparisons are
+exact even above <code>2^53</code> (<code>9007199254740993 == 9007199254740992.0</code> is
+<code>false</code>). <code>1 == true</code>, <code>3 == &quot;3&quot;</code> and <code>[] == false</code> are false. A byte
+list equals a plain list with the same numbers.</li>
+<li><code>&lt; &lt;= &gt; &gt;=</code> work on two numbers (Int/Float only; Bool raises
+TypeError everywhere) or two strings (UTF-8 byte / code-point order).
+With <code>NaN</code>, <code>&lt; &lt;= &gt; &gt;= ==</code> are all <code>false</code> and <code>nan != nan</code> is <code>true</code>.
+Anything else is TypeError.</li>
+</ul>
+<h3 id="indexing-and-slicing">Indexing and slicing<a class="anchor" href="#indexing-and-slicing" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>Lists, byte lists and strings: <code>x[i]</code>, negative counts from the end.
+Out of range raises IndexError.</li>
+<li>Slices <code>x[a:b]</code>, <code>x[a:]</code>, <code>x[:b]</code>, <code>x[:]</code>, and 3-argument stepped
+slices <code>x[a:b:step]</code> (<code>xs[::2]</code>, <code>xs[::-1]</code>, <code>&quot;hello&quot;[::-1]</code>,
+<code>bytes[::-2]</code>). Omitting <code>step</code> defaults to <code>1</code>; negative steps walk
+backwards (with omitted start/end defaulting to the end and before
+index 0 respectively). A step of <code>0</code> raises <code>ValueError</code>; non-int
+bounds or step raise <code>TypeError</code>. Slices clamp to the length, preserve
+kind (string, list, or byte list), and always copy. <code>x[0:0]</code> is an
+empty value of the same kind.</li>
+<li>Strings cannot be assigned into (<code>s[0] := &quot;z&quot;</code> is a TypeError).</li>
+<li>Dicts: <code>d[&quot;k&quot;]</code> and <code>d.k</code> are the same. A missing key raises
+KeyError; test with <code>has_key(d, &quot;k&quot;)</code>. A non-string index is turned
+into text: <code>d[1]</code> is <code>d[&quot;1&quot;]</code>. Remove a key in place with
+<code>dict_delete(d, &quot;k&quot;)</code>.</li>
+</ul>
+<h2 id="procs-scope-and-closures">Procs, scope and closures<a class="anchor" href="#procs-scope-and-closures" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Two levels of scope only: globals (the file's top level) and one
+flat scope per call. There is no block scope: an <code>alloc</code> inside an
+<code>if</code> or <code>loop</code> is visible in the rest of the proc.</li>
+<li>A proc reads and assigns globals with plain names and <code>:=</code>.</li>
+<li>A name that a proc <code>alloc</code>s is its own variable in the whole proc, also
+above the <code>alloc</code> and when the <code>alloc</code> is in a branch that did not run.
+Reading it before it has a value raises UndefinedIdentError; it never
+means the global of that name. In a nested proc, the lines above the
+<code>alloc</code> still mean the enclosing proc's variable, so
+<code>alloc i := i</code> makes a copy of it.</li>
+<li>Procs can be passed around as values (<code>alloc f := add</code>,
+<code>[add, sub]</code>, <code>{run: run}</code>), and so can a string that names a
+proc: <code>alloc g := &quot;add&quot;  g(1, 2)</code> works. Builtins cannot be used as
+values (<code>alloc f := length</code> raises UndefinedIdentError); wrap one in
+a proc.</li>
+<li>Anonymous inline procs work in any expression position:
+<code>alloc double := proc(x) { return x * 2 }</code>, or passed directly as a
+callback. They capture enclosing locals by reference under the same
+declared-above rule as named nested procs.</li>
+<li>A nested proc captures the enclosing proc's locals <strong>by reference</strong>
+(they share the variable). It may only use enclosing locals declared
+<strong>above</strong> it: using one declared further down is a SyntaxError
+(&quot;used in a nested proc before the enclosing proc declares it&quot;).
+Declare state first, then the nested procs.</li>
+<li>Sibling nested procs cannot call each other before both exist; mutual
+recursion between nested procs is not expressible. Lift one to the
+top level. A nested proc can call itself.</li>
+<li>Inside a proc, <code>alloc</code> in a loop body makes a fresh variable each
+turn, so closures made in different turns see different values. At
+the top level the name is a single global, so they all see the last
+value.</li>
+<li><code>return f(x)</code> to a top-level proc — or to an exported proc of a
+static import alias (<code>return m.f(x)</code>) — outside a <code>try</code> is a real
+tail call in the VM, machine code and C (unbounded depth); not in
+JavaScript.</li>
+</ul>
+<p>The closure-object pattern is still widely used across the repository
+for lightweight encapsulation (state in locals, methods as nested procs,
+a frozen dict of them returned):</p>
+<pre class="code" data-omg>proc make_stack() {
+    alloc items := []
+    proc push(v) { append(items, v) }
+    proc pop() { return list_pop(items) }
+    proc size() { return length(items) }
+    return freeze({push: push, pop: pop, size: size})
+}
+
+alloc s := make_stack()
+s.push(1)
+s.push(2)
+emit s.pop()      # 2
+emit s.size()     # 1</pre>
+<h2 id="types-that-are-written">Types that are written<a class="anchor" href="#types-that-are-written" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A type may be written behind a parameter, a parameter list (for the
+result) and a variable. None is needed anywhere, and a program without
+types means what it always meant.</p>
+<pre class="code" data-omg>proc find(xs: [Int], wanted: Int): Int? {
+    for i, x in xs {
+        if x == wanted { return i }
+    }
+    return none
+}
+alloc total: Int := 0
+alloc double := proc(x: Int): Int { return x * 2 }
+class Dog { proc speak(times: Int): String { return &quot;woof&quot; + times } }</pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Values</th></tr></thead>
+<tbody>
+<tr><td><code>None</code> <code>Bool</code> <code>Int</code> <code>Float</code> <code>String</code> <code>List</code> <code>Dict</code> <code>Proc</code></td><td>of that kind; a byte list is a <code>List</code></td></tr>
+<tr><td><code>Bytes</code></td><td>a byte list, and no other list</td></tr>
+<tr><td><code>Dog</code>, <code>zoo.Dog</code></td><td>an object of the class, or of one that extends it</td></tr>
+<tr><td><code>[Int]</code>, <code>{Int}</code></td><td>a list of Ints; a dict whose values are Ints</td></tr>
+<tr><td><code>Int?</code></td><td>an Int or <code>none</code></td></tr>
+<tr><td><code>Int | Float</code></td><td>one or the other</td></tr>
+<tr><td><code>Any</code></td><td>everything, the same as no type</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>What is written holds.</strong> A value of another kind raises a TypeError
+when it is given to the parameter, stored into the variable or
+returned, and so does falling off the end of a proc whose result cannot
+be <code>none</code>. A parameter or variable keeps its type for as long as it is
+there, in nested procs too. A class in a type is looked up for each
+value, so a wrong name there is an error whatever the value is.</li>
+<li>Nothing is converted: an Int is no <code>Float</code>, and a Bool is no <code>Int</code>.</li>
+<li>Only the outside is tested while the program runs. <code>[Int]</code> tests that
+it is a list; that its items are Ints is only looked at by <code>--check</code>.</li>
+<li>Write <code>Bytes</code> where a loop goes over many bytes, for a parameter (<code>px: Bytes</code>)
+or a variable (<code>alloc px: Bytes := picture.px</code>): what comes out of a dict or
+an object could be anything, and behind the test the compiler knows that it
+is one. <code>b[i] | b[i + 1] &lt;&lt; 8 | ...</code> is one load then, and
+<code>b[i] := v &amp; 255</code>, <code>b[i + 1] := v &gt;&gt; 8 &amp; 255</code>, ... one store.</li>
+<li><code>omg --check</code> finds lines that cannot be right without running them,
+also where no types are written (<code>length(5)</code>, <code>&quot;-&quot; * 20</code>). It says
+nothing when it does not know.</li>
+<li>The fields of a class cannot have a type, names in
+<code>alloc [a, b] := ...</code>, <code>for</code> and <code>except</code> neither. Raw mode has no
+types.</li>
+<li><code>return f(x)</code> stays a tail call only when the result of <code>f</code> is known to
+fit the type of the result.</li>
+</ul>
+<h2 id="classes-and-oop">Classes and OOP<a class="anchor" href="#classes-and-oop" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>OMG has first-class single-inheritance classes lowered directly to
+existing opcodes and runtime dicts (with <code>&quot;__call__&quot;</code> callable-dict
+dispatch supported across all four runtimes):</p>
+<pre class="code" data-omg>class Animal {
+    alloc species := &quot;unknown&quot;          # per-instance default (fresh per construction)
+    alloc tags := []                    # fresh list per instance (no shared mutable default)
+    static alloc count := 0             # class-level static field
+
+    proc init(name) {                   # constructor (`self` is implicit!)
+        self.name := name
+        Animal.count += 1
+    }
+
+    proc speak() { return f&quot;{self.name} makes a sound&quot; }
+    proc describe() { return f&quot;[{self.species}] {self.speak()}&quot; }
+    static proc kingdom() { return &quot;Animalia&quot; }
+}
+
+class Dog extends Animal {
+    alloc species := &quot;canine&quot;           # overrides parent field default
+
+    proc init(name, breed) {
+        super.init(name)                # calls parent's `init` bound to `self`
+        self.breed := breed
+    }
+
+    proc speak() {
+        return f&quot;{self.name} ({self.breed}) barks!&quot;
+    }
+}
+
+class Scaler {
+    proc init(k) { self.k := k }
+    proc __call__(x) { return self.k * x }   # callable object
+}
+
+alloc rex := Dog(&quot;Rex&quot;, &quot;Corgi&quot;)
+emit rex.describe()                     # [canine] Rex (Corgi) barks!
+emit rex is Dog                         # true
+emit rex is Animal                      # true
+emit rex is not Scaler                  # true
+alloc triple := Scaler(3)
+emit 14 |&gt; triple                       # 42</pre>
+<p>Rules and semantics:</p>
+<ul>
+<li><strong>Implicit <code>self</code></strong>: instance methods (<code>proc name(...)</code>) and field
+initializers receive <code>self</code> automatically — do <strong>not</strong> declare <code>self</code>
+in the parameter list. Methods are bound to the instance, so extracting
+a method (<code>alloc fn := rex.speak  fn()</code>) preserves <code>self</code> (and closures
+or comprehensions inside methods capture <code>self</code> and <code>super</code> cleanly).</li>
+<li><strong>What an instance holds</strong>: an instance is a dict with its fields and
+<code>__class__</code>, nothing else: <code>dict_keys(rex)</code>, printing it, <code>for</code> and
+<code>{**rex}</code> show no methods. A name that is not a field is looked up in
+the class, for <code>rex.speak</code>, <code>rex[&quot;speak&quot;]</code>, <code>rex.speak()</code> and
+<code>has_key(rex, &quot;speak&quot;)</code> alike, so a field that is given the name of a
+method hides it, until <code>dict_delete(rex, &quot;speak&quot;)</code>.
+A copy made with <code>{**rex}</code> is an instance too, with methods that see
+the copy. Two instances are equal when their class and fields are;
+two bound methods are when the method is the same and the objects are
+equal. (Any other closure equals only itself.)</li>
+<li><strong>Per-instance <code>alloc</code> defaults</strong>: field declarations (<code>alloc x := expr</code>) are evaluated fresh on each construction, in inheritance order
+(parent defaults before child defaults, and later defaults may read
+earlier <code>self.*</code> fields), before <code>init</code> runs.</li>
+<li><strong>A field and a method with one name</strong>: in one class it is a syntax
+error. Between a class and one that extends it, the lower one decides:
+a <code>proc hook</code> takes the place of an inherited <code>alloc hook := none</code>,
+and the other way around. What <code>init</code> or anybody else assigns to
+<code>self.hook</code> later is a field, and hides a method.</li>
+<li><strong>Constructors &amp; inherited <code>init</code></strong>: instantiate by calling the class
+like a function (<code>Dog(&quot;Rex&quot;, &quot;Corgi&quot;)</code>). If a class omits <code>proc init</code>,
+it inherits its nearest parent's <code>init</code> (or a zero-argument default
+constructor if no ancestor defines <code>init</code>). Calling with the wrong
+argument count raises <code>TypeError</code>.</li>
+<li><strong><code>extends</code> &amp; <code>super</code></strong>: <code>class Sub extends BaseExpr { ... }</code> supports
+arbitrary-depth single inheritance and dynamic base expressions
+(<code>class Cat extends get_base() { ... }</code>). <code>BaseExpr</code> must evaluate to
+a class (<code>TypeError</code> otherwise). Inside methods, <code>super.method(...)</code>
+dispatches to the superclass implementation bound to <code>self</code> (missing
+superclass method raises <code>KeyError</code>). Virtual dispatch works through
+<code>self.method()</code> (e.g., <code>Animal.describe()</code> calls <code>Dog.speak()</code>).</li>
+<li><strong>Order</strong>: <code>obj.name(args)</code> evaluates <code>obj</code>, then the arguments, then
+looks <code>name</code> up (<code>KeyError</code> if there is none).</li>
+<li><strong>Statics</strong>: <code>static alloc name := expr</code> and <code>static proc name(...)</code>
+live on the class object (<code>Animal.count</code>, <code>Animal.kingdom()</code>). Subclasses
+inherit parent static procs and may override them or declare their own
+<code>static alloc</code> fields.</li>
+<li><strong>First-class &amp; local classes</strong>: classes are runtime values — they can
+be assigned to variables, returned from procs, passed to functions,
+used with <code>|&gt;</code>, or declared inside procs (capturing enclosing locals,
+with distinct runtime class identity per instantiation). Top-level
+classes may also be forward-referenced from top-level procs declared
+above them.</li>
+<li><strong>Callable objects (<code>__call__</code>)</strong>: defining <code>proc __call__(...)</code> on a
+class (or setting <code>&quot;__call__&quot;</code> on any dict) makes its instances
+directly callable (<code>triple(14)</code>, <code>14 |&gt; triple</code>, passing <code>triple</code> as a
+callback). <code>__call__</code> participates in inheritance and <code>super.__call__</code>.
+Cycles deeper than 16 <code>&quot;__call__&quot;</code> hops raise <code>TypeError</code>.</li>
+<li><strong>Instance checks (<code>is</code> / <code>is not</code>)</strong>: <code>obj is Cls</code> returns <code>true</code> iff
+<code>obj</code> is an instance of <code>Cls</code> or any subclass of <code>Cls</code>, and <code>false</code>
+for primitives, plain dicts, or classes themselves (<code>Dog is Animal</code> is
+<code>false</code>). The right-hand operand must be a class (<code>TypeError</code>
+otherwise). <code>obj is not Cls</code> is the logical negation of <code>obj is Cls</code>.</li>
+</ul>
+<h2 id="modules">Modules<a class="anchor" href="#modules" aria-hidden="true" tabindex="-1">#</a></h2>
+<pre class="code" data-omg>import &quot;geometry/shapes.omg&quot; as shapes
+emit shapes.area(3)</pre>
+<ul>
+<li>The path is relative to the importing file, and is resolved at
+compile time: the module's code is inlined into the program. A module
+body runs once however many times it is imported: where its first
+import stands, or, if that is inside a proc or a loop, before the
+top-level statement that has the proc or the loop.</li>
+<li>A first import in an <code>if</code> or a <code>try</code> at the top level runs the module
+only when it is reached, and an import further down does not run it
+then: of its names only the procs are there. Import what several places
+need at the top.</li>
+<li>The alias is a frozen dict built at the import site: each top-level
+proc, class and <code>alloc</code> as a <strong>snapshot of its value at import time</strong>. A module global that is
+later reassigned is not seen through <code>m.value</code>; export a getter proc,
+or keep state in a list or dict and change it in place.</li>
+<li>Inside the module, its names are renamed <code>__mod_N__name</code>, which
+<code>--disasm</code> shows.</li>
+<li>Calls through an unconditional, unreassigned, unshadowed top-level
+import alias (<code>alias.proc(...)</code> with matching arity) compile directly
+to <code>CALL</code>/<code>TCALL</code> with no dict-lookup overhead. Reassigned, shadowed,
+or conditional aliases — as well as wrong-arity calls and calls to
+non-proc exports — fall back to dynamic <code>ATTR</code> + <code>CALL_VALUE</code>.</li>
+</ul>
+<h3 id="standard-library-std">Standard library (<code>std/</code>)<a class="anchor" href="#standard-library-std" aria-hidden="true" tabindex="-1">#</a></h3>
+<pre class="code" data-omg>import &quot;std/str&quot; as str          # `.omg` suffix is optional for `std/...`
+import &quot;std/json&quot; as json</pre>
+<p>Paths starting with <code>std/</code> automatically append <code>.omg</code> if omitted and
+resolve in order: (1) relative to the importing file, (2) beside the
+running executable (<code>bin/std/</code>), (3) relative to <code>current_dir</code>, and
+(4) the parent of the executable's directory (<code>&lt;repo&gt;/std/</code>). Both
+<code>&quot;std/str&quot;</code> and <code>&quot;std/str.omg&quot;</code> resolve to the same cached module.</p>
+<p>Paths starting with <code>packages/</code> are first taken as they are written, like
+any other. If there is no such file, the compiler goes up from the
+importing file to the first directory with a manifest, <code>omg.toml</code>, and
+looks in the folder <code>packages</code> there, or, for a file that belongs to a
+package in such a folder itself, among its neighbours. <code>&quot;packages/shapes&quot;</code>
+is <code>packages/shapes/shapes.omg</code>, and <code>&quot;packages/shapes/round&quot;</code> is
+<code>packages/shapes/round.omg</code>. Nothing outside the project is searched.</p>
+<p>OMG ships 21 zero-dependency pure-OMG standard library modules:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>What it provides</th></tr></thead>
+<tbody>
+<tr><td><code>std/str</code></td><td><code>trim</code>, <code>trim_left</code>, <code>trim_right</code>, <code>split</code>, <code>split_lines</code>, <code>join</code>, <code>starts_with</code>, <code>ends_with</code>, <code>contains</code>, <code>count</code>, <code>replace</code>, <code>replace_all</code>, <code>to_upper</code>, <code>to_lower</code>, <code>capitalize</code>, <code>repeat</code>, <code>pad_left</code>, <code>pad_right</code>, <code>center</code>, <code>chars</code>, <code>reverse</code>, <code>index_of</code>, <code>last_index_of</code>, <code>is_space</code>, <code>is_digit</code>, <code>is_alpha</code>, <code>is_alnum</code>, <code>is_hex_digit</code></td></tr>
+<tr><td><code>std/list</code></td><td><code>map</code>, <code>filter</code>, <code>reduce</code>, <code>any</code>, <code>all</code>, <code>find</code>, <code>find_index</code>, <code>contains</code>, <code>index_of</code>, <code>count</code>, <code>copy</code>, <code>reverse</code>, <code>concat</code>, <code>flatten</code>, <code>chunk</code>, <code>zip</code>, <code>enumerate</code>, <code>take</code>, <code>drop</code>, <code>unique</code>, <code>range</code>, <code>sum</code>, <code>min_val</code>, <code>max_val</code>, stable O(N log N) <code>sort</code>/<code>sort_by</code>, <code>binary_search</code>, <code>group_by</code></td></tr>
+<tr><td><code>std/dict</code></td><td><code>keys</code>, <code>values</code>, <code>items</code>, <code>get</code>, <code>copy</code>, <code>merge</code>, <code>is_empty</code>, <code>from_items</code>, <code>filter</code>, <code>map_values</code>, <code>invert</code>, <code>pick</code>, <code>omit</code></td></tr>
+<tr><td><code>std/math</code></td><td>Constants (<code>PI</code>, <code>TAU</code>, <code>E</code>, <code>SQRT2</code>, <code>LN2</code>, <code>LN10</code>), <code>min</code>, <code>max</code>, <code>clamp</code>, <code>sign</code>, <code>lerp</code>, <code>approx_eq</code>, <code>gcd</code>, <code>lcm</code>, <code>is_prime</code>, <code>factorial</code>, <code>deg_to_rad</code>, <code>rad_to_deg</code>, <code>hypot</code>, <code>exp</code>, <code>log2</code>, <code>log10</code>, <code>atan</code>, <code>atan2</code>, <code>asin</code>, <code>acos</code>, <code>mean</code>, <code>median</code>, <code>variance</code>, <code>stddev</code>, deterministic <code>make_rng(seed)</code> (xoshiro128++)</td></tr>
+<tr><td><code>std/path</code></td><td>Cross-platform POSIX/Windows <code>is_abs</code>, <code>normalize</code>, <code>join</code>, <code>join_all</code>, <code>dirname</code>, <code>basename</code>, <code>ext</code>, <code>stem</code>, <code>with_ext</code>, <code>split_parts</code></td></tr>
+<tr><td><code>std/files</code></td><td><code>walk(dir)</code>: every path below it, each directory before what is in it; <code>remove_tree(path)</code>: a file, a link or a directory with everything in it. Neither follows a link, and <code>remove_tree</code> cannot be led elsewhere by one that somebody puts in its way. <code>save(path, data)</code>: a file as a whole, a text or a byte list; whatever happens meanwhile, there is the new one or the old one, and once it returns the disk has it. Keeps the permissions, and replaces the file that a link leads to</td></tr>
+<tr><td><code>std/test</code></td><td><code>suite(name)</code> returning a frozen test harness (<code>check</code>, <code>eq</code>, <code>ne</code>, <code>approx</code>, <code>raises</code>, <code>passed</code>, <code>failed</code>, <code>summary</code>, <code>finish</code>)</td></tr>
+<tr><td><code>std/json</code></td><td>RFC 8259 <code>parse</code>, <code>stringify</code>, <code>pretty</code> (full <code>\uXXXX</code> and UTF-16 surrogate pairs)</td></tr>
+<tr><td><code>std/bytes</code></td><td><code>to_hex</code>, <code>from_hex</code>, RFC 4648 <code>base64_encode</code>/<code>base64_decode</code>, LE/BE <code>u16</code>/<code>u32</code>/<code>u64</code> pack/read/write, <code>equal</code>, <code>concat</code>, <code>find</code>, repeating-key <code>xor</code></td></tr>
+<tr><td><code>std/crypto</code></td><td>FIPS 180-4 <code>sha256</code>/<code>sha256_hex</code>, RFC 2104 <code>hmac_sha256</code>/<code>hmac_sha256_hex</code>, IEEE <code>crc32</code>, <code>fnv1a_64</code>, <code>constant_time_eq</code></td></tr>
+<tr><td><code>std/csv</code></td><td>RFC 4180 <code>parse</code>, <code>parse_with_delim</code>, <code>parse_dicts</code>, <code>parse_dicts_with_delim</code>, <code>stringify</code>, <code>stringify_with_delim</code></td></tr>
+<tr><td><code>std/regex</code></td><td>Linear-time Thompson-NFA <code>compile</code>, <code>is_match</code>, <code>find</code>, <code>find_all</code>, <code>replace</code>, <code>replace_all</code>, <code>split</code> (immune to catastrophic backtracking)</td></tr>
+<tr><td><code>std/cli</code></td><td>Declarative CLI parser <code>make_parser(name, description)</code> returning <code>{flag, option, parse, help_text}</code> (<code>--long</code>, <code>-s</code>, bundled <code>-vf</code>, <code>--no-flag</code>, typed <code>&quot;str&quot;</code>/<code>&quot;int&quot;</code>/<code>&quot;float&quot;</code>, <code>--</code>, <code>-h</code>/<code>--help</code>)</td></tr>
+<tr><td><code>std/heap</code></td><td>Binary heap &amp; priority queue <code>make_heap(cmp_fn)</code>, <code>make_min_heap()</code>, <code>make_max_heap()</code>, O(N log N) <code>heap_sort(xs)</code>, O(N log k) <code>nlargest(xs, k)</code> / <code>nsmallest(xs, k)</code></td></tr>
+<tr><td><code>std/set</code></td><td>Insertion-ordered, cross-type-safe hash set <code>make()</code>, <code>from_list(xs)</code> with <code>add</code>, <code>remove</code>, <code>has</code>, <code>size</code>, <code>is_empty</code>, <code>clear</code>, <code>to_list</code>, <code>union</code>, <code>intersect</code>, <code>diff</code>, <code>sym_diff</code>, <code>is_subset</code>, <code>is_superset</code>, <code>is_disjoint</code></td></tr>
+<tr><td><code>std/url</code></td><td>RFC 3986 URL &amp; query codec: <code>encode_component</code>, <code>decode_component</code>, <code>parse_query</code>, <code>parse_query_pairs</code>, <code>build_query</code>, <code>parse</code>, <code>format</code> (IPv6 literals, userinfo, ports, relative URLs)</td></tr>
+<tr><td><code>std/time</code></td><td>Dates and time zones. A moment is an Int, the ms of <code>time_ms()</code>; the last argument of nearly all is a zone: <code>&quot;&quot;</code> (default) is where the computer is, <code>&quot;UTC&quot;</code>, <code>&quot;Europe/Berlin&quot;</code>, <code>&quot;+05:30&quot;</code>, a POSIX rule. <code>fields(ms, zone)</code> gives <code>{year, month, day, hour, minute, second, ms, weekday (0 is Sunday), yearday, offset, zone}</code>, <code>moment(fields, zone)</code> the way back, <code>date(y, m, d, zone)</code>; <code>format(ms, &quot;%Y-%m-%d %H:%M&quot;, zone)</code>, <code>iso(ms, zone := &quot;UTC&quot;)</code>, <code>parse(text, zone)</code> for ISO 8601, <code>parse_as(text, pattern, zone)</code>; <code>add(ms, {months: 1, days: -1}, zone)</code>, <code>days_between(from, to, zone)</code>, <code>start_of(ms, &quot;week&quot;, zone)</code>, <code>week_of(ms, zone)</code>; <code>is_zone(name)</code>, <code>zone_names()</code>; <code>days_of(y, m, d)</code>, <code>date_of(days)</code>, <code>days_in(y, m)</code>, <code>is_leap(y)</code>; <code>SECOND</code> to <code>WEEK</code>, <code>MONTHS</code>, <code>DAYS</code>. A wrong date, text or zone raises a RuntimeError</td></tr>
+<tr><td><code>std/toml</code></td><td>Pure-OMG TOML 1.0 <code>parse</code> and lossless <code>stringify</code> (tables, arrays of tables <code>[[...]]</code>, dotted keys, inline tables, multiline &amp; literal strings, Unicode escapes, radix integers)</td></tr>
+<tr><td><code>std/process</code></td><td><code>run(argv, options)</code> and <code>pipeline(commands, options)</code>: run programs, feed them <code>input</code>, and get <code>{code, codes, stdout, stderr, timed_out}</code>; options also <code>stdin</code>, <code>stdout</code>, <code>stderr</code>, <code>dir</code>, <code>env</code>, <code>user</code>, <code>timeout_ms</code>, <code>bytes</code>. Not in JavaScript</td></tr>
+<tr><td><code>std/workers</code></td><td><code>map(work, items)</code> and <code>map_with(work, items, {workers, classes})</code>: what <code>[work(x) for x in items]</code> gives, made by copies of the program on all processors (one after the other on Windows and in JavaScript). What <code>work</code> changes stays in its copy; results are what <code>value_to_bytes</code> takes. An error is a RuntimeError <code>item N: ...</code>, for the first item that has one. <code>count()</code>: how many processors</td></tr>
+<tr><td><code>std/ffi</code></td><td>Native C FFI OOP wrappers: <code>Library</code> (<code>open</code>, <code>sym</code>, <code>call</code>, <code>bind</code> returning exact-arity 0–6 arg closures, <code>close</code>), <code>Buffer</code> (<code>from_bytes</code>, <code>from_cstr</code>, <code>read</code>, <code>write</code>, <code>bytes</code>, <code>cstr</code>, <code>free</code>), <code>Struct</code> / <code>StructInstance</code> (automatic 64-bit C ABI alignment &amp; padding, inline arrays, <code>allocate</code>/<code>new</code>, <code>wrap</code>, <code>get</code>, <code>set</code>, <code>to_dict</code>, <code>free</code>), <code>Callback</code> (<code>Callback(sig, fn)</code> / <code>callback(sig, fn)</code> with <code>.ptr</code>, <code>.sig</code>, idempotent <code>.free()</code>), plus <code>sizeof</code>, <code>alignof</code>, <code>libc</code></td></tr>
+</tbody></table></div>
+<h2 id="errors">Errors<a class="anchor" href="#errors" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>In <code>std/json</code>, <code>std/csv</code>, <code>std/regex</code> and <code>std/bytes</code>, catch <code>ValueError</code>
+for malformed input and <code>TypeError</code> for the wrong type of value.
+The integer readers and writers in <code>std/bytes</code> raise <code>IndexError</code> when
+the requested bytes are outside the buffer.</li>
+<li><code>panic(msg)</code> and <code>raise(msg)</code> raise a RuntimeError with that text.</li>
+<li><code>raise(kind, msg)</code> raises an error of that kind, a string: one of the
+kinds below or any other name (<code>raise(&quot;ConfigError&quot;, &quot;no port&quot;)</code>). Nothing
+declares a kind. A literal that is no name is a SyntaxError.</li>
+<li><code>raise()</code> in an <code>except</code> block raises what was caught again with the
+same kind and text. The traceback keeps the original location unless
+another error was caught in between (<a href="https://github.com/sentrychris/omglang/blob/main/docs/handoff/language.md#nested-handlers">L46</a>).
+Elsewhere, also in a proc that is written in the block, it is a
+RuntimeError without a text.</li>
+<li><code>try</code>/<code>except e</code> catches everything, <code>except e: KeyError</code> errors of that
+kind. <code>e</code> is a string: <code>&quot;Kind: message&quot;</code>. To look at the kind some other
+way compare the front, <code>e[0:9] == &quot;KeyError:&quot;</code>. Never compare the message.</li>
+<li><code>omg --check</code> says when an <code>except</code> is for a kind that nothing in the
+program raises and that is nearly one that is (<code>KeyEror</code>).</li>
+<li>Kinds: RuntimeError, SyntaxError, TypeError, ValueError, IndexError,
+KeyError, ZeroDivisionError, AssertionError, UndefinedIdentError,
+FrozenWriteError, ModuleImportError.</li>
+<li>Uncaught, an error prints a Python-style traceback on stderr and the
+program exits with status 1. <code>exit(n)</code> exits with <code>n</code>;
+<code>exit_with_error(msg)</code> prints <code>msg</code> to stderr and exits 1 (cannot be
+caught).</li>
+<li><code>break</code>, <code>continue</code> and <code>return</code> inside <code>try</code> work.</li>
+</ul>
+<h2 id="globals-every-program-has">Globals every program has<a class="anchor" href="#globals-every-program-has" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><code>args</code>: list of strings. <code>args[0]</code> is the script (or executable)
+path; the user's arguments start at <code>args[1]</code>.</li>
+<li><code>module_file</code>: path of the running source file (empty in JavaScript
+output).</li>
+<li><code>current_dir</code>: directory <code>omg</code> was started from.</li>
+</ul>
+<h2 id="builtins">Builtins<a class="anchor" href="#builtins" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Always available, no import. Calls to them compile
+to one <code>BUILTIN</code> instruction. The authoritative list is <code>cc_builtins</code> in
+<code>src/compiler.omg</code>. A proc or class of the program with a builtin's name
+takes its place where it is in reach (see <a href="../../manual/pitfalls/">pitfalls.md</a>), so
+a program does not break when a later version brings a builtin with the
+name of one of its procs.</p>
+<h3 id="text-and-conversion">Text and conversion<a class="anchor" href="#text-and-conversion" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>length(x)</code></td><td>length of a string (code points), list, byte list, or entries of a dict</td></tr>
+<tr><td><code>chr(n)</code></td><td>one-character string for Unicode scalar value <code>n</code> (<code>0..0x10FFFF</code>, excluding UTF-16 surrogates <code>0xD800..0xDFFF</code>). Inverse of <code>ascii</code> on all back ends; out of range raises ValueError, non-int raises TypeError</td></tr>
+<tr><td><code>ascii(c)</code></td><td>code point of a one-character string (<code>ascii(&quot;é&quot;)</code> is 233)</td></tr>
+<tr><td><code>str_find(s, sub)</code> / <code>str_find(s, sub, start)</code></td><td>code-point index of first occurrence of <code>sub</code> in <code>s</code> at or after <code>start</code> (negative counts from end), or <code>-1</code>. NUL-safe</td></tr>
+<tr><td><code>string_bytes(s)</code></td><td>UTF-8 bytes of <code>s</code> as a byte list</td></tr>
+<tr><td><code>bytes_to_string(b)</code></td><td>string from a byte list or list of bytes (UTF-8 not validated)</td></tr>
+<tr><td><code>int(x)</code></td><td>Int from a Float (truncates), Bool, or a decimal string. <code>int(&quot;0x10&quot;)</code> and <code>int(&quot; 12 &quot;)</code> are TypeError</td></tr>
+<tr><td><code>float(x)</code></td><td>Float from an Int or a decimal string: an optional sign, digits with an optional <code>.</code>, an optional exponent; or <code>inf</code>, <code>infinity</code>, <code>nan</code> in any case. No blanks, no <code>_</code>, no hexadecimal. Too large gives <code>inf</code>, too small <code>0.0</code></td></tr>
+<tr><td><code>hex(n)</code></td><td>lowercase hex, no prefix; <code>hex(-255)</code> is <code>-ff</code></td></tr>
+<tr><td><code>binary(n)</code> / <code>binary(n, w)</code></td><td>binary digits; with <code>w</code>, the low <code>w</code> two's-complement bits, zero padded</td></tr>
+<tr><td><code>float_bits(s)</code> / <code>bits_to_float(i)</code></td><td>a float literal's IEEE bits as an Int, and back</td></tr>
+<tr><td><code>type_of(v)</code></td><td>0 none, 1 bool, 2 int, 3 float, 4 string, 5 list or byte list, 6 dict, 7 proc</td></tr>
+</tbody></table></div>
+<h3 id="numbers">Numbers<a class="anchor" href="#numbers" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>abs(x)</code></td><td>keeps Int or Float</td></tr>
+<tr><td><code>floor(x)</code>, <code>ceil(x)</code>, <code>round(x)</code></td><td>Int. <code>round</code> is half to even: <code>round(2.5)</code> is 2</td></tr>
+<tr><td><code>sqrt(x)</code>, <code>log(x)</code>, <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code></td><td>Float (natural log, radians)</td></tr>
+<tr><td><code>pow(a, b)</code></td><td>Int when both are Ints and <code>b &gt;= 0</code>, else Float</td></tr>
+</tbody></table></div>
+<h3 id="lists-byte-lists-and-dicts">Lists, byte lists and dicts<a class="anchor" href="#lists-byte-lists-and-dicts" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>append(xs, v)</code></td><td>adds to the end in place (list or byte list)</td></tr>
+<tr><td><code>list_pop(xs)</code> / <code>list_pop(xs, index)</code></td><td>removes and returns the last item (O(1)) or item at <code>index</code> (negative counts from end) in place on a list or byte list; empty or out of range raises IndexError</td></tr>
+<tr><td><code>list_truncate(xs, n)</code></td><td>shortens a list or byte list in place to at most <code>n</code> items (no-op if <code>n &gt;= length(xs)</code>); raises ValueError if <code>n &lt; 0</code>; returns <code>none</code></td></tr>
+<tr><td><code>list_join(parts, sep)</code></td><td>joins a plain list of strings with separator <code>sep</code> in linear time (NUL-safe; rejects byte lists or non-string items with TypeError)</td></tr>
+<tr><td><code>list_repeat(v, n)</code></td><td>new list of <code>n</code> copies of <code>v</code></td></tr>
+<tr><td><code>bytes_repeat(v, n)</code></td><td>new byte list of <code>n</code> copies of <code>v</code> (0..255)</td></tr>
+<tr><td><code>bytes_shared(n)</code></td><td>byte list of <code>n</code> zeros in memory that this program and the copies that <code>fork()</code> makes of it afterwards have together: what one writes there, the others see. Its length cannot change (<code>append</code>, <code>list_pop</code> and <code>list_truncate</code> are a ValueError); slices, <code>+</code> and <code>b[:]</code> give ordinary byte lists. Where there is no <code>fork</code> (Windows, JavaScript) it is a byte list like others, with that one rule. <strong>There is no lock, and nothing says in which order others see what was written.</strong> So tell them, over a <code>tcp_pair()</code> or a pipe: what was written before the message is there once it has been read</td></tr>
+<tr><td><code>shared_make(n)</code>, <code>shared_open(number)</code>, <code>shared_remove(number)</code></td><td>the same between programs that were started apart. <code>shared_make</code> gives <code>[number, bytes]</code>; another program of the same user gets the bytes with the number, and the X server knows it too (MIT-SHM). <code>shared_remove</code> when all have opened it: nobody else can then, and the memory goes with the last one who has it. <strong>What is never removed stays when all have ended.</strong> The bytes are let go of when nothing refers to them any more (on the VM perhaps a few calls later). They are segments of System V; macOS takes 4 MB at once at most. Not on Windows (ValueError), not in JavaScript (RuntimeError)</td></tr>
+<tr><td><code>to_bytes(x)</code></td><td>new byte list from a list of 0..255, a string's UTF-8, or a byte list. <code>to_bytes([])</code> is an empty one</td></tr>
+<tr><td><code>value_to_bytes(v)</code>, <code>value_to_bytes(v, classes)</code></td><td>any value as a byte list, the same on all back ends: for a socket, a file, another program. Lists and dicts are copied. A proc, or an object of a class that is not in the list <code>classes</code>, is a TypeError; more than 1,000 lists and dicts in each other, or a cycle, a ValueError</td></tr>
+<tr><td><code>bytes_to_value(b)</code>, <code>bytes_to_value(b, classes)</code></td><td>the value again; <code>classes</code> as it was given before, in the same order. Anything else than such bytes is a ValueError, never harm</td></tr>
+<tr><td><code>bytes_copy(src, from, dst, to, count)</code></td><td>copy bytes between byte lists (may overlap, never grows <code>dst</code>, no negative indexes)</td></tr>
+<tr><td><code>dict_keys(d)</code></td><td>list of keys in insertion order</td></tr>
+<tr><td><code>has_key(d, k)</code></td><td>Bool; <code>false</code> if <code>d</code> is not a dict</td></tr>
+<tr><td><code>dict_delete(d, k)</code></td><td>deletes key <code>k</code> from dict <code>d</code> in place preserving insertion order; returns <code>true</code> if deleted, <code>false</code> if absent; raises FrozenWriteError on a frozen dict</td></tr>
+<tr><td><code>freeze(d)</code></td><td>a read-only copy of a dict (writes raise FrozenWriteError; <code>d</code> itself stays writable); shallow</td></tr>
+</tbody></table></div>
+<p>A byte list behaves like a list (index, slice, <code>for</code>, <code>length</code>,
+<code>append</code>, <code>list_pop</code>, <code>list_truncate</code>, <code>+</code>, printing) but storing
+anything other than an Int 0..255 raises (ValueError or TypeError;
+nothing wraps). Reading gives an Int.
+<code>bytes + bytes</code> is a byte list; mixing with a plain list gives a plain
+list; <code>[] + b</code> turns one into a plain list.</p>
+<h3 id="files">Files<a class="anchor" href="#files" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>A path is absolute, or counts from the folder the program is in (<code>&quot;.&quot;</code>).
+An empty one names nothing, and neither does one with a zero byte in it:
+there is no file, and what needs one raises.</p>
+<p>In place of a path every call in this table also takes <code>[folder, name]</code>:
+the thing called <code>name</code> in a folder that <code>open_dir</code> has opened. See
+<a href="#names-in-an-open-folder">below</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>read_file(path)</code></td><td>whole text file as a string. A missing file raises ModuleImportError</td></tr>
+<tr><td><code>file_open(path, mode)</code>, <code>file_open(path, mode, permissions)</code></td><td>handle; modes <code>r rb w wb a ab</code>, <code>rb+</code> and <code>wb+</code> to read and write, and <code>x xb xb+</code> for a file that must not be there yet (a link counts as something, wherever it leads): of several programs that try, one gets it. <code>permissions</code> (<code>0o600</code>) are those of a file that this makes, less <code>umask</code>; left out: <code>0o666</code>. Windows does not keep them. Failure raises ValueError. The paths <code>/dev/stdin</code>, <code>/dev/stdout</code> and <code>/dev/stderr</code> give another handle for the program's own stream, on every system; closing it leaves the stream open. <code>/dev/fd/N</code> does the same for a descriptor N that the program was started with</td></tr>
+<tr><td><code>file_read(h)</code> / <code>file_read(h, max)</code></td><td>rest of the file, or at most <code>max</code> bytes: a string, or a byte list in binary mode</td></tr>
+<tr><td><code>file_write(h, data)</code></td><td>a string, or in binary mode a byte list or list of bytes</td></tr>
+<tr><td><code>file_seek(h, pos)</code>, <code>file_tell(h)</code>, <code>file_close(h)</code></td><td></td></tr>
+<tr><td><code>file_exists(p)</code>, <code>is_dir(p)</code></td><td>Bool</td></tr>
+<tr><td><code>file_size(p)</code>, <code>file_mtime(p)</code></td><td>bytes; ms since 1970. Missing path raises ValueError</td></tr>
+<tr><td><code>file_set_mtime(p, ms)</code></td><td>set the time of the last write, also of a directory; follows a link</td></tr>
+<tr><td><code>file_set_times(p, read, written)</code>, <code>file_set_times(p, read, written, follow)</code></td><td>the same with the time of the last read before it; <code>none</code> leaves one of them. With <code>false</code> as <code>follow</code> those of a link itself. Ms since 1970, to the ms</td></tr>
+<tr><td><code>file_truncate(h, size)</code></td><td>cut a file to that length, or make it that long with zeros. Where the handle stands stays the same. Not open for writing: ValueError</td></tr>
+<tr><td><code>file_sync(h)</code></td><td>wait until the disk has what was written to a file; with a handle of <code>open_dir</code> the names in that folder. For a file that must survive a power cut: write a new one, <code>file_sync</code>, <code>file_close</code>, <code>file_rename</code>, then <code>file_sync</code> the folder. On Windows only for a file that is open for writing, and for a folder it does nothing</td></tr>
+<tr><td><code>disk_sync()</code></td><td>the same for all disks and everything written so far. Not on Windows or in JS</td></tr>
+<tr><td><code>read_dir(p)</code></td><td>sorted entry names, no <code>.</code> or <code>..</code></td></tr>
+<tr><td><code>file_info(p)</code>, <code>file_info(p, follow)</code></td><td><code>{kind, size, mtime, mode, uid, gid, links, dev, inode, blocks, atime, ctime, special, rdev, block_size}</code>, or <code>none</code> when there is nothing. <code>kind</code> is <code>&quot;file&quot;</code>, <code>&quot;dir&quot;</code>, <code>&quot;link&quot;</code> or <code>&quot;other&quot;</code>, and <code>special</code> tells more of the last: <code>&quot;char&quot;</code>, <code>&quot;block&quot;</code>, <code>&quot;pipe&quot;</code>, <code>&quot;socket&quot;</code>, else <code>&quot;&quot;</code>. <code>mode</code> the permission bits; <code>links</code> how many names it has; <code>dev</code> and <code>inode</code> are the same for two names of one file; <code>blocks</code> the room it takes, in 512 bytes; <code>mtime</code>, <code>atime</code> and <code>ctime</code> the last write, read and change of any sort, in ms since 1970; <code>rdev</code> the number of a device; <code>block_size</code> how many bytes are best read or written at once. A link is a link unless <code>follow</code> is <code>true</code>. For a program that goes through directories: <code>is_dir</code> is also true for a link to one</td></tr>
+<tr><td><code>make_dir(p)</code></td><td>like <code>mkdir -p</code></td></tr>
+<tr><td><code>open_dir(p)</code></td><td>handle for <code>[folder, name]</code>; close it with <code>file_close</code>. Nothing there, or no directory: ValueError</td></tr>
+<tr><td><code>remove_dir(p)</code></td><td>delete an empty directory; returns <code>none</code>. Otherwise ValueError. <code>files.remove_tree</code> of <code>std/files</code> deletes one with everything in it</td></tr>
+<tr><td><code>file_remove(p)</code></td><td>delete a file or a link (not a directory); returns <code>none</code>. Missing/invalid path or failure raises ValueError</td></tr>
+<tr><td><code>file_rename(old, new)</code></td><td>rename or move a file or directory (overwriting an existing destination file); returns <code>none</code>. Failure raises ValueError</td></tr>
+<tr><td><code>make_link(target, p)</code></td><td>a symbolic link at <code>p</code>. <code>target</code> is kept as it is written: a relative one counts from the directory of <code>p</code>, and it need not exist. Something at <code>p</code> already: ValueError</td></tr>
+<tr><td><code>link_target(p)</code></td><td>what a link leads to, as it was written. No link there: ValueError</td></tr>
+<tr><td><code>make_hard_link(old, new)</code></td><td>one more name for a file, on the same disk; <code>links</code> in <code>file_info</code> counts them. Not for a directory, and nothing may be at <code>new</code>: ValueError. For a link it is one more name of the link (not on Windows)</td></tr>
+<tr><td><code>make_fifo(p, permissions)</code></td><td>a pipe with a name: opening it waits for somebody at the other end. Not on Windows or in JS, and on macOS not with <code>[folder, name]</code></td></tr>
+<tr><td><code>disk_space(p)</code></td><td><code>{total, used, free, files, files_free, block_size}</code> for the disk that a path is on, in bytes; <code>free</code> is what this user can still write. <code>files</code> is how many files the disk can hold and <code>files_free</code> how many more it takes, both 0 where there is no such limit (Windows, some file systems). No such path: ValueError. In JS only with Node 18.15 or later</td></tr>
+<tr><td><code>umask()</code>, <code>umask(mask)</code></td><td>the permissions that a new file does not get, as an Int; with an argument it sets them and returns the ones before. Always 0 on Windows</td></tr>
+<tr><td><code>file_set_owner(p, uid, gid)</code></td><td>whom a file belongs to; <code>-1</code> leaves one of them; a link itself, not what it leads to. Returns <code>none</code>. Not allowed, not there, or on Windows: ValueError</td></tr>
+<tr><td><code>chmod(p, mode)</code></td><td>permission bits as an Int (<code>0o755</code>, or <code>493</code>); Windows only checks the file exists</td></tr>
+</tbody></table></div>
+<p>There is no <code>write_file</code>: open, write, close. A full disk is a
+ValueError from <code>file_write</code> or <code>file_close</code> (C writes some of it only
+then, and folders of other computers and devices take a file or refuse
+it at the end: whoever moves a file must not delete the old one when
+<code>file_close</code> raises; the handle is closed all the same), and from <code>emit</code> and <code>print</code>; a program that catches nothing ends
+with exit code 1. In JavaScript output <code>emit</code> does not raise it, but the
+program still ends with a message and exit code 1. Opening a directory,
+and reading a file that was opened to write, are ValueErrors too.</p>
+<h4 id="names-in-an-open-folder">Names in an open folder<a class="anchor" href="#names-in-an-open-folder" aria-hidden="true" tabindex="-1">#</a></h4>
+<p>A path is looked up anew by each call. While a program goes through
+directories that others can write to, somebody can put a link where a
+directory was, and <code>file_remove(&quot;a/b/c&quot;)</code> then removes <code>c</code> somewhere else.
+<code>[folder, name]</code> leads nowhere else:</p>
+<pre class="code" data-omg>alloc home := open_dir(&quot;/home/ada&quot;)
+for name in read_dir([home, &quot;.&quot;]) {
+    if not is_dir([home, name]) { file_remove([home, name]) }
+}
+file_close(home)</pre>
+<ul>
+<li>The folder is the one that was opened, also after it was renamed.
+Windows does not let anybody rename or remove it, or a directory that
+it is in, while it is open.</li>
+<li><code>name</code> is one name, or <code>&quot;.&quot;</code> for the folder itself. An empty one, <code>&quot;..&quot;</code>
+and one with a <code>/</code> (or <code>\</code> on Windows) are a ValueError.</li>
+<li>A link of that name is not followed. <code>is_dir</code> is false for it,
+<code>file_exists</code> true, <code>file_size</code>, <code>file_mtime</code> and <code>file_set_mtime</code> mean
+the link, and what would have to follow it raises: <code>file_open</code>,
+<code>open_dir</code>, <code>read_dir</code>, <code>read_file</code>, <code>chmod</code>. Only
+<code>file_info([folder, name], true)</code> looks at what it leads to.</li>
+<li>To go deeper, open the next one: <code>open_dir([folder, name])</code>. A program
+has at most 256 files and folders open, and some systems allow fewer.
+<code>remove_tree</code> of <code>std/files</code> works this way at any depth.</li>
+<li>In JavaScript this holds on Linux. On macOS and Windows Node has no way
+to do it: there the folder is a path that is looked up again.</li>
+</ul>
+<h3 id="console-and-process">Console and process<a class="anchor" href="#console-and-process" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>print(s)</code></td><td>write a string with no newline (string only)</td></tr>
+<tr><td><code>stdin_readline()</code></td><td>a line without its newline, or <code>false</code> at end of input</td></tr>
+<tr><td><code>stdin_read()</code>, <code>stdin_read_bytes()</code></td><td>all of stdin as a string or a byte list</td></tr>
+<tr><td><code>stdin_set_raw(on)</code>, <code>stdin_read_key()</code></td><td>terminal raw mode; a key as a string or <code>false</code> (does not wait)</td></tr>
+<tr><td><code>time_zone()</code></td><td>where the computer is, as the variable TZ would say it: <code>&quot;:/etc/localtime&quot;</code> on Unix, a rule on Windows, a name in JavaScript. <code>std/time</code> uses it</td></tr>
+<tr><td><code>time_ms()</code>, <code>sleep_ms(n)</code></td><td>the time of day in ms since 1970, which jumps when somebody sets the clock</td></tr>
+<tr><td><code>time_set(ms)</code></td><td>sets the machine's clock, in ms from 1970 to the end of 9999; who may not gets a ValueError</td></tr>
+<tr><td><code>clock_ms()</code></td><td>ms on a clock that nobody sets and that never goes back, from a moment that means nothing: for how long something takes, and until when to wait</td></tr>
+<tr><td><code>time_us()</code>, <code>clock_us()</code></td><td>the same two clocks in microseconds. In JavaScript <code>time_us</code> moves in steps of a millisecond</td></tr>
+<tr><td><code>clock_adjust(changes)</code></td><td>how the system steers its clock (Linux, adjtimex): for a program that keeps the time. <code>changes</code> is a dict with any of <code>offset</code>, <code>freq</code>, <code>maxerror</code>, <code>esterror</code>, <code>status</code>, <code>constant</code>, <code>tai</code>, <code>tick</code>, and <code>jump</code> (move the clock by so much at once); <code>{}</code> only asks, and everybody may. Returns <code>{state, offset, freq, maxerror, esterror, status, constant, tai, tick, time, raw}</code>, where <code>time</code> is the time of day and <code>raw</code> a clock that nobody steers, read right after it. Times are in microseconds, <code>freq</code> in ppm times 65536. ValueError for another name, for who may not change it, and on other systems</td></tr>
+<tr><td><code>subprocess([cmd, args...])</code></td><td>runs a program, returns its exit code; cannot start: ValueError</td></tr>
+<tr><td><code>process_start(argv, options)</code></td><td>starts a program and goes on. Options (a dict, all optional): <code>stdin</code>, <code>stdout</code>, <code>stderr</code> (<code>&quot;pipe&quot;</code>, <code>&quot;null&quot;</code>, <code>&quot;&lt;path&quot;</code>, <code>&quot;&gt;path&quot;</code>, <code>&quot;&gt;&gt;path&quot;</code>, a handle, for <code>stderr</code> also <code>&quot;stdout&quot;</code>; left out: shared), <code>dir</code>, <code>env</code> (changes to the environment, <code>none</code> removes a name), <code>group</code> (<code>true</code>: a process group of its own, which Ctrl-C does not reach; a number: that group), <code>foreground</code> (<code>true</code>: a group of its own that has the terminal), <code>session</code> (<code>true</code>: a session of its own without a terminal; not on Windows), <code>ignore</code> (names of signals it is not to hear), <code>fds</code> (<code>{&quot;3&quot;: handle}</code>: more descriptors for it, 3 to 1023, <code>none</code> closes one; not on Windows), <code>user</code> (<code>{uid, gid, groups}</code>: runs as that user, in no other groups, and the files of its streams are opened with its rights; only root may, else ValueError; not on Windows), <code>pty</code> (<code>true</code> or <code>[rows, columns]</code>: a terminal of its own, a session of its own and <code>TERM=xterm-256color</code> unless <code>env</code> names it; not together with a stream, and not on Windows). Returns <code>{process, pid, stdin, stdout, stderr}</code>, the last three a pipe's handle or <code>none</code>, and with <code>pty</code> also <code>pty</code> for the <code>pty_</code> calls</td></tr>
+<tr><td><code>process_exec(argv, options)</code></td><td>this program becomes another one, in the same process: same pid, and whoever waits for it gets the exit code of the other. Options as for <code>process_start</code>, but no <code>&quot;pipe&quot;</code> and no <code>pty</code>. What was emitted is written first; open files are closed, but for those in <code>fds</code>. Returns only by a ValueError, and then nothing has changed, except for <code>user</code>, <code>group</code> and <code>session</code>. On Windows this program stays, waits for the other, and ends with its exit code. Not in JS</td></tr>
+<tr><td><code>process_nice(pid)</code>, <code>process_nice(pid, nice)</code></td><td>how much a process gives way to others, -20 to 19; 0 is this one and <code>-g</code> a process group. The second changes it (only root may lower it) and returns what it was. Not on Windows</td></tr>
+<tr><td><code>process_limit(name)</code>, <code>process_limit(name, now, most)</code></td><td>how much this program and those it starts may have: <code>[now, most]</code>, <code>none</code> for no limit. The second changes it and returns what it was; only root may raise <code>most</code>. Names: <code>cpu_time</code> (seconds), <code>file_size</code>, <code>data</code>, <code>stack</code>, <code>core</code>, <code>memory</code>, <code>locked_memory</code>, <code>resident</code> (bytes), <code>open_files</code>, <code>processes</code>; on Linux also <code>locks</code>, <code>signals</code>, <code>messages</code>, <code>nice</code>, <code>realtime</code>, <code>realtime_time</code>. Not on Windows or in JS</td></tr>
+<tr><td><code>process_confine()</code></td><td>for good and for all threads, this program can only use what it has open: read, write, seek, sync, cut and close files; read, write and poll pipes and sockets that are connected; memory, clocks, <code>sleep_ms</code>, <code>random_bytes</code>, <code>process_wait</code> for what it started before, and ending. All else is a ValueError: opening or listing files, connecting, listening and accepting, UDP, <code>dns_lookup</code>, starting programs, <code>fork</code>, signals to others, <code>shared_make</code>, a second <code>process_confine</code>. <code>read_file</code> raises what it does for any file that it cannot read, <code>file_exists</code> and <code>is_dir</code> are false. No memory can be run as code any more (<code>ffi_open</code> of a library that is not loaded, <code>ffi_callback</code>), nobody but root looks into the program, and it leaves no core file. <strong>Before it: open what you need, and read the time zone, fonts and certificates.</strong> A ValueError when the system cannot do it, and then nothing was given up. Linux and OMG OS (seccomp). macOS has a set of rules of its own (&quot;pure-computation&quot;), which says nothing about memory that can be run, and leaves a few more things: accepting at a socket that listens already, <code>tcp_pair</code>, <code>open_dir</code> (but nothing in the folder can be listed or opened), <code>disk_space</code>, <code>process_limit</code>. Not on Windows (ValueError), not in JavaScript (RuntimeError)</td></tr>
+<tr><td><code>process_wait(p, ms)</code></td><td>the exit code once the program has ended (128 + signal when one ended it), or <code>none</code> when the time is up; negative waits for ever. The code is given once</td></tr>
+<tr><td><code>process_stop(p, force)</code></td><td>ask it to end (SIGTERM), or with <code>true</code> end it (SIGKILL); wait for it afterwards</td></tr>
+<tr><td><code>process_kill(pid, force)</code></td><td>the same for any process, by its number, or for the process group g with <code>-g</code> (not on Windows). <code>true</code>, or <code>false</code> when there is no such process; one that this user may not end: ValueError</td></tr>
+<tr><td><code>process_event(p, ms)</code>, <code>process_signal(pid, name)</code>, <code>signal_action(name[, how])</code>, <code>signals_seen()</code>, <code>terminal_group([group])</code></td><td><a href="#signals-and-job-control">signals and job control</a></td></tr>
+<tr><td><code>user_ids()</code></td><td><code>{uid, gid, groups}</code> this program runs as (the effective ones); ValueError on Windows</td></tr>
+<tr><td><code>fork()</code></td><td>Unix fork; ValueError on Windows</td></tr>
+<tr><td><code>pty_spawn(argv)</code>, <code>pty_read(h)</code>, <code>pty_write(h, s)</code>, <code>pty_resize(h, rows, cols)</code>, <code>pty_close(h)</code></td><td>pseudo-terminals (Unix only, not in JS). <code>pty_read</code> gives <code>&quot;&quot;</code> when there is nothing new and <code>false</code> at the end; <code>pty_write</code> how much was taken, 0 when the program takes no more for now. <code>pty_resize</code> also takes every terminal that <code>terminal_size</code> does. <code>tcp_poll</code>, <code>tcp_read</code> (<code>[]</code> at the end), <code>tcp_write</code> and <code>tcp_close</code> take the handle too. With a directory, an environment or a size: <code>process_start</code> with <code>pty</code>. On macOS a program does not end before what it wrote there has been read, or the terminal is closed: read to the end, then <code>process_wait</code></td></tr>
+<tr><td><code>terminal_size(t)</code></td><td><code>[rows, columns]</code> of a terminal: the one behind stdin (0), stdout (1) or stderr (2), one from <code>pty</code>, or a path such as <code>&quot;/dev/tty&quot;</code>; <code>none</code> when it is no terminal</td></tr>
+<tr><td><code>terminal_settings(t)</code></td><td>its settings as the system has them (<code>man termios</code>), <code>{input, output, control, local, chars}</code>: four Ints with a bit for each setting, and the keys with a meaning as a byte list; <code>none</code> when it is no terminal. The bits differ between Linux and macOS</td></tr>
+<tr><td><code>terminal_settings(t, changes)</code></td><td>change any of them, once what was written before is out. They stay when the program ends (what <code>stdin_set_raw</code> changed does not). ValueError without a terminal; none of it on Windows or in JavaScript</td></tr>
+<tr><td><code>exit(code)</code>, <code>exit_with_error(msg)</code>, <code>getpid()</code></td><td></td></tr>
+<tr><td><code>env_get(name)</code></td><td>value of environment variable <code>name</code> as a string, or <code>none</code> if unset (or invalid name)</td></tr>
+<tr><td><code>executable_path()</code></td><td>path of the running native executable, <code>false</code> where there is none</td></tr>
+<tr><td><code>interrupted()</code></td><td>count of Ctrl-C / SIGTERM since the first call (which takes them over)</td></tr>
+<tr><td><code>random_bytes(n)</code></td><td><code>n</code> unpredictable bytes from the system, as a byte list</td></tr>
+<tr><td><code>call_builtin(name, args)</code></td><td>call a builtin by name with a list of up to 5 arguments</td></tr>
+</tbody></table></div>
+<h4 id="signals-and-job-control">Signals and job control<a class="anchor" href="#signals-and-job-control" aria-hidden="true" tabindex="-1">#</a></h4>
+<p>What a shell needs, and a program that looks after others. A signal is a
+name without <code>SIG</code> (<code>&quot;INT&quot;</code>, <code>&quot;TSTP&quot;</code>, <code>&quot;USR1&quot;</code>); one that has no name is
+its number as a text.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>process_event(p, ms)</code></td><td>what happened to a program that <code>process_start</code> began, or <code>none</code> when the time is up (as in <code>process_wait</code>): <code>{what, code, signal}</code>. <code>what</code> is <code>&quot;ended&quot;</code> (<code>code</code> is its exit code), <code>&quot;killed&quot;</code> (<code>signal</code>, and <code>code</code> is 128 + its number), <code>&quot;stopped&quot;</code> (<code>signal</code>) or <code>&quot;continued&quot;</code>. Of a stop and a going on that follow each other before anybody asks, only the last is told. After the first two the process is gone, as after <code>process_wait</code></td></tr>
+<tr><td><code>process_signal(pid, name)</code></td><td>send any signal to a process, or to the group g with <code>-g</code>; <code>&quot;0&quot;</code> only looks. <code>true</code>, or <code>false</code> when there is no such process; not permitted, and the pids 0 and -1: ValueError</td></tr>
+<tr><td><code>signal_action(name)</code></td><td>what happens in this program when that signal comes: <code>&quot;default&quot;</code>, <code>&quot;ignore&quot;</code> or <code>&quot;count&quot;</code></td></tr>
+<tr><td><code>signal_action(name, how)</code></td><td>change that; returns what it was. KILL, STOP and those of a fault (SEGV, BUS, ILL, FPE, TRAP) cannot be changed: ValueError</td></tr>
+<tr><td><code>signals_seen()</code></td><td>the names of the counted signals that came since the last call, each once, in the order of their numbers</td></tr>
+<tr><td><code>terminal_group()</code></td><td>the process group that has the terminal, or <code>none</code> without one</td></tr>
+<tr><td><code>terminal_group(g)</code></td><td>give the terminal to the group g, 0 for the one this program is in; returns the one before</td></tr>
+</tbody></table></div>
+<ul>
+<li>A counted signal has no other effect, and ends a <code>tcp_poll</code> that is
+waiting. <code>interrupted()</code> has INT and TERM counted, so <code>signals_seen()</code>
+names them too.</li>
+<li>Programs that are started get none of this: for them every signal does
+what it did when this program was started, but for those in <code>ignore</code>.
+In a terminal of its own (<code>pty</code>, <code>pty_spawn</code>) a program hears them all.</li>
+<li>With CHLD ignored the system forgets how programs ended, and
+<code>process_wait</code> raises.</li>
+<li>A program in front: start it with <code>foreground: true</code>, wait with
+<code>process_event</code>, then take the terminal back with <code>terminal_group(0)</code>.
+The program that does so should ignore TSTP, TTIN and TTOU.</li>
+<li>On Windows <code>process_event</code> only tells of an end, <code>process_signal</code> knows
+<code>&quot;KILL&quot;</code>, <code>&quot;TERM&quot;</code> and <code>&quot;0&quot;</code>, nothing can be ignored or counted, and
+there is no terminal group. In JavaScript there is only
+<code>process_signal</code>.</li>
+</ul>
+<h3 id="network-window-sound">Network, window, sound<a class="anchor" href="#network-window-sound" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>tcp_listen(host, port)</code>, <code>tcp_accept(l)</code>, <code>tcp_connect(host, port[, ms])</code>
+(with <code>ms</code>, ValueError when nobody answered in that time; looking up a
+name is not counted, and a negative number is no limit),
+<code>tcp_read(h, max)</code> (byte list, empty at end), <code>tcp_write(h, data [, offset])</code> (bytes sent), <code>tcp_finish(h)</code> (nothing more will be written:
+the other side reads the end, and its answer can still be read here),
+<code>tcp_close(h)</code>, <code>tcp_peer(h)</code>
+(<code>&quot;address:port&quot;</code> of the other end), <code>tcp_local(h)</code> (of this end, also of
+a listener: with the port 0 the system chose one),
+<code>tcp_pair()</code> (two connected sockets, for <code>fork</code>; not on Windows),
+<code>tcp_nonblocking(h, on)</code>, <code>tcp_poll(reads, writes, ms)</code> →
+<code>[readable, writable]</code>. Not available in JavaScript output. Details:
+<a href="../../manual/http-server/#the-builtins-underneath"><code>docs/09-http-server.md</code></a>.
+A host is an IPv4 or an IPv6 address (<code>&quot;::1&quot;</code>, no brackets), or a name;
+all its addresses are tried, IPv4 first. <code>&quot;::&quot;</code> listens for both, and an
+IPv6 peer is written <code>&quot;[2001:db8:0:0:0:0:0:7]:80&quot;</code>, never shortened.
+The host <code>&quot;unix:&lt;path&gt;&quot;</code> is a socket that is a file on this machine (1
+to 107 bytes of path; the port is ignored; <code>tcp_peer</code> gives <code>&quot;unix&quot;</code>,
+and <code>tcp_peer_user(h)</code> says who is there: <code>{pid, uid, gid}</code>, or <code>none</code>
+for a connection over a network; ValueError on Windows).
+Only the same user can connect until the server calls <code>chmod</code>.
+Single packets (UDP): <code>udp_open(host, port)</code>, <code>udp_send(h, data, host, port)</code> (the number of bytes) and <code>udp_recv(h, ms)</code> → <code>[bytes, host, port]</code>, or <code>none</code> when the time is up or a counted signal came.
+<code>tcp_local</code>, <code>tcp_close</code> and <code>tcp_poll</code> take these handles too.
+<code>udp_open</code> with the address of a group (<code>&quot;224.0.0.251&quot;</code>, <code>&quot;ff02::fb&quot;</code>)
+enters it, at a port that others can have open as well.
+<code>udp_set(h, changes)</code> takes a dict with any of <code>hops</code> (1 to 255: how many
+routers a packet may pass), <code>whole</code> (<code>true</code>: none may take it apart),
+<code>tell_hops</code> (<code>udp_recv</code> gives a fourth item, the hops left) and <code>errors</code>
+(what became of packets is kept). <code>udp_error(h)</code> gives the next of those,
+or <code>none</code>: <code>{error, kind, code, info, from, host, port, data}</code>, with the
+system's number of the error, the kind and code of the ICMP message, its
+MTU, who said it (<code>&quot;&quot;</code>: this machine), where the packet was going and how
+it began. <code>udp_open(&quot;icmp:0.0.0.0&quot;, 0)</code> or <code>&quot;icmp:::&quot;</code> sends and takes the
+messages of ping, with the port 0. The last four are for Linux and OMG OS:
+a ValueError elsewhere.
+<code>dns_lookup(name)</code> gives the addresses of a name as strings, IPv4 first,
+and raises a ValueError when it has none.
+<code>tcp_read</code>, <code>tcp_write</code> and <code>tcp_poll</code> also take the pipes and the <code>pty</code>
+of <code>process_start</code> and the handles of open files; <code>tcp_nonblocking</code> and
+<code>tcp_close</code> take the pipes and the <code>pty</code>, which starts out not waiting.</p>
+<p><code>window_open(title, w, h)</code>, <code>window_draw(win, pixels, width)</code> (one Int
+<code>0xRRGGBB</code> per pixel, plain list, or a byte list with four bytes per pixel:
+blue, green, red, unused), <code>window_poll(win)</code> (every key and
+mouse event ends with <code>held</code>: 1 Shift, 2 Ctrl, 4 Alt, added up),
+<code>window_title</code>, <code>window_cursor(win, shape)</code> (<code>&quot;arrow&quot;</code>, <code>&quot;hand&quot;</code>,
+<code>&quot;text&quot;</code>, <code>&quot;wait&quot;</code>, <code>&quot;move&quot;</code>, <code>&quot;size-h&quot;</code>, <code>&quot;size-v&quot;</code>, <code>&quot;size-down&quot;</code>,
+<code>&quot;size-up&quot;</code>), <code>window_close</code>; up to 64 windows, each polled by its own
+handle, also so that the desktop sees that the program still listens.
+<code>clipboard_get(win)</code>,
+<code>clipboard_set(win, text)</code>; <code>audio_open(rate, channels)</code>,
+<code>audio_write(a, samples, from)</code>, <code>audio_played</code>, <code>audio_pause</code>,
+<code>audio_close</code>. Linux (X11, PulseAudio protocol) and Windows, on the VM
+or built to machine code; programs built through C raise ValueError. Details: <a href="https://github.com/sentrychris/omglang/blob/main/docs/10-video.md"><code>docs/10-video.md</code></a>.</p>
+<h3 id="native-c-ffi">Native C FFI<a class="anchor" href="#native-c-ffi" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>10 builtins covering dynamic shared-library loading, raw heap buffers,
+typed memory access, and re-entrant C callbacks:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Call</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>ffi_open(path)</code></td><td>load a shared library (<code>.dll</code> via <code>LoadLibraryW</code> on Windows; <code>.so</code>/<code>.dylib</code> via <code>dlopen</code> on Linux and macOS) and return an Int handle; failure raises ValueError</td></tr>
+<tr><td><code>ffi_sym(lib, name)</code></td><td>resolve an exported C symbol address (<code>GetProcAddress</code> / <code>dlsym</code>) as an Int pointer; missing symbol raises ValueError</td></tr>
+<tr><td><code>ffi_call(fn_ptr, sig, args)</code></td><td>call a C function with up to 6 typed arguments (<code>args</code> is a list). <code>sig</code> is <code>&quot;&lt;ret&gt;:&lt;t0&gt;,&lt;t1&gt;,...&quot;</code> (empty after <code>:</code> for 0 args) using type codes <code>void</code>, <code>i8</code>, <code>u8</code>, <code>i16</code>, <code>u16</code>, <code>i32</code>, <code>u32</code>, <code>i64</code>, <code>u64</code>, <code>f32</code>, <code>f64</code>, <code>ptr</code> (also accepts <code>none</code> as <code>NULL</code> and a byte list as zero-copy <code>uint8_t*</code>), and <code>str</code></td></tr>
+<tr><td><code>ffi_close(lib)</code></td><td>unload a shared library (<code>FreeLibrary</code> / <code>dlclose</code>); returns <code>none</code></td></tr>
+<tr><td><code>ffi_alloc(size)</code></td><td>allocate <code>size</code> bytes of zero-initialized native heap memory; returns an Int pointer</td></tr>
+<tr><td><code>ffi_free(ptr)</code></td><td>free memory from <code>ffi_alloc</code> (<code>0</code> is a no-op); returns <code>none</code></td></tr>
+<tr><td><code>ffi_read(ptr, kind, offset)</code></td><td>read at <code>ptr + offset</code>: typed scalar (<code>&quot;i8&quot;</code>..<code>&quot;u64&quot;</code>, <code>&quot;f32&quot;</code>, <code>&quot;f64&quot;</code>, <code>&quot;ptr&quot;</code>), <code>&quot;cstr&quot;</code> (NUL-terminated string), or an Int byte count (returns a byte list)</td></tr>
+<tr><td><code>ffi_write(ptr, kind, offset, value)</code></td><td>write at <code>ptr + offset</code>: typed scalar (<code>&quot;i8&quot;</code>..<code>&quot;u64&quot;</code>, <code>&quot;f32&quot;</code>, <code>&quot;f64&quot;</code>, <code>&quot;ptr&quot;</code>), <code>&quot;cstr&quot;</code>, or <code>&quot;bytes&quot;</code> (byte list); returns <code>none</code></td></tr>
+<tr><td><code>ffi_callback(sig, fn)</code></td><td>wrap any OMG proc, closure, or callable object (<code>__call__</code>) as a callable native C function pointer matching <code>sig</code> (<code>&quot;&lt;ret&gt;:&lt;t0&gt;,&lt;t1&gt;,...&quot;</code>, up to 6 typed args) and return its Int pointer; backed by a static 64-slot trampoline table (zero <code>libffi</code>, zero RWX/W^X JIT) with full re-entrancy (<code>qsort</code>, Win32 <code>WndProc</code>, <code>EnumWindows</code>, C event hooks)</td></tr>
+<tr><td><code>ffi_callback_free(cb_ptr)</code></td><td>release a callback slot from <code>ffi_callback</code> and its retained OMG callable (<code>0</code> is a no-op; unknown pointer raises ValueError); returns <code>none</code></td></tr>
+</tbody></table></div>
+<p>Platform notes:</p>
+<ul>
+<li><strong>Windows x86-64 (<code>--build</code>) &amp; Windows VM (<code>bin/omg.exe</code>)</strong>: full C FFI
+(all 10 builtins) via <code>LoadLibraryW</code>/<code>GetProcAddress</code>/<code>FreeLibrary</code>,
+<code>HeapAlloc</code>/<code>HeapFree</code>, zero-<code>libffi</code> raw-mode ABI dispatch, and a
+static 64-slot callback trampoline table.</li>
+<li><strong>C back end (<code>--build --target c</code> on Windows, Linux, macOS)</strong>: full C
+FFI including callbacks (<code>LoadLibraryW</code>/<code>dlopen</code> with <code>-ldl</code> on POSIX;
+zero-<code>libffi</code> dispatch and static trampoline pools for Windows x64,
+System V AMD64, and AArch64).</li>
+<li><strong>Linux (<code>omg foo.omg</code> and <code>--build</code>)</strong>: full C FFI with the
+C library of the system, and no C compiler. A program with <code>ffi_open</code>
+or <code>ffi_sym</code> in it (or in what it imports, such as <code>std/ffi</code>) is
+started by the system's dynamic linker, so it needs a C library
+(glibc or musl) where it runs; every other program stays static and
+needs nothing. The VM (<code>omg --vm</code>, the REPL) and a system without a C
+library raise a catchable <code>ValueError</code> in <code>ffi_open</code> and <code>ffi_sym</code>;
+the other eight builtins work there too.</li>
+<li><strong>macOS on ARM (<code>omg foo.omg</code>, <code>--build</code> and <code>--vm</code>)</strong>: full C FFI. The C
+library is <code>/usr/lib/libSystem.B.dylib</code>.</li>
+<li><strong>JavaScript (<code>--emit-js</code> / browser)</strong>: all 10 <code>ffi_*</code> builtins raise a
+catchable <code>ValueError</code>.</li>
+<li>Higher-level OOP wrappers (<code>Library</code>, <code>Buffer</code>, ABI-aligned <code>Struct</code>,
+and <code>Callback</code>) live in <code>std/ffi</code>.</li>
+</ul>
+<h3 id="not-builtins-but-special">Not builtins but special<a class="anchor" href="#not-builtins-but-special" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>panic(msg)</code>, <code>raise(msg)</code>, <code>raise(kind, msg)</code> and <code>raise()</code> compile to a
+RAISE instruction. They cannot be used as values either.</p>
+<h2 id="what-omg-does-not-have">What OMG does not have<a class="anchor" href="#what-omg-does-not-have" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Do not write these; they do not parse or do not exist:</p>
+<p><code>while</code> (use <code>loop</code>), <code>!</code> (use <code>not</code>), <code>;</code>, single-quoted strings,
+<code>null</code>/<code>nil</code> (use <code>none</code>), variadic parameters, arguments with names
+(<code>f(b: 1)</code>), Python-style
+<code>lambda</code> or arrow functions (use <code>proc(x) { ... }</code>), methods on
+built-in strings or lists (<code>s.upper()</code>, <code>xs.push()</code> — use <code>std/str</code> /
+<code>std/list</code> or builtins), <code>del</code> statement (use <code>dict_delete</code> /
+<code>list_pop</code>), tuples, set literals (use <code>std/set</code>), integer-keyed dict
+literals (<code>{1: 2}</code>), multiple inheritance.</p>
+        <nav class="pager" aria-label="More of the manual">
+          <a class="prev" href="../tour/"><span>Before</span>The language, part by part</a>
+          <a class="then" href="../known-issues/"><span>Next</span>Known issues</a>
+        </nav>
+        <p class="made-from">Made from <a href="https://github.com/sentrychris/omglang/blob/main/docs/agents/language.md"><code>docs/agents/language.md</code></a> in the repository.</p>
+      </main>
+    </div>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <span>OMG is made by <a href="https://versyx.digital/">Chris Rowles</a> and released under the MIT licence.</span>
+        <span class="footer-links">
+          <a href="../../">Home</a>
+          <a href="../../learn/">Learn</a>
+          <a href="../../manual/">Manual</a>
+          <a href="../../playground/">Playground</a>
+          <a href="../../demos/">Made in OMG</a>
+          <a href="../../os/">OMG OS</a>
+          <a href="../../internals/">How it works</a>
+          <a href="../../big-picture/">The big picture</a>
+          <a href="../../whats-new/">What's new</a>
+          <a href="https://github.com/sentrychris/omglang">GitHub</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="../../assets/site.js"></script>
+  </body>
+</html>
