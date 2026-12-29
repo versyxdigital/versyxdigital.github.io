@@ -55,7 +55,7 @@
     'hex', 'binary', 'float_bits', 'bits_to_float', 'type_of',
     'freeze', 'dict_keys', 'has_key', 'dict_delete',
     'list_repeat', 'list_pop', 'list_truncate', 'list_join', 'append',
-    'bytes_repeat', 'bytes_shared', 'to_bytes', 'bytes_copy',
+    'bytes_repeat', 'bytes_shared', 'shared_make', 'shared_open', 'shared_remove', 'to_bytes', 'bytes_copy',
     'time_zone', 'read_file', 'file_open', 'file_read', 'file_write', 'file_close', 'file_seek', 'file_tell',
     'file_exists', 'is_dir', 'file_size', 'file_mtime', 'read_dir', 'make_dir',
     'file_remove', 'file_rename', 'chmod',
@@ -77,7 +77,7 @@
     'clock_ms', 'time_set', 'tcp_pair', 'tcp_local', 'tcp_peer_user',
     'open_dir', 'remove_dir', 'file_info', 'file_set_mtime', 'file_set_owner', 'link_target', 'make_link',
     'disk_space', 'umask', 'file_set_times', 'file_truncate', 'file_sync', 'disk_sync', 'make_hard_link', 'make_fifo',
-    'process_exec', 'process_nice', 'process_limit', 'terminal_settings', 'time_us', 'clock_us', 'clock_adjust',
+    'process_exec', 'process_nice', 'process_limit', 'process_confine', 'terminal_settings', 'time_us', 'clock_us', 'clock_adjust',
     'tcp_finish', 'udp_open', 'udp_send', 'udp_recv', 'udp_set', 'udp_error', 'dns_lookup',
   ]);
 

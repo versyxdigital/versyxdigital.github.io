@@ -944,6 +944,7 @@ try {
               <tbody>
                 <tr><td><code>Int</code> <code>Float</code> <code>String</code> <code>Bool</code> <code>List</code> <code>Dict</code> <code>Proc</code></td><td>A value of that kind. Nothing is converted: an <code>Int</code> is no <code>Float</code>.</td></tr>
                 <tr><td><code>[Int]</code>, <code>{Int}</code></td><td>A list of Ints, and a dict whose values are Ints.</td></tr>
+                <tr><td><code>Bytes</code></td><td>A byte list, and no other list. A loop over many bytes gets faster when the compiler knows that it is one.</td></tr>
                 <tr><td><code>Int?</code></td><td>An Int or <code>none</code>.</td></tr>
                 <tr><td><code>Int | Float</code></td><td>One or the other.</td></tr>
                 <tr><td><code>Dog</code></td><td>An object of that class, or of one that extends it.</td></tr>
@@ -1367,6 +1368,28 @@ emit workers.map(count_primes, [100000, 200000, 300000, 400000])
 # [9592, 17984, 25997, 33860]</pre>
 
           <p>On Windows the work is done one item after the other for now, with the same result.</p>
+
+          <h3 id="rights">Giving up rights</h3>
+          <p>
+            A program that reads what strangers have made, such as a web page or an archive, should not be able to do much
+            if it has a mistake. <code>process_confine()</code> leaves it what it has open, its memory and the clock. It
+            cannot open a file, call another computer or start a program any more, and nothing takes that back. So give the
+            work to a copy of the program, and let it answer:
+          </p>
+
+          <pre class="code" data-omg>alloc [ours, theirs] := tcp_pair()
+
+if fork() == 0 {
+    process_confine()
+    alloc text := bytes_to_string(tcp_read(theirs, 65536))
+    tcp_write(theirs, f"{length(text)} letters")
+    exit(0)
+}
+
+tcp_write(ours, "from a stranger")
+emit bytes_to_string(tcp_read(ours, 65536))   # 15 letters</pre>
+
+          <p>That works on Linux, OMG OS and macOS. On Windows it is a <code>ValueError</code>, and nothing was given up.</p>
         </section>
 
         <!-- ───────────── Files ───────────── -->
@@ -1629,6 +1652,7 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>list_repeat(v, n)</code></td><td>New list holding <code>n</code> copies of <code>v</code>.</td></tr>
                 <tr><td><code>bytes_repeat(v, n)</code></td><td>New byte list holding <code>n</code> copies of byte <code>v</code> (<code>0..255</code>).</td></tr>
                 <tr><td><code>bytes_shared(n)</code></td><td>The same with zeros, in memory that the program shares with the copies that <code>fork()</code> makes of it.</td></tr>
+                <tr><td><code>shared_make(n)</code>, <code>shared_open(number)</code>, <code>shared_remove(number)</code></td><td>The same for programs that were started apart: one makes the memory and gets its number, the other opens it. Not on Windows.</td></tr>
                 <tr><td><code>to_bytes(x)</code></td><td>New byte list from a list of <code>0..255</code>, a string's UTF-8 bytes, or a byte list.</td></tr>
                 <tr><td><code>bytes_copy(src, from, dst, to, n)</code></td><td>Copy <code>n</code> bytes between byte lists (overlap-safe, never grows <code>dst</code>).</td></tr>
 
@@ -1668,6 +1692,7 @@ facts max(1, 2) == 1        # wrong on purpose
                 <tr><td><code>process_start(argv, options)</code>, <code>process_wait(p, ms)</code></td><td>Start a program and go on, with pipes to it if you like; wait for its end. <code>std/process</code> is made of these.</td></tr>
                 <tr><td><code>process_exec(argv, options)</code></td><td>Become another program, in the same process.</td></tr>
                 <tr><td><code>process_nice(pid, nice)</code>, <code>process_limit(name, now, most)</code></td><td>How much a process gives way to others, and how much time, memory or files it may have.</td></tr>
+                <tr><td><code>process_confine()</code></td><td>From here on this program can use only <a href="#rights">what it has open</a>. Not on Windows.</td></tr>
                 <tr><td><code>subprocess(argv)</code>, <code>fork()</code></td><td>Run an external command and return its exit code; Unix <code>fork()</code>.</td></tr>
                 <tr><td><code>getpid()</code>, <code>env_get(name)</code></td><td>Current process ID; environment variable value as a string, or <code>none</code> if unset.</td></tr>
                 <tr><td><code>executable_path()</code></td><td>Path to the running native executable (or <code>false</code>).</td></tr>

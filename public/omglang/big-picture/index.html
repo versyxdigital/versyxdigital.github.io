@@ -803,11 +803,11 @@
           <div class="table-wrap">
             <table>
               <tbody>
-                <tr><td><strong>Front end</strong></td><td>The compiler: about 10,600 lines. Turns OMG text into bytecode, folds constants, tidies the instructions, and compiles itself. Another 2,000 lines find wrong types and explain syntax errors.</td></tr>
+                <tr><td><strong>Front end</strong></td><td>The compiler: about 10,800 lines. Turns OMG text into bytecode, folds constants, tidies the instructions, and compiles itself. Another 2,000 lines find wrong types and explain syntax errors.</td></tr>
                 <tr><td><strong>Virtual machine</strong></td><td>About 1,800 lines. Runs bytecode for the prompt, for <code>--vm</code>, and on systems without a machine-code backend.</td></tr>
                 <tr><td><strong>Backends</strong></td><td>Three of them: machine code (about 14,800 lines, for x86-64 and 64-bit ARM, which can also write the kernel of an operating system), C (about 4,300 lines) and JavaScript (about 1,800 lines). Another 3,400 lines work out what a program needs and what each variable can hold, to keep plain numbers plain.</td></tr>
                 <tr><td><strong>Linker</strong></td><td>None. The machine-code backend lays out the finished ELF, PE (<code>.exe</code>), Mach-O or flat kernel image itself.</td></tr>
-                <tr><td><strong>Runtime</strong></td><td>About 21,900 lines, the same for both processors. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows and macOS through their system libraries. No C library on Linux.</td></tr>
+                <tr><td><strong>Runtime</strong></td><td>About 23,100 lines, the same for both processors. Memory, text, lists, byte lists, numbers, files, sockets, windows, sound and native C FFI, speaking to Linux by direct system calls and to Windows and macOS through their system libraries. No C library on Linux.</td></tr>
                 <tr><td><strong>Standard library</strong></td><td>20 modules under <code>std/</code>, all in OMG: text, lists, dicts, math, paths, files, processes, workers, JSON, CSV, TOML, URLs, regular expressions, SHA-256, heaps, sets, command lines, testing and C libraries.</td></tr>
                 <tr><td><strong>Bootstrapping</strong></td><td>Done. The first compiler was written in Rust and has been retired. Each <code>omg</code> is now built by the one before it.</td></tr>
               </tbody>

@@ -76,7 +76,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/d94cc6ce7369545c0f370c4086bba7f976695c7b"><code>d94cc6c</code></a>.</p>
+          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/e068ab35a4a79fa6b5b3590c11407a49400f6463"><code>e068ab3</code></a>.</p>
         </div>
       </section>
 
@@ -87,6 +87,46 @@
           <h2 class="news-day">29 December 2026</h2>
           <ol class="news">
             <li>
+              <h3>Windows several times as fast on large screens</h3>
+              <p>A window of 3840 × 2160 that changes as a whole shows 50 pictures a second, where it was 7. One of 1920 × 1080 shows 570, where it was 41. A film in full HD with 30 pictures a second now shows all of them on such a large screen; before, it was ten. That was measured on Linux with four processor cores, without a graphics card and without a real screen.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
+            </li>
+            <li>
+              <h3>AV1 films on several cores</h3>
+              <p>The film player decodes AV1 on several cores at once, two and a half to three times as fast on four. When it falls behind it leaves out pictures that no other one needs. The pictures that it shows are still those of the reference decoder, bit for bit.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
+            </li>
+            <li>
+              <h3>Reminders, and work at set times</h3>
+              <p>“Planned tasks” is a window for what should happen later or every day. It shows what <code>cron</code> and <code>at</code> have planned too, and how it went the last time.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
+            </li>
+            <li>
+              <h3>Settings for the whole computer</h3>
+              <p>The firewall, remote login with SSH, the servers that set the clock, and the name of the computer have pages of their own. Programs can be installed for everybody who uses the computer, and a user with no rights at all builds them.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
+            </li>
+            <li>
+              <h3>Programs can give up their rights</h3>
+              <p>After <a href="../learn/#rights"><code>process_confine()</code></a> a program can use only what it has open, and nothing takes that back. That is for programs that read what strangers send. New is also the type <a href="../learn/#types"><code>Bytes</code></a>: with it a loop over the pixels of a picture took 18 ms in place of 34.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
+            </li>
+            <li>
+              <h3>Faster Wi-Fi, and more of what notebooks have</h3>
+              <p>Intel’s Wi-Fi cards do 802.11n, up to 150 Mbit/s in the air. Two fingers also scroll to the sides. Disks behind Intel’s VMD are found, and hubs of USB 3 work at their speed. All of that was tried with imitated devices only.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
+            </li>
+            <li>
+              <h3>Scanners with passwords, and copies</h3>
+              <p>Scanners may ask for a password or speak TLS, and one button copies from the scanner to the printer. The devices were made up by tests; no real one was there.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
+            </li>
+            <li>
+              <h3>All of the help in 19 languages</h3>
+              <p>Every guide and every page of the help can be read in the 18 languages besides English, and so can what the installer, printers and Wi-Fi report. Claude translated it, and nobody who speaks them every day has read it.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
+            </li>
+            <li>
               <h3>A rare way to damage the disk is found and repaired</h3>
               <p>One test run in QEMU had warned that the file system was out of order. While OMG OS started with a wired network card, two parts of the kernel could change the same thing within microseconds. With pauses put in at that place, 8 of 12 starts damaged the disk. With the repair and the same pauses it stays whole. Version 0.2.0 still has this mistake.</p>
               <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/205">#205</a></span>
@@ -95,6 +135,11 @@
               <h3>The installer says what a repair keeps</h3>
               <p>It can put a new system on a disk and leave the files there alone, and now it says so beside the button. The keyboard that you choose while installing is also the one of the first login, and a repaired disk is started first again.</p>
               <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/206">#206</a></span>
+            </li>
+            <li>
+              <h3>Busy terminals, and clocks that are set</h3>
+              <p>Several programs that write much to one terminal could stop the computer after 20 seconds, in every version so far. That is repaired. And programs wait no longer and no shorter when the clock is set, as it is at the start of a computer whose own clock is wrong.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/209">#209</a></span>
             </li>
           </ol>
           <h2 class="news-day">27 December 2026</h2>
