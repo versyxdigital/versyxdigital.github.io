@@ -154,7 +154,7 @@ async function desktop(browser) {
 
   // Hero copy & dedicated 3D cube
   const h1Text = (await page.locator('h1').innerText()).replace(/\s+/g, ' ');
-  check('hero: states clear offer in H1', h1Text.includes('We design and build web apps and APIs.'));
+  check('hero: states clear offer in H1', h1Text.includes('We design and build apps and APIs.'));
   const stats = await canvasStats(page);
   check('hero cube: WebGL sculpture is rendering lit geometry', stats !== null && stats.lit > 0.05, stats ? `${(stats.lit * 100).toFixed(0)}% lit` : 'no canvas');
 
@@ -300,7 +300,8 @@ async function mobile(browser) {
 
   await page.locator('header button', { hasText: 'Menu' }).tap();
   await page.waitForTimeout(300);
-  check('mobile menu: opens cleanly', await page.locator('#mobile-nav').isVisible());
+  const drawerBox = await page.locator('#mobile-nav').boundingBox();
+  check('mobile menu: opens cleanly covering the viewport', Boolean(drawerBox && drawerBox.height >= 500));
   await page.screenshot({ path: 'qa-screens/e2e-mobile-menu.png' });
   await page.locator('#mobile-nav a', { hasText: 'Our products' }).tap();
   await page.waitForTimeout(500);

@@ -27,6 +27,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
+  min-height: 2.75rem;
   flex-shrink: 0;
   white-space: nowrap;
   color: var(--text);
@@ -104,12 +105,13 @@
   display: none;
   align-items: center;
   justify-content: center;
-  min-height: 2.25rem;
-  padding: 0.4rem 0.9rem;
+  min-height: 2.75rem;
+  min-width: 4.5rem;
+  padding: 0.5rem 1rem;
   border-radius: var(--pill-radius);
   border: 1px solid var(--line);
   background: var(--surface);
-  font-size: 0.84375rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--text);
   transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
@@ -126,11 +128,10 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(6, 6, 6, 0.97);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: #060606;
   border-top: 1px solid var(--line);
   z-index: 49;
+  overflow-y: auto;
 }
 
 .drawerInner {

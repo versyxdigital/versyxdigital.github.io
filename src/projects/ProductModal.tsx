@@ -84,12 +84,24 @@ export function ProductModal({
     >
       <div className={styles.panel}>
         <header className={styles.header}>
-          <div className={styles.headerCopy}>
-            <p className={`mono ${styles.kind}`}>{project.kind}</p>
-            <h3 id={`modal-title-${project.id}`} className={styles.title}>
-              {project.name}
-            </h3>
-            <p className={styles.tagline}>{project.tagline}</p>
+          <div className={styles.headerTop}>
+            <div className={styles.headerCopy}>
+              <p className={`mono ${styles.kind}`}>{project.kind}</p>
+              <h3 id={`modal-title-${project.id}`} className={styles.title}>
+                {project.name}
+              </h3>
+              <p className={styles.tagline}>{project.tagline}</p>
+            </div>
+
+            <button
+              ref={closeButtonRef}
+              type="button"
+              className={styles.closeBtn}
+              onClick={onClose}
+              aria-label={`Close ${project.name} overview`}
+            >
+              <CloseIcon />
+            </button>
           </div>
 
           <div className={styles.headerActions}>
@@ -105,15 +117,6 @@ export function ProductModal({
                 <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             ))}
-            <button
-              ref={closeButtonRef}
-              type="button"
-              className={styles.closeBtn}
-              onClick={onClose}
-              aria-label={`Close ${project.name} overview`}
-            >
-              <CloseIcon />
-            </button>
           </div>
         </header>
 
@@ -174,7 +177,9 @@ export function ProductModal({
                         aria-pressed={idx === slideIndex}
                         aria-label={`Screenshot ${idx + 1} of ${images.length}`}
                         onClick={() => setSlideIndex(idx)}
-                      />
+                      >
+                        <span className={styles.dotBar} aria-hidden="true" />
+                      </button>
                     ))}
                   </div>
                 )}
@@ -206,7 +211,10 @@ export function ProductModal({
                 <p className={`mono ${styles.archLabel}`}>Architecture</p>
                 <p className={styles.archCaption}>{project.diagram.caption}</p>
               </div>
-              <p className={`mono ${styles.archHint}`}>Select a stage to inspect</p>
+              <p className={`mono ${styles.archHint}`}>
+                <span className={styles.archHintDesktop}>Select a stage to inspect</span>
+                <span className={styles.archHintMobile}>Scroll diagram · tap a stage</span>
+              </p>
             </div>
 
             <div className={styles.diagramScroll}>

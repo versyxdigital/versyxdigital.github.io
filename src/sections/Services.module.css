@@ -93,11 +93,16 @@
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
+    gap: 1.85rem;
   }
 
   .lead {
     position: static;
+  }
+
+  .row:first-child {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
   }
 
   .row::before {
@@ -106,8 +111,21 @@
 }
 
 @media (max-width: 560px) {
+  .row {
+    padding-block: 1.35rem;
+  }
+
+  .row:first-child {
+    padding-top: 1.35rem;
+  }
+
   .rowHeader {
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.2rem;
+  }
+
+  .rowBody {
+    margin-top: 0.6rem;
+    font-size: 0.96875rem;
   }
 }

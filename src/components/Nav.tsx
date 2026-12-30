@@ -114,54 +114,56 @@ export function Nav() {
   };
 
   return (
-    <header ref={headerRef} className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
-      <div className={`container ${styles.inner}`}>
-        <a
-          href="#top"
-          className={styles.brand}
-          onClick={handleClearActive}
-          aria-label={`${profile.name}, back to top`}
-        >
-          <VersyxMark size={28} />
-          <span className={styles.brandName}>{profile.name}</span>
-        </a>
-
-        <div className={styles.right}>
-          <nav className={styles.nav} aria-label="Primary">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeId === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className={`${styles.link} ${isActive ? styles.isActive : ''}`}
-                  aria-current={isActive ? 'location' : undefined}
-                  onClick={() => handleNavClick(item.id)}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
-
-          <a href="#contact" className={`btn-primary ${styles.cta}`} onClick={handleClearActive}>
-            Start a project
+    <>
+      <header ref={headerRef} className={`${styles.header} ${scrolled ? styles.headerScrolled : ''}`}>
+        <div className={`container ${styles.inner}`}>
+          <a
+            href="#top"
+            className={styles.brand}
+            onClick={handleClearActive}
+            aria-label={`${profile.name}, back to top`}
+          >
+            <VersyxMark size={28} />
+            <span className={styles.brandName}>{profile.name}</span>
           </a>
 
-          <button
-            type="button"
-            className={styles.menuButton}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            {menuOpen ? 'Close' : 'Menu'}
-          </button>
+          <div className={styles.right}>
+            <nav className={styles.nav} aria-label="Primary">
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeId === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    className={`${styles.link} ${isActive ? styles.isActive : ''}`}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={() => handleNavClick(item.id)}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+            </nav>
+
+            <a href="#contact" className={`btn-primary ${styles.cta}`} onClick={handleClearActive}>
+              Start a project
+            </a>
+
+            <button
+              type="button"
+              className={styles.menuButton}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              {menuOpen ? 'Close' : 'Menu'}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
       {menuOpen && (
-        <div id="mobile-nav" className={styles.drawer} role="dialog" aria-label="Site navigation">
+        <div id="mobile-nav" className={styles.drawer} role="dialog" aria-modal="true" aria-label="Site navigation">
           <div className={`container ${styles.drawerInner}`}>
             <nav className={styles.drawerNav} aria-label="Mobile navigation">
               {NAV_ITEMS.map((item, idx) => {
@@ -186,6 +188,6 @@ export function Nav() {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
