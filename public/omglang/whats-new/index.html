@@ -79,7 +79,7 @@
             <a href="https://github.com/sentrychris/omglang/blob/main/CHANGELOG.md">changelog</a> has the rest. Everything
             about OMG OS was seen in QEMU, an emulated PC, unless it says otherwise.
           </p>
-          <p class="as-of">State of the main version on 29 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/92fe93295"><code>92fe932</code></a>.</p>
+          <p class="as-of">State of the main version on 30 December 2026, commit <a href="https://github.com/sentrychris/omglang/commit/96a466c9a"><code>96a466c</code></a>.</p>
         </div>
       </section>
 
@@ -91,12 +91,17 @@
           <ol class="news">
             <li>
               <h3>Version 0.3.0</h3>
-              <p>OMG for <a href="../#install">Linux, Windows, Linux on ARM and Macs with an Apple processor</a>, the extension for VS Code, and <a href="../os/">OMG OS</a> as a disk image for QEMU and VirtualBox. New in the language: a type <code>Bytes</code>, which makes loops over bytes faster, errors of the kind <code>ValueError</code> for malformed JSON, CSV and regular expressions, and, except on Windows, programs that give up their rights or share memory. If you use OMG OS 0.2.0, take this version: the older one can, in rare cases, damage its disk while it starts. What stands below with #211 came after it.</p>
+              <p>OMG for <a href="../#install">Linux, Windows, Linux on ARM and Macs with an Apple processor</a>, the extension for VS Code, and <a href="../os/">OMG OS</a> as a disk image for QEMU and VirtualBox. New in the language: a type <code>Bytes</code>, which makes loops over bytes faster, errors of the kind <code>ValueError</code> for malformed JSON, CSV and regular expressions, and, except on Windows, programs that give up their rights or share memory. If you use OMG OS 0.2.0, take this version: the older one can, in rare cases, damage its disk while it starts. What stands below with #211, #212 and #213 came after it.</p>
               <span class="news-ref"><a href="https://github.com/sentrychris/omglang/releases/tag/v0.3.0">v0.3.0</a></span>
             </li>
             <li>
               <h3>OMG beside seven other languages</h3>
               <p>Thirteen small programs in OMG, C, Rust, Go, Java, JavaScript, Python and Ruby, <a href="../speed/">measured on one machine</a>, with all the figures and all the sources, also where OMG is the slower one.</p>
+            </li>
+            <li>
+              <h3>Help with OMG in any editor</h3>
+              <p><a href="https://github.com/sentrychris/omglang/tree/main/tools/lsp"><code>omg-lsp</code></a> is a language server, written in OMG. Editors that speak that protocol show mistakes while you type, complete names, explain them, find where they are used, rename them and lay out the source. It was tried in Neovim and Emacs; the guide has the lines for Vim, Helix and others too.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/213">#213</a></span>
             </li>
             <li>
               <h3>Programs on this site can ask you something</h3>
@@ -108,8 +113,23 @@
             </li>
             <li>
               <h3>The project tried to break in itself</h3>
-              <p>What it found first and what matters most is repaired in version 0.3.0: in the browser, SSH, Wi-Fi, <code>git</code> and the kernel. Most of it was so in 0.2.0 too. More was found, and its repairs come with the next version. Nobody outside the project has looked yet.</p>
-              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/210">#210</a></span>
+              <p>What it found first and what matters most is repaired in version 0.3.0: in the browser, SSH, Wi-Fi, <code>git</code> and the kernel. Most of it was so in 0.2.0 too. About 40 more repairs, each with a test, came after 0.3.0. Nobody outside the project has looked yet.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/210">#210</a> <a href="https://github.com/sentrychris/omglang/pull/213">#213</a></span>
+            </li>
+            <li>
+              <h3>A mail program</h3>
+              <p><code>omg-mail</code> has a window, and <code>mail</code> is for the terminal. It works without a connection and catches up later, and it signs and encrypts mails with certificates or keys of OpenPGP. It was tried with Dovecot, Postfix and made-up servers, never with an account of a real provider. Outlook.com lets it in not at all yet. Nobody outside the project has checked the encryption.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/212">#212</a> <a href="https://github.com/sentrychris/omglang/pull/213">#213</a></span>
+            </li>
+            <li>
+              <h3>Pages inside of pages, and drawing</h3>
+              <p>The web browser shows pages in frames, each in a process of its own without rights, so neither sees what is typed into the other. And pages can draw on a <code>&lt;canvas&gt;</code>: in 275 drawings made up at random, about 0.2% of the pixels looked different from Chromium's.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/212">#212</a></span>
+            </li>
+            <li>
+              <h3>Disks of Linux, microphones and webcams</h3>
+              <p>OMG OS can change files on disks with ext4, checks the disk that it runs from while it is in use, records sound, and has a window for webcams, with a sign in the bar while a program records or looks. Disks, cameras and microphones were all imitated ones: nobody has tried any of it with a real one.</p>
+              <span class="news-ref"><a href="https://github.com/sentrychris/omglang/pull/212">#212</a> <a href="https://github.com/sentrychris/omglang/pull/213">#213</a></span>
             </li>
             <li>
               <h3>A web page has no rights</h3>

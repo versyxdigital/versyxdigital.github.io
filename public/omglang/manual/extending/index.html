@@ -412,6 +412,11 @@ list of builtin names. <code>npm test</code> in <code>vscode/</code> says what i
 step: it compares the builtin list with <code>cc_builtins</code>, runs every
 documented example, and checks that broken programs get the same first
 syntax error from the language server as from <code>omg --compile</code>.</p>
+<p>The language server for all other editors, <a href="https://github.com/sentrychris/omglang/blob/main/tools/lsp/README.md"><code>tools/lsp</code></a>,
+is written in OMG and has a lexer and a tree of its own, which keep the exact place
+of everything (<code>lexer.omg</code>, <code>tree.omg</code>). <code>tests/run.sh lsp</code> says what is out of
+step there. Its words about builtins and keywords are made from the ones of
+the extension: <code>node tools/lsp/make_words.mjs</code>.</p>
 <h3 id="step-e-—-verify">Step E — Verify<a class="anchor" href="#step-e-—-verify" aria-hidden="true" tabindex="-1">#</a></h3>
 <pre class="code">scripts/build.sh
 tests/run.sh</pre>

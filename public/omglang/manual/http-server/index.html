@@ -410,6 +410,8 @@ minute, is dropped instead of holding a place for ever.</p>
 <p>The access log is one line a request, in the Common Log Format with the
 time taken added:</p>
 <pre class="code">127.0.0.1 - - [13/Nov/2026:02:46:38 +0000] &quot;GET /hello/world HTTP/1.1&quot; 200 13 0ms</pre>
+<p>Control characters in a line are written as <code>\x0A</code>, because what a client
+has sent may be in it.</p>
 <p><code>app.stats()</code> gives <code>{connections, accepted, requests, draining}</code>.</p>
 <h2 id="stopping">Stopping<a class="anchor" href="#stopping" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Ctrl-C, or SIGTERM from a process manager, starts a clean stop: the
