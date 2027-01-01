@@ -3500,9 +3500,34 @@ button[aria-expanded="true"] .rm-plus-icon {
 }
 
 @media (max-width: 720px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
   .header-actions .icon-link,
   .header-actions .version-pill {
     display: none;
+  }
+
+  .header-actions .lang-trigger {
+    height: 36px;
+    padding: 0 9px;
+  }
+
+  .header-actions .lang-menu {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: calc(100dvh - 84px);
   }
 
   .header-actions .btn-primary span {
@@ -3510,7 +3535,91 @@ button[aria-expanded="true"] .rm-plus-icon {
   }
 
   .header-actions .btn-primary {
-    padding: 6px 10px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .mobile-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mobile-nav-actions {
+    flex-direction: column;
+  }
+
+  .mobile-nav-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-eyebrow {
+    gap: 6px 8px;
+  }
+
+  .hero-actions-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .hero-cta .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-badges {
+    justify-content: flex-start;
+  }
+
+  .featured-badge img {
+    width: 204px;
+  }
+
+  .download-primary-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .download-primary-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bench-card {
+    padding: 20px;
+  }
+
+  .bench-card-head {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .artifact-card {
+    padding: 20px;
+  }
+
+  .rm-latest-actions {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .footer-links {
+    gap: 12px 16px;
   }
 
   .proof-strip,
@@ -3616,7 +3725,9 @@ button[aria-expanded="true"] .rm-plus-icon {
   }
 
   .proof-cell,
-  .security-flow li {
+  .proof-cell + .proof-cell,
+  .security-flow li,
+  .security-flow li + li {
     border-right: 0;
     padding-left: 0;
     padding-right: 0;

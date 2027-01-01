@@ -53,9 +53,9 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.3.0-r1" />
-  <script src="./i18n.js?v=0.3.0-r1" defer></script>
-  <script src="./app.js?v=0.3.0-r1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.3.0-r2" />
+  <script src="./i18n.js?v=0.3.0-r2" defer></script>
+  <script src="./app.js?v=0.3.0-r2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="page.t001">Skip to content</a>
@@ -458,7 +458,7 @@
           <div class="proof-cell">
             <dt class="mono" data-i18n="hero.t035">STARTUP</dt>
             <dd>
-              <strong class="mono tabular">0.30 s</strong>
+              <strong class="mono tabular">0.29 s</strong>
               <span data-i18n="hero.t036">Opens straight to your PCs</span>
             </dd>
           </div>
@@ -1139,7 +1139,7 @@
         <div class="sec-header">
           <div class="sec-header-top">
             <h2 data-i18n="benchmarks.heading">Light enough to forget it’s running</h2>
-            <span class="bench-env mono" data-i18n="benchmarks.t008">Windows 11 · 1080p LAN · v0.1.34</span>
+            <span class="bench-env mono" data-i18n="benchmarks.t008">Windows 11 · 1080p LAN · v0.3.0</span>
           </div>
           <p class="sec-lead" data-i18n="benchmarks.t004">
             Opens in a fraction of a second, stays tiny in memory, and idles at 0% CPU.
@@ -1154,16 +1154,16 @@
                 <h3 data-i18n="benchmarks.t009">Cold App Startup</h3>
                 <p data-i18n="benchmarks.t010">Double-click to ready window</p>
               </div>
-              <span class="bench-delta mono" data-i18n="benchmarks.t011">8.8× faster</span>
+              <span class="bench-delta mono" data-i18n="benchmarks.t011">8.9× faster</span>
             </div>
             <div class="bench-bars">
               <div class="bar-row is-primary">
                 <div class="bar-meta">
                   <span>VersyxDesk</span>
-                  <strong class="mono tabular">0.30 s</strong>
+                  <strong class="mono tabular">0.29 s</strong>
                 </div>
                 <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 11.4%;"></div>
+                  <div class="bar-fill" style="--pct: 11.2%;"></div>
                 </div>
               </div>
               <div class="bar-row">
@@ -1185,16 +1185,16 @@
                 <h3 data-i18n="benchmarks.t014">Host Memory at Idle</h3>
                 <p data-i18n="benchmarks.t015">Waiting in your Windows tray</p>
               </div>
-              <span class="bench-delta mono" data-i18n="benchmarks.t016">15.1× lighter</span>
+              <span class="bench-delta mono" data-i18n="benchmarks.t016">Up to 59× lighter</span>
             </div>
             <div class="bench-bars">
               <div class="bar-row is-primary">
                 <div class="bar-meta">
                   <span data-i18n="benchmarks.t017">VersyxDesk Host</span>
-                  <strong class="mono tabular">18.5 MB</strong>
+                  <strong class="mono tabular">4.7 MB</strong>
                 </div>
                 <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 6.6%;"></div>
+                  <div class="bar-fill" style="--pct: 2%;"></div>
                 </div>
               </div>
               <div class="bar-row">
@@ -1207,7 +1207,7 @@
                 </div>
               </div>
             </div>
-            <p class="bench-note" data-i18n="benchmarks.t019">18.5 MB in tray, or 2.9 MB headless.</p>
+            <p class="bench-note" data-i18n="benchmarks.t019">4.7 MB headless (2.7 MB service), or ~76 MB with tray card open.</p>
           </article>
 
           <article class="bench-card">
@@ -1297,7 +1297,7 @@
                   <thead>
                     <tr>
                       <th scope="col" data-i18n="benchmarks.t033">Metric</th>
-                      <th scope="col" data-i18n="benchmarks.t034">VersyxDesk v0.1.34</th>
+                      <th scope="col" data-i18n="benchmarks.t034">VersyxDesk v0.3.0</th>
                       <th scope="col" data-i18n="benchmarks.t035">Browser / Web-Gateway Tools</th>
                       <th scope="col" data-i18n="benchmarks.t036">Legacy VNC Setups</th>
                     </tr>
@@ -1305,13 +1305,13 @@
                   <tbody>
                     <tr>
                       <td data-i18n="benchmarks.t037">Cold launch time</td>
-                      <td class="mono tabular is-good" data-i18n="benchmarks.t038">~0.30 s</td>
+                      <td class="mono tabular is-good" data-i18n="benchmarks.t038">~0.29 s</td>
                       <td class="mono tabular">2.4 – 4.5 s</td>
                       <td class="mono tabular">0.6 – 1.2 s</td>
                     </tr>
                     <tr>
                       <td data-i18n="benchmarks.t039">Idle host RAM footprint</td>
-                      <td class="mono tabular is-good" data-i18n="benchmarks.t040">18.5 MB (2.9 MB headless)</td>
+                      <td class="mono tabular is-good" data-i18n="benchmarks.t040">4.7 MB headless (~76 MB tray UI)</td>
                       <td class="mono tabular">180 – 420 MB</td>
                       <td class="mono tabular">35 – 90 MB</td>
                     </tr>
@@ -1350,8 +1350,8 @@
               </div>
 
               <p class="section-footnote" data-i18n="benchmarks.t057">
-                Measured on Windows 11 (1920×1080, gigabit LAN) with VersyxDesk v0.1.34 builds
-                (295.4 ms median cold launch; 18.5 MB tray / 2.9 MB headless RAM; 0.0% idle CPU).
+                Measured on Windows 11 (1920×1080, gigabit LAN) with VersyxDesk v0.3.0 builds
+                (293 ms median cold launch; 4.7 MB headless / 2.7 MB service / ~76 MB tray card RAM; 0.0% idle CPU).
               </p>
             </div>
           </div>
