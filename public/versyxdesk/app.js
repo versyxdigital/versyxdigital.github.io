@@ -169,62 +169,7 @@
     computeActiveSection();
   }
 
-  // 2. Hero interactive workbench tour tabs
-  const tourTabs = Array.from(document.querySelectorAll("[data-tour-tab]"));
-  const tourImg = document.querySelector("[data-tour-img]");
-  const tourLabel = document.querySelector("[data-tour-label]");
-  const tourCaption = document.querySelector("[data-tour-caption]");
-  let activeTourData = null;
-
-  if (tourTabs.length && tourImg && tourLabel && tourCaption) {
-    let currentTourTab = tourTabs[0];
-
-    const applyTab = (tab, animate) => {
-      currentTourTab = tab;
-      tourTabs.forEach((btn) => {
-        const isCurrent = btn === tab;
-        btn.classList.toggle("is-active", isCurrent);
-        btn.setAttribute("aria-selected", String(isCurrent));
-      });
-
-      const nextSrc = tab.dataset.img || "";
-      const nextAlt = tab.dataset.alt || "";
-      const nextLabel = tab.dataset.label || "";
-      const nextCaption = tab.dataset.caption || "";
-      activeTourData = {
-        src: nextSrc,
-        alt: nextAlt,
-        title: nextLabel,
-        caption: nextCaption,
-      };
-
-      if (animate && tourImg.getAttribute("src") !== nextSrc) {
-        tourImg.classList.add("is-swapping");
-        const finish = () => {
-          tourImg.classList.remove("is-swapping");
-        };
-        tourImg.addEventListener("load", finish, { once: true });
-        tourImg.addEventListener("error", finish, { once: true });
-      }
-
-      tourImg.src = nextSrc;
-      tourImg.alt = nextAlt;
-      tourLabel.textContent = nextLabel;
-      tourCaption.textContent = nextCaption;
-    };
-
-    applyTab(tourTabs[0], false);
-
-    tourTabs.forEach((tab) => {
-      tab.addEventListener("click", () => applyTab(tab, true));
-    });
-
-    window.addEventListener("versyxdesk:langchange", () => {
-      if (currentTourTab) applyTab(currentTourTab, false);
-    });
-  }
-
-  // 3. Benchmark gentle scroll reveal
+  // 2. Benchmark gentle scroll reveal
   const benchGrid = document.querySelector('[data-bench-panel="charts"]');
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (benchGrid && !prefersReduced && "IntersectionObserver" in window) {
@@ -312,7 +257,7 @@
     });
   }
 
-  // 4. Fullscreen Lightbox for all screenshots (gallery + hero tour + host card)
+  // 4. Fullscreen Lightbox for all screenshots (features, AI co-pilot, host card)
   const lightbox = document.getElementById("lightbox");
   const lbImg = document.querySelector("[data-lightbox-img]");
   const lbTitle = document.querySelector("[data-lightbox-title]");
@@ -337,15 +282,6 @@
         slides.push(item);
       }
     };
-
-    tourTabs.forEach((tab) => {
-      registerSlide({
-        src: tab.dataset.img || "",
-        alt: tab.dataset.alt || "",
-        title: tab.dataset.label || "",
-        caption: tab.dataset.caption || "",
-      });
-    });
 
     rawTriggers.forEach((btn) => {
       const imgEl = btn.querySelector("img");
@@ -400,14 +336,6 @@
       lastFocused.focus();
     }
   };
-
-  document.querySelectorAll("[data-tour-zoom]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (activeTourData) {
-        openLightbox(activeTourData.src, btn);
-      }
-    });
-  });
 
   rawTriggers.forEach((btn) => {
     btn.addEventListener("click", () => {

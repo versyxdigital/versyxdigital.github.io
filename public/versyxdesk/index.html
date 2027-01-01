@@ -16,7 +16,6 @@
   <link rel="apple-touch-icon" href="./assets/brand/versyxdesk-logo.png" />
   <link rel="preload" href="./assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="./assets/screenshots/workbench-live.png" as="image" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://versyx.digital/versyxdesk/" />
   <meta property="og:title" content="VersyxDesk — Remote desktop, built for humans and AI." />
@@ -54,9 +53,9 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.2.0-r3" />
-  <script src="./i18n.js?v=0.2.0-r3" defer></script>
-  <script src="./app.js?v=0.2.0-r3" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.2.0-r4" />
+  <script src="./i18n.js?v=0.2.0-r4" defer></script>
+  <script src="./app.js?v=0.2.0-r4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="page.t001">Skip to content</a>
@@ -273,7 +272,6 @@
         <a href="#host-companion" data-i18n="nav.t005">Host App</a>
         <a href="#benchmarks" data-i18n="nav.t006">Performance</a>
         <a href="#security" data-i18n="nav.t007">Security</a>
-        <a href="#screenshots" data-i18n="nav.t008">Gallery</a>
         <a href="#roadmap" data-i18n="nav.t009">Roadmap</a>
         <a href="#guides" data-i18n="nav.t010">Help Guides</a>
       </nav>
@@ -348,7 +346,6 @@
         <a href="#host-companion" data-i18n="nav.t005">Host App</a>
         <a href="#benchmarks" data-i18n="nav.t006">Performance</a>
         <a href="#security" data-i18n="nav.t007">Security</a>
-        <a href="#screenshots" data-i18n="nav.t008">Gallery</a>
         <a href="#roadmap" data-i18n="nav.t009">Roadmap</a>
         <a href="#guides" data-i18n="nav.t010">Help Guides</a>
         <div class="mobile-lang-block" data-mobile-lang>
@@ -449,124 +446,6 @@
           </p>
         </div>
 
-        <!-- Interactive Hero Workbench Showcase -->
-        <div class="hero-stage" data-tour>
-          <div class="stage-bar">
-            <div class="stage-tabs" role="tablist" aria-label="VersyxDesk interactive product views" data-i18n-attr="aria-label:hero.t010">
-              <button
-                class="stage-tab is-active"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                data-tour-tab
-                data-img="./assets/screenshots/workbench-live.png"
-                data-alt="VersyxDesk live remote desktop workbench showing the remote Windows desktop beside the threaded AI co-pilot conversation view."
-                data-label="Live Workbench"
-                data-caption="Control your remote desktop at 60 FPS with AI chats and tools right beside your screen."
-                data-i18n="hero.t014"
-                data-i18n-attr="data-label:hero.t011,data-caption:hero.t012,data-alt:hero.t013"
-              >
-                Live Workbench
-              </button>
-              <button
-                class="stage-tab"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-tour-tab
-                data-img="./assets/screenshots/mission-control.png"
-                data-alt="VersyxDesk Mission Control home screen showing saved Windows PCs, the built-in Windows 11 Sandbox, and the AI sidebar."
-                data-label="Mission Control"
-                data-caption="Connect to saved Windows PCs over Versyx Native, RDP, or VNC, or open the built-in Sandbox."
-                data-i18n="hero.t018"
-                data-i18n-attr="data-label:hero.t015,data-caption:hero.t016,data-alt:hero.t017"
-              >
-                Mission Control
-              </button>
-              <button
-                class="stage-tab"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-tour-tab
-                data-img="./assets/screenshots/ai-chat-mermaid.png"
-                data-alt="VersyxDesk AI Co-Pilot conversation thread showing an inline flowchart diagram, execution summary, and four-tab sidebar navigation."
-                data-label="AI Co-Pilot"
-                data-caption="Keep each task in its own thread with inline diagrams and clickable step summaries."
-                data-i18n="nav.t004"
-                data-i18n-attr="data-label:hero.t019,data-caption:hero.t020,data-alt:hero.t021"
-              >
-                AI Co-Pilot
-              </button>
-              <button
-                class="stage-tab"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-tour-tab
-                data-img="./assets/screenshots/grid-color-picker.png"
-                data-alt="VersyxDesk coordinate grid overlay enabled over a Windows desktop with the interactive colour picker open."
-                data-label="Coordinate Grid"
-                data-caption="Overlay a live coordinate grid and tune its colour for light or dark apps."
-                data-i18n="hero.t025"
-                data-i18n-attr="data-label:hero.t022,data-caption:hero.t023,data-alt:hero.t024"
-              >
-                Coordinate Grid
-              </button>
-              <button
-                class="stage-tab"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                data-tour-tab
-                data-img="./assets/screenshots/dvr-replay.png"
-                data-alt="VersyxDesk Session DVR tab showing saved snapshots, export choices for WebP, GIF, MP4, and Markdown, and timeline playback."
-                data-label="Session DVR"
-                data-caption="Scrub through recent snapshots and export WebP, GIF, MP4, or Markdown replays."
-                data-i18n="hero.t029"
-                data-i18n-attr="data-label:hero.t026,data-caption:hero.t027,data-alt:hero.t028"
-              >
-                Session DVR
-              </button>
-            </div>
-
-            <button
-              class="stage-zoom mono"
-              type="button"
-              data-tour-zoom
-              aria-label="Open full-size screenshot preview"
-              data-i18n-attr="aria-label:hero.t030"
-            >
-              <svg class="icon" aria-hidden="true"><use href="#ic-expand" /></svg>
-              <span data-i18n="hero.t031">Inspect</span>
-            </button>
-          </div>
-
-          <figure class="stage-frame">
-            <button
-              class="stage-frame-btn"
-              type="button"
-              data-tour-zoom
-              aria-label="Zoom screenshot"
-              data-i18n-attr="aria-label:hero.t032"
-            >
-              <img
-                src="./assets/screenshots/workbench-live.png"
-                alt="VersyxDesk live remote desktop workbench showing the remote Windows desktop beside the threaded AI co-pilot conversation view."
-                width="1540"
-                height="940"
-                data-tour-img
-              />
-            </button>
-            <figcaption class="stage-caption">
-              <strong data-tour-label>Live Workbench</strong>
-              <span data-tour-caption>
-                Control your remote desktop at 60 FPS with AI chats and tools right beside your screen.
-              </span>
-            </figcaption>
-          </figure>
-        </div>
-
         <!-- Quiet At-a-Glance Highlights -->
         <dl class="proof-strip">
           <div class="proof-cell">
@@ -602,7 +481,7 @@
     </section>
 
     <!-- 01 / Features -->
-    <section class="section" id="features">
+    <section class="section section-alt" id="features">
       <div class="container">
         <div class="section-rule mono">
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>01</span>
@@ -859,7 +738,7 @@
     </section>
 
     <!-- 02 / AI Co-Pilot -->
-    <section class="section section-alt" id="ai-copilot">
+    <section class="section" id="ai-copilot">
       <div class="container">
         <div class="section-rule mono">
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>02</span>
@@ -1097,7 +976,7 @@
     </section>
 
     <!-- 03 / Host App -->
-    <section class="section" id="host-companion">
+    <section class="section section-alt" id="host-companion">
       <div class="container">
         <div class="section-rule mono">
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>03</span>
@@ -1248,7 +1127,7 @@
     </section>
 
     <!-- 04 / Performance -->
-    <section class="section section-alt" id="benchmarks">
+    <section class="section" id="benchmarks">
       <div class="container">
         <div class="section-rule mono">
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>04</span>
@@ -1481,7 +1360,7 @@
     </section>
 
     <!-- 05 / Security -->
-    <section class="section" id="security">
+    <section class="section section-alt" id="security">
       <div class="container">
         <div class="section-rule mono">
           <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>05</span>
@@ -1610,237 +1489,11 @@
       </div>
     </section>
 
-    <!-- 06 / Visual Gallery -->
-    <section class="section section-alt" id="screenshots">
-      <div class="container">
-        <div class="section-rule mono">
-          <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>06</span>
-          <span class="rule-sep" aria-hidden="true">/</span>
-          <span class="rule-label" data-i18n="screenshots.t001">GALLERY</span>
-          <span class="rule-ticks" aria-hidden="true"></span>
-        </div>
-
-        <div class="sec-header">
-          <div class="sec-header-top">
-            <h2 data-i18n="screenshots.heading">Inside the workspace</h2>
-          </div>
-          <p class="sec-lead" data-i18n="screenshots.t004">
-            A calm monochrome interface. Click any screen to inspect full size.
-          </p>
-        </div>
-
-        <div class="gallery-grid">
-          <figure class="shot-card gallery-lead">
-            <button
-              class="shot-trigger"
-              type="button"
-              data-lightbox-trigger
-              data-img="./assets/screenshots/workbench-live.png"
-              data-title="Live Workbench &amp; Threaded AI Chat"
-              data-caption="Work at 60 FPS beside organised conversation threads with quoted replies, clickable step summaries, and four dedicated Agent views."
-              data-i18n-attr="data-caption:screenshots.t005,data-title:screenshots.t006"
-            >
-              <img
-                src="./assets/screenshots/workbench-live.png"
-                alt="VersyxDesk live remote desktop workbench with a threaded AI co-pilot conversation, quoted reply, and four-tab sidebar navigation."
-                loading="lazy"
-                width="1540"
-                height="940"
-                data-i18n-attr="alt:screenshots.t007"
-              />
-              <span class="shot-expand-badge mono">
-                <svg class="icon" aria-hidden="true"><use href="#ic-expand" /></svg>
-                <span data-i18n="screenshots.t008">Inspect</span>
-              </span>
-            </button>
-            <figcaption>
-              <strong data-i18n="screenshots.t009">Live Workbench</strong>
-              <span data-i18n="screenshots.t010">60 FPS remote screen alongside threaded AI conversations and controls.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="shot-card">
-            <button
-              class="shot-trigger"
-              type="button"
-              data-lightbox-trigger
-              data-img="./assets/screenshots/mission-control.png"
-              data-title="Mission Control Launcher"
-              data-caption="Organise your saved Windows PCs across Versyx Native, RDP, and VNC, or open the built-in Windows 11 Sandbox in one click."
-              data-i18n-attr="data-caption:screenshots.t011,data-title:screenshots.t012"
-            >
-              <img
-                src="./assets/screenshots/mission-control.png"
-                alt="VersyxDesk Mission Control home screen showing saved PCs and the built-in Sandbox."
-                loading="lazy"
-                width="1540"
-                height="940"
-                data-i18n-attr="alt:screenshots.t013"
-              />
-              <span class="shot-expand-badge mono">
-                <svg class="icon" aria-hidden="true"><use href="#ic-expand" /></svg>
-                <span data-i18n="screenshots.t008">Inspect</span>
-              </span>
-            </button>
-            <figcaption>
-              <strong data-i18n="screenshots.t014">Mission Control</strong>
-              <span data-i18n="screenshots.t015">Saved Windows PCs, connection modes, and one-click Sandbox.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="shot-card">
-            <button
-              class="shot-trigger"
-              type="button"
-              data-lightbox-trigger
-              data-img="./assets/screenshots/grid-color-picker.png"
-              data-title="Coordinate Grid &amp; Colour Picker"
-              data-caption="Turn on the coordinate grid and adjust its colour live with the spectrum picker or contrast presets."
-              data-i18n-attr="data-caption:screenshots.t016,data-title:hero.t022"
-            >
-              <img
-                src="./assets/screenshots/grid-color-picker.png"
-                alt="VersyxDesk live coordinate grid overlay with the interactive colour picker open."
-                loading="lazy"
-                width="1540"
-                height="940"
-                data-i18n-attr="alt:screenshots.t017"
-              />
-              <span class="shot-expand-badge mono">
-                <svg class="icon" aria-hidden="true"><use href="#ic-expand" /></svg>
-                <span data-i18n="screenshots.t008">Inspect</span>
-              </span>
-            </button>
-            <figcaption>
-              <strong data-i18n="screenshots.t018">Grid &amp; Colour Picker</strong>
-              <span data-i18n="screenshots.t019">Live coordinate overlay with quick contrast adjustments.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="shot-card">
-            <button
-              class="shot-trigger"
-              type="button"
-              data-lightbox-trigger
-              data-img="./assets/screenshots/ai-chat-mermaid.png"
-              data-title="AI Co-Pilot — Diagrams Inside Threads"
-              data-caption="Read inline flowcharts, tables, and clickable step summaries inside any task thread, and press Ctrl+Enter to send."
-              data-i18n-attr="data-caption:screenshots.t020,data-title:screenshots.t021"
-            >
-              <img
-                src="./assets/screenshots/ai-chat-mermaid.png"
-                alt="VersyxDesk AI Co-Pilot thread showing a rendered flowchart diagram, execution summary, and four-tab navigation."
-                loading="lazy"
-                width="1540"
-                height="940"
-                data-i18n-attr="alt:screenshots.t022"
-              />
-              <span class="shot-expand-badge mono">
-                <svg class="icon" aria-hidden="true"><use href="#ic-expand" /></svg>
-                <span data-i18n="screenshots.t008">Inspect</span>
-              </span>
-            </button>
-            <figcaption>
-              <strong data-i18n="screenshots.t023">AI Threads &amp; Flowcharts</strong>
-              <span data-i18n="screenshots.t024">Inline diagrams, clickable step summaries, and keyboard-first replies.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="shot-card">
-            <button
-              class="shot-trigger"
-              type="button"
-              data-lightbox-trigger
-              data-img="./assets/screenshots/dvr-replay.png"
-              data-title="Session DVR Timeline &amp; Replay Export"
-              data-caption="Scrub through saved session snapshots with click highlights, crop to any screen area, and export as Animated WebP, GIF, MP4, or Markdown."
-              data-i18n-attr="data-caption:screenshots.t025,data-title:screenshots.t026"
-            >
-              <img
-                src="./assets/screenshots/dvr-replay.png"
-                alt="VersyxDesk Session DVR tab with export options for WebP, GIF, MP4, and Markdown alongside timeline playback."
-                loading="lazy"
-                width="1540"
-                height="940"
-                data-i18n-attr="alt:screenshots.t027"
-              />
-              <span class="shot-expand-badge mono">
-                <svg class="icon" aria-hidden="true"><use href="#ic-expand" /></svg>
-                <span data-i18n="screenshots.t008">Inspect</span>
-              </span>
-            </button>
-            <figcaption>
-              <strong data-i18n="screenshots.t028">Session DVR &amp; Export</strong>
-              <span data-i18n="screenshots.t029">Export WebP, GIF, MP4, or Markdown replays with click markers.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="shot-card">
-            <button
-              class="shot-trigger"
-              type="button"
-              data-lightbox-trigger
-              data-img="./assets/screenshots/controls-guardrails.png"
-              data-title="Screen Zones &amp; AI Guardrails"
-              data-caption="Drag directly on the desktop to draw Saved Regions and Protected No-Click Zones, toggle overlays, and set AI safety rules."
-              data-i18n-attr="data-caption:screenshots.t030,data-title:screenshots.t031"
-            >
-              <img
-                src="./assets/screenshots/controls-guardrails.png"
-                alt="VersyxDesk live screen with translucent Saved Regions, hatched Protected Zones, and the Controls sidebar."
-                loading="lazy"
-                width="1540"
-                height="940"
-                data-i18n-attr="alt:screenshots.t032"
-              />
-              <span class="shot-expand-badge mono">
-                <svg class="icon" aria-hidden="true"><use href="#ic-expand" /></svg>
-                <span data-i18n="screenshots.t008">Inspect</span>
-              </span>
-            </button>
-            <figcaption>
-              <strong data-i18n="screenshots.t033">Screen Zones &amp; Guardrails</strong>
-              <span data-i18n="screenshots.t034">Draw Saved Regions, Protected Zones, and customise controls.</span>
-            </figcaption>
-          </figure>
-
-          <figure class="shot-card">
-            <button
-              class="shot-trigger"
-              type="button"
-              data-lightbox-trigger
-              data-img="./assets/screenshots/providers-setup.png"
-              data-title="Bring Your Own AI"
-              data-caption="Connect Anthropic, OpenAI, Google Gemini, OpenAI-compatible services, local coding CLIs, or offline Ollama models, and choose how many co-agents can work together."
-              data-i18n-attr="data-caption:screenshots.t035,data-title:screenshots.t036"
-            >
-              <img
-                src="./assets/screenshots/providers-setup.png"
-                alt="VersyxDesk Providers tab showing six AI provider options and the multi-agent collaboration slider."
-                loading="lazy"
-                width="1540"
-                height="940"
-                data-i18n-attr="alt:screenshots.t037"
-              />
-              <span class="shot-expand-badge mono">
-                <svg class="icon" aria-hidden="true"><use href="#ic-expand" /></svg>
-                <span data-i18n="screenshots.t008">Inspect</span>
-              </span>
-            </button>
-            <figcaption>
-              <strong data-i18n="screenshots.t038">AI Provider Setup</strong>
-              <span data-i18n="screenshots.t039">Six providers — cloud APIs, ChatGPT sign-in, CLIs, or offline Ollama.</span>
-            </figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- 07 / Product Roadmap -->
+    <!-- 06 / Product Roadmap -->
     <section class="section roadmap-section" id="roadmap">
       <div class="container roadmap-container" data-roadmap>
         <div class="section-rule roadmap-rule mono">
-          <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
+          <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>06</span>
           <span class="rule-sep" aria-hidden="true">/</span>
           <span class="rule-label" data-i18n="roadmap.t001">ROADMAP</span>
           <span class="rule-ticks" aria-hidden="true"></span>
@@ -3219,11 +2872,11 @@
       </div>
     </section>
 
-    <!-- 08 / Help Guides -->
+    <!-- 07 / Help Guides -->
     <section class="section section-alt" id="guides">
       <div class="container">
         <div class="section-rule mono">
-          <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
+          <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>07</span>
           <span class="rule-sep" aria-hidden="true">/</span>
           <span class="rule-label" data-i18n="guides.t001">HELP GUIDES</span>
           <span class="rule-ticks" aria-hidden="true"></span>
@@ -3933,11 +3586,11 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
       </div>
     </section>
 
-    <!-- 09 / Download & Quick Start -->
+    <!-- 08 / Download & Quick Start -->
     <section class="section" id="download">
       <div class="container">
         <div class="section-rule mono">
-          <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>09</span>
+          <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>08</span>
           <span class="rule-sep" aria-hidden="true">/</span>
           <span class="rule-label" data-i18n="download.t001">DOWNLOAD</span>
           <span class="rule-ticks" aria-hidden="true"></span>
@@ -4184,7 +3837,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
     <div class="lightbox-dialog">
       <div class="lightbox-header">
         <div class="lightbox-meta">
-          <span class="lightbox-counter mono" data-lightbox-counter>1 / 8</span>
+          <span class="lightbox-counter mono" data-lightbox-counter>1 / 5</span>
           <h2 id="lightbox-title" data-lightbox-title data-i18n="lightbox.t001">Screenshot preview</h2>
         </div>
         <div class="lightbox-controls">
