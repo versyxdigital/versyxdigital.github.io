@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Technical Benchmarks — VersyxDesk v0.3.1 vs RustDesk 1.5.5</title>
+  <meta
+    name="description"
+    content="Independent external Intel PresentMon and system-footprint benchmarks comparing VersyxDesk v0.3.1 against RustDesk 1.5.5+73 across 1080p60 LAN workloads, including frame pacing, 1% lows, CPU, GPU, memory, bandwidth trade-offs, and raw trial data."
+  />
+  <meta name="author" content="Versyx Digital" />
+  <meta name="theme-color" content="#060606" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="canonical" href="https://versyx.digital/versyxdesk/benchmarks/" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="apple-touch-icon" href="../assets/brand/versyxdesk-logo.png" />
+  <link rel="preload" href="../assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://versyx.digital/versyxdesk/benchmarks/" />
+  <meta property="og:title" content="VersyxDesk v0.3.1 vs RustDesk 1.5.5 — Technical Benchmarks" />
+  <meta
+    property="og:description"
+    content="PresentMon frame pacing, 1% lows, CPU/GPU/memory usage, network bandwidth trade-offs, individual trial results, and open-source reproduction scripts."
+  />
+  <link rel="stylesheet" href="../styles.css?v=0.3.1-r2" />
+  <link rel="stylesheet" href="../legal.css" />
+  <link rel="stylesheet" href="../benchmarks.css?v=0.3.1-r2" />
+</head>
+<body class="legal-page report-page">
+  <a class="skip-link" href="#benchmark-report">Skip to benchmark report</a>
+
+  <div class="ambient-field" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner legal-header-inner">
+      <a class="brand" href="../" aria-label="VersyxDesk home">
+        <img src="../assets/brand/versyx-mark.svg" alt="" width="28" height="28" />
+        <span class="brand-name">VersyxDesk</span>
+      </a>
+
+      <nav class="legal-header-nav" aria-label="Benchmark navigation">
+        <a
+          class="legal-nav-link"
+          href="https://github.com/versyxdigital/versyxdesk-bench"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Harness on GitHub</a>
+        <a class="btn btn-outline btn-sm" href="../#benchmarks">Back to VersyxDesk</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="benchmark-report" class="container legal-main" tabindex="-1">
+    <header class="legal-hero">
+      <div class="section-rule mono">
+        <span class="rule-index"><span class="rule-node" aria-hidden="true"></span>VERSYXDESK</span>
+        <span class="rule-sep" aria-hidden="true">/</span>
+        <span class="rule-label">TECHNICAL BENCHMARK REPORT</span>
+        <span class="rule-ticks" aria-hidden="true"></span>
+      </div>
+
+      <h1>VersyxDesk v0.3.1 vs RustDesk 1.5.5</h1>
+
+      <p class="legal-meta mono">
+        <span>Measured: <time datetime="2027-01-02">2 January 2027</time></span>
+        <span class="legal-meta-sep" aria-hidden="true">·</span>
+        <span>1920×1080 @ 60 Hz Gigabit LAN</span>
+        <span class="legal-meta-sep" aria-hidden="true">·</span>
+        <span>24 recorded trials (3 × 60 s per workload)</span>
+      </p>
+
+      <p class="legal-lead">
+        This report documents how we benchmarked <strong>VersyxDesk v0.3.1</strong> against
+        <strong>RustDesk 1.5.5+73</strong> between two physical Windows 11 machines over a direct
+        gigabit local network using external, black-box telemetry: Intel PresentMon for client
+        swapchain pacing, multi-process Windows PDH counters, <code>nvidia-smi</code> GPU engine
+        metrics, and physical NIC wire throughput.
+      </p>
+
+      <p class="legal-lead">
+        All summary figures below are three-trial medians across four deterministic offline
+        workloads (<code>scroll</code>, <code>motion</code>, <code>scene3d</code>, and
+        <code>idle</code>). Every raw trial result, caveat, and reproduction command is included
+        below so anyone can verify or re-run the suite using
+        <a href="https://github.com/versyxdigital/versyxdesk-bench" target="_blank" rel="noopener noreferrer">versyxdesk-bench</a>.
+      </p>
+
+      <dl class="legal-summary" aria-label="Headline benchmark summary">
+        <div class="legal-summary-item">
+          <dt>Active Presented FPS</dt>
+          <dd><strong>60.3–60.7 FPS</strong> on VersyxDesk vs <strong>30.9–31.0 FPS</strong> on RustDesk — nearly twice the frame rate with 0.00% dropped frames.</dd>
+        </div>
+        <div class="legal-summary-item">
+          <dt>Frame Pacing &amp; 1% Lows</dt>
+          <dd><strong>4.17–4.20 ms</strong> jitter (single 240 Hz VSync tick) and <strong>30.0–43.3 FPS</strong> 1% lows vs <strong>19.3–20.0 FPS</strong> on RustDesk.</dd>
+        </div>
+        <div class="legal-summary-item">
+          <dt>Memory &amp; Idle Efficiency</dt>
+          <dd><strong>254 MB</strong> viewing PC RAM (−39%) and <strong>227 MB</strong> host RAM (−20%); idle drops to <strong>0.06%</strong> client CPU and <strong>0.0%</strong> host NVENC.</dd>
+        </div>
+        <div class="legal-summary-item">
+          <dt>Bandwidth Caveat</dt>
+          <dd>VersyxDesk used <strong>11.5–12.1 Mbps</strong> during active LAN streaming vs <strong>2.4–2.7 Mbps</strong> for RustDesk (~4.7× more active bandwidth).</dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="report-layout">
+      <nav class="legal-toc" aria-label="Report contents">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#caveats">Transparency &amp; caveats</a></li>
+          <li><a href="#configuration">Hardware &amp; app settings</a></li>
+          <li><a href="#frame-pacing">Frame rate, pacing &amp; 1% lows</a></li>
+          <li><a href="#footprint">CPU, GPU &amp; memory usage</a></li>
+          <li><a href="#network">Network consumption</a></li>
+          <li><a href="#progression">v0.3.0 → v0.3.1 progression</a></li>
+          <li><a href="#raw-trials">Individual trial data (24 trials)</a></li>
+          <li><a href="#reproduce">Methodology &amp; reproduction</a></li>
+        </ol>
+      </nav>
+
+      <div class="legal-sections">
+        <!-- 1. Transparency & Caveats -->
+        <section aria-labelledby="caveats">
+          <h2 id="caveats">1. Transparency and caveats</h2>
+          <p>
+            Before looking at the charts and tables, three important caveats apply to this
+            comparison so you can decide accurately how these numbers map to your own setup:
+          </p>
+
+          <div class="report-caveat-box">
+            <h3>Key disclosures</h3>
+            <ul>
+              <li>
+                <strong>Active bandwidth trade-off (~4.7× higher on LAN):</strong> During active
+                motion, VersyxDesk transmitted <strong>11.5–12.1 Mbps</strong> median wire
+                bandwidth compared with <strong>2.4–2.7 Mbps</strong> for RustDesk. On a gigabit LAN
+                or high-speed broadband link this is negligible and preserves sharp text at 60 FPS,
+                but on metered cellular connections or low-upload DSL links RustDesk’s lower
+                default bitrate may fit better unless you lower VersyxDesk’s bitrate cap or enable
+                adaptive cellular pacing. At idle, VersyxDesk uses <strong>78% less</strong>
+                bandwidth (<code>0.13 Mbps</code> vs <code>0.59 Mbps</code>).
+              </li>
+              <li>
+                <strong>Cross-round test collection:</strong> VersyxDesk’s Round 3 trials were
+                recorded on commit <code>6b5f872</code> (identical streaming and rendering code to
+                the published <strong>v0.3.1</strong> release). RustDesk <strong>1.5.5+73</strong>
+                was measured in Round 2 earlier the same day on the exact same two physical PCs,
+                Windows 11 build, NVIDIA drivers, display resolution, and automated harness.
+              </li>
+              <li>
+                <strong>Frame rate does not equal input latency:</strong> Intel PresentMon measures
+                presented frame cadence, 1% lows, and swapchain jitter on the viewing PC — not
+                glass-to-glass click-to-photon latency. We deliberately describe the headline
+                result as <em>“nearly twice the frame rate in our 1080p tests”</em> rather than
+                claiming “2× faster overall”.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 2. Hardware, Software & App Settings -->
+        <section aria-labelledby="configuration">
+          <h2 id="configuration">2. Hardware, software, and app configuration</h2>
+          <p>
+            All trials ran between two dedicated physical Windows 11 PCs connected over direct
+            gigabit Ethernet, orchestrated remotely from a third laptop over SMB so neither tested
+            machine ran orchestrator UI during capture.
+          </p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <caption>Physical testbed hardware and OS build (identical across all 24 trials)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Role</th>
+                  <th scope="col">CPU</th>
+                  <th scope="col">GPU &amp; Driver</th>
+                  <th scope="col">Display / Viewport</th>
+                  <th scope="col">OS &amp; Power Plan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Host PC (controlled)</td>
+                  <td>Intel Core i7-11700 @ 2.50 GHz (8C / 16T)</td>
+                  <td>NVIDIA GeForce RTX 3060 Ti (<code>32.0.16.2101</code>)</td>
+                  <td><code>1920×1080 @ 60 Hz</code> primary</td>
+                  <td>Windows 11 Build 26300 · Balanced</td>
+                </tr>
+                <tr>
+                  <td>Viewing PC (client)</td>
+                  <td>Intel Core Ultra 7 270K Plus (24T)</td>
+                  <td>NVIDIA GeForce RTX 5070 (<code>32.0.16.2147</code>)</td>
+                  <td><code>2576×1408</code> fullscreen (240 Hz display)</td>
+                  <td>Windows 11 Build 26300 · Balanced</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <caption>Application versions, transport, codec, and presentation configuration</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Setting</th>
+                  <th scope="col">VersyxDesk</th>
+                  <th scope="col">RustDesk</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Version</td>
+                  <td><code>v0.3.1</code> (Round 3 build <code>6b5f872</code>)</td>
+                  <td><code>1.5.5+73</code></td>
+                </tr>
+                <tr>
+                  <td>Transport</td>
+                  <td>Direct LAN QUIC + TLS 1.3 (no relay)</td>
+                  <td>Direct LAN TCP (direct IP, no relay)</td>
+                </tr>
+                <tr>
+                  <td>Codec &amp; hardware path</td>
+                  <td><code>Auto</code> (HEVC NVENC zero-copy D3D11 + D3D11 DXVA native BGRA8 decode)</td>
+                  <td>HEVC hardware encode &amp; decode</td>
+                </tr>
+                <tr>
+                  <td>Frame-rate cap / quality</td>
+                  <td>60 FPS target · Default LAN quality</td>
+                  <td>60 FPS limit configured · Default LAN quality</td>
+                </tr>
+                <tr>
+                  <td>Client PresentMode</td>
+                  <td><code>Composed: Flip</code> (native GPUI D3D11 swapchain)</td>
+                  <td><code>Composed: Copy with GPU GDI</code> (Flutter desktop surface)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. Frame Rate, Pacing & 1% Lows -->
+        <section aria-labelledby="frame-pacing">
+          <h2 id="frame-pacing">3. Frame rate, pacing, and 1% lows (PresentMon)</h2>
+          <p>
+            Intel PresentMon attached directly to each client’s visible window swapchain for 60
+            seconds after a 20-second warm-up period. On active workloads (<code>scroll</code>,
+            <code>motion</code>, <code>scene3d</code>), higher FPS and lower frame time / jitter
+            are better. On <code>idle</code>, <strong>lower</strong> FPS proves stronger
+            dirty-frame suppression when nothing changes on screen.
+          </p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table report-table-wide">
+              <caption>Three-trial PresentMon medians across all four workloads</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Workload</th>
+                  <th scope="col">Application</th>
+                  <th scope="col" class="num">Presented FPS</th>
+                  <th scope="col" class="num">1% Low FPS</th>
+                  <th scope="col" class="num">0.1% Low FPS</th>
+                  <th scope="col" class="num">p50 (ms)</th>
+                  <th scope="col" class="num">p95 (ms)</th>
+                  <th scope="col" class="num">p99 (ms)</th>
+                  <th scope="col" class="num">Jitter (ms)</th>
+                  <th scope="col" class="num">Dropped %</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Scroll (60 Hz)</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num is-best">60.4</td>
+                  <td class="num is-best">34.3</td>
+                  <td class="num">17.1</td>
+                  <td class="num is-best">16.7</td>
+                  <td class="num is-best">20.9</td>
+                  <td class="num is-best">29.1</td>
+                  <td class="num is-best">4.20</td>
+                  <td class="num">0.00%</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Scroll (60 Hz)</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">30.9</td>
+                  <td class="num">20.0</td>
+                  <td class="num is-best">18.2</td>
+                  <td class="num">33.3</td>
+                  <td class="num">37.6</td>
+                  <td class="num">50.1</td>
+                  <td class="num">4.23</td>
+                  <td class="num">0.00%</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>Motion (60 Hz)</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num is-best">60.7</td>
+                  <td class="num is-best">43.3</td>
+                  <td class="num is-best">24.0</td>
+                  <td class="num is-best">16.7</td>
+                  <td class="num is-best">20.8</td>
+                  <td class="num is-best">23.1</td>
+                  <td class="num is-best">4.17</td>
+                  <td class="num">0.00%</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Motion (60 Hz)</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">31.0</td>
+                  <td class="num">20.0</td>
+                  <td class="num">16.7</td>
+                  <td class="num">33.3</td>
+                  <td class="num">37.6</td>
+                  <td class="num">50.0</td>
+                  <td class="num">4.22</td>
+                  <td class="num">0.00%</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>3D Scene (60 Hz)</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num is-best">60.3</td>
+                  <td class="num is-best">30.0</td>
+                  <td class="num is-best">16.7</td>
+                  <td class="num is-best">16.7</td>
+                  <td class="num is-best">20.9</td>
+                  <td class="num is-best">33.3</td>
+                  <td class="num is-best">4.20</td>
+                  <td class="num">0.00%</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">3D Scene (60 Hz)</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">30.9</td>
+                  <td class="num">19.3</td>
+                  <td class="num">14.0</td>
+                  <td class="num">33.3</td>
+                  <td class="num">37.7</td>
+                  <td class="num">51.9</td>
+                  <td class="num">4.41</td>
+                  <td class="num">0.00%</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>Idle (lower better)</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num is-best">1.6</td>
+                  <td class="num">1.0</td>
+                  <td class="num">1.0</td>
+                  <td class="num">938.0</td>
+                  <td class="num">1016.8</td>
+                  <td class="num">1028.9</td>
+                  <td class="num">78.81</td>
+                  <td class="num">1.02%</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Idle (lower better)</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">21.6</td>
+                  <td class="num">6.7</td>
+                  <td class="num">6.4</td>
+                  <td class="num">45.8</td>
+                  <td class="num">67.3</td>
+                  <td class="num">150.0</td>
+                  <td class="num">21.49</td>
+                  <td class="num">0.00%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="report-note">
+            <strong>Why active jitter converges at 4.17–4.20 ms:</strong> The viewing monitor runs
+            at 240 Hz (<code>1000 / 240 = 4.167 ms</code> per VSync tick). Between unsynchronised
+            60 Hz capture and 240 Hz display presentation, <code>p50 = 16.67 ms</code> (4 ticks)
+            and <code>p95 = 20.84 ms</code> (5 ticks) equals a single VSync quantum — the
+            theoretical minimum phase beat without VRR or genlock.
+          </p>
+        </section>
+
+        <!-- 4. CPU, GPU & Memory Footprint -->
+        <section aria-labelledby="footprint">
+          <h2 id="footprint">4. CPU, GPU, and memory usage</h2>
+          <p>
+            CPU and RAM figures sum <strong>every process</strong> belonging to each app
+            (<code>versyxdesk-host.exe</code> Session 0 service + Session 1 worker + tray UI;
+            <code>rustdesk.exe</code> service + server + UI) so split-process architectures never
+            under-report overhead. Both apps recorded <strong>0.0 MB VRAM drift</strong> across
+            every active trial.
+          </p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table report-table-wide">
+              <caption>Host and viewing PC resource medians across all four workloads</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Workload</th>
+                  <th scope="col">Application</th>
+                  <th scope="col" class="num">Host CPU</th>
+                  <th scope="col" class="num">Host NVENC</th>
+                  <th scope="col" class="num">Host RAM</th>
+                  <th scope="col" class="num">Host GPU W</th>
+                  <th scope="col" class="num">Client CPU</th>
+                  <th scope="col" class="num">Client NVDEC</th>
+                  <th scope="col" class="num">Client RAM</th>
+                  <th scope="col" class="num">Client VRAM</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Scroll</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num">0.36%</td>
+                  <td class="num is-best">22.0%</td>
+                  <td class="num is-best">227 MB</td>
+                  <td class="num">29.4 W</td>
+                  <td class="num">0.92%</td>
+                  <td class="num">4.0%</td>
+                  <td class="num is-best">254 MB</td>
+                  <td class="num is-best">180 MB</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Scroll</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">0.37%</td>
+                  <td class="num">23.0%</td>
+                  <td class="num">285 MB</td>
+                  <td class="num is-best">27.1 W</td>
+                  <td class="num is-best">0.66%</td>
+                  <td class="num is-best">2.0%</td>
+                  <td class="num">415 MB</td>
+                  <td class="num">227 MB</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>Motion</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num">0.42%</td>
+                  <td class="num is-best">23.0%</td>
+                  <td class="num is-best">227 MB</td>
+                  <td class="num">30.7 W</td>
+                  <td class="num">0.91%</td>
+                  <td class="num">4.0%</td>
+                  <td class="num is-best">254 MB</td>
+                  <td class="num is-best">180 MB</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Motion</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">0.37%</td>
+                  <td class="num">24.0%</td>
+                  <td class="num">285 MB</td>
+                  <td class="num is-best">29.0 W</td>
+                  <td class="num is-best">0.68%</td>
+                  <td class="num is-best">2.0%</td>
+                  <td class="num">422 MB</td>
+                  <td class="num">227 MB</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>3D Scene</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num">0.37%</td>
+                  <td class="num">24.0%</td>
+                  <td class="num is-best">227 MB</td>
+                  <td class="num">33.0 W</td>
+                  <td class="num">0.97%</td>
+                  <td class="num">3.0%</td>
+                  <td class="num is-best">254 MB</td>
+                  <td class="num is-best">180 MB</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">3D Scene</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">0.37%</td>
+                  <td class="num is-best">23.0%</td>
+                  <td class="num">285 MB</td>
+                  <td class="num is-best">31.2 W</td>
+                  <td class="num is-best">0.65%</td>
+                  <td class="num is-best">2.0%</td>
+                  <td class="num">418 MB</td>
+                  <td class="num">227 MB</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>Idle (connected)</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num is-best">0.00%</td>
+                  <td class="num is-best">0.0%</td>
+                  <td class="num is-best">225 MB</td>
+                  <td class="num is-best">20.6 W</td>
+                  <td class="num is-best">0.06%</td>
+                  <td class="num is-best">0.0%</td>
+                  <td class="num is-best">244 MB</td>
+                  <td class="num is-best">180 MB</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Idle (connected)</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">0.18%</td>
+                  <td class="num">15.0%</td>
+                  <td class="num">285 MB</td>
+                  <td class="num">22.2 W</td>
+                  <td class="num">0.48%</td>
+                  <td class="num">2.0%</td>
+                  <td class="num">412 MB</td>
+                  <td class="num">227 MB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="report-note">
+            On active scenes, VersyxDesk uses slightly higher client CPU (~0.92% vs ~0.66%, or
+            0.22 vs 0.16 CPU cores) and client GPU power (~36.0 W vs ~28.6 W) because it is
+            decoding and presenting roughly twice as many frames per second — while matching
+            RustDesk’s host NVENC load (22–24% vs 23–24%) and using 39% less client RAM and 21%
+            less client VRAM. When the remote desktop is static, VersyxDesk drops to 0.0% host
+            NVENC and 0.06% client CPU.
+          </p>
+        </section>
+
+        <!-- 5. Network Consumption -->
+        <section aria-labelledby="network">
+          <h2 id="network">5. Network consumption</h2>
+          <p>
+            Wire throughput is measured directly on the physical Ethernet NIC, capturing complete
+            on-the-wire framing including QUIC/TLS 1.3 or TCP/IP headers.
+          </p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table">
+              <caption>Median and p95 wire network usage across all four workloads</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Workload</th>
+                  <th scope="col">Application</th>
+                  <th scope="col" class="num">Host TX p50 (Mbps)</th>
+                  <th scope="col" class="num">Host TX p95 (Mbps)</th>
+                  <th scope="col" class="num">Client RX p50 (Mbps)</th>
+                  <th scope="col" class="num">Host TX pps</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Scroll</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num">12.08</td>
+                  <td class="num">14.05</td>
+                  <td class="num">11.44</td>
+                  <td class="num is-best">191.5</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Scroll</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num is-best">2.50</td>
+                  <td class="num is-best">4.33</td>
+                  <td class="num is-best">2.34</td>
+                  <td class="num">303.2</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>Motion</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num">11.53</td>
+                  <td class="num">13.42</td>
+                  <td class="num">11.07</td>
+                  <td class="num is-best">181.7</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Motion</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num is-best">2.37</td>
+                  <td class="num is-best">4.24</td>
+                  <td class="num is-best">2.32</td>
+                  <td class="num">288.9</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>3D Scene</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num">12.03</td>
+                  <td class="num">14.65</td>
+                  <td class="num">11.57</td>
+                  <td class="num is-best">195.2</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">3D Scene</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num is-best">2.70</td>
+                  <td class="num is-best">4.43</td>
+                  <td class="num is-best">2.23</td>
+                  <td class="num">312.8</td>
+                </tr>
+                <tr class="row-group-start">
+                  <td>Idle</td>
+                  <td>VersyxDesk v0.3.1</td>
+                  <td class="num is-best">0.13</td>
+                  <td class="num">3.50</td>
+                  <td class="num is-best">0.11</td>
+                  <td class="num is-best">36.8</td>
+                </tr>
+                <tr>
+                  <td class="is-muted">Idle</td>
+                  <td>RustDesk 1.5.5+73</td>
+                  <td class="num">0.59</td>
+                  <td class="num is-best">2.58</td>
+                  <td class="num">0.58</td>
+                  <td class="num">105.0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. Optimization Progression -->
+        <section aria-labelledby="progression">
+          <h2 id="progression">6. VersyxDesk optimisation progression (v0.3.0 → v0.3.1)</h2>
+          <p>
+            Running this benchmark harness surfaced two real bottlenecks that we fixed in
+            <strong>v0.3.1</strong>: (1) Windows clients were falling back to CPU software HEVC
+            decoding instead of D3D11 DXVA, and (2) when the host GPU sat at idle P8 clocks,
+            NVENC frames occasionally crossed the old 12 ms wait budget and batched into two-frame
+            bursts.
+          </p>
+
+          <div class="report-table-wrap" tabindex="0">
+            <table class="report-table report-table-wide">
+              <caption>Three-round engineering progression on the same hardware (medians across Scroll / Motion / 3D)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col" class="num">Round 1 (v0.3.0 CPU dec)</th>
+                  <th scope="col" class="num">Round 2 (D3D11 DXVA)</th>
+                  <th scope="col" class="num">Round 3 (v0.3.1 NVENC + BGRA8)</th>
+                  <th scope="col">Change (R1 → R3)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Presented FPS</td>
+                  <td class="num">60.5 / 60.5 / 60.6</td>
+                  <td class="num">53.6 / 57.1 / 54.0</td>
+                  <td class="num is-best">60.4 / 60.7 / 60.3</td>
+                  <td>Locked 60 FPS across all scenes</td>
+                </tr>
+                <tr>
+                  <td>1% Low FPS</td>
+                  <td class="num">28.3 / 26.7 / 24.0</td>
+                  <td class="num">21.8 / 26.6 / 24.0</td>
+                  <td class="num is-best">34.3 / 43.3 / 30.0</td>
+                  <td>+21% to +62% smoother lows</td>
+                </tr>
+                <tr>
+                  <td>Frame jitter (p95 − p50)</td>
+                  <td class="num">10.5 / 16.7 / 16.7 ms</td>
+                  <td class="num">20.8 / 20.8 / 20.8 ms</td>
+                  <td class="num is-best">4.20 / 4.17 / 4.20 ms</td>
+                  <td>−60% to −80% (single 240 Hz tick)</td>
+                </tr>
+                <tr>
+                  <td>Host NVENC utilisation</td>
+                  <td class="num">45.5 / 45.0 / 41.5%</td>
+                  <td class="num">45.0 / 45.0 / 43.0%</td>
+                  <td class="num is-best">22.0 / 23.0 / 24.0%</td>
+                  <td>~50% lower encoder load</td>
+                </tr>
+                <tr>
+                  <td>Client CPU usage</td>
+                  <td class="num">5.14 / 6.91 / 7.57%</td>
+                  <td class="num">1.30 / 1.26 / 1.25%</td>
+                  <td class="num is-best">0.92 / 0.91 / 0.97%</td>
+                  <td>−82% to −87% total client CPU</td>
+                </tr>
+                <tr>
+                  <td>Client RAM / VRAM</td>
+                  <td class="num">276 / 115 MB</td>
+                  <td class="num">282 / 196 MB</td>
+                  <td class="num is-best">254 / 180 MB</td>
+                  <td>−28 MB RAM &amp; −16 MB VRAM vs R2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Individual Trial Results -->
+        <section aria-labelledby="raw-trials">
+          <h2 id="raw-trials">7. Individual trial results (all 24 trials)</h2>
+          <p>
+            Every 60-second capture trial is published below without removing outliers so you can
+            inspect run-to-run variance directly.
+          </p>
+
+          <details class="report-details">
+            <summary>VersyxDesk v0.3.1 (Round 3) — all 12 trials</summary>
+            <div class="report-details-inner">
+              <div class="report-table-wrap" tabindex="0">
+                <table class="report-table report-table-wide">
+                  <caption>Individual 60-second PresentMon and telemetry trials for VersyxDesk v0.3.1</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Workload / Trial</th>
+                      <th scope="col" class="num">FPS</th>
+                      <th scope="col" class="num">1% Low</th>
+                      <th scope="col" class="num">p50 / p95 / p99 (ms)</th>
+                      <th scope="col" class="num">Jitter</th>
+                      <th scope="col" class="num">TX Mbps</th>
+                      <th scope="col" class="num">Host NVENC</th>
+                      <th scope="col" class="num">Client CPU</th>
+                      <th scope="col" class="num">Client RAM</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>scroll · t1</td><td class="num">60.40</td><td class="num">34.34</td><td class="num">16.7 / 20.9 / 29.1</td><td class="num">4.20</td><td class="num">12.15</td><td class="num">22%</td><td class="num">0.92%</td><td class="num">253.6 MB</td></tr>
+                    <tr><td>scroll · t2</td><td class="num">59.45</td><td class="num">21.81</td><td class="num">16.7 / 20.9 / 45.8</td><td class="num">4.21</td><td class="num">12.00</td><td class="num">22%</td><td class="num">0.92%</td><td class="num">254.5 MB</td></tr>
+                    <tr><td>scroll · t3</td><td class="num">60.75</td><td class="num">36.57</td><td class="num">16.7 / 20.9 / 27.3</td><td class="num">4.20</td><td class="num">12.08</td><td class="num">22%</td><td class="num">0.92%</td><td class="num">254.5 MB</td></tr>
+                    <tr class="row-group-start"><td>motion · t1</td><td class="num">60.55</td><td class="num">47.75</td><td class="num">16.7 / 20.8 / 20.9</td><td class="num">4.17</td><td class="num">11.53</td><td class="num">23%</td><td class="num">0.91%</td><td class="num">254.1 MB</td></tr>
+                    <tr><td>motion · t2</td><td class="num">60.78</td><td class="num">43.30</td><td class="num">16.7 / 20.8 / 23.1</td><td class="num">4.17</td><td class="num">11.34</td><td class="num">23%</td><td class="num">0.90%</td><td class="num">254.1 MB</td></tr>
+                    <tr><td>motion · t3</td><td class="num">60.67</td><td class="num">40.06</td><td class="num">16.7 / 20.8 / 25.0</td><td class="num">4.17</td><td class="num">11.70</td><td class="num">23%</td><td class="num">0.97%</td><td class="num">254.1 MB</td></tr>
+                    <tr class="row-group-start"><td>scene3d · t1</td><td class="num">60.33</td><td class="num">34.26</td><td class="num">16.7 / 20.9 / 29.2</td><td class="num">4.19</td><td class="num">11.47</td><td class="num">24%</td><td class="num">0.85%</td><td class="num">254.4 MB</td></tr>
+                    <tr><td>scene3d · t2</td><td class="num">60.38</td><td class="num">30.00</td><td class="num">16.7 / 20.9 / 33.3</td><td class="num">4.20</td><td class="num">12.32</td><td class="num">24%</td><td class="num">0.97%</td><td class="num">254.5 MB</td></tr>
+                    <tr><td>scene3d · t3</td><td class="num">59.87</td><td class="num">24.02</td><td class="num">16.7 / 20.9 / 41.6</td><td class="num">4.23</td><td class="num">12.03</td><td class="num">24%</td><td class="num">0.97%</td><td class="num">254.7 MB</td></tr>
+                    <tr class="row-group-start"><td>idle · t1</td><td class="num">1.73</td><td class="num">0.97</td><td class="num">523.1 / 1008.8 / 1028.9</td><td class="num">485.65</td><td class="num">0.14</td><td class="num">0%</td><td class="num">0.06%</td><td class="num">251.2 MB</td></tr>
+                    <tr><td>idle · t2</td><td class="num">1.65</td><td class="num">0.97</td><td class="num">938.0 / 1016.8 / 1029.4</td><td class="num">78.81</td><td class="num">0.13</td><td class="num">0%</td><td class="num">0.06%</td><td class="num">243.6 MB</td></tr>
+                    <tr><td>idle · t3</td><td class="num">1.62</td><td class="num">0.98</td><td class="num">946.2 / 1017.0 / 1025.6</td><td class="num">70.81</td><td class="num">0.13</td><td class="num">0%</td><td class="num">0.06%</td><td class="num">243.2 MB</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <details class="report-details">
+            <summary>RustDesk 1.5.5+73 (Round 2) — all 12 trials</summary>
+            <div class="report-details-inner">
+              <div class="report-table-wrap" tabindex="0">
+                <table class="report-table report-table-wide">
+                  <caption>Individual 60-second PresentMon and telemetry trials for RustDesk 1.5.5+73</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Workload / Trial</th>
+                      <th scope="col" class="num">FPS</th>
+                      <th scope="col" class="num">1% Low</th>
+                      <th scope="col" class="num">p50 / p95 / p99 (ms)</th>
+                      <th scope="col" class="num">Jitter</th>
+                      <th scope="col" class="num">TX Mbps</th>
+                      <th scope="col" class="num">Host NVENC</th>
+                      <th scope="col" class="num">Client CPU</th>
+                      <th scope="col" class="num">Client RAM</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>scroll · t1</td><td class="num">30.95</td><td class="num">19.98</td><td class="num">33.3 / 37.6 / 50.1</td><td class="num">4.23</td><td class="num">2.50</td><td class="num">23%</td><td class="num">0.66%</td><td class="num">414.9 MB</td></tr>
+                    <tr><td>scroll · t2</td><td class="num">30.78</td><td class="num">17.08</td><td class="num">33.3 / 41.7 / 58.5</td><td class="num">8.32</td><td class="num">2.50</td><td class="num">23%</td><td class="num">0.63%</td><td class="num">424.0 MB</td></tr>
+                    <tr><td>scroll · t3</td><td class="num">31.17</td><td class="num">19.99</td><td class="num">33.3 / 37.6 / 50.0</td><td class="num">4.22</td><td class="num">2.63</td><td class="num">23%</td><td class="num">0.66%</td><td class="num">408.2 MB</td></tr>
+                    <tr class="row-group-start"><td>motion · t1</td><td class="num">31.02</td><td class="num">19.99</td><td class="num">33.3 / 37.6 / 50.0</td><td class="num">4.22</td><td class="num">2.35</td><td class="num">24%</td><td class="num">0.69%</td><td class="num">412.0 MB</td></tr>
+                    <tr><td>motion · t2</td><td class="num">30.65</td><td class="num">16.00</td><td class="num">33.3 / 41.7 / 62.5</td><td class="num">8.39</td><td class="num">2.38</td><td class="num">24%</td><td class="num">0.68%</td><td class="num">422.0 MB</td></tr>
+                    <tr><td>motion · t3</td><td class="num">31.00</td><td class="num">19.99</td><td class="num">33.3 / 37.6 / 50.0</td><td class="num">4.22</td><td class="num">2.37</td><td class="num">24%</td><td class="num">0.66%</td><td class="num">422.2 MB</td></tr>
+                    <tr class="row-group-start"><td>scene3d · t1</td><td class="num">30.95</td><td class="num">19.28</td><td class="num">33.3 / 37.7 / 51.9</td><td class="num">4.41</td><td class="num">2.75</td><td class="num">23%</td><td class="num">0.66%</td><td class="num">409.7 MB</td></tr>
+                    <tr><td>scene3d · t2</td><td class="num">30.83</td><td class="num">18.46</td><td class="num">33.3 / 41.6 / 54.2</td><td class="num">8.30</td><td class="num">2.67</td><td class="num">23%</td><td class="num">0.65%</td><td class="num">418.2 MB</td></tr>
+                    <tr><td>scene3d · t3</td><td class="num">31.12</td><td class="num">20.00</td><td class="num">33.3 / 37.6 / 50.0</td><td class="num">4.23</td><td class="num">2.70</td><td class="num">23%</td><td class="num">0.60%</td><td class="num">421.2 MB</td></tr>
+                    <tr class="row-group-start"><td>idle · t1</td><td class="num">21.63</td><td class="num">6.67</td><td class="num">45.8 / 67.3 / 150.0</td><td class="num">21.50</td><td class="num">0.60</td><td class="num">15%</td><td class="num">0.48%</td><td class="num">420.2 MB</td></tr>
+                    <tr><td>idle · t2</td><td class="num">21.55</td><td class="num">6.67</td><td class="num">45.8 / 54.3 / 150.0</td><td class="num">8.49</td><td class="num">0.59</td><td class="num">15%</td><td class="num">0.48%</td><td class="num">412.2 MB</td></tr>
+                    <tr><td>idle · t3</td><td class="num">21.30</td><td class="num">6.67</td><td class="num">45.8 / 79.2 / 150.0</td><td class="num">33.34</td><td class="num">0.59</td><td class="num">15%</td><td class="num">0.51%</td><td class="num">408.9 MB</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- 8. Methodology & Reproduction -->
+        <section aria-labelledby="reproduce">
+          <h2 id="reproduce">8. Methodology and reproduction</h2>
+          <p>
+            Every measurement was collected by
+            <a href="https://github.com/versyxdigital/versyxdesk-bench" target="_blank" rel="noopener noreferrer">versyxdesk-bench</a>,
+            an open-source, external black-box benchmark harness built specifically so neither app’s
+            internal HUD is trusted:
+          </p>
+          <ul>
+            <li><strong>Deterministic offline workloads:</strong> Self-contained HTML/WebGL2 scenes run in fullscreen kiosk mode on the Host PC — <code>idle.html</code> (static dark canvas), <code>scroll.html</code> (fixed-speed 60 Hz dense code/UI scrolling), <code>motion.html</code> (high-entropy 60 Hz full-frame motion), and <code>scene3d.html</code> (60 Hz WebGL2 3D GPU contention).</li>
+            <li><strong>Identical capture window:</strong> Every workload runs <strong>3 consecutive trials</strong>, each consisting of a <strong>20-second warm-up</strong> followed by a <strong>60-second capture</strong> window.</li>
+            <li><strong>Automated fairness audit:</strong> The Python analyser verifies matching host resolution, matching client viewport size, low OS background CPU, zero VRAM drift, and active PresentMon ETW capture on every trial before aggregating cross-trial medians.</li>
+          </ul>
+
+          <h3>Reproduce on your own Windows PCs</h3>
+          <pre class="report-code" tabindex="0"><code># 1. Clone the open-source harness and download Intel PresentMon CLI
+git clone https://github.com/versyxdigital/versyxdesk-bench.git
+cd versyxdesk-bench
+pwsh -File .\scripts\setup-tools.ps1 -SharedRoot C:\BenchShare
+pwsh -File .\scripts\deploy-shared.ps1 -SharedRoot C:\BenchShare
+
+# 2. Start agents on the Host PC and Viewing PC (Administrator PowerShell on Viewing PC)
+pwsh -File \\HOST-PC\BenchShare\versyxdesk-bench\harness\scripts\agent.ps1 -Role host   -SharedRoot \\HOST-PC\BenchShare
+pwsh -File \\HOST-PC\BenchShare\versyxdesk-bench\harness\scripts\agent.ps1 -Role client -SharedRoot \\HOST-PC\BenchShare
+
+# 3. Run matched VersyxDesk and RustDesk suites from a third machine (or either PC)
+pwsh -File \\HOST-PC\BenchShare\versyxdesk-bench\harness\scripts\run-suite.ps1 `
+  -SuiteName "lan-1080p60-hevc" -App versyxdesk -Transport native-quic-tls13 -Codec auto-hevc-dxva -SharedRoot \\HOST-PC\BenchShare
+
+pwsh -File \\HOST-PC\BenchShare\versyxdesk-bench\harness\scripts\run-suite.ps1 `
+  -SuiteName "lan-1080p60-hevc" -App rustdesk   -Transport direct-tcp        -Codec hevc-hw-60fps  -SharedRoot \\HOST-PC\BenchShare</code></pre>
+
+          <div class="report-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/versyxdigital/versyxdesk-bench"
+              target="_blank"
+              rel="noopener noreferrer"
+            >View benchmark harness on GitHub</a>
+            <a class="btn btn-outline" href="../#benchmarks">Back to VersyxDesk overview</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="../">
+          <img src="../assets/brand/versyx-mark.svg" alt="" width="24" height="24" />
+          <span class="brand-name">VersyxDesk</span>
+        </a>
+        <span class="footer-meta mono">VersyxDesk Benchmarks · A product by <a href="https://versyx.digital" target="_blank" rel="noopener noreferrer">Versyx Digital</a></span>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer">
+        <a href="../">VersyxDesk</a>
+        <a href="https://github.com/versyxdigital/versyxdesk-bench" target="_blank" rel="noopener noreferrer">Benchmark Harness</a>
+        <a href="https://github.com/versyxdigital/versyxdesk" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="../privacy/">Privacy Policy</a>
+        <a href="../terms/">Terms &amp; Conditions</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

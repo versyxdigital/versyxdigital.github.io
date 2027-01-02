@@ -169,21 +169,40 @@
     computeActiveSection();
   }
 
-  // 2. Benchmark gentle scroll reveal
-  const benchGrid = document.querySelector('[data-bench-panel="charts"]');
+  // 2. Benchmark segmented 60-tick bars & gentle scroll reveal
+  const benchCard = document.querySelector('[data-bench-panel="charts"]');
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (benchGrid && !prefersReduced && "IntersectionObserver" in window) {
-    benchGrid.classList.add("is-awaiting");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          benchGrid.classList.remove("is-awaiting");
-          observer.disconnect();
+  if (benchCard) {
+    const tracks = Array.from(benchCard.querySelectorAll("[data-tick-lit]"));
+    tracks.forEach((track) => {
+      const lit = Math.max(0, Math.min(60, Number.parseInt(track.dataset.tickLit || "0", 10) || 0));
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 60; i += 1) {
+        const tick = document.createElement("span");
+        tick.className = i < lit ? "bench-tick is-lit" : "bench-tick";
+        tick.setAttribute("aria-hidden", "true");
+        if (!prefersReduced && i < lit) {
+          tick.style.transitionDelay = `${Math.round(i * 9)}ms`;
         }
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(benchGrid);
+        frag.appendChild(tick);
+      }
+      track.textContent = "";
+      track.appendChild(frag);
+    });
+
+    if (!prefersReduced && "IntersectionObserver" in window) {
+      benchCard.classList.add("is-awaiting");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            benchCard.classList.remove("is-awaiting");
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.2 }
+      );
+      observer.observe(benchCard);
+    }
   }
 
   // 3b. Unified smooth expandable toggles across the entire page (Features, AI, Host, Performance, Security, Roadmap, Download)

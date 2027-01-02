@@ -53,9 +53,9 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="./styles.css?v=0.3.1" />
-  <script src="./i18n.js?v=0.3.1" defer></script>
-  <script src="./app.js?v=0.3.1" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=0.3.1-r2" />
+  <script src="./i18n.js?v=0.3.1-r2" defer></script>
+  <script src="./app.js?v=0.3.1-r2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="page.t001">Skip to content</a>
@@ -322,6 +322,8 @@
           href="https://github.com/versyxdigital/versyxdesk/releases/latest"
           target="_blank"
           rel="noopener noreferrer"
+          aria-label="Download"
+          data-i18n-attr="aria-label:nav.t013"
         >
           <svg class="icon" aria-hidden="true"><use href="#ic-download" /></svg>
           <span data-i18n="nav.t013">Download</span>
@@ -1138,221 +1140,142 @@
 
         <div class="sec-header">
           <div class="sec-header-top">
-            <h2 data-i18n="benchmarks.heading">Light enough to forget it’s running</h2>
-            <span class="bench-env mono" data-i18n="benchmarks.t008">Windows 11 · 1080p LAN · v0.3.1</span>
+            <h2 data-i18n="benchmarks.heading">Smoother scrolling at 1080p</h2>
+            <a class="rm-tech-link" href="./benchmarks/">
+              <span data-i18n="benchmarks.report_link">Technical report</span>
+              <svg class="icon rm-ext-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
+            </a>
           </div>
-          <p class="sec-lead" data-i18n="benchmarks.t004">
-            Opens in a fraction of a second, stays tiny in memory, and idles at 0% CPU.
+          <p class="sec-lead" data-i18n="benchmarks.lead">
+            When we scrolled on a remote PC, VersyxDesk displayed nearly twice as many frames per
+            second as RustDesk.
           </p>
         </div>
 
-        <!-- Visual Comparison Bars -->
-        <div class="bench-grid" data-bench-panel="charts">
-          <article class="bench-card">
-            <div class="bench-card-head">
-              <div>
-                <h3 data-i18n="benchmarks.t009">Cold App Startup</h3>
-                <p data-i18n="benchmarks.t010">Double-click to ready window</p>
+        <!-- Primary 3-Second Direct Comparison Card -->
+        <article class="bench-compare-card" data-bench-panel="charts" aria-label="VersyxDesk versus RustDesk frame rate comparison">
+          <div class="bench-tick-group">
+            <div class="bench-tick-row is-primary">
+              <div class="bench-tick-head">
+                <span class="bench-tick-name">VersyxDesk</span>
+                <span class="bench-tick-val mono tabular">
+                  <strong>60</strong>
+                  <span class="bench-tick-unit">FPS</span>
+                </span>
               </div>
-              <span class="bench-delta mono" data-i18n="benchmarks.t011">9.4× faster</span>
+              <div class="bench-tick-track" style="--lit: 60;" data-tick-lit="60" role="img" aria-label="VersyxDesk: 60 frames per second (60 of 60 ticks)"></div>
             </div>
-            <div class="bench-bars">
-              <div class="bar-row is-primary">
-                <div class="bar-meta">
-                  <span>VersyxDesk</span>
-                  <strong class="mono tabular">0.28 s</strong>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 10.7%;"></div>
-                </div>
-              </div>
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span data-i18n="benchmarks.t012">Browser / Web-Gateway Tools</span>
-                  <strong class="mono tabular">2.60 s</strong>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 100%;"></div>
-                </div>
-              </div>
-            </div>
-            <p class="bench-note" data-i18n="benchmarks.t013">No bundled browser engine to launch.</p>
-          </article>
 
-          <article class="bench-card">
-            <div class="bench-card-head">
-              <div>
-                <h3 data-i18n="benchmarks.t014">Host Memory at Idle</h3>
-                <p data-i18n="benchmarks.t015">Waiting in your Windows tray</p>
+            <div class="bench-tick-row">
+              <div class="bench-tick-head">
+                <span class="bench-tick-name">RustDesk</span>
+                <span class="bench-tick-val mono tabular">
+                  <strong>31</strong>
+                  <span class="bench-tick-unit">FPS</span>
+                </span>
               </div>
-              <span class="bench-delta mono" data-i18n="benchmarks.t016">Up to 59× lighter</span>
+              <div class="bench-tick-track" style="--lit: 31;" data-tick-lit="31" role="img" aria-label="RustDesk: 31 frames per second (31 of 60 ticks)"></div>
             </div>
-            <div class="bench-bars">
-              <div class="bar-row is-primary">
-                <div class="bar-meta">
-                  <span data-i18n="benchmarks.t017">VersyxDesk Host</span>
-                  <strong class="mono tabular">4.7 MB</strong>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 2%;"></div>
-                </div>
-              </div>
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span data-i18n="benchmarks.t018">Typical Web-Based Remote Agents</span>
-                  <strong class="mono tabular">280 MB</strong>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 100%;"></div>
-                </div>
-              </div>
-            </div>
-            <p class="bench-note" data-i18n="benchmarks.t019">4.7 MB headless (2.7 MB service), or ~78 MB with tray card open.</p>
-          </article>
+          </div>
 
-          <article class="bench-card">
-            <div class="bench-card-head">
-              <div>
-                <h3 data-i18n="benchmarks.t020">Interactive Frame Rate</h3>
-                <p data-i18n="benchmarks.t021">Sends only what changes</p>
-              </div>
-              <span class="bench-delta mono" data-i18n="benchmarks.t022">Up to 60 FPS</span>
+          <div class="bench-compare-foot">
+            <div class="bench-support-stat">
+              <span class="bench-support-label" data-i18n="benchmarks.mem_label">Memory on your PC</span>
+              <span class="bench-support-val mono tabular">
+                <strong>254 MB</strong>
+                <span class="bench-support-vs" data-i18n="benchmarks.vs_word">vs</span>
+                <span>418 MB</span>
+                <span class="bench-support-delta" data-i18n="benchmarks.mem_delta">39% less</span>
+              </span>
             </div>
-            <div class="bench-bars">
-              <div class="bar-row is-primary">
-                <div class="bar-meta">
-                  <span data-i18n="benchmarks.t023">VersyxDesk Native Host</span>
-                  <strong class="mono tabular">60 FPS</strong>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 100%;"></div>
-                </div>
-              </div>
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span data-i18n="benchmarks.t024">Standard Polling VNC / Web Viewers</span>
-                  <strong class="mono tabular">24 FPS</strong>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 40%;"></div>
-                </div>
-              </div>
-            </div>
-            <p class="bench-note" data-i18n="benchmarks.t025">4.2 ms jitter and &lt;1% client CPU; static screens send zero frames.</p>
-          </article>
+            <p class="bench-compare-meta mono" data-i18n="benchmarks.compare_meta">
+              Local network · VersyxDesk v0.3.1 vs RustDesk 1.5.5 · Median of three runs
+            </p>
+          </div>
+        </article>
 
-          <article class="bench-card">
-            <div class="bench-card-head">
-              <div>
-                <h3 data-i18n="benchmarks.t026">Idle Host CPU Usage</h3>
-                <p data-i18n="benchmarks.t027">Between remote sessions</p>
-              </div>
-              <span class="bench-delta mono" data-i18n="benchmarks.t028">0.0% idle</span>
-            </div>
-            <div class="bench-bars">
-              <div class="bar-row is-primary">
-                <div class="bar-meta">
-                  <span data-i18n="benchmarks.t029">VersyxDesk Host</span>
-                  <strong class="mono tabular">0.0%</strong>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 2%;"></div>
-                </div>
-              </div>
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span data-i18n="benchmarks.t030">Always-On Polling Agents</span>
-                  <strong class="mono tabular">2.4%</strong>
-                </div>
-                <div class="bar-track">
-                  <div class="bar-fill" style="--pct: 100%;"></div>
-                </div>
-              </div>
-            </div>
-            <p class="bench-note" data-i18n="benchmarks.t031">Capture starts only when you connect.</p>
-          </article>
-        </div>
+        <!-- Deliberate, Immediately Visible Bandwidth Disclosure -->
+        <p class="bench-caveat" data-i18n="benchmarks.bandwidth_caveat">
+          VersyxDesk used more bandwidth during active tests, around 12 Mbps compared with 2.5 Mbps
+          for RustDesk.
+        </p>
 
-        <!-- Expandable Full Comparison Table & Methodology -->
+        <!-- Expandable Layer 2: Summary Table & Methodology -->
         <div class="bench-disclosure">
           <button
-            class="rm-details-btn"
+            class="bench-disclosure-trigger"
             type="button"
             aria-expanded="false"
-            aria-controls="bench-table-panel"
+            aria-controls="bench-results-panel"
             data-expand-toggle
-            data-label-open="View full comparison table"
-            data-label-close="Hide comparison table"
-            data-i18n-attr="data-label-open:benchmarks.table_open,data-label-close:benchmarks.table_close"
+            data-label-open="See the results and how we tested"
+            data-label-close="Hide the results and how we tested"
+            data-i18n-attr="data-label-open:benchmarks.results_open,data-label-close:benchmarks.results_close"
           >
-            <span data-toggle-label data-i18n="benchmarks.table_open">View full comparison table</span>
+            <span data-toggle-label data-i18n="benchmarks.results_open">See the results and how we tested</span>
             <svg class="icon rm-plus-icon" aria-hidden="true"><use href="#ic-plus" /></svg>
           </button>
 
-          <div class="rm-expandable" id="bench-table-panel" hidden>
+          <div class="rm-expandable" id="bench-results-panel" hidden>
             <div class="rm-expandable-inner">
-              <div class="bench-table-wrap">
-                <table class="bench-table">
-                  <caption data-i18n="benchmarks.t032">Direct comparison across everyday desktop performance and setup</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col" data-i18n="benchmarks.t033">Metric</th>
-                      <th scope="col" data-i18n="benchmarks.t034">VersyxDesk v0.3.1</th>
-                      <th scope="col" data-i18n="benchmarks.t035">Browser / Web-Gateway Tools</th>
-                      <th scope="col" data-i18n="benchmarks.t036">Legacy VNC Setups</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td data-i18n="benchmarks.t037">Cold launch time</td>
-                      <td class="mono tabular is-good" data-i18n="benchmarks.t038">~0.28 s</td>
-                      <td class="mono tabular">2.4 – 4.5 s</td>
-                      <td class="mono tabular">0.6 – 1.2 s</td>
-                    </tr>
-                    <tr>
-                      <td data-i18n="benchmarks.t039">Idle host RAM footprint</td>
-                      <td class="mono tabular is-good" data-i18n="benchmarks.t040">4.7 MB headless (~78 MB tray UI)</td>
-                      <td class="mono tabular">180 – 420 MB</td>
-                      <td class="mono tabular">35 – 90 MB</td>
-                    </tr>
-                    <tr>
-                      <td data-i18n="benchmarks.t041">Idle host CPU in tray</td>
-                      <td class="mono tabular is-good" data-i18n="benchmarks.t042">0.0% (on-demand wake)</td>
-                      <td class="mono tabular">1.5% – 4.0%</td>
-                      <td class="mono tabular">0.5% – 2.5%</td>
-                    </tr>
-                    <tr>
-                      <td data-i18n="benchmarks.t043">Streaming frame rate (1080p)</td>
-                      <td class="mono tabular is-good" data-i18n="benchmarks.t044">60 FPS GPU video (4.2 ms jitter)</td>
-                      <td class="mono tabular">15 – 30 FPS</td>
-                      <td class="mono tabular">15 – 30 FPS</td>
-                    </tr>
-                    <tr>
-                      <td data-i18n="benchmarks.t045">Encryption by default</td>
-                      <td class="is-good" data-i18n="benchmarks.t046">TLS 1.3 + host verification</td>
-                      <td data-i18n="benchmarks.t047">Depends on reverse proxy</td>
-                      <td data-i18n="benchmarks.t048">Often unencrypted on LAN</td>
-                    </tr>
-                    <tr>
-                      <td data-i18n="benchmarks.t049">External services required</td>
-                      <td class="is-good" data-i18n="benchmarks.t050">None (2 standalone apps)</td>
-                      <td data-i18n="benchmarks.t051">Web server + proxy + runtime</td>
-                      <td data-i18n="benchmarks.t052">Separate VNC server + viewer</td>
-                    </tr>
-                    <tr>
-                      <td data-i18n="benchmarks.t053">Built-in AI Co-Pilot &amp; DVR</td>
-                      <td class="is-good" data-i18n="benchmarks.t054">Included natively</td>
-                      <td data-i18n="benchmarks.t055">Not included</td>
-                      <td data-i18n="benchmarks.t056">Not included</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <div class="bench-results-body">
+                <div class="bench-table-wrap bench-table-clean">
+                  <table class="bench-table bench-table-3col">
+                    <caption class="sr-only" data-i18n="benchmarks.table_caption">Measured comparison between VersyxDesk v0.3.1 and RustDesk 1.5.5 over a local gigabit network</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="benchmarks.col_tests">Active &amp; idle tests</th>
+                        <th scope="col" class="num-col">VersyxDesk</th>
+                        <th scope="col" class="num-col">RustDesk</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td data-i18n="benchmarks.row_scroll">Scrolling</td>
+                        <td class="mono tabular num-col is-good">60.4 FPS</td>
+                        <td class="mono tabular num-col">30.9 FPS</td>
+                      </tr>
+                      <tr>
+                        <td data-i18n="benchmarks.row_motion">Motion</td>
+                        <td class="mono tabular num-col is-good">60.7 FPS</td>
+                        <td class="mono tabular num-col">31.0 FPS</td>
+                      </tr>
+                      <tr>
+                        <td data-i18n="benchmarks.row_3d">3D scene</td>
+                        <td class="mono tabular num-col is-good">60.3 FPS</td>
+                        <td class="mono tabular num-col">30.9 FPS</td>
+                      </tr>
+                      <tr>
+                        <td data-i18n="benchmarks.row_client_ram">Memory on your PC</td>
+                        <td class="mono tabular num-col is-good">254 MB</td>
+                        <td class="mono tabular num-col">418 MB</td>
+                      </tr>
+                      <tr>
+                        <td data-i18n="benchmarks.row_host_ram">Memory on the remote PC</td>
+                        <td class="mono tabular num-col is-good">227 MB</td>
+                        <td class="mono tabular num-col">285 MB</td>
+                      </tr>
+                      <tr>
+                        <td data-i18n="benchmarks.row_idle_cpu">CPU when connected but idle</td>
+                        <td class="mono tabular num-col is-good">0.06%</td>
+                        <td class="mono tabular num-col">0.48%</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
-              <p class="section-footnote" data-i18n="benchmarks.t057">
-                Measured on Windows 11 (1920×1080, gigabit LAN) with VersyxDesk v0.3.1 builds
-                (277 ms median cold launch; 4.7 MB headless / 2.7 MB service / ~78 MB tray card RAM; 0.0% idle CPU; locked 60 FPS at 4.2 ms frame jitter with ~0.9% client CPU and ~0.4% host CPU).
-              </p>
+                <div class="bench-results-foot">
+                  <p class="bench-method-note" data-i18n="benchmarks.method_note">
+                    We measured how often each app presented a frame on the viewing PC with Intel
+                    PresentMon. Each figure is the median of three 60-second runs over a local
+                    gigabit network.
+                  </p>
+                  <a class="rm-inline-link" href="./benchmarks/">
+                    <span data-i18n="benchmarks.full_report_cta">Read the full technical benchmark report</span>
+                    <svg class="icon rm-ext-icon" aria-hidden="true"><use href="#ic-arrow-up-right" /></svg>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -3897,6 +3820,7 @@ codex exec -c mcp_servers.versyxdesk.url="http://127.0.0.1:4680/mcp" -</code></p
       </div>
 
       <nav class="footer-links" aria-label="Footer" data-i18n-attr="aria-label:footer.t002">
+        <a href="./benchmarks/" data-i18n="nav.t006">Performance</a>
         <a href="#guides" data-i18n="nav.t010">Help Guides</a>
         <a href="https://github.com/versyxdigital/versyxdesk" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/versyxdigital/versyxdesk/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="footer.t003">Releases</a>
