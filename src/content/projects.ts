@@ -226,7 +226,7 @@ export const projects: Project[] = [
     ],
     implementation: [
       'Split into a streaming engine, a native GPUI desktop viewer, and a lightweight Windows host companion.',
-      'Streams hardware-encoded 60 FPS video (H.264 and HEVC), stereo audio, multi-monitor views, and resumable file transfers up to 2 GB over QUIC or TCP.',
+      'Streams hardware-encoded and GPU-decoded 60 FPS video (H.264 and HEVC), stereo audio, multi-monitor views, and resumable file transfers up to 2 GB over QUIC or TCP.',
       'Also connects directly to standard Windows RDP, VNC servers, and a built-in Windows 11 Sandbox from the same launcher.',
       'Keeps saved credentials encrypted locally, with optional Windows Hello or passphrase unlock and scoped guest access.',
       'Includes an optional threaded AI sidebar that works with Claude, ChatGPT, Gemini, local coding CLIs, and offline Ollama models.',

@@ -2,7 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "versyxdesk:lang:v1";
-  const CATALOG_VERSION = "0.3.0-r2";
+  const CATALOG_VERSION = "0.3.1";
 
   const LOCALES = [
     { code: "en", htmlLang: "en-GB", flag: "🇬🇧", short: "EN", native: "English" },
